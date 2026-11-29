@@ -120,6 +120,25 @@ final readonly class DatabaseCustomerRepository implements CustomerRepository
         ];
     }
 
+    public function countRegisteredByDay(string $storeId, DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array
+    {
+        $days = $this->db->table(self::TABLE)
+            ->selectRaw("to_char(created_at AT TIME ZONE ?, 'YYYY-MM-DD') AS day, count(*) AS total", [$timezone])
+            ->where('home_store_id', strtolower($storeId))
+            ->where('created_at', '>=', self::utc($from))
+            ->where('created_at', '<', self::utc($to))
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
+        $counts = [];
+
+        foreach ($days as $day => $total) {
+            $counts[(string) $day] = (int) $total;
+        }
+
+        return $counts;
+    }
+
     private static function utc(DateTimeImmutable $at): string
     {
         return $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s.uP');
@@ -205,6 +224,10 @@ final readonly class DatabaseCustomerRepository implements CustomerRepository
             'account_type' => $customer->accountType()->value,
             'home_store_id' => $customer->homeStoreId(),
             'terms_version' => $customer->termsVersion(),
+            'terms_policy_id' => $customer->termsPolicyId(),
+            'terms_policy_version' => $customer->termsPolicyVersion(),
+            'privacy_policy_id' => $customer->privacyPolicyId(),
+            'privacy_policy_version' => $customer->privacyPolicyVersion(),
             'terms_accepted_at' => $customer->termsAcceptedAt(),
             'created_at' => CarbonImmutable::now(),
             'updated_at' => CarbonImmutable::now(),
@@ -277,7 +300,7 @@ final readonly class DatabaseCustomerRepository implements CustomerRepository
             Language::from((string) $row->locale),
             (string) $row->home_store_id,
             (string) $row->last_store_id,
-            (string) $row->terms_version,
+            $row->terms_version === null ? null : (string) $row->terms_version,
             CarbonImmutable::parse((string) $row->terms_accepted_at),
             $row->deletion_scheduled_for === null ? null : CarbonImmutable::parse((string) $row->deletion_scheduled_for),
             $row->anonymized_at === null ? null : CarbonImmutable::parse((string) $row->anonymized_at),
@@ -285,6 +308,10 @@ final readonly class DatabaseCustomerRepository implements CustomerRepository
             (bool) $row->marketing_consent,
             $row->marketing_consent_changed_at === null ? null : CarbonImmutable::parse((string) $row->marketing_consent_changed_at),
             $row->marketing_consent_source === null ? null : MarketingConsentSource::from((string) $row->marketing_consent_source),
+            $row->terms_policy_id === null ? null : (string) $row->terms_policy_id,
+            $row->terms_policy_version === null ? null : (int) $row->terms_policy_version,
+            $row->privacy_policy_id === null ? null : (string) $row->privacy_policy_id,
+            $row->privacy_policy_version === null ? null : (int) $row->privacy_policy_version,
         );
     }
 }

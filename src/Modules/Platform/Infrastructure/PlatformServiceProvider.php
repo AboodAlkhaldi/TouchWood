@@ -22,6 +22,7 @@ use Modules\Platform\Application\Audit\UnnamedStaff;
 use Modules\Platform\Application\AuditLog;
 use Modules\Platform\Application\FailedJobs\FailedJobs;
 use Modules\Platform\Application\FailedJobs\FailedJobsCount;
+use Modules\Platform\Application\Home\AuthorizedHomeStores;
 use Modules\Platform\Application\Home\InMemoryAdminBanners;
 use Modules\Platform\Application\Home\InMemoryHomeCards;
 use Modules\Platform\Application\Media\ImageVariantGenerator;
@@ -33,6 +34,7 @@ use Modules\Platform\Application\Media\MediaVariantsQueue;
 use Modules\Platform\Application\Menu\InMemoryAdminMenu;
 use Modules\Platform\Application\Places\InMemoryShipToCountryGuards;
 use Modules\Platform\Application\PlatformApiImpl;
+use Modules\Platform\Application\Policies\NoShopPolicies;
 use Modules\Platform\Application\Query\AuthorizedStoreChoices;
 use Modules\Platform\Application\Query\ListAudit\AuditReader;
 use Modules\Platform\Application\Query\MediaReader;
@@ -94,6 +96,7 @@ use Modules\Platform\Public\Contracts\AdminBanners;
 use Modules\Platform\Public\Contracts\AdminFrameParts;
 use Modules\Platform\Public\Contracts\AdminMenu;
 use Modules\Platform\Public\Contracts\HomeCards;
+use Modules\Platform\Public\Contracts\HomeStores;
 use Modules\Platform\Public\Contracts\MediaUsages;
 use Modules\Platform\Public\Contracts\OffStoreViewers;
 use Modules\Platform\Public\Contracts\PlatformApi;
@@ -104,6 +107,7 @@ use Modules\Platform\Public\Contracts\SettingsSectionLines;
 use Modules\Platform\Public\Contracts\ShipToCountryGuards;
 use Modules\Platform\Public\Contracts\ShopFrameParts;
 use Modules\Platform\Public\Contracts\ShopperType;
+use Modules\Platform\Public\Contracts\ShopPolicies;
 use Modules\Platform\Public\Contracts\StaffNames;
 use Modules\Platform\Public\Contracts\StoreChoices;
 use Modules\Platform\Public\Contracts\TextTranslator;
@@ -200,6 +204,8 @@ final class PlatformServiceProvider extends ServiceProvider
         // The admin home's cards, registered by every module as menu entries are (platform.md §2.6).
         $this->app->singleton(InMemoryHomeCards::class);
         $this->app->alias(InMemoryHomeCards::class, HomeCards::class);
+        // The stores a home card speaks for (dashboard.md §3.2): asks the Authorizer, so scoped to the person acting.
+        $this->app->scoped(HomeStores::class, AuthorizedHomeStores::class);
         $this->app->singleton(InMemoryAdminBanners::class);
         $this->app->alias(InMemoryAdminBanners::class, AdminBanners::class);
 
@@ -245,6 +251,8 @@ final class PlatformServiceProvider extends ServiceProvider
         // Nobody named until the module that owns people binds its own (Access does, amendment 54).
         // Scoped: who may be named depends on who is reading.
         $this->app->scoped(StaffNames::class, UnnamedStaff::class);
+        // No store has policies until the module that keeps them binds its own (Content does, flags-2026-11.md S3).
+        $this->app->scoped(ShopPolicies::class, NoShopPolicies::class);
         // Everyone a guest until the module that owns customers binds its own (Access does, catalog.md
         // amendment 14(a)). Scoped: who is looking is this request's.
         $this->app->scoped(ShopperType::class, GuestShoppers::class);

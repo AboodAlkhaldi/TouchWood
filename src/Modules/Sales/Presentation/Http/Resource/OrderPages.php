@@ -10,6 +10,7 @@ use Illuminate\Contracts\Foundation\Application;
 use InvalidArgumentException;
 use Modules\Payments\Public\Dto\PaymentAttemptDto;
 use Modules\Platform\Public\Contracts\PlatformApi;
+use Modules\Platform\Public\Contracts\ShopPolicies;
 use Modules\Platform\Public\Dto\MoneyData;
 use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Sales\Application\Query\ListCarriers\ListCarriers;
@@ -33,6 +34,7 @@ use Modules\Sales\Application\Query\Staff\MoneyRow;
 use Modules\Sales\Application\Query\Staff\StaffOrderRow;
 use Modules\Sales\Application\Query\ViewOrder\ViewOrder;
 use Modules\Sales\Application\Query\ViewOrder\ViewOrderHandler;
+use Modules\Sales\Domain\Model\AcceptedTerms;
 use Shared\Application\Unauthorized;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
@@ -52,6 +54,7 @@ final readonly class OrderPages
         private PlatformApi $platform,
         private ListOrderStoresHandler $stores,
         private SalesActionsForReader $actions,
+        private ShopPolicies $policies,
     ) {}
 
     /**
@@ -241,6 +244,37 @@ final readonly class OrderPages
             $order->paymentRequest === null ? null : new OrderRequestData($money($order->paymentRequest->amount), self::moment($order->paymentRequest->expiresAt)),
             $order->paymentInProgress,
             $order->mayRequestPayment,
+            $order->terms === null ? null : $this->terms($order->terms, $order->storeId, $store),
+        );
+    }
+
+    /**
+     * "Terms v3, accepted …" (flags-2026-11.md S3.3, F16), each version linking to its text in the shop: where that
+     * version was read in the order's store, in the reader's language, with `?version=` and `?policy=` - found through
+     * Platform's `ShopPolicies`, as Sales asks only it (owner, 2026-11-20). The link stays once the policy is switched
+     * off there, since the page then opens labelled as old (the owner's decisions of 2026-11-20). One read.
+     */
+    private function terms(AcceptedTerms $terms, string $storeId, ?StoreDto $store): OrderTermsData
+    {
+        $versions = [[$terms->policyId, $terms->version]];
+
+        if ($terms->returnsPolicyId !== null && $terms->returnsVersion !== null) {
+            $versions[] = [$terms->returnsPolicyId, $terms->returnsVersion];
+        }
+
+        $slugs = $this->policies->versionAddresses(StoreId::fromString($storeId), $versions, $this->locale());
+
+        $link = function (?string $policyId, ?int $version) use ($slugs, $store): ?string {
+            $slug = $policyId === null || $version === null ? null : ($slugs["{$policyId}:{$version}"] ?? null);
+
+            return $slug === null || $store === null ? null : route('storefront.content.policy', [
+                'store' => strtolower($store->code), 'locale' => $this->locale(), 'slug' => $slug, 'version' => $version, 'policy' => $policyId,
+            ]);
+        };
+
+        return new OrderTermsData(
+            $terms->version, self::moment($terms->acceptedAt), $link($terms->policyId, $terms->version),
+            $terms->returnsVersion, $link($terms->returnsPolicyId, $terms->returnsVersion),
         );
     }
 
@@ -323,6 +357,7 @@ final readonly class OrderPages
             $money($line->unit),
             $money($line->listUnit),
             $money($line->total),
+            $line->saleUnit,
         );
     }
 

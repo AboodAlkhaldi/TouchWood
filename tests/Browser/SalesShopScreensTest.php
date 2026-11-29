@@ -7,6 +7,8 @@ use Database\Seeders\CatalogSeeder;
 use Database\Seeders\PlatformSeeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Public\Enums\SaleMode;
+use Modules\Content\Application\Command\UnpublishPolicy\UnpublishPolicy;
+use Modules\Content\Application\Command\UnpublishPolicy\UnpublishPolicyHandler;
 use Modules\Sales\Application\Command\ApproveOrder\ApproveOrder;
 use Modules\Sales\Application\Command\ApproveOrder\ApproveOrderHandler;
 use Modules\Sales\Application\Command\MarkDelivered\MarkDelivered;
@@ -75,7 +77,23 @@ it('adds a piece in the cart, checks out and places the order at a phone\'s widt
     expect(browserUntil($page, "document.querySelector('[data-test=\"tab-cart\"]') !== null"))->toBeTrue();
     $page->click('[data-test="tab-cart"]');
     expect(browserUntil($page, "location.pathname === '/sa/en/cart'"))->toBeTrue()
-        ->and(salesShopWide($page))->toBe('', 'the cart scrolls sideways');
+        ->and(salesShopWide($page))->toBe('', 'the cart scrolls sideways')
+        // To the design on a phone (shop-design.md §7): no tab bar, Checkout pinned to the bottom with the subtotal before VAT.
+        ->and($page->script("document.querySelector('[data-test=\"tab-bar\"]') === null"))->toBeTrue()
+        ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"checkout-row\"]')).position"))->toBe('fixed')
+        ->and($page->script("Math.round(window.innerHeight - document.querySelector('[data-test=\"checkout-row\"]').getBoundingClientRect().bottom)"))->toBe(0)
+        ->and($page->script("document.querySelector('[data-test=\"checkout-bar-subtotal\"]')?.textContent.includes('before VAT') === true"))->toBeTrue();
+
+    // At a computer's width: the 34 px heading with the count of products, the 392 px summary, the 50 px Checkout, the line's chips.
+    $page->resize(1440, 1000);
+    expect(browserSoon($page, "getComputedStyle(document.querySelector('[data-test=\"cart-heading\"]')).fontSize === '34px'"))->toBeTrue()
+        ->and($page->script("document.querySelector('[data-test=\"cart-heading\"]').textContent"))->toContain('products')
+        ->and($page->script("Math.round(document.querySelector('[data-test=\"cart-summary\"]').getBoundingClientRect().width)"))->toBe(392)
+        // 50 px once the button's height transition from the phone's 48 px has run (it animates, `transition-all`).
+        ->and(browserSoon($page, "Math.round(document.querySelector('[data-test=\"checkout\"]').getBoundingClientRect().height) === 50"))->toBeTrue('Checkout is not 50 px')
+        ->and($page->script("document.querySelector('[data-test=\"line-mode\"]')?.textContent.trim()"))->toBe('Retail')
+        ->and($page->script("document.querySelector('[data-test=\"cart-lines\"]').textContent.includes('per piece')"))->toBeTrue();
+    $page->resize(375, 812);
 
     $page->click('[data-test="cart-lines"] li:first-child [data-test="more"]');
     expect(browserUntil($page, "document.querySelector('[data-test=\"cart-lines\"] li:first-child [data-test=\"quantity\"]')?.textContent === '3'"))->toBeTrue();
@@ -84,6 +102,31 @@ it('adds a piece in the cart, checks out and places the order at a phone\'s widt
     expect(browserUntil($page, "location.pathname === '/sa/en/checkout'"))->toBeTrue()
         ->and(salesShopWide($page))->toBe('', 'checkout scrolls sideways');
 
+    // The terms' tick above Place Order (flags-2026-11.md S3.3): the Terms and Conditions a link to its page in a new tab;
+    // unticked, Place Order is grayed with the reason (owner, 2026-11-27) and a press places nothing.
+    expect(browserSoon($page, "document.querySelector('[data-test=\"terms-link\"]')?.target === '_blank'"))->toBeTrue()
+        ->and($page->script("document.querySelector('[data-test=\"terms-link\"]').getAttribute('href')"))->toContain('/sa/en/policies/')
+        ->and($page->script("document.querySelector('[data-test=\"terms-link\"]').textContent"))->toBe('Terms and Conditions')
+        ->and($page->script("document.querySelector('[data-test=\"terms-sentence\"]').textContent.startsWith('I have read and agree to the Terms and Conditions')"))->toBeTrue();
+    expect(browserSoon($page, "document.querySelector('[data-test=\"place-order\"]')?.getAttribute('aria-disabled') === 'true'"))->toBeTrue('Place Order is not grayed unticked');
+    // A grayed button the driver will not press: pressed as a person's tap reaches it.
+    $page->script("document.querySelector('[data-test=\"place-order\"]').click()");
+    expect($page->script('location.pathname'))->toBe('/sa/en/checkout')
+        ->and(salesShopWide($page))->toBe('', 'checkout with Place Order grayed scrolls sideways');
+    $page->click('[data-test="terms"]');
+    expect(browserSoon($page, "document.querySelector('[data-test=\"place-order\"]')?.getAttribute('aria-disabled') === null"))->toBeTrue('Place Order stays grayed once ticked');
+    $page->click('[data-test="terms"]');
+
+    // In Arabic: the same sentence in its words, the link to the Arabic page.
+    $page->navigate('/sa/ar/checkout', BROWSER_PAGE_LOAD);
+    expect(browserSoon($page, "document.querySelector('[data-test=\"terms-link\"]')?.textContent === 'الشروط والأحكام'"))->toBeTrue()
+        ->and($page->script("document.querySelector('[data-test=\"terms-sentence\"]').textContent.startsWith('قرأتُ الشروط والأحكام')"))->toBeTrue()
+        ->and($page->script("decodeURIComponent(document.querySelector('[data-test=\"terms-link\"]').getAttribute('href'))"))->toContain('/sa/ar/policies/')
+        ->and(salesShopWide($page))->toBe('', 'the Arabic checkout scrolls sideways');
+    $page->navigate('/sa/en/checkout', BROWSER_PAGE_LOAD);
+    expect(browserSoon($page, "document.querySelector('[data-test=\"terms\"]') !== null"))->toBeTrue();
+
+    $page->click('[data-test="terms"]');
     $page->click('[data-test="place-order"]');
     expect(browserUntil($page, "location.pathname.endsWith('/placed')"))->toBeTrue()
         ->and(salesShopWide($page))->toBe('', 'the order placed scrolls sideways');
@@ -91,6 +134,37 @@ it('adds a piece in the cart, checks out and places the order at a phone\'s widt
 
     expect((int) DB::table('sales.order_lines')->join('sales.orders', 'sales.orders.id', '=', 'sales.order_lines.order_id')
         ->where('sales.orders.customer_id', $ready['customer'])->where('sales.order_lines.variant_id', $ready['variants'][0])->value('sales.order_lines.quantity'))->toBe(3);
+});
+
+it('says a store without published terms takes no orders, in place of Place Order, at a phone\'s width in both languages', function () {
+    $previous = app()->getBindings()[ActorContext::class]['concrete'] ?? null;
+
+    try {
+        $ready = Cx::ready();
+        // The store's terms taken down; the next checkout's fixtures publish new ones (CheckoutFixtures::terms).
+        $terms = Cx::terms();
+        Cx::asSuperAdmin(fn () => app(UnpublishPolicyHandler::class)->handle(new UnpublishPolicy($terms, (int) DB::table('content.policies')->where('id', $terms)->value('version'))));
+    } finally {
+        app()->scoped(ActorContext::class, $previous);
+        app()->forgetScopedInstances();
+    }
+
+    $email = (string) DB::table('access.customers')->where('id', $ready['customer'])->value('email');
+    $page = visit('/sa/en/sign-in')
+        ->type('#email', $email)
+        ->type('#password', Fx::CUSTOMER_PASSWORD)
+        ->click('button[type="submit"]');
+    expect(browserUntil($page, "location.pathname === '/sa/en'"))->toBeTrue();
+    $page->resize(375, 812);
+
+    $page->navigate('/sa/en/checkout', BROWSER_PAGE_LOAD);
+    expect(browserSoon($page, "document.querySelector('[data-test=\"terms-missing\"]')?.textContent === 'Orders can\\'t be placed until this store\\'s terms are published.'"))->toBeTrue()
+        ->and($page->script("document.querySelector('[data-test=\"place-order\"]') === null && document.querySelector('[data-test=\"terms\"]') === null"))->toBeTrue()
+        ->and(salesShopWide($page))->toBe('', 'checkout without terms scrolls sideways');
+
+    $page->navigate('/sa/ar/checkout', BROWSER_PAGE_LOAD);
+    expect(browserSoon($page, "document.querySelector('[data-test=\"terms-missing\"]')?.textContent === 'لا يمكن تقديم الطلبات حتى تُنشر شروط هذا المتجر.'"))->toBeTrue()
+        ->and(salesShopWide($page))->toBe('', 'the Arabic checkout without terms scrolls sideways');
 });
 
 it('draws My Orders, an order, asking a return and the return at a phone\'s width with nothing scrolling sideways', function () {
@@ -159,7 +233,8 @@ it('draws the cart\'s shipping, how much more ships free and the header\'s piece
         ->type('#password', Fx::CUSTOMER_PASSWORD)
         ->click('button[type="submit"]');
     expect(browserUntil($page, "location.pathname === '/sa/en'"))->toBeTrue()
-        ->and($text($page, '[data-test="header-cart-pieces"]'))->toBe('3');
+        // Its count of products: 2 lines (3 pieces), shop-design.md Q2.
+        ->and($text($page, '[data-test="header-cart-count"]'))->toBe('2');
 
     // The goods, 250.00: 50.00 short of free shipping at 300.00; no fee before checkout (gap 6.6).
     $page->resize(375, 812);

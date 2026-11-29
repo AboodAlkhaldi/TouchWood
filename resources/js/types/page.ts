@@ -157,8 +157,12 @@ export type ContentFrame = {
         email: string | null;
         address: string | null;
         copyright: string | null;
+        /** Content's own lists with nothing published (`/projects`, `/blog`): their links are not drawn (flags-2026-11.md S1.4). */
+        hidden?: string[];
         columns: { title: string; links: { text: string; link: string }[] }[];
     } | null;
+    /** The store's published policies, in the kinds' order, for the footer's bottom line (flags-2026-11.md S3.5, F19). */
+    policies?: { title: string; slug: string }[];
     popup: { id: string; title: string; text: string; button: string | null; link: string | null; delaySeconds: number; image: ImageSizes } | null;
     theme: { badge: string | null; flag: string | null; ribbon: string | null; cart: { text: string; link: string | null } | null; footerArt: boolean } | null;
     /** The name of the theme a staff member previews here (W5b), or null. */
@@ -184,7 +188,7 @@ export type SharedProps = {
     viewer: Viewer | null;
     menu: MenuGroup[];
     /** Admin pages only: over every page, or Home only (payments.md §4.2). */
-    banners?: { label: string; text: string; everywhere: boolean; linkText: string | null; href: string | null }[];
+    banners?: { label: string; text: string; everywhere: boolean; linkText: string | null; href: string | null; error: boolean }[];
     /** Shop pages only. */
     shop?: Shop | null;
     shopper?: Shopper | null;
@@ -197,7 +201,7 @@ export type SharedProps = {
      * Shop pages under a store: what modules put in the frame, by module (catalog.md §4.5) - Catalog's
      * category menu and search box.
      */
-    frame?: { catalog?: ShopFrameData; sales?: { pieces: number; words: { cart: string; pieces: Record<string, string> } }; ops?: { unread: number | null; words: BellWords | null; newsletter: NewsletterWords | null }; content?: ContentFrame };
+    frame?: { catalog?: ShopFrameData; sales?: { products: number; words: { cart: string; products: Record<string, string> } }; ops?: { unread: number | null; words: BellWords | null; newsletter: NewsletterWords | null }; content?: ContentFrame };
     /** Panel pages, for a signed-in staff member: what modules put in the frame, by module (ops.md §4.15 O1). */
     panelFrame?: { ops?: { unread: number; manyStores: boolean; words: BellWords } };
     /** Whether the sidebar starts open or shut down to its rail; this browser's own choice. */

@@ -24,6 +24,7 @@ use Modules\Content\Domain\Exception\NotDeletable;
 use Modules\Content\Domain\Model\Document;
 use Modules\Content\Domain\Model\DocumentKind;
 use Modules\Content\Domain\Model\DocumentText;
+use Modules\Content\Domain\Model\ProjectVideo;
 use Modules\Content\Domain\Model\Publication;
 use Modules\Content\Domain\Repository\BlogCategories;
 use Modules\Content\Domain\Repository\Documents;
@@ -34,6 +35,7 @@ use Modules\Content\Domain\ValueObject\Words;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\AuditChanges;
 use Modules\Platform\Public\Dto\StoreDto;
+use Modules\Platform\Public\YouTubeLink;
 use Shared\Domain\ValueObject\StoreId;
 
 /**
@@ -52,7 +54,11 @@ use Shared\Domain\ValueObject\StoreId;
  * - **Two people**: a save over a newer version is refused with who and when (§1.1 rule 12, `StaleEdit`).
  * - Audited by value; a body as changed with its length (§1.1 rule 13).
  *
- * Lengths that are the build's picks: title 150, summary 200, cover description 200, city 100; SEO 70 and 160 (W7).
+ * - **A project's videos** (flags-2026-11.md S4.4): at most 10 YouTube links, each once, only each video's id kept, a
+ *   title per language as every pair (Arabic first, English to publish).
+ *
+ * Lengths that are the build's picks: title 150, summary 200, cover description 200, city 100, client name 100, video
+ * title 100; SEO 70 and 160 (W7).
  */
 final readonly class DocumentWriter
 {
@@ -204,6 +210,7 @@ final readonly class DocumentWriter
         Words::requireEnglish('seo_title', $ar->seoTitle, $en->seoTitle);
         Words::requireEnglish('seo_description', $ar->seoDescription, $en->seoDescription);
         Words::requireEnglish('city', $ar->city, $en->city);
+        Words::requireEnglish('client_name', $ar->clientName, $en->clientName);
 
         if ($document->kind === DocumentKind::Post) {
             self::requirePair('summary', $ar->summary, $en->summary);
@@ -218,13 +225,17 @@ final readonly class DocumentWriter
             throw new InvalidContentInput('photos', InvalidContentInput::TOO_FEW, values: ['min' => 1]);
         }
 
+        foreach ($document->videos as $video) {
+            Words::requireEnglish('video_title', $video->titleAr, $video->titleEn);
+        }
+
         $this->images->requireReady($document->images());
     }
 
     /**
      * What the form sent, read and checked before anything is locked.
      *
-     * @return array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>}
+     * @return array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>, clientLogo: string|null, clientLink: string|null, videos: list<ProjectVideo>}
      *
      * @throws ContentError
      */
@@ -236,6 +247,7 @@ final readonly class DocumentWriter
         $summary = $kind === DocumentKind::Post ? Words::pair('summary', $input->summaryAr, $input->summaryEn, 200) : ['ar' => null, 'en' => null];
         $coverAlt = $kind === DocumentKind::Post ? Words::pair('cover_alt', $input->coverAltAr, $input->coverAltEn, 200) : ['ar' => null, 'en' => null];
         $city = $kind === DocumentKind::Project ? Words::pair('city', $input->cityAr, $input->cityEn, 100) : ['ar' => null, 'en' => null];
+        $client = $kind === DocumentKind::Project ? Words::pair('client_name', $input->clientNameAr, $input->clientNameEn, 100) : ['ar' => null, 'en' => null];
 
         $bodies = ['ar' => $input->bodyAr, 'en' => $input->bodyEn];
         $sentImages = ['ar' => $input->imagesAr, 'en' => $input->imagesEn];
@@ -263,10 +275,14 @@ final readonly class DocumentWriter
                 $coverAlt[$locale],
                 $city[$locale],
                 $this->bodyImages($locale, $body, $sentImages[$locale]),
+                $client[$locale],
             );
         }
 
         $share = $this->images->files(['share_image_ar' => $input->shareAr, 'share_image_en' => $input->shareEn]);
+        // A project's client (S4.1): the logo a public image of the library, the link https:// only.
+        $clientLogo = $kind === DocumentKind::Project ? $this->images->files(['client_logo' => $input->clientLogoMediaId])['client_logo'] : null;
+        $clientLink = $kind === DocumentKind::Project ? Words::httpsLink('client_link', $input->clientLink) : null;
 
         return [
             'texts' => $texts,
@@ -275,7 +291,44 @@ final readonly class DocumentWriter
             'cover' => $kind === DocumentKind::Post ? $this->images->files(['cover' => $input->coverMediaId])['cover'] : null,
             'products' => $this->products($kind, $input->products, $was->products ?? [], $store),
             'photos' => $kind === DocumentKind::Project ? $this->photos($input->photos) : [],
+            'clientLogo' => $clientLogo,
+            'clientLink' => $clientLink,
+            'videos' => $kind === DocumentKind::Project ? self::videos($input->videos) : [],
         ];
+    }
+
+    /**
+     * A project's videos, in order (flags-2026-11.md S4.4): at most 10, each a YouTube link - only the video's id is kept -
+     * each once, with a title per language as every pair (`Words::pair`: English with no Arabic is refused on the Arabic).
+     *
+     * @param  array<array-key, mixed>  $sent
+     * @return list<ProjectVideo>
+     *
+     * @throws InvalidContentInput
+     */
+    private static function videos(array $sent): array
+    {
+        if (count($sent) > 10) {
+            throw new InvalidContentInput('videos', InvalidContentInput::TOO_MANY, values: ['max' => 10]);
+        }
+
+        $videos = [];
+
+        foreach (array_values($sent) as $video) {
+            $field = static fn (string $key): ?string => is_array($video) && is_string($video[$key] ?? null) ? $video[$key] : null;
+            $id = YouTubeLink::id($field('link') ?? '') ?? throw new InvalidContentInput('videos', InvalidContentInput::YOUTUBE_LINK);
+
+            foreach ($videos as $kept) {
+                if ($kept->videoId === $id) {
+                    throw new InvalidContentInput('videos', InvalidContentInput::DUPLICATE);
+                }
+            }
+
+            $title = Words::pair('video_title', $field('title_ar'), $field('title_en'), 100);
+            $videos[] = new ProjectVideo($id, $title['ar'], $title['en']);
+        }
+
+        return $videos;
     }
 
     /**
@@ -411,16 +464,16 @@ final readonly class DocumentWriter
     }
 
     /**
-     * @param  array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>}  $read
+     * @param  array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>, clientLogo: string|null, clientLink: string|null, videos: list<ProjectVideo>}  $read
      */
     private function document(string $id, DocumentKind $kind, StoreDto $store, Publication $status, ?DateTimeImmutable $publishedAt, array $read, int $version, ?string $staffId, DateTimeImmutable $now): Document
     {
-        return new Document($id, $kind, $store->id, $status, $publishedAt, $read['share']['ar'], $read['share']['en'], $read['category'], $read['cover'], $read['texts'], $read['products'], $read['photos'], $version, $staffId, $now);
+        return new Document($id, $kind, $store->id, $status, $publishedAt, $read['share']['ar'], $read['share']['en'], $read['category'], $read['cover'], $read['texts'], $read['products'], $read['photos'], $version, $staffId, $now, $read['clientLogo'], $read['clientLink'], $read['videos']);
     }
 
     private function with(Document $was, Publication $status, ?DateTimeImmutable $publishedAt, ?string $staffId, DateTimeImmutable $now): Document
     {
-        return new Document($was->id, $was->kind, $was->storeId, $status, $publishedAt, $was->shareAr, $was->shareEn, $was->categoryId, $was->coverMediaId, $was->texts, $was->products, $was->photos, $was->version + 1, $staffId, $now);
+        return new Document($was->id, $was->kind, $was->storeId, $status, $publishedAt, $was->shareAr, $was->shareEn, $was->categoryId, $was->coverMediaId, $was->texts, $was->products, $was->photos, $was->version + 1, $staffId, $now, $was->clientLogoMediaId, $was->clientLink, $was->videos);
     }
 
     /**

@@ -34,8 +34,26 @@ return [
     ],
     'project' => [
         'photos' => 'Photos',
+        'with' => 'With :client',
+        'client_site' => 'Client\'s site',
+        'client_box' => 'Client',
+        'photo_open' => 'Open photo :number of :total',
+        'viewer_title' => 'Project photos',
+        'viewer_previous' => 'Previous photo',
+        'viewer_next' => 'Next photo',
+        'viewer_count' => ':number of :total',
+        // flags-2026-11.md S4.4: a project's videos, after its photos; YouTube's player is loaded only once Play is pressed.
+        'video_play' => 'Play Video',
         'products' => 'Products Used',
         'back' => 'Projects',
+    ],
+    // A policy's page (flags-2026-11.md S3.2, F15): when its text last changed. A text no longer valid in the store - a
+    // past version, or a policy switched off there - says so, with its dates there (the owner's decisions of 2026-11-20).
+    'policy' => [
+        'updated' => 'Last updated :date',
+        'old' => 'This is an old version of the :title. It is no longer valid.',
+        'in_force' => 'In force from :from to :to.',
+        'current' => 'Read the current :kind',
     ],
     'campaign' => [
         'ends' => 'Ends :date',

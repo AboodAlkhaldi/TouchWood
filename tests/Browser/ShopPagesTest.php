@@ -21,12 +21,16 @@ use Modules\Catalog\Application\Command\ChooseInStore\ChooseInStore;
 use Modules\Catalog\Application\Command\ChooseInStore\ChooseInStoreHandler;
 use Modules\Catalog\Application\Command\CreateProduct\CreateProduct;
 use Modules\Catalog\Application\Command\CreateProduct\CreateProductHandler;
+use Modules\Catalog\Application\Command\EditCategory\EditCategory;
+use Modules\Catalog\Application\Command\EditCategory\EditCategoryHandler;
 use Modules\Catalog\Application\Command\EditProductDetails\EditProductDetails;
 use Modules\Catalog\Application\Command\EditProductDetails\EditProductDetailsHandler;
 use Modules\Catalog\Application\Command\MarkProductReady\MarkProductReady;
 use Modules\Catalog\Application\Command\MarkProductReady\MarkProductReadyHandler;
 use Modules\Catalog\Application\Command\SetProductGallery\SetProductGallery;
 use Modules\Catalog\Application\Command\SetProductGallery\SetProductGalleryHandler;
+use Modules\Catalog\Application\Command\UpdateVariant\UpdateVariant;
+use Modules\Catalog\Application\Command\UpdateVariant\UpdateVariantHandler;
 use Modules\Catalog\Public\Contracts\ListingFacts;
 use Modules\Inventory\Public\Contracts\InventoryApi;
 use Modules\Inventory\Public\Dto\HoldLineDto;
@@ -101,7 +105,9 @@ it('leads from the menu to a category, to its product, and picks a choice', func
     // The mega menu: All Categories opens the top categories with their sub-categories.
     $page->click('[data-test="all-categories"]');
     expect(browserUntil($page, "[...document.querySelectorAll('a')].some((a) => a.textContent.trim() === 'Drawers {$n}')"))->toBeTrue();
-    $page->click("Drawers {$n}");
+    // Clicked in the page: the browser suite keeps its data, so this run's category sits at the end of a panel that
+    // grows with every run, past where a pointer's click can reach it (2026-11-20).
+    $page->script("[...document.querySelectorAll('[data-test=\"all-categories-panel\"] a')].find((a) => a.textContent.trim() === 'Drawers {$n}').click()");
 
     expect(browserUntil($page, "window.location.pathname.startsWith('/sa/en/categories/') && document.querySelector('h1')?.textContent === 'Drawers {$n}'"))->toBeTrue()
         ->and(browserUntil($page, "document.querySelectorAll('[data-test=\"card\"]').length === 1"))->toBeTrue();
@@ -169,7 +175,7 @@ it('greys a sold-out size and never lets it be chosen, on a desktop and at a pho
 
     expect($page->script("{$button}[1].getAttribute('aria-pressed')"))->toBe('true')
         ->and($page->script("{$button}[0].getAttribute('aria-pressed')"))->toBe('false')
-        ->and($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+        ->and(browserSoon($page, 'document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
 
     $page->navigate('/sa/ar/products/'.rawurlencode(shopBrowserSlug('product', $product, 'ar')), BROWSER_PAGE_LOAD);
 
@@ -177,7 +183,7 @@ it('greys a sold-out size and never lets it be chosen, on a desktop and at a pho
         ->and($page->script("{$button}[0].disabled"))->toBeTrue()
         ->and($page->script("{$button}[0].getAttribute('aria-label')"))->toBe("ستون {$n}، غير متاح")
         ->and($page->script("{$button}[1].getAttribute('aria-pressed')"))->toBe('true')
-        ->and($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+        ->and(browserSoon($page, 'document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
 
     $page->assertNoJavaScriptErrors();
 })->with([
@@ -271,5 +277,109 @@ it('reads right to left in Arabic, at a phone\'s width, the menu in its Sheet, n
             ->and(browserSoon($page, 'document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
     }
 
+    $page->assertNoJavaScriptErrors();
+});
+
+it('draws the specifications as the design: one box with the tabs inside, rows that wrap, measures in mono (flags-2026-11.md S2.1, F7)', function () {
+    ['n' => $n, 'product' => $product] = shopBrowserProduct();
+    $long = 'A long finish description that has to wrap onto a second line inside the value column, never cut and never pushing the page wider, '.$n;
+
+    Fx::asSystem(function () use ($n, $product, $long): void {
+        $finish = app(AddAttributeHandler::class)->handle(new AddAttribute("لمسة {$n}", "Finish note {$n}", 'INFORMATIONAL'));
+        // A measure: a number kept with its attribute's unit (F7: mono, left to right).
+        $load = app(AddAttributeHandler::class)->handle(new AddAttribute("حمل {$n}", "Load {$n}", 'INFORMATIONAL', 'كجم', 'kg'));
+        // A number typed as text is not a measure (owner, 2026-11-20): the page's face, the page's direction.
+        $pieces = app(AddAttributeHandler::class)->handle(new AddAttribute("عدد {$n}", "Pieces {$n}", 'INFORMATIONAL'));
+        $variants = DB::table('catalog.variants')->where('product_id', $product)->orderBy('position')->get(['id', 'code']);
+
+        foreach ($variants as $variant) {
+            $values = DB::table('catalog.variant_values')->where('variant_id', $variant->id)->pluck('value_id', 'attribute_id')->all();
+            app(UpdateVariantHandler::class)->handle(new UpdateVariant(
+                (string) $variant->id,
+                (string) $variant->code,
+                $values,
+                [$finish => ['text_ar' => $long, 'text_en' => $long], $load => ['number' => '35'], $pieces => ['text_ar' => '50 حبة', 'text_en' => '50 pcs']],
+                weightGrams: 1450,
+                lengthMm: 350,
+                widthMm: 450,
+                heightMm: 20,
+            ));
+        }
+    });
+
+    $page = visit('/sa/en/products/'.shopBrowserSlug('product', $product));
+    $page->resize(1440, 900);
+
+    $box = "document.querySelector('[data-test=\"product-tabs\"]')";
+    expect(browserUntil($page, "{$box} !== null"))->toBeTrue();
+
+    $page->click('[data-test="tab-specs"]');
+
+    // Each row's value by its text, as [is it the mono face, its own direction] (a measure says ltr).
+    $value = static fn (string $text): string => "(() => { const dd = [...{$box}.querySelectorAll('[data-test=\"detail-row\"] dd')].find((d) => d.textContent === '{$text}'); return dd ? [getComputedStyle(dd).fontFamily.includes('Plex Mono'), dd.dir] : null; })()";
+    // The brand token's colour, as the browser computes it in the theme shown.
+    $brand = "(() => { const i = document.createElement('i'); i.style.color = 'var(--tw-brand)'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; })()";
+
+    expect(browserUntil($page, "{$box}.querySelectorAll('[data-test=\"detail-row\"]').length === 5"))->toBeTrue()
+        ->and($page->script("getComputedStyle({$box}).borderTopWidth"))->toBe('1px')
+        ->and($page->script("getComputedStyle({$box}).borderTopLeftRadius"))->toBe('12px')
+        // The tabs are the box's strip: each tab inside the strip's height, the strip's line under it (the strip once
+        // stayed 36 px tall while a tab was 52, so the tabs spilled out of it - the review of 3a).
+        ->and($page->script("(() => { const list = {$box}.querySelector('[role=\"tablist\"]').getBoundingClientRect(); const tab = document.querySelector('[data-test=\"tab-specs\"]').getBoundingClientRect(); return tab.top >= list.top - 0.5 && list.bottom - tab.bottom >= 0 && list.bottom - tab.bottom <= 1.5; })()"))->toBeTrue('a tab spills out of the strip')
+        // A screen reader keeps each label with its value: a description list.
+        ->and($page->script("{$box}.querySelector('[data-test=\"details\"]').tagName + ' ' + {$box}.querySelector('[data-test=\"detail-row\"]').firstElementChild.tagName"))->toBe('DL DT')
+        // A long value wraps: its row is taller than a one-line row.
+        ->and($page->script("(() => { const h = [...{$box}.querySelectorAll('[data-test=\"detail-row\"]')].map((row) => row.getBoundingClientRect().height); return Math.max(...h) > Math.min(...h) + 15; })()"))->toBeTrue()
+        // Only measures in the mono face, left to right: the number kept with its unit and the weight; not a number
+        // typed as text, nor plain text.
+        ->and($page->script($value('35 kg')))->toBe([true, 'ltr'])
+        ->and($page->script($value('1450 g')))->toBe([true, 'ltr'])
+        ->and($page->script($value('50 pcs')))->toBe([false, ''])
+        ->and($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue()
+        // The active tab: a 2 px underline in the brand's colour (waited for, as it fades in).
+        ->and(browserSoon($page, "(() => { const line = getComputedStyle(document.querySelector('[data-test=\"tab-specs\"]'), '::after'); return line.height === '2px' && line.opacity === '1' && line.backgroundColor === {$brand}; })()"))->toBeTrue('the active tab has no 2 px brand underline');
+
+    // Arabic: right to left; a measure still reads left to right, a number typed as text reads with the page.
+    $page->navigate('/sa/ar/products/'.shopBrowserSlug('product', $product, 'ar'), BROWSER_PAGE_LOAD);
+    expect(browserUntil($page, "document.documentElement.dir === 'rtl' && document.querySelector('[data-test=\"tab-specs\"]') !== null"))->toBeTrue();
+    $page->click('[data-test="tab-specs"]');
+    expect(browserUntil($page, "{$box}.querySelectorAll('[data-test=\"detail-row\"]').length === 5"))->toBeTrue()
+        ->and($page->script('(() => { const d = '.$value('35 كجم').'; return d && d[1]; })()'))->toBe('ltr')
+        ->and($page->script('(() => { const d = '.$value('50 حبة').'; return d && d[1]; })()'))->toBe('')
+        ->and($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+
+    // A phone keeps its folds, the tabs hidden, with nothing sideways.
+    $page->resize(375, 812);
+    expect(browserSoon($page, "getComputedStyle(document.querySelector('[data-test=\"product-folds\"]')).display !== 'none' && getComputedStyle({$box}).display === 'none' && document.documentElement.scrollWidth <= window.innerWidth"))->toBeTrue();
+    $page->assertNoJavaScriptErrors();
+
+    // Dark mode: the active tab's words and its underline are the brand's colour there too.
+    $dark = visit('/sa/en/products/'.shopBrowserSlug('product', $product))->inDarkMode();
+    $dark->resize(1440, 900);
+    expect(browserUntil($dark, "document.documentElement.dataset.mode === 'dark' && {$box} !== null"))->toBeTrue();
+    $dark->click('[data-test="tab-specs"]');
+    expect(browserSoon($dark, "(() => { const tab = document.querySelector('[data-test=\"tab-specs\"]'); const line = getComputedStyle(tab, '::after'); return getComputedStyle(tab).color === {$brand} && line.opacity === '1' && line.backgroundColor === {$brand}; })()"))->toBeTrue('the active tab is not brand in dark mode');
+});
+
+it('keeps the category row to whole names that fit, «Order wholesale» always on the screen', function () {
+    // Long names, so the row cannot hold them all on any database: before, the row kept its count by the screen's width
+    // and pushed «Order wholesale» past the edge (1333 px on a 1280 px window; owner, 2026-11-20: drop what doesn't fit).
+    foreach (range(1, 5) as $i) {
+        ['n' => $n, 'top' => $top] = shopBrowserProduct();
+        Fx::asSystem(fn () => app(EditCategoryHandler::class)->handle(new EditCategory($top, "مستلزمات المطابخ والخزائن الطويلة {$n}", "Long kitchen and wardrobe fittings {$n}")));
+    }
+
+    $row = "(() => { const area = document.querySelector('[data-test=\"category-menu\"] [data-slot=\"navigation-menu-list\"]').parentElement.closest('div.min-w-0').getBoundingClientRect(); const shown = [...document.querySelectorAll('[data-test=\"top-category\"]')].filter((a) => a.getClientRects().length > 0); const wholesale = document.querySelector('[data-test=\"order-wholesale\"]').getBoundingClientRect(); return shown.length > 0 && shown.every((a) => { const r = a.getBoundingClientRect(); return r.left >= area.left - 0.5 && r.right <= area.right + 0.5; }) && wholesale.right <= window.innerWidth && wholesale.left >= 0 && document.documentElement.scrollWidth <= window.innerWidth; })()";
+
+    $page = visit('/sa/en');
+    foreach ([[1100, 900], [1280, 900]] as [$width, $height]) {
+        $page->resize($width, $height);
+        $page->navigate('/sa/en', BROWSER_PAGE_LOAD);
+        expect(browserSoon($page, $row))->toBeTrue("the category row does not fit at {$width} px");
+    }
+
+    // Arabic mirrors it: the same rule from the right.
+    $page->navigate('/sa/ar', BROWSER_PAGE_LOAD);
+    expect(browserSoon($page, "document.documentElement.dir === 'rtl' && {$row}"))->toBeTrue('the Arabic category row does not fit');
     $page->assertNoJavaScriptErrors();
 });

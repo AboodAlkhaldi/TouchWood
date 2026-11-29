@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\CatalogSeeder;
 use Database\Seeders\PlatformSeeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Modules\Catalog\Application\Command\ChooseInStore\ChooseInStore;
 use Modules\Catalog\Application\Command\ChooseInStore\ChooseInStoreHandler;
 use Modules\Content\Application\Command\SaveBar\SaveBar;
@@ -89,7 +90,11 @@ it('draws the frame at a computer\'s width and on a phone, both languages and bo
         ->and($page->script("Math.round(document.querySelector('[data-test=\"header-row\"]').getBoundingClientRect().width)"))->toBe(1400)
         ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"header-row\"]')).paddingInlineStart"))->toBe('40px')
         ->and($page->script("Math.round(document.querySelector('[data-test=\"top-bar\"]').getBoundingClientRect().height)"))->toBe(38)
-        ->and($page->script("document.querySelector('[data-test=\"track-order\"]')?.getAttribute('href')"))->toEndWith('/ae/en/account/orders')
+        // The bar holds the announcement alone, centred; the language sits beside the country (flags-2026-11.md S1.1, S1.2).
+        ->and($page->script("document.querySelector('[data-test=\"track-order\"]') === null"))->toBeTrue()
+        ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"top-bar\"] > div')).justifyContent"))->toBe('center')
+        ->and($page->script("document.querySelector('[data-test=\"header-row\"] [data-test=\"language-ar\"]') !== null"))->toBeTrue()
+        ->and($page->script("document.querySelector('[data-test=\"theme-quick\"]') === null && document.querySelector('[data-test=\"shop-footer\"] [data-test=\"theme\"]') === null"))->toBeTrue()
         ->and($page->script("Math.round(document.querySelector('[data-test=\"header-row\"]').getBoundingClientRect().height)"))->toBe(78)
         ->and($page->script("document.querySelector('[data-test=\"header-logo\"]').textContent"))->toContain('TOUCHWOOD')
         ->and($page->script("document.querySelector('[data-test=\"header-cart\"]')?.textContent ?? ''"))->toContain('Cart')
@@ -140,10 +145,11 @@ it('opens the drawer of option C3: categories, then account and settings with th
     expect(browserSoon($page, "document.querySelector('[data-test=\"drawer-country\"]') !== null && document.querySelector('[data-test=\"drawer-sign-in\"]') !== null"))->toBeTrue()
         // The home's other language from its own address (Content's H1 since PR 10: a full address, as Catalog's pages give).
         ->and($page->script("document.querySelector('[data-test=\"drawer-language-en\"]')?.getAttribute('href')"))->toEndWith('/ae/en')
-        ->and($page->script("document.querySelector('[data-test=\"drawer-theme\"]')?.textContent"))->toContain('داكن')
+        // The drawer's theme switch: System, Light, Dark (flags-2026-11.md S1.3, F3).
+        ->and($page->script("document.querySelectorAll('[data-test=\"drawer-theme\"] [data-test^=\"theme-\"]').length"))->toBe(3)
         ->and(browserUntil($page, "(() => { const r = document.querySelector('[data-test=\"category-sheet\"]').getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; })()"))->toBeTrue();
 
-    $page->click('[data-test="drawer-theme"]');
+    $page->click('[data-test="drawer-theme"] [data-test="theme-dark"]');
     expect(browserUntil($page, "document.documentElement.dataset.mode === 'dark'"))->toBeTrue();
 
     $page->navigate('/ae/en', BROWSER_PAGE_LOAD);
@@ -151,6 +157,43 @@ it('opens the drawer of option C3: categories, then account and settings with th
     $page->click('[data-test="tab-explore"]');
     expect(browserUntil($page, "document.activeElement?.getAttribute('data-test') === 'search-input'"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
+});
+
+it('puts the country on a phone\'s header: a chip beside the heart whose list the phone draws, a choice going to that store\'s home', function () {
+    // The owner's option A (2026-11-27): the country select styled as a pill, the phone's own picker its sheet.
+    $other = (string) DB::table('platform.stores')->where('is_active', true)->where('code', '!=', 'ae')->orderBy('code')->value('code');
+    $count = DB::table('platform.stores')->where('is_active', true)->count();
+    $page = visit('/ae/ar');
+    $page->resize(375, 812);
+    $page->navigate('/ae/ar', BROWSER_PAGE_LOAD);
+
+    expect(browserSoon($page, "(() => { const c = document.querySelector('[data-test=\"country-chip\"]'); return c !== null && c.getBoundingClientRect().height > 0; })()"))->toBeTrue('no country chip on a phone')
+        ->and((bool) $page->script("document.querySelector('[data-test=\"header-row\"]').contains(document.querySelector('[data-test=\"country-chip\"]'))"))->toBeTrue()
+        ->and($page->script("document.querySelector('[data-test=\"country-chip\"]').value"))->toBe('ae')
+        ->and($page->script("document.querySelector('[data-test=\"country-chip\"]').options.length"))->toBe($count);
+    shopFrameBrowserFits($page);
+
+    $page->select('[data-test="country-chip"]', $other);
+    expect(browserUntil($page, "location.pathname === '/{$other}/ar'"))->toBeTrue('the choice did not go to that store\'s home');
+
+    // Signed in, with the bell beside the heart: the chip and the logo share the row, neither under the other, in both
+    // languages (the review's point: the row's tightest case).
+    $email = 'chip.'.strtolower((string) Str::random(8)).'@example.test';
+    Fx::customer($email, 'ae');
+    $page->navigate('/ae/en/sign-in', BROWSER_PAGE_LOAD)->type('#email', $email)->type('#password', Fx::CUSTOMER_PASSWORD)->click('button[type="submit"]');
+    expect(browserUntil($page, "location.pathname === '/ae/en'"))->toBeTrue('the customer was not signed in');
+
+    foreach (['en', 'ar'] as $language) {
+        $page->navigate("/ae/{$language}", BROWSER_PAGE_LOAD);
+        expect(browserSoon($page, "document.querySelector('[data-test=\"header-row\"] [data-test=\"bell\"]') !== null"))->toBeTrue("no bell signed in ({$language})")
+            ->and((bool) $page->script("(() => { const a = document.querySelector('[data-test=\"header-logo\"]').getBoundingClientRect(), w = document.querySelector('[data-test=\"header-logo\"] span[lang=en] > span'), b = document.querySelector('[data-test=\"country-chip\"]').getBoundingClientRect(), t = w.getBoundingClientRect(); return (a.right <= b.left + 1 || b.right <= a.left + 1) && (t.right <= b.left + 1 || b.right <= t.left + 1) && Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)) < 12; })()"))->toBeTrue("the chip and the logo overlap or leave the row ({$language})");
+        shopFrameBrowserFits($page);
+    }
+
+    // From 640 px up the header's own switch, no chip.
+    $page->resize(1280, 900);
+    expect(browserSoon($page, "document.querySelector('[data-test=\"country-chip\"]').getBoundingClientRect().height === 0"))->toBeTrue('the chip shows on a computer')
+        ->and(browserSoon($page, "document.querySelector('[data-test=\"country-switch\"]').getBoundingClientRect().height > 0"))->toBeTrue();
 });
 
 it('shows the pop-up once per visitor after its delay: a Dialog at a computer\'s width, a short Sheet with no image on a phone', function () {
@@ -258,12 +301,13 @@ it('marks only a reduced price with the theme\'s flag and badge on its card, and
     try {
         $page = visit('/sa/en/categories/'.$slug('category', $category));
         expect(browserSoon($page, "document.querySelectorAll('[data-test=\"card\"]').length === 2"))->toBeTrue()
-            // The card with a price before wears the flag and the badge; the other neither.
-            ->and($page->script("[...document.querySelectorAll('[data-test=\"card\"]')].map((card) => [card.querySelector('[data-test=\"price-before\"]') !== null, card.querySelector('[data-test=\"theme-flag\"]') !== null, card.querySelector('[data-test=\"theme-badge\"]')?.textContent ?? null]).sort((a, b) => Number(b[0]) - Number(a[0]))"))->toBe([[true, true, 'Offer'], [false, false, null]]);
+            // The card with a price before wears the theme's word as a flag, never its artwork (shop-design.md §4.3); the other neither.
+            ->and($page->script("[...document.querySelectorAll('[data-test=\"card\"]')].map((card) => [card.querySelector('[data-test=\"price-before\"]') !== null, card.querySelector('[data-test=\"theme-flag\"]') !== null, card.querySelector('[data-test=\"theme-badge\"]')?.textContent ?? null]).sort((a, b) => Number(b[0]) - Number(a[0]))"))->toBe([[true, false, 'Offer'], [false, false, null]]);
 
         $page->navigate('/sa/en/products/'.$slug('product', $sale['product']), BROWSER_PAGE_LOAD);
         expect(browserSoon($page, "document.querySelector('[data-test=\"gallery\"] [data-test=\"theme-ribbon\"]') !== null"))->toBeTrue()
-            ->and($page->script("document.querySelector('[data-test=\"gallery\"] [data-test=\"theme-flag\"]') !== null && document.querySelector('[data-test=\"theme-badge\"]')?.textContent === 'Offer'"))->toBeTrue();
+            // The ribbon stays on the photo; the theme's flag left it for the details' flags beside the brand (shop-design.md §6.2, §6.3).
+            ->and($page->script("document.querySelector('[data-test=\"gallery\"] [data-test=\"theme-flag\"]') === null && document.querySelector('[data-test=\"product-flags\"] [data-test=\"theme-badge\"]')?.textContent === 'Offer'"))->toBeTrue();
 
         $page->navigate('/sa/en/products/'.$slug('product', $plain['product']), BROWSER_PAGE_LOAD);
         expect(browserSoon($page, "document.querySelector('[data-test=\"gallery\"]') !== null"))->toBeTrue()

@@ -7,6 +7,7 @@ namespace Modules\Feedback\Presentation\Http\Resource;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Contracts\Foundation\Application;
+use Modules\Catalog\Public\Contracts\ShopProductCards;
 use Modules\Feedback\Application\Query\FeedbackCard;
 use Modules\Feedback\Application\Query\MyQuestionRow;
 use Modules\Feedback\Application\Query\MyReviewRow;
@@ -32,6 +33,7 @@ final readonly class AccountPages
     public function __construct(
         private Application $app,
         private PlatformApi $platform,
+        private ShopProductCards $cards,
     ) {}
 
     public function reviews(?string $after, ViewMyReviewsHandler $view): MyReviewsPage
@@ -82,6 +84,7 @@ final readonly class AccountPages
                 $this->card($item->product, $group->storeId, ! $item->unavailable),
                 self::moment($item->savedAt),
             ), $group->items),
+            $this->shopCards($group),
         ), $view->handle(new ViewMyWishlist($this->locale()))));
     }
 
@@ -93,7 +96,9 @@ final readonly class AccountPages
         return new ProductCardData(
             $card->productId,
             $card->name,
-            $code === null || $card->slug === null || $card->removed ? null : '/'.strtolower($code).'/'.$this->locale().'/'.$card->slug,
+            // The shop's product page is `{store}/{locale}/products/{slug}` (storefront.catalog.product); without
+            // `products/` every link here was a 404 (found 2026-11-20 by the wishlist tile's browser test).
+            $code === null || $card->slug === null || $card->removed ? null : '/'.strtolower($code).'/'.$this->locale().'/products/'.$card->slug,
             SupportPages::thumb($card->photo),
             $sold ?? $card->sold,
             $card->archived,
@@ -104,6 +109,37 @@ final readonly class AccountPages
     private static function moment(DateTimeImmutable $at): string
     {
         return $at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.vP');
+    }
+
+    /**
+     * **The tiles' price and stars** (flags-2026-11.md S2.2, owner 2026-11-18): the shop's own cards for the items the
+     * person can order now, in one read per store (`ShopProductCards::read`). The page's own queries, measured in
+     * ShopScreensTest: 6 -> 10 for one store (the card read's 4, signed in), 16 for two (owner, 2026-11-20: accepted,
+     * where 7 -> 8 had been estimated). The read takes at most 100 products a call, so more than 100 orderable saves in
+     * one store take a read per 100 (owner, 2026-11-20: accepted; a wishlist holds up to 500). A card is the shop's, so
+     * the price is this person's own. An item that cannot be ordered now is left out by that read and keeps its plain tile.
+     *
+     * @return array<string, array<string, mixed>> product id => its shop card
+     */
+    private function shopCards(WishlistGroup $group): array
+    {
+        $ids = array_values(array_map(static fn (WishlistItemRow $item): string => $item->product->productId, array_filter($group->items, static fn (WishlistItemRow $item): bool => ! $item->unavailable)));
+
+        if (! $group->storeOpen || $ids === []) {
+            return [];
+        }
+
+        $cards = [];
+
+        foreach (array_chunk($ids, 100) as $chunk) {
+            foreach ($this->cards->read(StoreId::fromString($group->storeId), $this->locale(), $chunk)['cards'] as $card) {
+                $cards[(string) ($card['productId'] ?? '')] = $card;
+            }
+        }
+
+        unset($cards['']);
+
+        return $cards;
     }
 
     private function locale(): string

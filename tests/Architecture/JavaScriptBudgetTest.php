@@ -41,7 +41,26 @@ const PAGE_BUDGET = 60_000;
 | holds the shop's whole frame and the company's long form: the frame's growth to the design (shop-design.md PR A) took it
 | to 60.3 KB, and the owner chose its own ceiling over loading parts of the site later (owner, 2026-11-16).
 */
-const PAGE_BUDGET_EXCEPTIONS = ['resources/js/pages/B2B/Storefront/Company/Edit.tsx' => 62_000];
+const PAGE_BUDGET_EXCEPTIONS = [
+    'resources/js/pages/B2B/Storefront/Company/Edit.tsx' => 62_000,
+    // The product page to the design (shop-design.md §6, PR B): tabs, the phone's folds and the buy box (owner, 2026-11-17).
+    'resources/js/pages/Catalog/Storefront/Product.tsx' => 68_000,
+    // Just over once icons shared with the shop's pages were split into files of their own (owner, 2026-11-17).
+    // 62 KB from 2026-11-20 (owner): 61.2 KB once the panel's header search button joined every admin page (S7).
+    'resources/js/pages/Shipping/Admin/Carriers/Index.tsx' => 62_000,
+    // 61.5 KB from 2026-11-27 (owner: a little over is accepted): exactly 61.0 KB with the header's middle size and the chip.
+    'resources/js/pages/Access/Storefront/Account/Account.tsx' => 61_500,
+    // 60.1 KB once the shop's header gained its middle size (640-1023 px: the search on its own row, icons for the cart
+    // and the account) and the phone's country chip; the owner accepted going a little over 60 KB (owner, 2026-11-27).
+    'resources/js/pages/Catalog/Storefront/Category.tsx' => 60_500,
+    // Already 59.3-59.9 KB when the panel's header search button joined every admin page (about 0.84 KB: the button,
+    // shadcn's Kbd and the shortcut's rules; its dialog loads on first use) (owner, 2026-11-20; flags-2026-11.md S7).
+    'resources/js/pages/Catalog/Admin/Products/VariantsTab.tsx' => 61_000,
+    'resources/js/pages/Catalog/Admin/Categories/Index.tsx' => 61_000,
+    'resources/js/pages/Catalog/Admin/Warranties/Index.tsx' => 61_000,
+    'resources/js/pages/Catalog/Admin/Products/PhotosTab.tsx' => 61_000,
+    'resources/js/pages/Catalog/Admin/Products/RelatedTab.tsx' => 61_000,
+];
 const APP_ENTRY = 'resources/js/app.tsx';
 
 /**

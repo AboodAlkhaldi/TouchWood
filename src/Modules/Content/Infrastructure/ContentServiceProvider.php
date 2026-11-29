@@ -17,6 +17,7 @@ use Modules\Catalog\Public\Events\StoreListingChanged;
 use Modules\Content\Application\ContentCache;
 use Modules\Content\Application\ContentJobs;
 use Modules\Content\Application\ContentPermissions;
+use Modules\Content\Application\ContentSettings;
 use Modules\Content\Application\Query\ScreenReads;
 use Modules\Content\Application\Query\Shop\ShopDocuments;
 use Modules\Content\Application\Query\Shop\ShopReads;
@@ -32,6 +33,7 @@ use Modules\Content\Domain\Repository\ContentLocks;
 use Modules\Content\Domain\Repository\Documents;
 use Modules\Content\Domain\Repository\FrameItems;
 use Modules\Content\Domain\Repository\HomeSections;
+use Modules\Content\Domain\Repository\Policies;
 use Modules\Content\Domain\Repository\Popups;
 use Modules\Content\Domain\Repository\Redirects;
 use Modules\Content\Domain\Repository\RedirectUploads;
@@ -50,6 +52,7 @@ use Modules\Content\Infrastructure\Eloquent\DatabaseContentLocks;
 use Modules\Content\Infrastructure\Eloquent\DatabaseDocuments;
 use Modules\Content\Infrastructure\Eloquent\DatabaseFrameItems;
 use Modules\Content\Infrastructure\Eloquent\DatabaseHomeSections;
+use Modules\Content\Infrastructure\Eloquent\DatabasePolicies;
 use Modules\Content\Infrastructure\Eloquent\DatabasePopups;
 use Modules\Content\Infrastructure\Eloquent\DatabaseRedirects;
 use Modules\Content\Infrastructure\Eloquent\DatabaseRedirectUploads;
@@ -65,6 +68,7 @@ use Modules\Content\Infrastructure\Eloquent\DatabaseUnreadTranslations;
 use Modules\Content\Infrastructure\Eloquent\DatabaseWaitingJobs;
 use Modules\Content\Infrastructure\External\ContentApiImpl;
 use Modules\Content\Infrastructure\External\ContentCampaignNames;
+use Modules\Content\Infrastructure\External\ContentShopPolicies;
 use Modules\Content\Infrastructure\External\HttpAddressProbe;
 use Modules\Content\Infrastructure\External\NoCampaignNotices;
 use Modules\Content\Infrastructure\Files\LocalSitemapFiles;
@@ -87,7 +91,9 @@ use Modules\Content\Public\Contracts\CampaignNotices;
 use Modules\Content\Public\Contracts\ContentApi;
 use Modules\Platform\Public\Contracts\AdminMenu;
 use Modules\Platform\Public\Contracts\MediaUsages;
+use Modules\Platform\Public\Contracts\SettingsRegistry;
 use Modules\Platform\Public\Contracts\ShopFrameParts;
+use Modules\Platform\Public\Contracts\ShopPolicies;
 use Modules\Platform\Public\Contracts\UnmatchedAddresses;
 use Modules\Platform\Public\Dto\MenuEntryDto;
 use Modules\Platform\Public\Events\MediaVariantsReady;
@@ -149,6 +155,12 @@ final class ContentServiceProvider extends ServiceProvider
 
         // PR 7b: Translate's mark kept until read (content.md §1.3, P14).
         $this->app->bind(UnreadTranslations::class, DatabaseUnreadTranslations::class);
+
+        // Build 4: policies, each serving a list of stores (flags-2026-11.md S3).
+        $this->app->bind(Policies::class, DatabasePolicies::class);
+        // Platform's contract for the modules that need a store's policies (Sales, Access, B2B), in place of its stand-in
+        // `NoShopPolicies`: Content registers after Platform, so this binding is the one used (step 2b).
+        $this->app->scoped(ShopPolicies::class, ContentShopPolicies::class);
     }
 
     public function boot(): void
@@ -159,6 +171,8 @@ final class ContentServiceProvider extends ServiceProvider
         // Content sits above Access, so it declares its own permissions through Access's public catalog
         // (Access spec §2.2); Access checks them at boot like its own.
         $this->app->make(PermissionCatalog::class)->declare('content', ...ContentPermissions::definitions());
+        // The product page's delivery line, in working days (shop-design.md §10.2).
+        $this->app->make(SettingsRegistry::class)->define('content', ...ContentSettings::definitions());
 
         // Every file an item names has its RESTRICT key; Platform asks before deleting one (§1.1 rule 10), and
         // Catalog before deleting a category a banner or a smart bar names (§1.1 rule 17).
@@ -189,6 +203,9 @@ final class ContentServiceProvider extends ServiceProvider
             new MenuEntryDto('content', 'pages', 'content', 'content.admin.pages', ContentPermissions::PAGE_MANAGE, 70, icon: 'document_types'),
             new MenuEntryDto('content', 'blog', 'content', 'content.admin.blog', ContentPermissions::BLOG_MANAGE, 80, icon: 'audit'),
             new MenuEntryDto('content', 'projects', 'content', 'content.admin.projects', ContentPermissions::PROJECT_MANAGE, 90, icon: 'companies'),
+            // Build 4 (flags-2026-11.md S3.7): after Projects, the last of the shop's own pages; a shield, an icon the panel
+            // already draws (the builder's pick).
+            new MenuEntryDto('content', 'policies', 'content', 'content.admin.policies', ContentPermissions::POLICY_MANAGE, 95, icon: 'roles'),
             new MenuEntryDto('content', 'seo', 'content', 'content.admin.seo', ContentPermissions::SEO_MANAGE, 100, icon: 'stores'),
             new MenuEntryDto('content', 'redirects', 'content', 'content.admin.redirects', ContentPermissions::REDIRECT_MANAGE, 110, icon: 'returns'),
         );

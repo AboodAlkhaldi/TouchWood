@@ -81,6 +81,8 @@ return [
         'RETAIL' => 'Retail',
         'WHOLESALE' => 'Wholesale',
     ],
+    // A line's unit of sale, as ordered (shop-design.md §10.7).
+    'unit' => ['PIECE' => 'per piece', 'SET' => 'per set', 'PAIR' => 'per pair', 'METRE' => 'per metre', 'CARTON' => 'per carton', 'BOX' => 'per box'],
     'cancel_reason' => [
         'CHANGED_MIND' => 'Changed their mind',
         'ORDERED_BY_MISTAKE' => 'Ordered by mistake',
@@ -138,6 +140,9 @@ return [
         'vat' => 'VAT',
         'total' => 'Total',
         'way_to_pay' => 'Way to pay',
+        // The terms ticked at checkout (flags-2026-11.md S3.3, F16), each linking to that version's text.
+        'terms_accepted' => 'Terms v:version, accepted :when',
+        'returns_accepted' => 'Returns and Refunds v:version',
         'money' => 'Money',
         'due' => 'Due',
         'paid' => 'Paid',

@@ -263,6 +263,13 @@ coverMediaId: string | null,
 products: string[],
 photos: string[],
 translationUnread: boolean,
+clientLogoMediaId: string | null,
+clientLink: string | null,
+videos: {
+videoId: string,
+titleAr: string | null,
+titleEn: string | null,
+}[],
 };
 export type DocumentFormPageData = {
 store: ContentStoreData,
@@ -299,6 +306,7 @@ seoDescription: string | null,
 summary: string | null,
 coverAlt: string | null,
 city: string | null,
+clientName: string | null,
 };
 export type DocumentsPageData = {
 stores: ContentStoreData[],
@@ -360,6 +368,46 @@ export type NamedChoiceData = {
 id: string,
 nameAr: string,
 nameEn: string | null,
+};
+export type PoliciesPageData = {
+tab: string,
+counts: Record<string, number>,
+rows: PolicyRowData[],
+next: string | null,
+};
+export type PolicyData = {
+id: string,
+kind: string,
+stores: string[],
+status: string,
+publishedAt: string | null,
+textVersion: number,
+version: number,
+ar: DocumentTextData,
+en: DocumentTextData | null,
+shareAr: string | null,
+shareEn: string | null,
+translationUnread: boolean,
+};
+export type PolicyFormPageData = {
+stores: ContentStoreData[],
+otherStores: string[],
+policy: PolicyData | null,
+images: Record<string, ContentImageData>,
+kinds: string[],
+shopRoot: string,
+translationReady: boolean,
+};
+export type PolicyRowData = {
+id: string,
+kind: string,
+status: string,
+titleAr: string,
+titleEn: string | null,
+stores: string[],
+textVersion: number,
+changedAt: string | null,
+changedBy: string | null,
 };
 export type PopupData = {
 id: string,
@@ -492,12 +540,10 @@ publishedAt: string | null,
 summary: string | null,
 cover: Record<string, Record<string, string>> | null,
 coverAlt: string | null,
-city: string | null,
 category: {
 name: string,
 slug: string,
 } | null,
-photos: Record<string, Record<string, string>>[],
 products: Record<string, any>[],
 cardFacts: Record<string, any>,
 address: ContentAddressData,
@@ -524,6 +570,51 @@ logosArt: boolean,
 },
 address: ContentAddressData,
 head: ContentHeadData,
+};
+export type ShopPolicyPageData = {
+title: string,
+blocks: Record<string, any>[],
+images: {
+src: string | null,
+width: number | null,
+height: number | null,
+}[],
+version: number,
+updatedAt: string | null,
+past: boolean,
+current: string | null,
+address: ContentAddressData,
+head: ContentHeadData,
+kind: string,
+inForce: {
+from: string,
+until: string,
+}[],
+};
+export type ShopProjectPageData = {
+title: string,
+blocks: Record<string, any>[],
+images: {
+src: string | null,
+width: number | null,
+height: number | null,
+}[],
+city: string | null,
+clientName: string | null,
+client: {
+name: string | null,
+logo: Record<string, Record<string, string>> | null,
+link: string | null,
+} | null,
+photos: Record<string, Record<string, string>>[],
+products: Record<string, any>[],
+cardFacts: Record<string, any>,
+address: ContentAddressData,
+head: ContentHeadData,
+videos: {
+id: string,
+title: string | null,
+}[],
 };
 export type ShopProjectsPageData = {
 projects: Record<string, any>[],

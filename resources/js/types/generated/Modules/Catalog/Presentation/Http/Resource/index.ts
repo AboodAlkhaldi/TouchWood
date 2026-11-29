@@ -93,6 +93,8 @@ storeRank: number | null,
 baseRank: number | null,
 forIndividuals: boolean,
 forCompanies: boolean,
+descriptionAr: string | null,
+descriptionEn: string | null,
 };
 export type CategoryOptionData = {
 id: string,
@@ -270,6 +272,7 @@ hiddenByCategory: boolean,
 hiddenByBrand: boolean,
 codes: string[],
 counts: ProductCountsData,
+unit: string,
 };
 export type ProductPage = {
 product: ProductHeadData,
@@ -291,6 +294,7 @@ related: RelatedData[] | null,
 found: ProductRowData[] | null,
 stores: StoreCardData[] | null,
 labels: LabelChoiceData[] | null,
+videos: VideoData[] | null,
 };
 export type ProductRowData = {
 id: string,
@@ -377,6 +381,18 @@ lastPieces: boolean,
 rating: number | null,
 ratingCount: number,
 price: ShopCardPriceData | null,
+brand: string | null,
+unit: string,
+sizes: number,
+oneSize: {
+variant: string,
+mode: string,
+minimum: number,
+} | null,
+sellsWholesale: boolean,
+morePhotos: Record<string, Record<string, string>>[],
+bestSeller: boolean,
+newArrival: boolean,
 };
 export type ShopCardPriceData = {
 now: MoneyData | null,
@@ -384,6 +400,7 @@ before: MoneyData | null,
 from: MoneyData | null,
 wholesaleFrom: MoneyData | null,
 wholesaleFromBefore: MoneyData | null,
+saving: MoneyData | null,
 };
 export type ShopCategoryPage = {
 name: string,
@@ -396,6 +413,8 @@ filters: ShopFiltersData,
 address: ShopAddressData,
 cardFacts: Record<string, Record<string, Record<string, any>>>,
 soldOut: boolean,
+description: string | null,
+total: number,
 };
 export type ShopChoiceData = {
 id: string,
@@ -412,6 +431,7 @@ onSale: boolean,
 export type ShopDetailData = {
 name: string,
 value: string,
+measure: boolean,
 };
 export type ShopFilterChoiceData = {
 id: string,
@@ -469,6 +489,15 @@ selling: ShopSellingData | null,
 goesWith: ShopCardData[],
 mayAlsoLike: ShopCardData[],
 address: ShopAddressData,
+deliveryDays: number,
+returnDays: number,
+bestSeller: boolean,
+newArrival: boolean,
+unit: string,
+videos: {
+id: string,
+title: string | null,
+}[],
 };
 export type ShopSearchPage = {
 query: string,
@@ -618,6 +647,11 @@ valueId: string,
 nameAr: string,
 nameEn: string,
 swatch: string | null,
+};
+export type VideoData = {
+videoId: string,
+titleAr: string | null,
+titleEn: string | null,
 };
 export type WarrantiesPage = {
 warranties: WarrantyData[],

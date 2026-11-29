@@ -17,13 +17,28 @@ import type { SharedProps } from '@/types/page';
 | draws in the browser, so the first page's message appears as the page comes to life.
 */
 
+/*
+| The server's answer last said, by identity: every answer is a new props object, a repeat of the same one is not. Every
+| layout draws its own Toasts, so an action that lands on another page builds a new one, which spoke as it was built
+| and again when the visit finished - "Signed out" twice (the owner's report, 2026-11-24; ToastsOnceTest). Kept outside
+| the component, so the new one knows what the old one said.
+*/
+let said: object | null = null;
+
 export function Toasts() {
-    const { flash, errors, locale } = usePage<SharedProps>().props;
+    const { props } = usePage<SharedProps>();
+    const { flash, errors, locale } = props;
     const [visit, setVisit] = useState(0);
 
     useEffect(() => router.on('finish', () => setVisit((count) => count + 1)), []);
 
     useEffect(() => {
+        if (said === props) {
+            return;
+        }
+
+        said = props;
+
         if (flash.status) {
             toast.success(flash.status);
         }
@@ -41,6 +56,21 @@ export function Toasts() {
         // thing as the last one.
     }, [visit]);
 
-    // The bottom end of the screen: right on an English page, left on an Arabic one.
-    return <Toaster position={locale === 'ar' ? 'bottom-left' : 'bottom-right'} dir={locale === 'ar' ? 'rtl' : 'ltr'} />;
+    // The bottom end of the screen: right on an English page, left on an Arabic one. **Coloured by kind**
+    // (flags-2026-11.md S1.6, F5: the shop and the panel alike): our good, warn, bad and info pairs, both modes; important,
+    // so they win over sonner's own neutral surface.
+    return (
+        <Toaster
+            position={locale === 'ar' ? 'bottom-left' : 'bottom-right'}
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
+            toastOptions={{
+                classNames: {
+                    success: 'bg-good-soft! text-good! border-good/30!',
+                    warning: 'bg-warn-soft! text-warn! border-warn/30!',
+                    error: 'bg-bad-soft! text-bad! border-bad/30!',
+                    info: 'bg-info-soft! text-info! border-info/30!',
+                },
+            }}
+        />
+    );
 }

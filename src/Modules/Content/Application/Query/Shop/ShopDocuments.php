@@ -18,10 +18,10 @@ interface ShopDocuments
     /**
      * The published item of this store whose current address in this language is this slug, as its page shows it:
      * its words in that language, its address in the other, its body's blocks and the files they name, and what its kind
-     * adds (a post's summary, cover and category; a project's city and photos; their products, in their order).
+     * adds (a post's summary, cover and category; a project's city, client, photos and videos; their products, in their order).
      *
      * @param  'ar'|'en'  $locale
-     * @return array{id: string, title: string, slug: string, otherSlug: string|null, body: array<string, mixed>, seoTitle: string|null, seoDescription: string|null, shareMediaId: string|null, publishedAt: DateTimeImmutable|null, summary: string|null, coverMediaId: string|null, coverAlt: string|null, city: string|null, category: array{name: string, slug: string}|null, images: list<array{ref: int, mediaId: string, alt: string|null}>, products: list<string>, photos: list<string>}|null
+     * @return array{id: string, title: string, slug: string, otherSlug: string|null, body: array<string, mixed>, seoTitle: string|null, seoDescription: string|null, shareMediaId: string|null, publishedAt: DateTimeImmutable|null, summary: string|null, coverMediaId: string|null, coverAlt: string|null, city: string|null, clientName: string|null, clientLogoMediaId: string|null, clientLink: string|null, category: array{name: string, slug: string}|null, images: list<array{ref: int, mediaId: string, alt: string|null}>, products: list<string>, photos: list<string>, videos: list<array{id: string, title: string|null}>}|null
      */
     public function published(DocumentKind $kind, string $storeId, string $locale, string $slug): ?array;
 
@@ -30,6 +30,50 @@ interface ShopDocuments
      * item gone.
      */
     public function currentSlug(DocumentKind $kind, string $itemId, string $locale): ?string;
+
+    /**
+     * The published policy serving this store whose current address in this language is this slug (flags-2026-11.md
+     * S3.1), as its page shows it: its words in that language, its address in the other, its body's blocks and their
+     * files, the number of its published text (F14) and when that text was published ("Last updated", F15). Without
+     * `$images` its body's files are not read (empty): a kept version brings its own (`policyVersion`).
+     *
+     * @param  'ar'|'en'  $locale
+     * @return array{id: string, kind: string, title: string, slug: string, otherSlug: string|null, body: array<string, mixed>, seoTitle: string|null, seoDescription: string|null, shareMediaId: string|null, version: int, updatedAt: DateTimeImmutable|null, images: list<array{ref: int, mediaId: string, alt: string|null}>}|null
+     */
+    public function policy(string $storeId, string $locale, string $slug, bool $images = true): ?array;
+
+    /**
+     * When a version of a policy was in force in this store and is no longer (the owner's decisions of 2026-11-20): each
+     * period there, in order, from and to, with the addresses it had. Empty when that version was never in force there,
+     * or still is.
+     *
+     * @return list<array{from: DateTimeImmutable, until: DateTimeImmutable, slugAr: string, slugEn: string}>
+     */
+    public function policyPeriods(string $storeId, string $policyId, int $number): array;
+
+    /**
+     * The text last in force in this store at this address in this language and in force no more (the owner's decisions
+     * of 2026-11-20: a past version, or a policy switched off there) - of the version and the policy asked, when asked:
+     * its policy, kind, number and periods there, as `policyPeriods`. Null when there is none.
+     *
+     * @param  'ar'|'en'  $locale
+     * @return array{id: string, kind: string, number: int, periods: list<array{from: DateTimeImmutable, until: DateTimeImmutable, slugAr: string, slugEn: string}>}|null
+     */
+    public function pastPolicy(string $storeId, string $locale, string $slug, ?int $number, ?string $policyId): ?array;
+
+    /**
+     * One kept text of a policy by its number (S3.2, F14; owner 2026-11-20: reached at `?version=N`), in this language:
+     * its title, body and the body's files as they were published, and when. Null when it has no text of that number.
+     *
+     * @param  'ar'|'en'  $locale
+     * @return array{title: string, body: array<string, mixed>, publishedAt: DateTimeImmutable|null, images: list<array{ref: int, mediaId: string, alt: string|null}>}|null
+     */
+    public function policyVersion(string $policyId, int $number, string $locale): ?array;
+
+    /**
+     * A policy's current address in this language while it is published and serves this store; null otherwise.
+     */
+    public function currentPolicySlug(string $storeId, string $policyId, string $locale): ?string;
 
     /**
      * The store's published posts, newest first (H3), in one category or all, from where the last page ended.
@@ -45,7 +89,7 @@ interface ShopDocuments
      *
      * @param  'ar'|'en'  $locale
      * @param  array{0: string, 1: string}|null  $after
-     * @return list<array{id: string, title: string, slug: string, city: string|null, photoMediaId: string|null, publishedAt: DateTimeImmutable}>
+     * @return list<array{id: string, title: string, slug: string, city: string|null, clientName: string|null, photoMediaId: string|null, publishedAt: DateTimeImmutable}>
      */
     public function projects(string $storeId, string $locale, ?array $after, int $limit): array;
 

@@ -13,17 +13,22 @@ use Modules\Access\Public\Enums\StaffStatus;
 use Modules\Ops\Application\Messages\EmailSender;
 use Modules\Ops\Application\Messages\ListedPhoneCountries;
 use Modules\Ops\Application\Messages\MarketingReach;
+use Modules\Ops\Application\Messages\OrderUpdates;
 use Modules\Ops\Application\Messages\OutgoingEmail;
 use Modules\Ops\Application\Messages\ProviderFailed;
 use Modules\Ops\Application\Messages\SmsSenders;
+use Modules\Ops\Application\Messages\WhatsAppAlert;
+use Modules\Ops\Application\OpsSettings;
 use Modules\Ops\Domain\Model\SendStatus;
 use Modules\Ops\Domain\Repository\SentMessages;
+use Modules\Ops\Public\Enums\MessageKind;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\StoreDto;
+use Modules\Sales\Public\Contracts\SalesReports;
 use Shared\Domain\ValueObject\StoreId;
 
 /**
- * Sends one queued email or SMS of an event's message, when its job runs (ops.md §1.1, §2.2). Its
+ * Sends one queued email or WhatsApp alert of an event's message, when its job runs (ops.md §1.1, §2.2). Its
  * `ops.sent_messages` row was written QUEUED with the listener's work (§5); here, outside any
  * transaction, the person is read again - an anonymized customer, or a staff member no longer active,
  * gets nothing - and the words are written again from the module's reads, in the person's language;
@@ -31,9 +36,10 @@ use Shared\Domain\ValueObject\StoreId;
  * row with nothing left to send is removed, so only what was sent is recorded. **At least once**: a
  * provider that took a message just before its row could be marked may get it again on the retry.
  *
- * Emails carry the store's logo and name (round 1 #23). The critical SMS goes only to an active super
- * admin whose critical-SMS switch is on **when it leaves** (access.md amendment 81), through the
- * provider of the phone's country on the SMS countries list (amendment 90), as the security codes do.
+ * Emails carry the store's logo and name (round 1 #23). The critical alert goes only to an active super
+ * admin whose critical switch is on **when it leaves** (access.md amendment 81), through the
+ * provider of the phone's country on the Code Countries list (amendment 90), as the security codes do: by
+ * WhatsApp, a utility template of fixed words in the person's language (ops.md §9.8 point 9, W1).
  */
 final readonly class EventSender
 {
@@ -51,6 +57,8 @@ final readonly class EventSender
         private Views $views,
         private Config $config,
         private AlertLinks $links,
+        private SalesReports $sales,
+        private OrderUpdates $orderUpdates,
     ) {}
 
     /** @throws ProviderFailed for the queue to try again */
@@ -103,7 +111,7 @@ final readonly class EventSender
         $this->sent->markSent($sentId, $providerId);
     }
 
-    /** @throws ProviderFailed for the queue to try again; a phone of no listed country too */
+    /** @throws ProviderFailed for the queue to try again; a phone of no listed country too (the alert goes by WhatsApp) */
     public function smsStaff(EventMessage $message, string $staffId, StaffNotificationTopic $topic, string $permission, string $sentId): void
     {
         if (! $this->due($sentId)) {
@@ -123,8 +131,55 @@ final readonly class EventSender
             return;
         }
 
-        $country = $this->countries->countryOf($phone) ?? throw new ProviderFailed('No country on the SMS countries list serves this number.');
-        $providerId = $this->sms->named($country->provider())->send($phone, $text);
+        $country = $this->countries->countryOf($phone) ?? throw new ProviderFailed('No country on the Code Countries list serves this number.');
+        $alert = $message->kind === MessageKind::GatewayKeyExpiring ? WhatsAppAlert::KeyExpiring : WhatsAppAlert::KeyRefused;
+        $providerId = $this->sms->named($country->provider())->sendAlert($phone, $staff->locale, $alert, $text);
+        $this->sent->markSent($sentId, $providerId);
+    }
+
+    /**
+     * An order update by WhatsApp (§9.10): the customer and the order read again now. Nobody to send to any more - the
+     * customer gone or anonymized, the phone no longer verified, the order not theirs or not this store's - removes the
+     * row, as an email's is. The shipped message with no working days set for its store is FAILED at once: a person
+     * must write them, and the queue's tries would not.
+     *
+     * @throws ProviderFailed for the queue to try again
+     */
+    public function whatsAppCustomer(EventMessage $message, string $customerId, string $sentId): void
+    {
+        if (! $this->due($sentId)) {
+            return;
+        }
+
+        $customer = $this->access->customer($customerId);
+        $phone = $customer?->phone;
+        $locale = $customer?->locale === 'ar' ? 'ar' : 'en';
+        $order = $customer === null ? null : $this->sales->orderForMessage($message->string('orderId'), $locale);
+
+        if ($customer === null || $customer->anonymized || ! $customer->phoneVerified || $phone === null || $order === null
+            || strtolower($order->customerId) !== strtolower($customer->id) || strtolower($order->storeId) !== strtolower($message->storeId)
+            || ! in_array($message->kind, OrderUpdates::KINDS, true)) {
+            $this->sent->forget($sentId);
+
+            return;
+        }
+
+        $parameters = [$customer->firstName, $order->number];
+
+        if ($message->kind === MessageKind::OrderShipped) {
+            $days = trim($this->platform->setting(OpsSettings::DELIVERY_DAYS, StoreId::fromString($message->storeId))->string());
+
+            if ($days === '') {
+                $this->sent->markFailed($sentId);
+
+                return;
+            }
+
+            // Meta refuses an empty parameter: "—" where there is no carrier or no tracking number (§9.10 point 3).
+            $parameters = [...$parameters, self::orDash($order->carrier), self::orDash($order->trackingNumber), $days];
+        }
+
+        $providerId = $this->orderUpdates->send($phone, $locale, $message->kind, $parameters);
         $this->sent->markSent($sentId, $providerId);
     }
 
@@ -185,6 +240,11 @@ final readonly class EventSender
                 ...($link === null ? [] : ["{$text->action}: {$link}"]),
             ]),
         );
+    }
+
+    private static function orDash(?string $text): string
+    {
+        return $text === null || trim($text) === '' ? '—' : trim($text);
     }
 
     private function store(EventMessage $message): ?StoreDto

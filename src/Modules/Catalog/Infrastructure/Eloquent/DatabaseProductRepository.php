@@ -12,9 +12,11 @@ use Modules\Catalog\Domain\Model\Product;
 use Modules\Catalog\Domain\Repository\ProductRepository;
 use Modules\Catalog\Domain\ValueObject\ProductName;
 use Modules\Catalog\Domain\ValueObject\ProductSlugs;
+use Modules\Catalog\Domain\ValueObject\ProductVideo;
 use Modules\Catalog\Domain\ValueObject\StructuredText;
 use Modules\Catalog\Public\Enums\CatalogItem;
 use Modules\Catalog\Public\Enums\ProductStage;
+use Modules\Catalog\Public\Enums\ProductUnit;
 use Shared\Infrastructure\Persistence\Ulids;
 use stdClass;
 
@@ -205,6 +207,28 @@ final readonly class DatabaseProductRepository implements ProductRepository
         $this->db->table('catalog.product_photos')->where('product_id', $productId)->where('media_id', strtolower($mediaId))->delete();
     }
 
+    public function videos(string $productId): array
+    {
+        if (! Ulids::valid($productId)) {
+            return [];
+        }
+
+        return array_values(array_map(
+            static fn (stdClass $row): ProductVideo => ProductVideo::reconstitute((string) $row->video_id, $row->title_ar === null ? null : (string) $row->title_ar, $row->title_en === null ? null : (string) $row->title_en),
+            $this->db->table('catalog.product_videos')->where('product_id', strtolower($productId))->orderBy('position')->get(['video_id', 'title_ar', 'title_en'])->all(),
+        ));
+    }
+
+    public function replaceVideos(string $productId, array $videos): void
+    {
+        $this->db->table('catalog.product_videos')->where('product_id', $productId)->delete();
+        $rows = array_map(static fn (ProductVideo $video, int $position): array => ['product_id' => $productId, 'position' => $position, 'video_id' => $video->videoId, 'title_ar' => $video->titleAr, 'title_en' => $video->titleEn], $videos, array_keys($videos));
+
+        if ($rows !== []) {
+            $this->db->table('catalog.product_videos')->insert($rows);
+        }
+    }
+
     public function searchWords(string $productId): array
     {
         if (! Ulids::valid($productId)) {
@@ -368,6 +392,7 @@ final readonly class DatabaseProductRepository implements ProductRepository
             $row->archived_from === null ? null : ProductStage::from((string) $row->archived_from),
             (bool) $row->hidden_by_category,
             (bool) $row->hidden_by_brand,
+            ProductUnit::tryFrom((string) ($row->unit ?? '')) ?? ProductUnit::Piece,
         );
     }
 
@@ -384,6 +409,7 @@ final readonly class DatabaseProductRepository implements ProductRepository
             'brand_id' => $product->brandId(),
             'category_id' => $product->categoryId(),
             'warranty_id' => $product->warrantyId(),
+            'unit' => $product->unit()->value,
             'stage' => $product->stage()->value,
             'archived_from' => $product->archivedFrom()?->value,
             'hidden_by_category' => $product->hiddenByCategory(),

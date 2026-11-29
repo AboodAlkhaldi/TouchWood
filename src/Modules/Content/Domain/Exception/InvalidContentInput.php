@@ -31,6 +31,12 @@ final class InvalidContentInput extends ContentError
     /** A link that is neither a page of the shop nor a full https:// address (§1.1 rule 16). */
     public const string LINK = 'link';
 
+    /** A link that is not a full https:// address, where only one is taken (a project's client site, flags-2026-11.md S4.1). */
+    public const string HTTPS_LINK = 'https_link';
+
+    /** A pasted link that is not a YouTube video's (a project's video, flags-2026-11.md S4.4): "Paste a YouTube link." */
+    public const string YOUTUBE_LINK = 'youtube_link';
+
     /** A heading of a level other than 2 or 3. */
     public const string HEADING_LEVEL = 'heading_level';
 
@@ -138,6 +144,9 @@ final class InvalidContentInput extends ContentError
 
     /** A robots line that is not a shop path: `/` and then no space (§1.14, W10). */
     public const string ROBOTS_PATH = 'robots_path';
+
+    /** A policy's kind changed after it was made: its kind is fixed (build 4, the builder's pick). */
+    public const string KIND_FIXED = 'kind_fixed';
 
     /**
      * @param  array<string, string|int>  $values  the rule's own gaps (`max`, `found`, `expected`)

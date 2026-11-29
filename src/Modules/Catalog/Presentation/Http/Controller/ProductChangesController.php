@@ -41,6 +41,8 @@ use Modules\Catalog\Application\Command\SetFilterValues\SetFilterValues;
 use Modules\Catalog\Application\Command\SetFilterValues\SetFilterValuesHandler;
 use Modules\Catalog\Application\Command\SetProductGallery\SetProductGallery;
 use Modules\Catalog\Application\Command\SetProductGallery\SetProductGalleryHandler;
+use Modules\Catalog\Application\Command\SetProductVideos\SetProductVideos;
+use Modules\Catalog\Application\Command\SetProductVideos\SetProductVideosHandler;
 use Modules\Catalog\Application\Command\SetRelations\SetRelations;
 use Modules\Catalog\Application\Command\SetRelations\SetRelationsHandler;
 use Modules\Catalog\Application\Command\SetSearchWords\SetSearchWords;
@@ -61,7 +63,7 @@ use Shared\Domain\Error\DomainError;
  */
 final readonly class ProductChangesController
 {
-    private const array DETAILS = ['name_ar', 'name_en', 'slug_ar', 'slug_en', 'description_ar', 'description_en'];
+    private const array DETAILS = ['name_ar', 'name_en', 'slug_ar', 'slug_en', 'description_ar', 'description_en', 'unit'];
 
     private const array VARIANT = ['code', 'values', 'details', 'number', 'weight_grams', 'length_mm', 'width_mm', 'height_mm'];
 
@@ -82,6 +84,7 @@ final readonly class ProductChangesController
             descriptionEn: $request->marks('description_en'),
             categoryId: $request->optionalText('category_id'),
             warrantyId: $request->optionalText('warranty_id'),
+            unit: $request->optionalText('unit'),
         )), 'catalog::admin_products.toast.details', self::DETAILS);
     }
 
@@ -190,6 +193,14 @@ final readonly class ProductChangesController
             $product,
             [...$request->texts('media_ids'), ...ProductPhotos::upload($request, $product, $upload)],
         )), 'catalog::admin_products.toast.gallery', ['photos']);
+    }
+
+    /** The videos (flags-2026-11.md S4.4): each a YouTube link and its titles, in their order, sent whole. */
+    public function videos(CatalogFormRequest $request, string $product, SetProductVideosHandler $handler): RedirectResponse
+    {
+        $videos = $request->input('videos');
+
+        return CatalogRefusals::act($request, fn () => $handler->handle(new SetProductVideos($product, is_array($videos) ? $videos : [])), 'catalog::admin_products.toast.videos', ['videos', 'video_title_ar', 'video_title_en']);
     }
 
     public function searchWords(CatalogFormRequest $request, string $product, SetSearchWordsHandler $handler): RedirectResponse

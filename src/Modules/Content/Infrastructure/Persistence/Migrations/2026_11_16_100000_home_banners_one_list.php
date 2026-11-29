@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
-| The home's banners become one list for both widths (shop-design.md §3.1, §10.3; content.md amendment 2): `HOME_HERO`
+| The home's banners become one list for both widths (shop-design.md §3.1, §10.3; content.md amendment 5): `HOME_HERO`
 | takes a wide and a phone image and its own words - a title, a line and a button's text per language - and
 | `HOME_PHONE` goes, its banners moved to the end of the store's `HOME_HERO` list in their order (before launch the data
 | is mock only). The words are optional; their lengths are the code's (`SaveBannerHandler`), the columns as wide.

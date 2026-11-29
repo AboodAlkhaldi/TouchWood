@@ -1,10 +1,11 @@
 import { type ComponentType, lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ChevronDown, Heart, House, LayoutDashboard, LogOut, Menu, Moon, ShoppingCart, Sun, UserRound } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Heart, House, LayoutDashboard, LogOut, Menu, Search, ShoppingCart, UserRound } from 'lucide-react';
 import { Bell } from '@/components/ops/Bell';
 import { Toasts } from '@/components/Toasts';
 import { SyncDocument } from '@/components/SyncDocument';
-import { choosePreference, ThemeToggle } from '@/components/Preferences';
+import { choosePreference } from '@/components/Preferences';
+import { ThemeMenuSwitcher } from '@/components/geist-only/ThemeSwitcher';
 import { Logo } from '@/components/Logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,10 +42,11 @@ let boxDrawn = false;
 | The shop's frame (frontend.md §2.3; content.md §1.5), on shadcn's code with Geist's rules (§1.11), to the design.
 |
 | From the top: **the announcement bar** (Content's, a live theme's dress over it), **the sticky header** - on a phone
-| (640 or less) 52 px of menu, logo, theme, bell and favourites with the search row under it; wider, the logo, the
-| search box, the country, the language, the theme, the bell, favourites, the cart and the shopper, and Catalog's
-| category row - the staff view's line, the shopper lines, the page, **the footer** per store (Ops' newsletter box and
-| the theme switch kept), and on a phone **the tab bar**: Home, Explore (opens search), Cart, Favourites, My Account.
+| (640 or less) 52 px of menu, logo, bell and favourites with the search row under it; wider, the logo, the
+| search box, the country, the language, the bell, favourites, the cart and the shopper (the theme in its menu,
+| flags-2026-11.md S1.3), and Catalog's
+| category row - the staff view's line, the shopper lines, the page, **the footer** per store (Ops' newsletter box; the
+| theme switch left it, S1.3), and on a phone **the tab bar**: Home, Explore (opens search), Cart, Favourites, My Account.
 | The phone's menu opens **the drawer** (the owner's option C3, `ShopDrawer`), loaded when pressed.
 |
 | What modules put in the frame comes through Platform's list of its parts (`frame`, catalog.md §4.5), in the order
@@ -70,11 +72,18 @@ type Props = {
     head?: ContentHeadData;
     /** The page's bands bring their own box, so their grounds reach the screen's edges (the home, shop-design.md §2.1). */
     bands?: boolean;
+    /**
+     * A phone's compact top bar (shop-design.md §2.6, §5.4, C12): back to `back`, the page's title, and the search behind
+     * an icon, in place of the menu, the logo and the search row. From 640 px up the header is the same as everywhere.
+     */
+    compact?: { back: string };
+    /** A product's page hides the phone's tab bar: its buy bar takes the bottom (shop-design.md §6.6). */
+    tabBar?: boolean;
 };
 
 type PopupView = ComponentType<{ popup: NonNullable<ContentFrame['popup']> }>;
 
-export function StorefrontLayout({ title, children, address, head, bands = false }: Props) {
+export function StorefrontLayout({ title, children, address, head, bands = false, compact, tabBar = true }: Props) {
     const page = usePage<SharedProps>();
     const { shop, shopper, shopperLines, staffView, locale, frame, theme } = page.props;
     const link = useLink();
@@ -89,6 +98,9 @@ export function StorefrontLayout({ title, children, address, head, bands = false
     // Once drawn in this tab it stays: each page draws its own layout, and the box would go and come back on every visit.
     const [drawn, setDrawn] = useState(boxDrawn);
     const [drawer, setDrawer] = useState(false);
+    // The compact bar's search, opened by its icon.
+    const [searching, setSearching] = useState(false);
+    const t = useTranslator();
     const [Popup, setPopup] = useState<PopupView | null>(null);
     useEffect(() => {
         boxDrawn = true;
@@ -127,19 +139,6 @@ export function StorefrontLayout({ title, children, address, head, bands = false
         : address
           ? [{ hrefLang: locale, href: address.canonical }, ...(address.alternate ? [{ hrefLang: address.alternateLocale ?? '', href: address.alternate }] : [])]
           : [];
-    const dark = theme.mode === 'dark';
-    const themeButton = (
-        <Button
-            variant="ghost"
-            size="icon"
-            className="size-10 sm:size-[42px]"
-            aria-label={dark ? words.light : words.dark}
-            data-test="theme-quick"
-            onClick={() => choosePreference('theme', dark ? 'light' : 'dark', '/preferences')}
-        >
-            {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-        </Button>
-    );
     const favourites = inStore && !staffView && words.favourites ? (
         <Button asChild variant="ghost" size="icon" className="size-10 sm:size-[42px]">
             <Link href={link('storefront.feedback.wishlist')} aria-label={words.favourites} data-test="header-favourites">
@@ -164,21 +163,18 @@ export function StorefrontLayout({ title, children, address, head, bands = false
 
             {/* The page's ground: the theme's edges where it has some (`--tw-backdrop`, a whole background value). On a
                 phone the tab bar's room is kept at the bottom. */}
-            <div className="flex min-h-screen flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] text-ink [background:var(--tw-backdrop)] sm:pb-0">
-                {inStore ? (
-                    <TopBar bar={content?.bar ?? null} store={shop.code} locale={locale} words={words}>
-                        <LanguageSwitch shop={shop} locale={locale} url={page.url} alternate={address?.alternate ?? null} />
-                    </TopBar>
-                ) : null}
+            <div className={`flex min-h-screen flex-col ${tabBar ? 'pb-[calc(3.5rem+env(safe-area-inset-bottom))]' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'} text-ink [background:var(--tw-backdrop)] sm:pb-0`}>
+                {/* The announcement alone, centred; with none, no bar (flags-2026-11.md S1.1). */}
+                {inStore && content?.bar ? <TopBar bar={content.bar} store={shop.code} locale={locale} /> : null}
 
                 <header className="sticky top-0 z-40 border-b border-line bg-surface">
-                    <div className="shop-box flex flex-wrap items-center gap-x-1 max-sm:px-2! sm:h-[78px] sm:flex-nowrap sm:gap-4 lg:gap-9" data-test="header-row">
+                    <div className="shop-box flex flex-wrap items-center gap-x-1 max-sm:px-2! sm:gap-x-2 lg:h-[78px] lg:flex-nowrap lg:gap-4 xl:gap-9" data-test="header-row">
                         {/* The menu: the drawer on a phone and a tablet (Catalog's category row takes over from 768). */}
                         {inStore ? (
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-10 md:hidden"
+                                className={`size-10 md:hidden ${compact ? 'max-sm:hidden' : ''}`}
                                 aria-label={catalog?.words.open_menu ?? words.menu}
                                 data-test="category-sheet-open"
                                 onPointerEnter={() => void import('@/components/content/ShopDrawer')}
@@ -187,7 +183,24 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                                 <Menu aria-hidden="true" />
                             </Button>
                         ) : null}
-                        <Link href={home} className="flex h-13 min-w-0 flex-1 items-center gap-2 sm:h-auto sm:flex-none sm:gap-3" data-test="header-logo">
+                        {compact ? (
+                            <>
+                                <Button asChild variant="ghost" size="icon" className="size-10 sm:hidden">
+                                    <Link href={compact.back} aria-label={t('ui.back')} data-test="compact-back">
+                                        <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
+                                    </Link>
+                                </Button>
+                                <span className="flex h-13 min-w-0 flex-1 items-center truncate text-label-16 font-semibold text-ink sm:hidden" data-test="compact-title">
+                                    {title}
+                                </span>
+                                {catalog ? (
+                                    <Button variant="ghost" size="icon" className="size-10 sm:hidden" aria-label={catalog.words.search_placeholder} aria-expanded={searching} onClick={() => setSearching(!searching)} data-test="compact-search">
+                                        <Search aria-hidden="true" />
+                                    </Button>
+                                ) : null}
+                            </>
+                        ) : null}
+                        <Link href={home} className={`flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none ${compact ? 'max-sm:hidden' : ''}`} data-test="header-logo">
                             <Logo tone="auto" decorative className="sm:size-[46px]" />
                             {/* The design's wordmark (H8): the name in Latin capitals, the Arabic under it. */}
                             <span className="grid leading-none" lang="en">
@@ -198,18 +211,25 @@ export function StorefrontLayout({ title, children, address, head, bands = false
 
                         {/* The search box, between the logo and the shopper's own things; on a phone, its own row under them. */}
                         {catalog ? (
-                            <div className="order-last w-full px-1 pb-2 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 sm:px-0 sm:pb-0" data-test="search-row">
+                            <div className={`order-last w-full px-1 pb-2 lg:order-none lg:w-auto lg:min-w-0 lg:flex-1 lg:px-0 lg:pb-0 ${compact && !searching ? 'max-sm:hidden' : ''}`} data-test="search-row">
                                 <SearchBox words={catalog.words} />
                             </div>
                         ) : null}
 
                         <div className="flex items-center gap-1 sm:ms-auto sm:gap-2">
+                            {/* A phone's country (owner, 2026-11-27, option A): a chip beside the heart, its list the phone's own;
+                                from 640 px up the header's own switch, the drawer keeps its own too. */}
+                            {inStore && !compact && shop.available.length > 1 ? <CountryChip shop={shop} locale={locale} /> : null}
                             {inStore ? (
-                                <span className="hidden items-center sm:flex">
-                                    <CountrySwitch shop={shop} locale={locale} />
+                                // The language from 768 px (the drawer holds it below), the country's select from 1024 (the chip below).
+                                <span className="hidden items-center gap-1 md:flex">
+                                    <span className="hidden lg:block">
+                                        <CountrySwitch shop={shop} locale={locale} />
+                                    </span>
+                                    {/* The other language beside the country (flags-2026-11.md S1.2, F2); the drawer keeps its own. */}
+                                    <LanguageSwitch shop={shop} locale={locale} url={page.url} alternate={address?.alternate ?? null} />
                                 </span>
                             ) : null}
-                            {themeButton}
                             {/* Ops' part of the frame (ops.md §4.15 O2): the bell, before the cart, for a signed-in customer only. */}
                             {!inStore || staffView || bell === undefined || bell.unread === null || bell.words === null ? null : (
                                 <Bell base={`/${shop.code}/${locale}/account/notifications`} unread={bell.unread} words={bell.words} />
@@ -222,7 +242,7 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                                 </span>
                             )}
                             {!inStore ? null : (
-                                <span className="hidden sm:inline-flex">{staffView ? <StaffViewMenu staffView={staffView} shopCode={shop.code} /> : <Shopper shopper={shopper ?? null} />}</span>
+                                <span className="hidden sm:inline-flex">{staffView ? <StaffViewMenu staffView={staffView} shopCode={shop.code} /> : <Shopper shopper={shopper ?? null} themeWord={words.theme ?? ''} />}</span>
                             )}
                         </div>
                     </div>
@@ -242,24 +262,39 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                     {/* Ops' part of the frame (ops.md §4.15 O11): the newsletter box, for a guest only. */}
                     {drawn && newsletter ? (
                         <Suspense fallback={null}>
-                            {/* The newsletter as a sand card at the footer's top (H6), its own colours in both modes. */}
-                            <div className="shop-box pt-8">
-                                <div className="rounded-xl bg-sand p-5 text-sand-ink sm:p-6" data-test="newsletter-card">
+                            {/* The newsletter as a quiet line at the footer's top, no card (owner's shape D, 2026-11-25):
+                                a copper mail mark, the words, the box and a copper button, a hairline under it. */}
+                            <div className="shop-box">
+                                <div className="border-b border-sidebar-line py-8" data-test="newsletter-card">
                                     <NewsletterBox words={newsletter} />
                                 </div>
                             </div>
                         </Suspense>
                     ) : null}
                     {inStore && content?.footer ? <StoreFooter footer={content.footer} store={shop.code} locale={locale} words={words} /> : null}
-                    <div className="shop-box flex items-center justify-between gap-4 border-t border-sidebar-line py-6">
+                    {/* The theme switch left the footer for the account menu and the drawer (flags-2026-11.md S1.3). */}
+                    {/* The bottom line: the copyright, and beside it a link to each of the store's published policies in the
+                        kinds' order (flags-2026-11.md S3.5, F19); none when it has none. They wrap under it on a phone. */}
+                    <div className="shop-box flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-sidebar-line py-6">
                         <span className="text-label-12 text-sidebar-ink-muted">{content?.footer?.copyright ?? 'TouchWood'}</span>
-                        {/* The shop's one theme switch, small, as Geist sizes it for a footer. */}
-                        <ThemeToggle to="/preferences" size="small" />
+                        {inStore && (content?.policies ?? []).length > 0 ? (
+                            <nav aria-label={words.policies} data-test="footer-policies">
+                                <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                                    {(content?.policies ?? []).map((policy) => (
+                                        <li key={policy.slug}>
+                                            <Link href={`/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`} className="inline-flex min-h-6 items-center text-label-12 text-sidebar-ink-muted hover:text-sidebar-ink hover:underline">
+                                                {policy.title}
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        ) : null}
                     </div>
                 </footer>
 
                 {/* The phone's tab bar, once the page is in the browser: its room is kept above from the first paint. */}
-                {inStore && drawn ? (
+                {inStore && drawn && tabBar ? (
                     <Suspense fallback={null}>
                         <TabBar House={House} shop={shop.code} locale={locale} url={page.url} words={words} sales={staffView ? undefined : frame?.sales} staffView={Boolean(staffView)} />
                     </Suspense>
@@ -290,34 +325,21 @@ export function StorefrontLayout({ title, children, address, head, bands = false
 }
 
 /**
- * The top bar (shop-design.md §2.2; content.md §1.5): 38 px, the announcement at its start - one line, cut with an
- * ellipsis, its link's page holding the whole text - and Track Order and the language at its end from a tablet up; it
- * shows with no announcement too. A live theme's strip is its ground (§1.8 part 1), the words in the bar's fixed
- * colours. Navy in light mode, the sidebar's deep navy in dark, light words on both (§12, bug 2: the brand token turns
- * light blue in dark mode).
+ * The top bar (shop-design.md §2.2; content.md §1.5; flags-2026-11.md S1.1): 38 px, **the announcement alone,
+ * centred** - one line, cut with an ellipsis, its link's page holding the whole text. Track Order and the language
+ * left it (the owner, 2026-11-18: the language sits beside the country picker). Drawn only with an announcement. A
+ * live theme's strip is its ground (§1.8 part 1). **The logo's navy in both modes** (F1), white words: the brand token
+ * turns light blue in dark mode, and the sidebar's navy read as near-black.
  */
-function TopBar({ bar, store, locale, words, children }: { bar: ContentFrame['bar'] | null; store: string; locale: string; words: Record<string, string>; children: ReactNode }) {
-    const link = useLink();
-
+function TopBar({ bar, store, locale }: { bar: NonNullable<ContentFrame['bar']>; store: string; locale: string }) {
     return (
-        <div className={`bg-brand text-ink-on-brand dark:bg-sidebar dark:text-sidebar-ink ${bar ? '' : 'max-sm:hidden'} ${bar?.art ? 'bg-cover bg-center [background-image:var(--tw-theme-bar)]' : ''}`} data-test="top-bar">
-            <div className="shop-box flex h-[38px] items-center justify-between gap-4 text-copy-13">
-                {bar ? (
-                    <p className="min-w-0 flex-1 truncate" data-test="announcement-bar">
-                        <ContentLink link={bar.link} store={store} locale={locale} className="min-w-0 truncate underline-offset-4 hover:underline">
-                            <span className="block truncate">{bar.text}</span>
-                        </ContentLink>
-                    </p>
-                ) : (
-                    <span className="flex-1" />
-                )}
-                {/* Track Order opens the customer's orders; a guest is asked to sign in first (P13). */}
-                <span className="hidden shrink-0 items-center gap-4 sm:flex">
-                    <Link href={link('storefront.sales.orders')} className="underline-offset-4 hover:underline" data-test="track-order">
-                        {words.track_order}
-                    </Link>
-                    {children}
-                </span>
+        <div className={`bg-logo-navy text-white ${bar.art ? 'bg-cover bg-center [background-image:var(--tw-theme-bar)]' : ''}`} data-test="top-bar">
+            <div className="shop-box flex h-[38px] items-center justify-center text-copy-13">
+                <p className="min-w-0 truncate text-center" data-test="announcement-bar">
+                    <ContentLink link={bar.link} store={store} locale={locale} className="min-w-0 truncate underline-offset-4 hover:underline">
+                        <span className="block truncate">{bar.text}</span>
+                    </ContentLink>
+                </p>
             </div>
         </div>
     );
@@ -325,16 +347,18 @@ function TopBar({ bar, store, locale, words, children }: { bar: ContentFrame['ba
 
 /** The cart's button, with its pieces (R1-10): in the header from a tablet up - the design's filled navy button with its name (§2.3) - in the tab bar on a phone. */
 function CartButton({ shop, locale, sales, test }: { shop: string; locale: string; sales: NonNullable<NonNullable<SharedProps['frame']>['sales']>; test: string }) {
-    const label = sales.pieces > 0 ? `${sales.words.cart}${locale === 'ar' ? '، ' : ', '}${(sales.words.pieces[new Intl.PluralRules(intlLocale(locale)).select(sales.pieces)] ?? '').replace(':count', figure(locale, sales.pieces))}` : sales.words.cart;
+    const label = sales.products > 0 ? `${sales.words.cart}${locale === 'ar' ? '، ' : ', '}${(sales.words.products[new Intl.PluralRules(intlLocale(locale)).select(sales.products)] ?? '').replace(':count', figure(locale, sales.products))}` : sales.words.cart;
 
     return (
-        <Button asChild className="h-[42px] gap-2 px-4">
+        <Button asChild className="h-[42px] gap-2 px-3 xl:px-4">
             <Link href={`/${shop}/${locale}/cart`} aria-label={label} className="relative" data-test={test}>
                 <ShoppingCart aria-hidden="true" />
-                <span aria-hidden="true">{sales.words.cart}</span>
-                {sales.pieces > 0 ? (
-                    <Badge className="tw-figure h-5 min-w-5 rounded-full bg-surface px-1 text-[11px] leading-none text-ink" aria-hidden="true" data-test={`${test}-pieces`}>
-                        {sales.pieces > 99 ? '99+' : figure(locale, sales.pieces)}
+                <span aria-hidden="true" className="hidden xl:inline">
+                    {sales.words.cart}
+                </span>
+                {sales.products > 0 ? (
+                    <Badge className="tw-figure h-5 min-w-5 rounded-full bg-surface px-1 text-[11px] leading-none text-ink" aria-hidden="true" data-test={`${test}-count`}>
+                        {sales.products > 99 ? '99+' : figure(locale, sales.products)}
                     </Badge>
                 ) : null}
             </Link>
@@ -348,6 +372,13 @@ function CartButton({ shop, locale, sales, test }: { shop: string; locale: strin
  */
 function StoreFooter({ footer, store, locale, words }: { footer: NonNullable<ContentFrame['footer']>; store: string; locale: string; words: Record<string, string> }) {
     const contact = [footer.phone, footer.email, footer.address].filter((line): line is string => line !== null && line !== '');
+    // A link to one of Content's lists with nothing published would answer 404 or an empty page: not drawn (S1.4, F4).
+    const hidden = new Set(footer.hidden ?? []);
+    const columns = footer.columns
+        .map((column) => ({ ...column, links: column.links.filter((item) => !hidden.has(item.link.replace(/\/+$/, ''))) }))
+        .filter((column) => column.links.length > 0);
+    // The phone and the email open the call or the mail app (flags-2026-11.md S1.4).
+    const href = (line: string): string | null => (line === footer.phone ? `tel:${line.replace(/[\s-]/g, '')}` : line === footer.email ? `mailto:${line}` : null);
 
     return (
         <div className="shop-box grid gap-6 py-8 sm:grid-cols-[1.4fr_repeat(3,1fr)] sm:gap-10 sm:py-12" data-test="store-footer">
@@ -358,13 +389,21 @@ function StoreFooter({ footer, store, locale, words }: { footer: NonNullable<Con
                     <span className="text-label-14 font-semibold tracking-[0.14em]">TOUCHWOOD</span>
                 </span>
                 {footer.about ? <p className="max-w-[34ch] text-copy-14 text-sidebar-ink-muted">{footer.about}</p> : null}
-                {contact.map((line) => (
-                    <bdi key={line} dir={line === footer.address ? undefined : 'ltr'} className="block text-copy-13 text-sidebar-ink-muted">
-                        {line}
-                    </bdi>
-                ))}
+                {contact.map((line) => {
+                    const to = href(line);
+
+                    return (
+                        <bdi key={line} dir={line === footer.address ? undefined : 'ltr'} className="block text-copy-13 text-sidebar-ink-muted">
+                            {to === null ? line : (
+                                <a href={to} className="hover:text-sidebar-ink hover:underline" data-test={line === footer.phone ? 'footer-phone' : 'footer-email'}>
+                                    {line}
+                                </a>
+                            )}
+                        </bdi>
+                    );
+                })}
             </div>
-            {footer.columns.map((column, index) => (
+            {columns.map((column, index) => (
                 <nav key={index} aria-label={column.title || words.footer_links} className="grid content-start gap-2">
                     <span className="hidden text-label-13 font-semibold text-sidebar-ink sm:block">{column.title}</span>
                     <ul className="grid sm:gap-2">
@@ -405,7 +444,8 @@ function PreviewLine({ name, words, store, locale }: { name: string; words: Reco
  *
  * A sign-out is a post, because it changes something; destructive, so it is last (Geist's Menu).
  */
-function Shopper({ shopper }: { shopper: SharedProps['shopper'] }) {
+function Shopper({ shopper, themeWord }: { shopper: SharedProps['shopper']; themeWord: string }) {
+    const { theme } = usePage<SharedProps>().props;
     const t = useTranslator();
     const link = useLink();
 
@@ -430,8 +470,9 @@ function Shopper({ shopper }: { shopper: SharedProps['shopper'] }) {
 
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" data-test="shopper-menu">
-                        {shopper.name}
+                    <Button variant="ghost" size="sm" aria-label={shopper.name} data-test="shopper-menu">
+                        <UserRound aria-hidden="true" className="lg:hidden" />
+                        <span className="hidden max-w-40 truncate lg:inline">{shopper.name}</span>
                         <ChevronDown aria-hidden="true" />
                     </Button>
                 </DropdownMenuTrigger>
@@ -444,6 +485,12 @@ function Shopper({ shopper }: { shopper: SharedProps['shopper'] }) {
                             {t('access::auth.my_account')}
                         </Link>
                     </DropdownMenuItem>
+                    {/* The shop's one theme switch on a computer (flags-2026-11.md S1.3; Geist: "once per app, in the
+                        footer or settings"): System, Light, Dark as menu items, reachable from the keyboard, the
+                        panel's person menu's own (NavUser). */}
+                    <DropdownMenuSeparator />
+                    <span className="block px-2 pt-1 text-label-12 text-ink-muted" data-test="menu-theme">{themeWord}</span>
+                    <ThemeMenuSwitcher value={theme.choice} onChange={(choice) => choosePreference('theme', choice, '/preferences')} />
                     <DropdownMenuSeparator />
                     <DropdownMenuItem variant="destructive" data-test="sign-out" onSelect={() => router.post(link('storefront.account.sign-out'))}>
                         <LogOut />
@@ -552,6 +599,39 @@ function ShopperLines({ lines }: { lines: ShopperLine[] }) {
 }
 
 /**
+ * The phone's country chip (owner, 2026-11-27, option A of three drawn): beside the heart, a short label - the store's
+ * name in Arabic, its code in English ("Saudi Arabia" leaves no room for the logo at 375 px) - over the country select
+ * itself, see-through, so a tap opens the phone's own list of the full names. Another country is another shop: a choice
+ * goes to that store's home in the same language, as the header's switch from 1024 px and the drawer's do. Shown
+ * below 1024 px: phones, tablets and half-screen windows (owner, 2026-11-27); drawn with the page.
+ */
+function CountryChip({ shop, locale }: { shop: NonNullable<SharedProps['shop']>; locale: string }) {
+    const t = useTranslator();
+
+    return (
+        <span className="relative flex h-8 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-label-12 text-ink lg:hidden">
+            {locale === 'ar' ? shop.name : shop.code.toUpperCase()}
+            <ChevronDown aria-hidden="true" className="size-3.5" />
+            <select
+                data-test="country-chip"
+                value={shop.code}
+                aria-label={t('platform::stores.choose_title')}
+                onChange={(event) => router.visit(`/${event.target.value}/${locale}`)}
+                className="absolute inset-0 cursor-pointer opacity-0"
+            >
+                {/* An off store is listed only during a staff view that covers it, and says so. */}
+                {shop.available.map((store) => (
+                    // The list is the phone's or the browser's own: given the site's colours so it follows light and dark.
+                    <option key={store.code} value={store.code} className="bg-surface text-ink">
+                        {store.isActive ? store.name : `${store.name} (${t('admin.store.off')})`}
+                    </option>
+                ))}
+            </select>
+        </span>
+    );
+}
+
+/**
  * The country somebody is shopping in. Changing it is a different shop: different prices, stock and
  * delivery, so it goes to that store's home rather than to the same page under another store.
  */
@@ -566,7 +646,7 @@ function CountrySwitch({ shop, locale }: { shop: NonNullable<SharedProps['shop']
             value={shop.code}
             aria-label={t('platform::stores.choose_title')}
             onChange={(event) => router.visit(`/${event.target.value}/${locale}`)}
-            className="w-40"
+            className="w-32"
         >
             {/* An off store is listed only during a staff view that covers it, and says so. */}
             {shop.available.map((store) => (
@@ -599,8 +679,9 @@ function LanguageSwitch({
             {shop.languages
                 .filter((language) => language !== locale)
                 .map((language) => (
-                    // The owner's #3 (2026-10-02): one link showing the other language's name, in the top bar (§2.2).
-                    <Button key={language} variant="link" size="sm" asChild className="h-auto p-0 text-copy-13 text-inherit">
+                    // The owner's #3 (2026-10-02): one button showing the other language's name; beside the country
+                    // picker since flags-2026-11.md S1.2 (F2), a ghost button its height.
+                    <Button key={language} variant="ghost" size="sm" asChild className="text-label-14">
                         <Link
                             data-test={`language-${language}`}
                             // The language is the second segment: /sa/ar/account becomes /sa/en/account.

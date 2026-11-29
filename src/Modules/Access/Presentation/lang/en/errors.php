@@ -8,7 +8,7 @@ return [
         'title' => 'Invalid Details',
         'detail' => 'Couldn\'t save: the :attribute isn\'t valid. Check it and try again.',
         'rules' => [
-            // Amendment 90: the number's country is not on the SMS countries list.
+            // Amendment 90: the number's country is not on the Code Countries list.
             'phone_country' => 'Couldn\'t use this mobile number: we can\'t send codes to numbers from its country. Enter a number from another country.',
         ],
     ],
@@ -107,6 +107,10 @@ return [
     'customer_blocked' => [
         'title' => 'Account Blocked',
         'detail' => 'Couldn\'t continue: your account is blocked. Contact us.',
+    ],
+    'terms_changed' => [
+        'title' => 'Terms Updated',
+        'detail' => 'The Terms were updated. Read them and tick again.',
     ],
     'email_already_registered' => [
         'title' => 'You Already Have an Account',

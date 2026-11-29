@@ -1,4 +1,4 @@
-import type { MoneyData } from '../../../../Platform/Public/Dto';
+import type { MoneyData, ShopPolicyLinkData } from '../../../../Platform/Public/Dto';
 export type AskReturnPage = {
 number: string,
 lines: OwnLineData[],
@@ -35,6 +35,9 @@ total: MoneyData | null,
 problem: string | null,
 minimum: number,
 maximum: number | null,
+brand: string | null,
+chosen: string[],
+saleUnit: string,
 };
 export type CartNoticeData = {
 variantId: string,
@@ -119,6 +122,8 @@ carrierChanged: boolean,
 otherStore: CheckoutOtherStoreData | null,
 testMode: boolean,
 payment: CheckoutTryData | null,
+terms: ShopPolicyLinkData | null,
+returns: ShopPolicyLinkData | null,
 };
 export type CheckoutTryData = {
 tryId: string,
@@ -285,6 +290,7 @@ quantity: number,
 unit: MoneyData,
 listUnit: MoneyData,
 total: MoneyData,
+saleUnit: string,
 };
 export type OrderPage = {
 id: string,
@@ -360,6 +366,7 @@ attempts: OrderAttemptData[] | null,
 paymentRequest: OrderRequestData | null,
 paymentInProgress: boolean,
 mayRequestPayment: boolean,
+terms: OrderTermsData | null,
 };
 export type OrderRequestData = {
 amount: MoneyData,
@@ -385,6 +392,13 @@ total: MoneyData,
 shortOfStock: boolean,
 shippingFeePending: boolean,
 isOverdue: boolean,
+};
+export type OrderTermsData = {
+version: number,
+acceptedAt: string,
+url: string | null,
+returnsVersion: number | null,
+returnsUrl: string | null,
 };
 export type OrderTickData = {
 variantId: string,
@@ -415,6 +429,9 @@ quantity: number,
 unit: MoneyData,
 total: MoneyData,
 returnable: number,
+saleUnit: string,
+photo: Record<string, Record<string, string>> | null,
+chosen: string[],
 };
 export type OwnOrderPage = {
 number: string,
@@ -455,6 +472,8 @@ shippingPending: boolean,
 isTest: boolean,
 paymentRequest: OwnRequestData | null,
 paymentBeingConfirmed: boolean,
+approvedAt: string | null,
+pointsEarned: number,
 };
 export type OwnOrderRowData = {
 number: string,
