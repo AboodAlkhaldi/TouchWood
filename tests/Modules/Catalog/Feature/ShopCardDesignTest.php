@@ -29,7 +29,7 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\seed;
 
 /*
-| The card to the design (shop-design.md §4.1, §4.3, §10.4, §10.6; catalog.md amendment 48): its brand and unit, how
+| The card to the design (shop-design.md §4.1, §4.3, §10.4, §10.6; catalog.md amendment 49): its brand and unit, how
 | many sizes this viewer can order now and, for one, what Add to cart adds; whether it sells wholesale; the next photos;
 | and its two flags of its own, Best seller and New arrival, compared with the store's settings as the card is read -
 | the settings kept with the menu's copy, which a change to either clears (the owner's option (a), 2026-11-16).

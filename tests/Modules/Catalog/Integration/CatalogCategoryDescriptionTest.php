@@ -15,7 +15,7 @@ use Tests\Modules\Catalog\Support\CatalogProducts as Px;
 use function Pest\Laravel\seed;
 
 /*
-| A category's description (shop-design.md §10.5; catalog.md amendment 48(d)): one line per language under its shop page's
+| A category's description (shop-design.md §10.5; catalog.md amendment 49(d)): one line per language under its shop page's
 | heading, each optional, 300 characters at most, set on the category's own form only (P23); a form that sends none keeps it.
 */
 

@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /*
-| The shop to the design (shop-design.md §10.1, §10.5, §10.6; catalog.md amendment 48):
+| The shop to the design (shop-design.md §10.1, §10.5, §10.6; catalog.md amendment 49):
 |
 | - **`products.unit`**: how a product is sold - a piece, a set, a pair, a metre, a carton or a box - a piece unless
 |   chosen (§10.1). The code refuses any other first (`ProductUnit`).

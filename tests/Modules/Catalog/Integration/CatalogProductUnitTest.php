@@ -18,7 +18,7 @@ use Tests\Modules\Catalog\Support\CatalogProducts as Px;
 use function Pest\Laravel\seed;
 
 /*
-| How a product is sold (shop-design.md §10.1; catalog.md amendment 48(c)): one of a fixed list, a piece unless chosen,
+| How a product is sold (shop-design.md §10.1; catalog.md amendment 49(c)): one of a fixed list, a piece unless chosen,
 | set on the product's own form; audited from and to; written onto its listing rows for the card's "SAR / per piece".
 */
 
