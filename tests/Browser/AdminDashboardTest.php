@@ -23,6 +23,10 @@ use function Pest\Laravel\seed;
 | order of its own so the charts have a day to draw, and asserts the shape, never a total.
 */
 
+// That order turns the Saudi test region on (CheckoutFixtures::serve): retired again after each test, or the next
+// file's Saudi address form shows a place list where it types the region (CompanyScreenTest, CI 2026-11-27).
+afterEach(fn () => Cx::unserve());
+
 beforeEach(function () {
     config(['session.driver' => 'database']);
     seed(PlatformSeeder::class);
