@@ -5,7 +5,7 @@ import { n as ToggleGroupItem, t as ToggleGroup$1 } from "./assets/toggle-group-
 import { n as useTranslator, t as translate } from "./assets/t-Da8CTZFi.js";
 import { n as buttonVariants, t as Button } from "./assets/button-DoWvyMdE.js";
 import { t as Spinner } from "./assets/spinner-C8hxoQvt.js";
-import { a as TooltipTrigger, i as TooltipProvider, n as Tooltip$1, r as TooltipContent, t as ActionButton$1 } from "./assets/ActionButton-CnzjbvkB.js";
+import { a as TooltipTrigger, i as TooltipProvider, n as Tooltip$1, r as TooltipContent, t as ActionButton$1 } from "./assets/ActionButton-s3Rp2j9Z.js";
 import { t as Label$1 } from "./assets/label-BuXzdX1o.js";
 import { t as Separator$1 } from "./assets/separator-jU8Y6_3r.js";
 import { a as FieldGroup, c as FieldSet, i as FieldError, l as FieldTitle, n as FieldContent, o as FieldLabel, r as FieldDescription, s as FieldLegend, t as Field } from "./assets/field-Ce02Vx8L.js";
@@ -26,7 +26,7 @@ import { t as Switch$1 } from "./assets/switch-DssMSzdc.js";
 import { a as DialogFooter, i as DialogDescription, o as DialogHeader, r as DialogContent, s as DialogTitle, t as Dialog$1 } from "./assets/dialog-C7NRbZ1B.js";
 import { a as CommandItem, i as CommandInput, n as CommandEmpty, o as CommandList, r as CommandGroup, t as Command$1 } from "./assets/command-D8WAkiWr.js";
 import { i as PopoverTrigger, r as PopoverContent, t as Popover$1 } from "./assets/popover-BbvwzNo6.js";
-import { a as parts_exports$7, c as useCarrierName, i as LIST$35, l as useOtherName, n as CarrierLogo, o as trackingExample, r as CarrierSwitch, s as trackingProblem, t as C$3, u as initials } from "./assets/parts-BToMTDWy.js";
+import { a as parts_exports$7, c as useCarrierName, i as LIST$35, l as useOtherName, n as CarrierLogo, o as trackingExample, r as CarrierSwitch, s as trackingProblem, t as C$3, u as initials } from "./assets/parts-CFoHh9FN.js";
 import { t as useReturnFocus } from "./assets/use-return-focus-Dv6FFK6A.js";
 import { a as useStoreZone, i as useMoments, n as formatDate, r as formatMoment, t as Time } from "./assets/Time-xzOlytHD.js";
 import { n as RadioGroupItem, t as RadioGroup$1 } from "./assets/radio-group-se2OA-ip.js";
@@ -37,8 +37,8 @@ import { t as PanelDialog } from "./assets/PanelDialog-BPuxGGA-.js";
 import { t as Money } from "./assets/Money-ygwrzJUU.js";
 import { t as Checkbox$1 } from "./assets/checkbox-sLnHqNPv.js";
 import { t as StoreFilter } from "./assets/StoreFilter-BJBTaMiU.js";
-import { a as SortableList$1, c as useSavedOrder, i as SortableGroups, l as useSortableRow, n as MoveItems$1, o as SortableList_exports, r as SortableGroup, s as useSaveQueue, t as DragHandle } from "./assets/SortableList-CXWedFSd.js";
-import { i as keepsBoxes, n as SaveBar, r as useLeaveGuard, t as ChangedMark } from "./assets/SaveBar--gzvgTXa.js";
+import { a as SortableList$1, c as useSavedOrder, i as SortableGroups, l as useSortableRow, n as MoveItems$1, o as SortableList_exports, r as SortableGroup, s as useSaveQueue, t as DragHandle } from "./assets/SortableList-Cez_hR1G.js";
+import { i as keepsBoxes, n as SaveBar, r as useLeaveGuard, t as ChangedMark } from "./assets/SaveBar-D2xe_JfD.js";
 import { n as MoreButton$1, t as Guarded$1 } from "./assets/RowMenu-C6DotZSo.js";
 import { n as useDebounced, r as useLiveRead, t as readJson } from "./assets/live-read-Dv7wC0si.js";
 import { n as rowErrors, t as firstMarked } from "./assets/row-errors-C3von1CW.js";
@@ -48,7 +48,7 @@ import { Head, Link, createInertiaApp, router, useForm, usePage } from "@inertia
 import * as React from "react";
 import { Fragment, Suspense, cloneElement, createContext, forwardRef, lazy, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Toaster, toast } from "sonner";
-import { AlertTriangle, ArrowDownUp, ArrowLeftRight, ArrowRight, ArrowUpRight, Award, BadgeCheck, BadgePercent, Bell, Bold, Boxes, Building2, CalendarClock, CalendarIcon, Check, ChevronDown, ChevronDownIcon, ChevronLeft, ChevronRight, ChevronsUpDown, Circle, CircleAlert, CircleCheck, CircleCheckIcon, CircleDot, CircleX, Clock, Coins, Columns3, Contact, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Flame, Gift, GripVertical, Headset, Heart, Home, House, Image, ImageIcon, ImageOff, ImagePlus, InfoIcon, Languages, LayoutDashboard, LayoutGrid, LayoutTemplate, Leaf, Link2, List, ListChecks, Loader2Icon, LogOut, MapPin, Megaphone, Menu, MessageCircleQuestion, Minus, Monitor, Moon, MoreHorizontal, OctagonXIcon, Package, PanelLeftIcon, Plus, Receipt, RefreshCw, RotateCcw, ScrollText, Search, Server, Settings, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Star, Store, Sun, Table, Tags, TicketPercent, Trash2, TriangleAlert, TriangleAlertIcon, Truck, UserRound, Users, Wrench, X, XIcon, createLucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowDownUp, ArrowLeftRight, ArrowRight, ArrowUpRight, Award, BadgeCheck, BadgePercent, Bell, Bold, Boxes, Building2, CalendarClock, CalendarIcon, Check, ChevronDown, ChevronDownIcon, ChevronLeft, ChevronRight, ChevronsUpDown, Circle, CircleAlert, CircleCheck, CircleCheckIcon, CircleDot, CircleX, Clock, Coins, Columns3, Contact, Copy, CreditCard, Download, ExternalLink, Eye, EyeOff, FileText, Flame, Gift, GripVertical, Headset, Heart, Home, House, Image, ImageIcon, ImageOff, ImagePlus, InfoIcon, Languages, Layers, LayoutDashboard, LayoutGrid, LayoutTemplate, Leaf, Link2, List, ListChecks, Loader2Icon, LogOut, MapPin, Megaphone, Menu, MessageCircleQuestion, Minus, Monitor, Moon, MoreHorizontal, OctagonXIcon, Package, PanelLeftIcon, Plus, Receipt, RefreshCw, RotateCcw, ScrollText, Search, Server, Settings, ShieldCheck, ShoppingCart, SlidersHorizontal, Smartphone, Star, Store, Sun, Table, Tags, TicketPercent, Trash2, TriangleAlert, TriangleAlertIcon, Truck, UserRound, Users, Wrench, X, XIcon, createLucideIcon } from "lucide-react";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Accordion, Collapsible, Dialog, Direction, NavigationMenu, Progress, ScrollArea, Slot, Tabs } from "radix-ui";
 import { cva } from "class-variance-authority";
@@ -85,11 +85,15 @@ var Toaster$1 = ({ ...props }) => {
 	});
 };
 // resources/js/components/Toasts.tsx
+var said$1 = null;
 function Toasts() {
-	const { flash, errors, locale } = usePage().props;
+	const { props } = usePage();
+	const { flash, errors, locale } = props;
 	const [visit, setVisit] = useState(0);
 	useEffect(() => router.on("finish", () => setVisit((count) => count + 1)), []);
 	useEffect(() => {
+		if (said$1 === props) return;
+		said$1 = props;
 		if (flash.status) toast.success(flash.status);
 		if (flash.warning) toast.warning(flash.warning);
 		if (errors.form) toast.error(errors.form);
@@ -1442,7 +1446,7 @@ function useBellNumber(fromServer) {
 /** A minute away before the number is worth asking again (Q7). */
 var AWAY_MS = 6e4;
 /** One place that loads the rest: each `import()` written out costs its own preload list, on every page. */
-var loadMenu = () => import("./assets/BellMenu-uiZG_HDx.js");
+var loadMenu = () => import("./assets/BellMenu-CkHgvzwO.js");
 function Bell$1({ base, unread: fromServer, words, manyStores = false, recheck = false }) {
 	const { locale } = usePage().props;
 	const unread = useBellNumber(fromServer);
@@ -4895,17 +4899,17 @@ function formatMoney(money, locale) {
 	return `${sign}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, group)}${fraction === void 0 ? "" : `${decimal}${fraction}`} ${money.currency}`;
 }
 /**
-* An amount of minor units written as the server writes `template` (Shared Money::format): the same decimals and sign or
-* letters after it, the whole part grouped with commas. A BigInt, so a large amount keeps its last digits.
+* An amount of minor units written as the server writes `template` (Shared Money::format): the same decimals, a sign before
+* the number or letters after it, the whole part grouped with commas. A BigInt, so a large amount keeps its last digits.
 */
 function moneyAs(template, minor) {
-	const match = /^(-?[\d,]+)(?:\.(\d+))?(.*)$/.exec(template.text);
-	const decimals = match?.[2]?.length ?? 0;
+	const match = /^(-?)([^\d,-]*?\s)?([\d,]+)(?:\.(\d+))?(.*)$/.exec(template.text);
+	const decimals = match?.[4]?.length ?? 0;
 	const digits = (minor < 0n ? -minor : minor).toString().padStart(decimals + 1, "0");
 	const whole = digits.slice(0, digits.length - decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 	const fraction = decimals > 0 ? `.${digits.slice(-decimals)}` : "";
 	return {
-		text: `${minor < 0n ? "-" : ""}${whole}${fraction}${match?.[3] ?? ""}`,
+		text: `${minor < 0n ? "-" : ""}${match?.[2] ?? ""}${whole}${fraction}${match?.[5] ?? ""}`,
 		minor: Number(minor)
 	};
 }
@@ -9308,7 +9312,7 @@ function ContentLink({ link, store, locale, children, test, className, onClick }
 	});
 }
 // resources/js/layouts/StorefrontLayout.tsx
-var NewsletterBox = lazy(() => import("./assets/NewsletterBox-CfQKxWI8.js"));
+var NewsletterBox = lazy(() => import("./assets/NewsletterBox-atCDEuME.js"));
 var ShopDrawer = lazy(() => import("./assets/ShopDrawer-BUshG5jj.js"));
 var TabBar = lazy(() => import("./assets/TabBar-AzsaJuJM.js"));
 /** Whether this tab has drawn a page once: only then may the box draw at once (the server never draws it). */
@@ -9411,7 +9415,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 				/* @__PURE__ */ jsxs("header", {
 					className: "sticky top-0 z-40 border-b border-line bg-surface",
 					children: [/* @__PURE__ */ jsxs("div", {
-						className: "shop-box flex flex-wrap items-center gap-x-1 max-sm:px-2! sm:h-[78px] sm:flex-nowrap sm:gap-4 lg:gap-9",
+						className: "shop-box flex flex-wrap items-center gap-x-1 max-sm:px-2! sm:gap-x-2 lg:h-[78px] lg:flex-nowrap lg:gap-4 xl:gap-9",
 						"data-test": "header-row",
 						children: [
 							inStore ? /* @__PURE__ */ jsx(Button, {
@@ -9458,7 +9462,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 							] }) : null,
 							/* @__PURE__ */ jsxs(Link, {
 								href: home,
-								className: `flex h-13 min-w-0 flex-1 items-center gap-2 sm:h-auto sm:flex-none sm:gap-3 ${compact ? "max-sm:hidden" : ""}`,
+								className: `flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none ${compact ? "max-sm:hidden" : ""}`,
 								"data-test": "header-logo",
 								children: [/* @__PURE__ */ jsx(Logo, {
 									tone: "auto",
@@ -9478,18 +9482,25 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 								})]
 							}),
 							catalog ? /* @__PURE__ */ jsx("div", {
-								className: `order-last w-full px-1 pb-2 sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 sm:px-0 sm:pb-0 ${compact && !searching ? "max-sm:hidden" : ""}`,
+								className: `order-last w-full px-1 pb-2 lg:order-none lg:w-auto lg:min-w-0 lg:flex-1 lg:px-0 lg:pb-0 ${compact && !searching ? "max-sm:hidden" : ""}`,
 								"data-test": "search-row",
 								children: /* @__PURE__ */ jsx(SearchBox, { words: catalog.words })
 							}) : null,
 							/* @__PURE__ */ jsxs("div", {
 								className: "flex items-center gap-1 sm:ms-auto sm:gap-2",
 								children: [
+									inStore && !compact && shop.available.length > 1 ? /* @__PURE__ */ jsx(CountryChip, {
+										shop,
+										locale
+									}) : null,
 									inStore ? /* @__PURE__ */ jsxs("span", {
-										className: "hidden items-center gap-1 sm:flex",
-										children: [/* @__PURE__ */ jsx(CountrySwitch, {
-											shop,
-											locale
+										className: "hidden items-center gap-1 md:flex",
+										children: [/* @__PURE__ */ jsx("span", {
+											className: "hidden lg:block",
+											children: /* @__PURE__ */ jsx(CountrySwitch, {
+												shop,
+												locale
+											})
 										}), /* @__PURE__ */ jsx(LanguageSwitch, {
 											shop,
 											locale,
@@ -9555,9 +9566,9 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 						drawn && newsletter ? /* @__PURE__ */ jsx(Suspense, {
 							fallback: null,
 							children: /* @__PURE__ */ jsx("div", {
-								className: "shop-box pt-8",
+								className: "shop-box",
 								children: /* @__PURE__ */ jsx("div", {
-									className: "rounded-xl bg-logo-navy p-5 text-white sm:p-6",
+									className: "border-b border-sidebar-line py-8",
 									"data-test": "newsletter-card",
 									children: /* @__PURE__ */ jsx(NewsletterBox, { words: newsletter })
 								})
@@ -9672,7 +9683,7 @@ function CartButton({ shop, locale, sales, test }) {
 	const label = sales.products > 0 ? `${sales.words.cart}${locale === "ar" ? "، " : ", "}${(sales.words.products[new Intl.PluralRules(intlLocale(locale)).select(sales.products)] ?? "").replace(":count", figure(locale, sales.products))}` : sales.words.cart;
 	return /* @__PURE__ */ jsx(Button, {
 		asChild: true,
-		className: "h-[42px] gap-2 px-4",
+		className: "h-[42px] gap-2 px-3 xl:px-4",
 		children: /* @__PURE__ */ jsxs(Link, {
 			href: `/${shop}/${locale}/cart`,
 			"aria-label": label,
@@ -9682,6 +9693,7 @@ function CartButton({ shop, locale, sales, test }) {
 				/* @__PURE__ */ jsx(ShoppingCart, { "aria-hidden": "true" }),
 				/* @__PURE__ */ jsx("span", {
 					"aria-hidden": "true",
+					className: "hidden xl:inline",
 					children: sales.words.cart
 				}),
 				sales.products > 0 ? /* @__PURE__ */ jsx(Badge, {
@@ -9820,8 +9832,19 @@ function Shopper({ shopper, themeWord }) {
 			children: /* @__PURE__ */ jsxs(Button, {
 				variant: "ghost",
 				size: "sm",
+				"aria-label": shopper.name,
 				"data-test": "shopper-menu",
-				children: [shopper.name, /* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": "true" })]
+				children: [
+					/* @__PURE__ */ jsx(UserRound, {
+						"aria-hidden": "true",
+						className: "lg:hidden"
+					}),
+					/* @__PURE__ */ jsx("span", {
+						className: "hidden max-w-40 truncate lg:inline",
+						children: shopper.name
+					}),
+					/* @__PURE__ */ jsx(ChevronDown, { "aria-hidden": "true" })
+				]
 			})
 		}), /* @__PURE__ */ jsxs(DropdownMenuContent, {
 			align: "end",
@@ -9955,6 +9978,38 @@ function ShopperLines({ lines }) {
 	});
 }
 /**
+* The phone's country chip (owner, 2026-11-27, option A of three drawn): beside the heart, a short label - the store's
+* name in Arabic, its code in English ("Saudi Arabia" leaves no room for the logo at 375 px) - over the country select
+* itself, see-through, so a tap opens the phone's own list of the full names. Another country is another shop: a choice
+* goes to that store's home in the same language, as the header's switch from 1024 px and the drawer's do. Shown
+* below 1024 px: phones, tablets and half-screen windows (owner, 2026-11-27); drawn with the page.
+*/
+function CountryChip({ shop, locale }) {
+	const t = useTranslator();
+	return /* @__PURE__ */ jsxs("span", {
+		className: "relative flex h-8 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-label-12 text-ink lg:hidden",
+		children: [
+			locale === "ar" ? shop.name : shop.code.toUpperCase(),
+			/* @__PURE__ */ jsx(ChevronDown, {
+				"aria-hidden": "true",
+				className: "size-3.5"
+			}),
+			/* @__PURE__ */ jsx("select", {
+				"data-test": "country-chip",
+				value: shop.code,
+				"aria-label": t("platform::stores.choose_title"),
+				onChange: (event) => router.visit(`/${event.target.value}/${locale}`),
+				className: "absolute inset-0 cursor-pointer opacity-0",
+				children: shop.available.map((store) => /* @__PURE__ */ jsx("option", {
+					value: store.code,
+					className: "bg-surface text-ink",
+					children: store.isActive ? store.name : `${store.name} (${t("admin.store.off")})`
+				}, store.code))
+			})
+		]
+	});
+}
+/**
 * The country somebody is shopping in. Changing it is a different shop: different prices, stock and
 * delivery, so it goes to that store's home rather than to the same page under another store.
 */
@@ -9967,7 +10022,7 @@ function CountrySwitch({ shop, locale }) {
 		value: shop.code,
 		"aria-label": t("platform::stores.choose_title"),
 		onChange: (event) => router.visit(`/${event.target.value}/${locale}`),
-		className: "w-40",
+		className: "w-32",
 		children: shop.available.map((store) => /* @__PURE__ */ jsx(NativeSelectOption, {
 			value: store.code,
 			children: store.isActive ? store.name : `${store.name} (${t("admin.store.off")})`
@@ -11991,8 +12046,9 @@ function Register({ minimumLength, terms, privacy }) {
 						/* @__PURE__ */ jsxs(Field, { children: [/* @__PURE__ */ jsx(ActionButton$1, {
 							type: "submit",
 							loading: form.processing,
-							disabledReason: checks.reason,
+							disabledReason: checks.reason ?? (ticked ? void 0 : t("access::auth.terms_needed")),
 							className: "w-full",
+							"data-test": "create-account",
 							children: t("access::auth.create_account")
 						}), /* @__PURE__ */ jsxs(FieldDescription, {
 							className: "text-center",
@@ -16794,7 +16850,7 @@ function CompanyForm({ page, draft, lastSent, changing }) {
 							children: [/* @__PURE__ */ jsx(ActionButton$1, {
 								"data-test": "send",
 								loading: sending,
-								disabledReason: blocked,
+								disabledReason: blocked ?? (page.companyTerms !== null && !termsTicked ? t("b2b::company.company_terms_needed") : void 0),
 								onClick: () => {
 									if (page.companyTerms !== null && !termsTicked) {
 										setUntickedPress(true);
@@ -24410,7 +24466,7 @@ function AddProductDialog({ brands, open, onOpenChange, returnFocusTo }) {
 	});
 }
 // resources/js/components/content/sortable.tsx
-var sortable = () => import("./assets/SortableList-CXWedFSd.js").then((n) => n.o);
+var sortable = () => import("./assets/SortableList-Cez_hR1G.js").then((n) => n.o);
 var Draggable = lazy(() => sortable().then((module) => ({ default: module.SortableList })).catch(() => ({ default: PlainList })));
 var Moves = lazy(() => sortable().then((module) => ({ default: module.MoveItems })).catch(() => ({ default: () => null })));
 /** Move to Top and Move to Bottom, for a row's ⋯ menu: loaded as the menu opens. */
@@ -25316,7 +25372,7 @@ function SearchTabPage(page) {
 var store_sections_exports = /* @__PURE__ */ __exportAll({ StoreSections: () => StoreSections });
 var FILES = /* #__PURE__ */ Object.assign({
 	"../../../../sections/Inventory/ProductStock.tsx": () => import("./assets/ProductStock-lgjDaAsv.js"),
-	"../../../../sections/Pricing/ProductPrices.tsx": () => import("./assets/ProductPrices-BSIzOMPK.js"),
+	"../../../../sections/Pricing/ProductPrices.tsx": () => import("./assets/ProductPrices-CqxCrdYl.js"),
 	"../../../../sections/customer/feedback-wishlist.tsx": () => Promise.resolve().then(() => feedback_wishlist_exports),
 	"../../../../sections/customer/loyalty-points.tsx": () => Promise.resolve().then(() => loyalty_points_exports),
 	"../../../../sections/customer/sales-orders.tsx": () => Promise.resolve().then(() => sales_orders_exports)
@@ -31610,8 +31666,8 @@ function shopLink(value) {
 var isHttpsLink = (value) => (shopLink(value) ?? "").slice(0, 8).toLowerCase() === "https://";
 var isShopLink = (value) => shopLink(value) !== null;
 // resources/js/components/content/translate.tsx
-var ReplaceDialog = lazy(() => import("./assets/translate-dialogs-WnI4pcPX.js").then((module) => ({ default: module.ReplaceDialog })));
-var ReadTickDialog$1 = lazy(() => import("./assets/translate-dialogs-WnI4pcPX.js").then((module) => ({ default: module.ReadTickDialog })));
+var ReplaceDialog = lazy(() => import("./assets/translate-dialogs-88fzmChj.js").then((module) => ({ default: module.ReplaceDialog })));
+var ReadTickDialog$1 = lazy(() => import("./assets/translate-dialogs-88fzmChj.js").then((module) => ({ default: module.ReadTickDialog })));
 /** The mark an item saved earlier still carries: none of its boxes is named, and typing never takes it away. */
 var SAVED_MARK = "*";
 function useTranslation(kind, store, ready, unread = false) {
@@ -32582,7 +32638,7 @@ function Form$8({ store, storeTimezone, placement: asked, banner, images: savedI
 	});
 }
 // resources/js/components/content/schedule-menu.tsx
-var ScheduleConfirm$5 = lazy(() => import("./assets/schedule-confirm-DeyMvEsg.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScheduleConfirm$5 = lazy(() => import("./assets/schedule-confirm-DbXQxnPQ.js").then((module) => ({ default: module.ScheduleConfirm })));
 function ScheduleMenu({ id, name, state, base, words, extra }) {
 	const more = useRef(null);
 	const [asking, setAsking] = useState(null);
@@ -33561,7 +33617,7 @@ function BlogTabs({ tab, storeCode, posts, categories }) {
 // resources/js/pages/Content/Admin/Blog/Categories.tsx
 var Categories_exports = /* @__PURE__ */ __exportAll({ default: () => Categories });
 var CategoryDialog$1 = lazy(() => Promise.resolve().then(() => category_dialog_exports).then((module) => ({ default: module.CategoryDialog })));
-var ScheduleConfirm$4 = lazy(() => import("./assets/schedule-confirm-DeyMvEsg.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScheduleConfirm$4 = lazy(() => import("./assets/schedule-confirm-DbXQxnPQ.js").then((module) => ({ default: module.ScheduleConfirm })));
 var BASE$1 = "/admin/content/blog/categories";
 function Categories({ stores, storeCode, categories, postsCount, translationReady }) {
 	const t = useTranslator();
@@ -33922,7 +33978,7 @@ function Runs({ runs, href }) {
 	}) });
 }
 // resources/js/components/content/editor.tsx
-var ImageDialog = lazy(() => import("./assets/editor-dialogs-OnQxTuOQ.js").then((module) => ({ default: module.ImageDialog })));
+var ImageDialog = lazy(() => import("./assets/editor-dialogs-DDJmXEXT.js").then((module) => ({ default: module.ImageDialog })));
 /** The next free `image:N` of a body: after every ref it names and every file it holds. */
 function nextRef(value, images) {
 	const named = [...value.matchAll(/\(image:([0-9]{1,6})\)/g)].map((found) => Number(found[1]));
@@ -34086,7 +34142,7 @@ function RichTextEditor({ id, label, helper, language, value, onChange, images, 
 	});
 }
 // resources/js/components/content/document-form.tsx
-var ScheduleConfirm$3 = lazy(() => import("./assets/schedule-confirm-DeyMvEsg.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScheduleConfirm$3 = lazy(() => import("./assets/schedule-confirm-DbXQxnPQ.js").then((module) => ({ default: module.ScheduleConfirm })));
 function useDocumentData(page) {
 	const document = page.document;
 	const text = (language) => language === "ar" ? document?.ar : document?.en;
@@ -35112,10 +35168,10 @@ function CategoryDialog({ storeId, category, translationReady, onClose }) {
 }
 // resources/js/pages/Content/Admin/Campaigns/Form.tsx
 var Form_exports$6 = /* @__PURE__ */ __exportAll({ default: () => Form$6 });
-var CampaignPrices = lazy(() => import("./assets/campaign-prices-DXCMAJvS.js").then((module) => ({ default: module.CampaignPrices })));
+var CampaignPrices = lazy(() => import("./assets/campaign-prices-Do2CbDk0.js").then((module) => ({ default: module.CampaignPrices })));
 var SearchCombobox = lazy(() => Promise.resolve().then(() => SearchCombobox_exports).then((module) => ({ default: module.SearchCombobox })));
-var ScopeDialog = lazy(() => import("./assets/scope-dialog-DnYEQto4.js").then((module) => ({ default: module.ScopeDialog })));
-var ScheduleConfirm$2 = lazy(() => import("./assets/schedule-confirm-DeyMvEsg.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScopeDialog = lazy(() => import("./assets/scope-dialog-DI-pWUb_.js").then((module) => ({ default: module.ScopeDialog })));
+var ScheduleConfirm$2 = lazy(() => import("./assets/schedule-confirm-DbXQxnPQ.js").then((module) => ({ default: module.ScheduleConfirm })));
 var LIST$28 = "/admin/content/campaigns";
 /** A moment as typed ("YYYY-MM-DD HH:MM"), as the field holds it: no Now, no No End (§1.7 #1). */
 function typedMoment$1(local) {
@@ -36495,7 +36551,7 @@ function FooterForm({ storeId, footer, translationReady }) {
 // resources/js/pages/Content/Admin/Home/Index.tsx
 var Index_exports$22 = /* @__PURE__ */ __exportAll({ default: () => Index$22 });
 var HOME$1 = "/admin/content/home";
-var ReadTickDialog = lazy(() => import("./assets/translate-dialogs-WnI4pcPX.js").then((module) => ({ default: module.ReadTickDialog })));
+var ReadTickDialog = lazy(() => import("./assets/translate-dialogs-88fzmChj.js").then((module) => ({ default: module.ReadTickDialog })));
 function Index$22({ stores, storeCode, sections, addable }) {
 	const t = useTranslator();
 	const storeId = stores.find((each) => each.code === storeCode)?.id ?? "";
@@ -37520,8 +37576,8 @@ function Index$21(page) {
 }
 // resources/js/pages/Content/Admin/Policies/Form.tsx
 var Form_exports$4 = /* @__PURE__ */ __exportAll({ default: () => Form$4 });
-var ScheduleConfirm$1 = lazy(() => import("./assets/schedule-confirm-DeyMvEsg.js").then((module) => ({ default: module.ScheduleConfirm })));
-var PolicyStoresConfirm = lazy(() => import("./assets/policy-stores-confirm-Dxy4Ff34.js").then((module) => ({ default: module.PolicyStoresConfirm })));
+var ScheduleConfirm$1 = lazy(() => import("./assets/schedule-confirm-DbXQxnPQ.js").then((module) => ({ default: module.ScheduleConfirm })));
+var PolicyStoresConfirm = lazy(() => import("./assets/policy-stores-confirm-D3jyOBKb.js").then((module) => ({ default: module.PolicyStoresConfirm })));
 var LIST$26 = "/admin/content/policies";
 var PREFIX = "/policies/";
 function Form$4(page) {
@@ -40153,7 +40209,7 @@ function ThemePart({ spec, part, onChange, open, onOpenChange, store, errors, ch
 // resources/js/pages/Content/Admin/Themes/Form.tsx
 var Form_exports$1 = /* @__PURE__ */ __exportAll({ default: () => Form$1 });
 var ThemeCompare = lazy(() => import("./assets/theme-compare-DTy_pYS8.js").then((module) => ({ default: module.ThemeCompare })));
-var ScheduleConfirm = lazy(() => import("./assets/schedule-confirm-DeyMvEsg.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScheduleConfirm = lazy(() => import("./assets/schedule-confirm-DbXQxnPQ.js").then((module) => ({ default: module.ScheduleConfirm })));
 var LIST$20 = "/admin/content/themes";
 function typedMoment(local) {
 	if (local === null) return {
@@ -41218,7 +41274,9 @@ var PROMISE_ICONS = {
 	store: Store$1,
 	clock: Clock,
 	award: Award,
-	leaf: Leaf
+	leaf: Leaf,
+	layers: Layers,
+	"arrow-left-right": ArrowLeftRight
 };
 /** A promise's icon, the badge's for one not on the list. */
 function promiseIcon(name) {
@@ -41384,7 +41442,7 @@ function Promises({ words, theme }) {
 				const Icon = promiseIcon(promise.icon);
 				const title = theme.promises[`promise_${index + 1}`] ?? promise.title;
 				return /* @__PURE__ */ jsxs("li", {
-					className: "flex items-center gap-3 sm:p-4",
+					className: "flex items-center justify-center gap-3 sm:p-4",
 					children: [/* @__PURE__ */ jsx(Icon, {
 						"aria-hidden": true,
 						className: "size-5 shrink-0 text-accent"
@@ -64168,7 +64226,7 @@ function ClosedUnavailable({ view }) {
 		})
 	});
 }
-var PaymentBlock = lazy(() => import("./assets/PaymentBlock-QScHROC8.js").catch(() => ({ default: FormUnavailable })));
+var PaymentBlock = lazy(() => import("./assets/PaymentBlock-CkZ5Qvc3.js").catch(() => ({ default: FormUnavailable })));
 var PaymentInTheWay = lazy(() => import("./assets/PaymentInTheWay-CcGo27Ok.js").catch(() => ({ default: NoteUnavailable })));
 var ClosedStore = lazy(() => import("./assets/ClosedStore-Bhdy5A5c.js").catch(() => ({ default: ClosedUnavailable })));
 // resources/js/pages/Sales/Storefront/Cart.tsx
@@ -65374,7 +65432,7 @@ function Summary({ page, busy, online, press, agreed, shown, onAgreed }) {
 					/* @__PURE__ */ jsx(ActionButton$1, {
 						size: "lg",
 						loading: placing || busy || online.locked,
-						disabledReason: reason,
+						disabledReason: reason ?? (agreed ? void 0 : t(`${W$1}.terms.needed`)),
 						onClick: () => {
 							if (!agreed) {
 								setUntickedPress(true);
