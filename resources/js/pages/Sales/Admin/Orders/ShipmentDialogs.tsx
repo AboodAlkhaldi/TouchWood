@@ -4,7 +4,6 @@ import { ActionButton } from '@/components/ActionButton';
 import { SelectField, TextareaField, TextField } from '@/components/Fields';
 import { PanelDialog } from '@/components/PanelDialog';
 import { carrierLabel, useSend, W } from '@/components/sales/admin';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { isolate } from '@/lib/bidi';
 import { intlLocale, toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -84,22 +83,17 @@ export function ShipmentDialog({ open, onOpenChange, order, correcting }: Open &
                     value={pick}
                     check={checks.box('carrier')}
                     helper={correcting ? (first !== null && !known && order.carrier !== null ? t(`${W}.dialog.carrier_gone`, { name: isolate(order.carrier) }) : undefined) : !known && order.orderedCarrier !== null ? t(`${W}.dialog.ordered_with`, { name: isolate(order.orderedCarrier) }) : undefined}
-                    onChange={(event) => {
-                        setPick(event.target.value);
+                    options={[
+                        { value: '', label: t(`${W}.dialog.choose_carrier`), disabled: true },
+                        ...order.carriers.map((carrier) => ({ value: carrier.id, label: carrierLabel(carrier, locale, t(`${W}.dialog.carrier_off`)) })),
+                        { value: OTHER, label: t(`${W}.dialog.other_carrier`) },
+                    ]}
+                    onValueChange={(value) => {
+                        setPick(value);
                         forgetStoredLink();
                     }}
                     data-test="carrier"
-                >
-                    <NativeSelectOption value="" disabled>
-                        {t(`${W}.dialog.choose_carrier`)}
-                    </NativeSelectOption>
-                    {order.carriers.map((carrier) => (
-                        <NativeSelectOption key={carrier.id} value={carrier.id}>
-                            {carrierLabel(carrier, locale, t(`${W}.dialog.carrier_off`))}
-                        </NativeSelectOption>
-                    ))}
-                    <NativeSelectOption value={OTHER}>{t(`${W}.dialog.other_carrier`)}</NativeSelectOption>
-                </SelectField>
+                />
                 {pick === OTHER ? (
                     <TextField
                         id="other_carrier"
@@ -185,7 +179,7 @@ export function FeeDialog({ open, onOpenChange, order }: Open & { order: OrderPa
                     id="amount"
                     dir="ltr"
                     inputMode="decimal"
-                    inputClassName="tw-figure"
+                    inputClassName="tabular-nums"
                     label={t(`${W}.dialog.fee`)}
                     value={amount}
                     check={checks.box('amount')}
@@ -194,9 +188,9 @@ export function FeeDialog({ open, onOpenChange, order }: Open & { order: OrderPa
                     data-test="fee"
                 />
                 {minor === null || minor > FEE_MOST ? null : (
-                    <p className="flex items-baseline justify-between gap-3 text-copy-14 text-ink" data-test="fee-total">
-                        <span className="text-ink-muted">{t(`${W}.dialog.fee_total`)}</span>
-                        <span className="tw-figure text-label-14">
+                    <p className="flex items-baseline justify-between gap-3 text-copy-14 text-foreground" data-test="fee-total">
+                        <span className="text-muted-foreground">{t(`${W}.dialog.fee_total`)}</span>
+                        <span className="tabular-nums text-label-14">
                             <bdi dir="ltr">{totalWith(order, minor)}</bdi>
                         </span>
                     </p>

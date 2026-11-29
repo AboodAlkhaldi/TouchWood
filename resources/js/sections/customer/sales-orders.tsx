@@ -20,10 +20,10 @@ export function Section({ data }: { data: Record<string, unknown> }) {
 
     return (
         <section className="grid gap-3" data-test="orders-section">
-            <h2 className="text-heading-16 text-ink">{t(`${W}.section.title`)}</h2>
+            <h2 className="text-heading-16 text-foreground">{t(`${W}.section.title`)}</h2>
 
             {section.orders.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted" data-test="orders-none">
+                <p className="text-copy-14 text-muted-foreground" data-test="orders-none">
                     {t(`${W}.section.none`)}
                 </p>
             ) : (
@@ -31,14 +31,14 @@ export function Section({ data }: { data: Record<string, unknown> }) {
                     <ul className="grid gap-2">
                         {section.orders.map((order) => (
                             <li key={order.id}>
-                                <Link href={`/admin/orders/${order.id}`} className="material-small grid gap-1 bg-surface px-3 py-2" data-test={`customer-order-${order.number}`}>
+                                <Link href={`/admin/orders/${order.id}`} className="bg-card rounded-xl shadow-border-small grid gap-1 bg-card px-3 py-2" data-test={`customer-order-${order.number}`}>
                                     <span className="flex items-baseline justify-between gap-2">
-                                        <bdi dir="ltr" className="tw-figure text-label-14 text-ink">
+                                        <bdi dir="ltr" className="tabular-nums text-label-14 text-foreground">
                                             {order.number}
                                         </bdi>
                                         <Money value={order.total} className="text-label-14" />
                                     </span>
-                                    <span className="text-copy-13 text-ink-muted">
+                                    <span className="text-copy-13 text-muted-foreground">
                                         <Time value={order.placedAt} focusable={false} />
                                         <span className="uppercase"> · {order.storeCode}</span>
                                     </span>

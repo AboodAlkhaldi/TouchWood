@@ -27,9 +27,9 @@ export default function ErrorPage({ status, title, detail }: Props) {
 
     return (
         <AdminLayout title={title}>
-            <Empty className="material-base" data-test="error-page" data-status={status}>
+            <Empty data-test="error-page" data-status={status}>
                 <EmptyHeader>
-                    <EmptyDescription className="text-copy-16 text-ink" data-test="error-sentence">
+                    <EmptyDescription className="text-copy-16 text-foreground" data-test="error-sentence">
                         {detail}
                     </EmptyDescription>
                 </EmptyHeader>

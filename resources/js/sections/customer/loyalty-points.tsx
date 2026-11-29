@@ -28,26 +28,26 @@ export function Section({ data }: { data: Record<string, unknown> }) {
 
     return (
         <section className="grid gap-3" data-test="points-section">
-            <h2 className="text-heading-16 text-ink">{t('loyalty::admin_points.section.title')}</h2>
+            <h2 className="text-heading-16 text-foreground">{t('loyalty::admin_points.section.title')}</h2>
 
             {section.stores.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted" data-test="points-none">
+                <p className="text-copy-14 text-muted-foreground" data-test="points-none">
                     {t('loyalty::admin_points.section.none_in_stores')}
                 </p>
             ) : (
                 <div role="list" className="grid gap-2 sm:grid-cols-2">
                     {section.stores.map((store) => (
                         <div key={store.code} role="listitem" data-test={`points-${store.code}`}>
-                            <Item variant="outline" className="material-base h-full items-start border-0">
+                            <Item variant="outline" className="bg-card rounded-xl shadow-border h-full items-start border-0">
                                 <ItemContent className="gap-0.5">
-                                    <ItemTitle className="inline-flex items-center gap-1.5 text-label-14 text-ink">
+                                    <ItemTitle className="inline-flex items-center gap-1.5 text-label-14 text-foreground">
                                         {store.name}
                                         {store.isActive ? null : <StoreOffBadge />}
                                     </ItemTitle>
-                                    <ItemDescription className="line-clamp-none text-copy-14 text-ink">
+                                    <ItemDescription className="line-clamp-none text-copy-14 text-foreground">
                                         <Points value={store.points} /> · <Amount value={store.worth} />
                                     </ItemDescription>
-                                    <ItemDescription className="line-clamp-none text-copy-13 text-ink-muted">
+                                    <ItemDescription className="line-clamp-none text-copy-13 text-muted-foreground">
                                         {store.expiring === null
                                             ? t('loyalty::admin_points.card.none_expiring')
                                             : t('loyalty::admin_points.card.expiring_line', { points: figure(locale, store.expiring.points), day: day(store.expiring.day) })}

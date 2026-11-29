@@ -1,4 +1,4 @@
-import { ImageOff } from 'lucide-react';
+import { IconPhotoOff } from '@tabler/icons-react';
 import { cn } from 'cn';
 
 /*
@@ -25,11 +25,11 @@ export function ShopPhoto({ photo, size, alt, className, eager = false }: Props)
     if (formats === undefined || fallback === undefined) {
         return (
             <div
-                className={cn('flex items-center justify-center bg-surface-sunken text-ink-muted', className)}
+                className={cn('flex items-center justify-center bg-gray-100 text-muted-foreground', className)}
                 // A decorative photo (alt "") stays out of the reading order, as its <img> would.
                 {...(alt === '' ? { 'aria-hidden': true } : { role: 'img', 'aria-label': alt })}
             >
-                <ImageOff aria-hidden="true" className="size-6" />
+                <IconPhotoOff aria-hidden="true" className="size-6" />
             </div>
         );
     }

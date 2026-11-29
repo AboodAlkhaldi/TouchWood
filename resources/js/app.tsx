@@ -83,6 +83,6 @@ void createInertiaApp({
     progress: {
         // The brand colour, read from the theme rather than written here, so a campaign theme moves
         // the loading bar with everything else.
-        color: getComputedStyle(document.documentElement).getPropertyValue('--tw-brand').trim(),
+        color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(),
     },
 });

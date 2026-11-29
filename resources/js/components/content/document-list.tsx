@@ -61,14 +61,14 @@ export function DocumentList({ page, words, base, form, tabs, filter, note }: { 
                 {tabs ?? (
                     <div className="min-w-0 max-w-full overflow-x-auto" data-test="tabs-row">
                         <Tabs value={page.tab} onValueChange={(tab) => router.get(base, { store: page.storeCode, tab }, { preserveScroll: true })}>
-                            <TabsList variant="line">
+                            <TabsList>
                                 <TabsTrigger value="published" data-test="tab-published">
                                     {t('content::admin_documents.tabs.published')}
-                                    <span className="tw-figure text-ink-muted">{page.counts.PUBLISHED ?? 0}</span>
+                                    <span className="tabular-nums text-muted-foreground">{page.counts.PUBLISHED ?? 0}</span>
                                 </TabsTrigger>
                                 <TabsTrigger value="draft" data-test="tab-draft">
                                     {t('content::admin_documents.tabs.draft')}
-                                    <span className="tw-figure text-ink-muted">{page.counts.DRAFT ?? 0}</span>
+                                    <span className="tabular-nums text-muted-foreground">{page.counts.DRAFT ?? 0}</span>
                                 </TabsTrigger>
                             </TabsList>
                         </Tabs>
@@ -76,9 +76,9 @@ export function DocumentList({ page, words, base, form, tabs, filter, note }: { 
                 )}
                 {filter}
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="documents-empty">
+                    <Empty data-test="documents-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{words.empty}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{words.empty}</EmptyTitle>
                             <EmptyDescription>{words.emptyBody}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -89,10 +89,10 @@ export function DocumentList({ page, words, base, form, tabs, filter, note }: { 
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{words.title}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('content::admin_documents.columns.title')}</TableHead>
                                         <TableHead>{posts ? t('content::admin_documents.columns.category') : t('content::admin_documents.columns.address')}</TableHead>
@@ -104,25 +104,25 @@ export function DocumentList({ page, words, base, form, tabs, filter, note }: { 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.id} className="cursor-pointer" onClick={() => router.visit(`${form}/${row.id}`)} data-test={`document-${row.id}`}>
-                                            <TableCell className="max-w-80 truncate text-label-14 text-ink">
+                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => router.visit(`${form}/${row.id}`)} data-test={`document-${row.id}`}>
+                                            <TableCell className="max-w-80 truncate text-label-14 text-foreground">
                                                 <Link href={`${form}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                                                     {title(row)}
                                                 </Link>
                                             </TableCell>
                                             {posts ? (
-                                                <TableCell className="max-w-48 truncate text-ink-muted">{category(row)}</TableCell>
+                                                <TableCell className="max-w-48 truncate text-muted-foreground">{category(row)}</TableCell>
                                             ) : (
-                                                <TableCell className="max-w-64 truncate font-mono text-copy-13 text-ink-muted" dir="ltr">
+                                                <TableCell className="max-w-64 truncate font-mono text-copy-13 text-muted-foreground" dir="ltr">
                                                     {row.addressAr}
                                                 </TableCell>
                                             )}
                                             <TableCell>
                                                 <StateBadge state={row.status} />
                                             </TableCell>
-                                            {posts ? <TableCell className="whitespace-nowrap text-ink-muted">{time(row.publishedAt)}</TableCell> : null}
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{time(row.changedAt)}</TableCell>
-                                            {posts ? null : <TableCell className="max-w-40 truncate text-ink-muted">{row.changedBy ?? t('content::admin_documents.nobody')}</TableCell>}
+                                            {posts ? <TableCell className="whitespace-nowrap text-muted-foreground">{time(row.publishedAt)}</TableCell> : null}
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{time(row.changedAt)}</TableCell>
+                                            {posts ? null : <TableCell className="max-w-40 truncate text-muted-foreground">{row.changedBy ?? t('content::admin_documents.nobody')}</TableCell>}
                                         </TableRow>
                                     ))}
                                 </TableBody>

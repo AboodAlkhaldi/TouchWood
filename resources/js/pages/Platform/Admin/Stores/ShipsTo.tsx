@@ -1,6 +1,6 @@
 import { type RefObject, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Check } from 'lucide-react';
+import { IconCheck } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { PanelDialog } from '@/components/PanelDialog';
 import { Badge } from '@/components/ui/badge';
@@ -31,9 +31,9 @@ export function ShipsTo({ store, choices }: { store: StoreRow; choices: ShipToCh
     const may = choices !== null;
 
     return (
-        <div className="grid gap-3 border-t border-line px-5 py-4" data-test={`ships-to-${store.code}`}>
+        <div className="grid gap-3 border-t border-border px-5 py-4" data-test={`ships-to-${store.code}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-label-14 text-ink">{t(`${S}.title`)}</h3>
+                <h3 className="text-label-14 text-foreground">{t(`${S}.title`)}</h3>
                 {may ? (
                     <Button ref={addButton} type="button" variant="outline" size="sm" onClick={() => setAdding(true)} data-test={`add-ship-to-${store.code}`}>
                         {t(`${S}.add`)}
@@ -42,7 +42,7 @@ export function ShipsTo({ store, choices }: { store: StoreRow; choices: ShipToCh
             </div>
             <ul className="flex flex-wrap gap-2">
                 {store.shipsTo.map((country) => (
-                    <li key={country.code} className="flex items-center gap-1 rounded-md border border-line px-2 py-1 text-copy-14" data-test={`ship-to-${country.code}`}>
+                    <li key={country.code} className="flex items-center gap-1 rounded-md border border-border px-2 py-1 text-copy-14" data-test={`ship-to-${country.code}`}>
                         <bdi>{country.name}</bdi>
                         {country.own ? (
                             <Badge className={tone('gray-subtle')} title={t(`${S}.own_hint`)}>
@@ -115,9 +115,9 @@ function AddDialog({ store, choices, onOpenChange, returnFocusTo }: { store: Sto
             }
         >
             {open.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted">{t(`${S}.none_left`)}</p>
+                <p className="text-copy-14 text-muted-foreground">{t(`${S}.none_left`)}</p>
             ) : (
-                <Command className="rounded-md border border-line">
+                <Command className="rounded-md border border-border">
                     <CommandInput placeholder={t(`${S}.search`)} />
                     <CommandList className="max-h-64">
                         <CommandEmpty>{t(`${S}.no_match`)}</CommandEmpty>
@@ -132,16 +132,16 @@ function AddDialog({ store, choices, onOpenChange, returnFocusTo }: { store: Sto
                                     disabled={reason !== null}
                                     data-checked={picked === choice.code || undefined}
                                     onSelect={() => setPicked(choice.code)}
-                                    className="data-[checked=true]:bg-surface-sunken"
+                                    className="data-[checked=true]:bg-gray-100"
                                     data-test={`choice-${choice.code}`}
                                 >
                                     <span className="grid gap-0.5">
                                         <span className={reason !== null ? 'opacity-60' : undefined}>
                                             <bdi>{choice.name}</bdi>
                                         </span>
-                                        {reason !== null ? <span className="text-copy-13 text-ink-muted">{reason}</span> : null}
+                                        {reason !== null ? <span className="text-copy-13 text-muted-foreground">{reason}</span> : null}
                                     </span>
-                                    {picked === choice.code ? <Check className="ms-auto size-4" aria-hidden /> : null}
+                                    {picked === choice.code ? <IconCheck className="ms-auto size-4" aria-hidden /> : null}
                                 </CommandItem>
                             );
                         })}
@@ -214,7 +214,7 @@ function RemoveDialog({
             }
         >
             {carriers ? (
-                <Link href={`/admin/shipping/carriers?store=${encodeURIComponent(store.code)}#carriers-${country.code}`} className="text-label-14 text-ink underline underline-offset-4" data-test="open-carriers">
+                <Link href={`/admin/shipping/carriers?store=${encodeURIComponent(store.code)}#carriers-${country.code}`} className="text-label-14 text-foreground underline underline-offset-4" data-test="open-carriers">
                     {t(`${S}.open_carriers`, { country: country.name })}
                 </Link>
             ) : null}

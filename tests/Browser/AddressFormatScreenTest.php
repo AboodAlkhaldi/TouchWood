@@ -51,11 +51,11 @@ it('adds a field, names it, and the country asks for it afterwards', function ()
     // read for its own words and the fields are read where they are actually kept (a first go
     // asserted "Region" as text and failed on a page that was drawing it perfectly, 2026-09-25).
     // The store is named in the screen's own store select - the panel's header no longer names a
-    // store (access.md amendment 64), and an option's text is not page text to the browser.
+    // store (access.md amendment 64); the select's button carries the chosen store's name.
     $page->assertSee('Address Forms')
         ->assertSee('Name in the System')
         ->assertSee('How It Is Printed');
-    expect($page->script('document.querySelector("[data-test=\"store\"]").selectedOptions[0].textContent'))->toBe('Saudi Arabia');
+    expect($page->script('document.querySelector("[data-test=\"store\"]").textContent'))->toBe('Saudi Arabia');
 
     expect($page->script('document.querySelector("#key-0").value'))->toBe('administrative_area')
         ->and($page->script('document.querySelector("#label-en-0").value'))->toBe('Region');
@@ -87,12 +87,13 @@ it('adds a field, names it, and the country asks for it afterwards', function ()
 });
 
 /*
-| Every box checks itself as it is typed (frontend.md §1.7): a letter in a field's longest allowed
-| length is said under it at once - kept in the box, not dropped - and Save stays out of reach until
-| the box holds a number from 1 to 1,000 (AddressField::LENGTH_MAX). Nothing is saved here: the
-| store's form is shared by the other tests.
+| A box says nothing until Save is pressed (frontend.md §1.7): a letter in a field's longest allowed
+| length stays in the box - not dropped - with no word under it and Save still pressable. Save then
+| sends nothing, says the rule under the box and puts the focus there; from then on the box follows
+| what is typed until it holds a number from 1 to 1,000 (AddressField::LENGTH_MAX), and Save sends.
+| The store's form is shared by the other tests, so only its own value is saved back.
 */
-it('says a letter typed in a field\'s longest length at once, and keeps Save out of reach until it is right', function () {
+it('says a letter typed in a field\'s longest length only when Save is pressed, sends nothing until it is right, then saves', function () {
     $staffId = Fx::staffWith([AccessPermissions::ADDRESS_FORMAT_UPDATE], ['sa'], RoleLevel::Admin);
     $email = (string) DB::table('access.staff_users')->where('id', $staffId)->value('email');
 
@@ -109,21 +110,47 @@ it('says a letter typed in a field\'s longest length at once, and keeps Save out
 
     $was = (string) $page->script('document.getElementById("length-0").value');
     expect($was)->toMatch('/^\d+$/');
+    $savedAt = (string) DB::table('access.store_address_formats')->where('store_id', Fx::storeId('sa'))->value('updated_at');
 
     $page->clear('#length-0')->typeSlowly('#length-0', '8x', 20);
+    $page->wait(0.3);
 
-    expect(browserUntil($page, 'document.getElementById("length-0-error")?.textContent === "Longest allowed takes numbers only."'))->toBeTrue()
+    expect($page->script('document.getElementById("length-0-error")'))->toBeNull()
         ->and($page->script('document.getElementById("length-0").value'))->toBe('8x')
-        ->and($page->script('document.querySelector(\'[data-test="save"]\').getAttribute("aria-disabled")'))->toBe('true');
+        ->and($page->script('document.querySelector(\'[data-test="save"]\').getAttribute("aria-disabled")'))->toBeNull();
+
+    $page->click('[data-test="save"]');
+
+    expect(browserUntil($page, 'document.getElementById("length-0-error")?.textContent === "Longest allowed takes numbers only." && document.activeElement?.id === "length-0"'))->toBeTrue()
+        ->and((string) DB::table('access.store_address_formats')->where('store_id', Fx::storeId('sa'))->value('updated_at'))->toBe($savedAt);
 
     $page->type('#length-0', '1001');
     expect(browserUntil($page, 'document.getElementById("length-0-error")?.textContent === "Longest allowed is from 1 to 1,000."'))->toBeTrue();
 
     $page->type('#length-0', $was);
-    expect(browserUntil($page, 'document.getElementById("length-0-error") === null && document.querySelector(\'[data-test="save"]\').getAttribute("aria-disabled") === null'))->toBeTrue();
+    expect(browserUntil($page, 'document.getElementById("length-0-error") === null'))->toBeTrue();
+
+    $page->click('[data-test="save"]');
+    expect(addressFormatSavedSince('sa', $savedAt))->toBeTrue();
 
     $page->assertNoJavaScriptErrors();
 });
+
+/**
+ * Whether the store's form is saved again within five seconds: the click only sends it.
+ */
+function addressFormatSavedSince(string $storeCode, string $savedAt): bool
+{
+    for ($tries = 0; $tries < 50; $tries++) {
+        if ((string) DB::table('access.store_address_formats')->where('store_id', Fx::storeId($storeCode))->value('updated_at') !== $savedAt) {
+            return true;
+        }
+
+        usleep(100_000);
+    }
+
+    return false;
+}
 
 /**
  * The keys of a store's address form, in the order it asks for them.

@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react';
-import { Search, X } from 'lucide-react';
+import { IconSearch, IconX } from '@tabler/icons-react';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 import { useTranslator } from '@/lib/t';
 
@@ -63,12 +63,12 @@ export function SearchField({ id, label, placeholder, value, onValueChange, onCl
                 }}
             />
             <InputGroupAddon>
-                <Search aria-hidden="true" />
+                <IconSearch aria-hidden="true" />
             </InputGroupAddon>
             {value === '' ? null : (
                 <InputGroupAddon align="inline-end">
                     <InputGroupButton size="icon-xs" aria-label={t('ui.clear_search')} title={t('ui.clear_search')} onClick={clear} data-test="clear-search">
-                        <X aria-hidden="true" />
+                        <IconX aria-hidden="true" />
                     </InputGroupButton>
                 </InputGroupAddon>
             )}

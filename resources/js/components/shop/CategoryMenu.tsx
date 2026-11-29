@@ -85,25 +85,25 @@ export function CategoryMenuBar({ menu, words, wholesale }: { menu: ShopMenuItem
     }
 
     return (
-        <nav aria-label={words.categories} className="hidden border-t border-line md:block" data-test="category-menu">
-            <div className="shop-box flex h-[50px] items-center gap-4">
+        <nav aria-label={words.categories} className="hidden border-t border-border md:block" data-test="category-menu">
+            <div className="shop-box flex h-12.5 items-center gap-4">
                 <div ref={area} className="min-w-0 flex-1">
                     <NavigationMenu viewport={false} className="max-w-none justify-start">
                         <NavigationMenuList className="flex-nowrap justify-start">
                             <NavigationMenuItem>
                                 <NavigationMenuTrigger data-test="all-categories">{words.all_categories}</NavigationMenuTrigger>
                                 <NavigationMenuContent>
-                                    <ul className="grid w-[min(1320px,calc(100vw-5rem))] grid-cols-3 gap-6 p-6 lg:grid-cols-4" data-test="all-categories-panel">
+                                    <ul className="grid w-330 max-w-[calc(100vw-(--spacing(20)))] grid-cols-3 gap-6 p-6 lg:grid-cols-4" data-test="all-categories-panel">
                                         {menu.map((top) => (
                                             <li key={top.id} className="grid content-start gap-1">
                                                 <NavigationMenuLink asChild>
-                                                    <Link href={link('storefront.catalog.category', { slug: top.slug })} className="text-label-14 font-semibold text-ink">
+                                                    <Link href={link('storefront.catalog.category', { slug: top.slug })} className="text-label-14 font-semibold text-foreground">
                                                         {top.name}
                                                     </Link>
                                                 </NavigationMenuLink>
                                                 {top.children.map((child) => (
                                                     <NavigationMenuLink key={child.id} asChild>
-                                                        <Link href={link('storefront.catalog.category', { slug: child.slug })} className="text-copy-14 text-ink-muted">
+                                                        <Link href={link('storefront.catalog.category', { slug: child.slug })} className="text-copy-14 text-muted-foreground">
                                                             {child.name}
                                                         </Link>
                                                     </NavigationMenuLink>
@@ -116,7 +116,7 @@ export function CategoryMenuBar({ menu, words, wholesale }: { menu: ShopMenuItem
                             {menu.slice(0, IN_ROW).map((top, index) => (
                                 <NavigationMenuItem key={top.id} className={fit === null ? ROW_CLASS[index] : index < fit ? '' : 'hidden'}>
                                     <NavigationMenuLink asChild>
-                                        <Link href={link('storefront.catalog.category', { slug: top.slug })} className="text-[13.5px] whitespace-nowrap" data-test="top-category">
+                                        <Link href={link('storefront.catalog.category', { slug: top.slug })} className="text-label-14 whitespace-nowrap" data-test="top-category">
                                             {top.name}
                                         </Link>
                                     </NavigationMenuLink>
@@ -126,7 +126,7 @@ export function CategoryMenuBar({ menu, words, wholesale }: { menu: ShopMenuItem
                     </NavigationMenu>
                 </div>
                 {wholesale ? (
-                    <Link href={link('storefront.company')} className="shrink-0 text-[13.5px] font-semibold text-accent underline-offset-4 hover:underline" data-test="order-wholesale">
+                    <Link href={link('storefront.company')} className="shrink-0 text-label-14 font-semibold text-primary underline-offset-4 hover:underline" data-test="order-wholesale">
                         {words.order_wholesale}
                     </Link>
                 ) : null}

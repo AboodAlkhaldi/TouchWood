@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useForm } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { AllowedActions } from '@/components/AllowedActions';
@@ -20,7 +20,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from '@/components/ui/item';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { initials } from '@/lib/initials';
 import { useList } from '@/lib/list';
 import { useTranslator } from '@/lib/t';
@@ -89,7 +88,7 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button ref={more} variant="outline" size="icon" aria-label={t('ui.more_actions')} title={t('ui.more_actions')} data-test="more-actions">
-                                    <MoreHorizontal aria-hidden="true" />
+                                    <IconDots aria-hidden="true" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="min-w-56">
@@ -117,7 +116,7 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
                                     {/* The name is dimmed as unavailable; the reason is read in full ink, since it is
                                         information, not a control (the review of batch A). */}
                                     <span className={cannotDelete ? 'opacity-60' : undefined}>{`${t('access::roles.delete')}…`}</span>
-                                    {cannotDelete ? <span className="text-copy-13 text-ink-muted">{t('access::roles.delete_none_left')}</span> : null}
+                                    {cannotDelete ? <span className="text-copy-13 text-muted-foreground">{t('access::roles.delete_none_left')}</span> : null}
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
@@ -132,7 +131,7 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
                 {editable ? null : <Note variant="secondary">{t('access::roles.not_editable')}</Note>}
 
                 <section className="grid gap-3">
-                    <h2 className="text-heading-16 text-ink">{t('access::roles.actions')}</h2>
+                    <h2 className="text-heading-16 text-foreground">{t('access::roles.actions')}</h2>
 
                     <AllowedActions
                         groups={groups}
@@ -147,33 +146,33 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
 
                 <section className="grid gap-3">
                     <div className="grid gap-1">
-                        <h2 className="text-heading-16 text-ink">
-                            {t('access::roles.holders')} <span className="tw-figure text-ink-muted">({holderCount})</span>
+                        <h2 className="text-heading-16 text-foreground">
+                            {t('access::roles.holders')} <span className="tabular-nums text-muted-foreground">({holderCount})</span>
                         </h2>
-                        <p className="text-copy-13 text-ink-muted">{t('access::roles.holders_hint')}</p>
+                        <p className="text-copy-13 text-muted-foreground">{t('access::roles.holders_hint')}</p>
                     </div>
 
                     {holders.length === 0 ? (
-                        <Empty className="material-base">
+                        <Empty>
                             <EmptyHeader>
                                 <EmptyTitle>{t('access::roles.no_holders_title')}</EmptyTitle>
                                 <EmptyDescription>{t('access::roles.no_holders')}</EmptyDescription>
                             </EmptyHeader>
                         </Empty>
                     ) : (
-                        <ItemGroup className="material-base">
+                        <ItemGroup className="bg-card rounded-xl shadow-border">
                             {holders.map((holder, index) => (
                                 <div key={holder.staffId} role="listitem">
                                     {index === 0 ? null : <ItemSeparator />}
                                     <Item size="sm" className="rounded-none">
                                         <ItemMedia>
                                             <Avatar size="sm" aria-hidden="true" title={holder.name}>
-                                                <AvatarFallback className="bg-brand-soft text-label-12 text-brand">{initials(holder.name)}</AvatarFallback>
+                                                <AvatarFallback className="bg-navy-100 text-label-12 text-primary">{initials(holder.name)}</AvatarFallback>
                                             </Avatar>
                                         </ItemMedia>
                                         <ItemContent>
-                                            <ItemTitle className="text-label-14 text-ink">{holder.name}</ItemTitle>
-                                            <ItemDescription className="text-copy-13 text-ink-muted">
+                                            <ItemTitle className="text-label-14 text-foreground">{holder.name}</ItemTitle>
+                                            <ItemDescription className="text-copy-13 text-muted-foreground">
                                                 {holder.storeNames === null ? t('access::roles.every_store') : list(holder.storeNames)}
                                             </ItemDescription>
                                         </ItemContent>
@@ -193,7 +192,7 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
                     }
                 }}
             >
-                <DialogContent showCloseButton={false} onCloseAutoFocus={cloneFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md">
+                <DialogContent showCloseButton={false} onCloseAutoFocus={cloneFocus} className="gap-0 overflow-hidden p-0 sm:max-w-md">
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -203,7 +202,7 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
                     >
                         <div className="grid gap-4 p-6">
                             <DialogHeader>
-                                <DialogTitle className="text-heading-20 text-ink">{t('access::roles.clone')}</DialogTitle>
+                                <DialogTitle className="text-foreground">{t('access::roles.clone')}</DialogTitle>
                             </DialogHeader>
                             <TextField
                                 id="clone_ar"
@@ -226,7 +225,7 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
                             />
                             <DialogError open={cloning} />
                         </div>
-                        <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                        <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                             <Button type="button" variant="outline" disabled={copy.processing} onClick={() => setCloning(false)}>
                                 {t('ui.cancel')}
                             </Button>
@@ -255,20 +254,15 @@ export default function Show({ id, name, nameAr, nameEn, level, permissions, gro
                 body={
                     holderCount > 0 && replacements.length > 0 ? (
                         <>
-                            <p className="text-copy-14 text-ink-muted">{t('access::roles.delete_question')}</p>
+                            <p className="text-copy-14 text-muted-foreground">{t('access::roles.delete_question')}</p>
                             <SelectField
                                 id="replacement"
                                 label={t('access::roles.replacement')}
                                 error={remove.errors.replacement}
                                 value={remove.data.replacement}
-                                onChange={(event) => remove.setData('replacement', event.target.value)}
-                            >
-                                {replacements.map((role) => (
-                                    <NativeSelectOption key={role.id} value={role.id}>
-                                        {role.name}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                                options={replacements.map((role) => ({ value: role.id, label: role.name }))}
+                                onValueChange={(value) => remove.setData('replacement', value)}
+                            />
                         </>
                     ) : undefined
                 }

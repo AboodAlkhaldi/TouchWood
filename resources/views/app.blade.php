@@ -12,17 +12,18 @@
 <html lang="{{ $page['props']['locale'] ?? app()->getLocale() }}"
       dir="{{ $page['props']['direction'] ?? 'rtl' }}"
       data-campaign="{{ $page['props']['theme']['campaign'] ?? 'base' }}"
-      data-mode="{{ $page['props']['theme']['mode'] ?? 'light' }}">
+      data-mode="{{ $page['props']['theme']['mode'] ?? 'light' }}"
+      data-area="{{ str_contains($page['component'] ?? '', '/Storefront/') ? 'shop' : 'panel' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    {{-- System (frontend.md §1.11; owner, 2026-10-02): the device decides, and the server cannot
-         see the device, so it rendered light. These lines run before anything is painted and turn
-         the page dark first when the device is - the way Geist's own setup does it, so nothing
-         flashes. A Content-Security-Policy added at hosting needs this script's hash or a nonce. --}}
-    @if (($page['props']['theme']['choice'] ?? 'system') === 'system')
+    {{-- System, when the person chose it: the device decides, and the server cannot see the device,
+         so it rendered light. These lines run before anything is painted and turn the page dark first
+         when the device is, so nothing flashes. A Content-Security-Policy added at hosting needs this
+         script's hash or a nonce. --}}
+    @if (($page['props']['theme']['choice'] ?? 'light') === 'system')
         <script>if (window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.mode = 'dark';</script>
     @endif
 
@@ -37,9 +38,6 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
 
-    {{-- The design's fonts, downloaded at build time and served from this domain (decision of
-         2026-09-19): no page asks a font service for anything. --}}
-    @fonts
 
     {{-- A campaign an admin made, written as the same custom properties the stylesheet uses, so a
          new campaign is a record and a poster rather than a deploy (owner, 2026-09-22). Empty for
@@ -54,7 +52,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
     @inertiaHead
 </head>
-<body class="font-sans bg-page text-ink antialiased">
+<body class="font-sans bg-page text-foreground antialiased">
 @inertia
 </body>
 </html>

@@ -10,11 +10,11 @@ export function SizeLine({ size, htmlFor }: { size: PackingSizeData; htmlFor?: s
 
     return (
         <>
-            {size.photo !== null ? <img src={size.photo} alt="" className="size-10 shrink-0 rounded-md border border-line object-cover" /> : <span className="size-10 shrink-0 rounded-md border border-line bg-surface-sunken" aria-hidden="true" />}
+            {size.photo !== null ? <img src={size.photo} alt="" className="size-10 shrink-0 rounded-md border border-border object-cover" /> : <span className="size-10 shrink-0 rounded-md border border-border bg-gray-100" aria-hidden="true" />}
             <Text htmlFor={htmlFor} className="grid min-w-0 flex-1 gap-0.5">
-                <span className="truncate text-copy-14 text-ink">{size.productName}</span>
-                <span className="flex flex-wrap items-center gap-2 text-label-12 text-ink-muted">
-                    <bdi dir="ltr" className="tw-figure">
+                <span className="truncate text-copy-14 text-foreground">{size.productName}</span>
+                <span className="flex flex-wrap items-center gap-2 text-label-12 text-muted-foreground">
+                    <bdi dir="ltr" className="tabular-nums">
                         {size.code}
                     </bdi>
                     {size.values !== '' ? <span>{size.values}</span> : null}

@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ArrowDownUp, Check, SlidersHorizontal, X } from 'lucide-react';
+import { IconAdjustmentsHorizontal, IconArrowsSort, IconCheck, IconX } from '@tabler/icons-react';
 import { ListingSlots, type ListingSlotsData } from '@/components/content/ListingSlot';
 import { LoadMoreButton } from '@/components/LoadMoreButton';
-import { ProductCards, ProductRows, useCardFacts, useShopView, ViewSwitch } from '@/components/shop/ProductCards';
+import { ProductCards, useCardFacts, useShopView, ViewSwitch } from '@/components/shop/ProductCards';
+import { ProductRows } from '@/components/shop/ProductRows';
 import { ShopTrail } from '@/components/shop/ShopTrail';
+import { StaticSelect } from '@/components/StaticSelect';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { StorefrontLayout } from '@/layouts/StorefrontLayout';
 import { figure } from '@/lib/digits';
@@ -85,9 +86,9 @@ export default function Category({ name, slug, path, children, products, next, f
     const panel = (
         <div className="grid content-start gap-6" data-test="filters">
             <div className="flex items-center justify-between gap-3">
-                <h2 className="text-label-16 font-semibold text-ink">{t('catalog::shop.filters.title')}</h2>
+                <h2 className="text-label-16 font-semibold text-foreground">{t('catalog::shop.filters.title')}</h2>
                 {chips.length > 0 ? (
-                    <Button variant="link" className="h-auto p-0 text-accent" onClick={() => visit({ brands: [], values: [], side: null, sort: chosen.sort })} data-test="clear-all">
+                    <Button variant="link" className="h-auto p-0 text-primary" onClick={() => visit({ brands: [], values: [], side: null, sort: chosen.sort })} data-test="clear-all">
                         {t('catalog::shop.filters.clear_all')}
                     </Button>
                 ) : null}
@@ -97,7 +98,7 @@ export default function Category({ name, slug, path, children, products, next, f
                     {chips.map((chip) => (
                         <Button key={chip.key} variant="secondary" size="sm" className="h-7 rounded-full" onClick={() => visit(chip.drop)} aria-label={t('catalog::shop.filters.remove', { name: chip.name })} data-test="chip">
                             {chip.name}
-                            <X aria-hidden="true" />
+                            <IconX aria-hidden="true" />
                         </Button>
                     ))}
                 </div>
@@ -126,15 +127,15 @@ export default function Category({ name, slug, path, children, products, next, f
                 <div className="max-sm:hidden">
                     <ShopTrail path={path} current={name} />
                 </div>
-                <header className="grid gap-2 border-b border-line pb-5" data-test="category-head">
-                    <h1 className="text-[26px] leading-tight font-semibold text-ink sm:text-[34px]">{name}</h1>
+                <header className="grid gap-2 border-b border-border pb-5" data-test="category-head">
+                    <h1 className="text-heading-24 text-foreground sm:text-heading-32">{name}</h1>
                     {description ? (
-                        <p className="max-w-3xl text-copy-14 text-ink-muted sm:text-copy-16" data-test="category-description">
+                        <p className="max-w-3xl text-copy-14 text-muted-foreground sm:text-copy-16" data-test="category-description">
                             {description}
                         </p>
                     ) : null}
                     {total > 0 && list.rows.length > 0 ? (
-                        <p className="tw-figure text-copy-13 text-ink-muted" data-test="category-showing">
+                        <p className="tabular-nums text-copy-13 text-muted-foreground" data-test="category-showing">
                             {t('catalog::shop.showing', { shown: figure(locale, list.rows.length), total: figure(locale, total) })}
                         </p>
                     ) : null}
@@ -151,44 +152,45 @@ export default function Category({ name, slug, path, children, products, next, f
                 ) : null}
 
                 {/* The phone's sticky Sort and Filter bar, under the compact top bar (shop-design.md §5.4). */}
-                <div className="sticky top-[53px] z-30 -mx-4 grid grid-cols-2 border-y border-line bg-surface sm:top-[79px] sm:-mx-6 md:hidden" data-test="phone-bar">
-                    <Button variant="ghost" className="h-11 rounded-none border-e border-line" onClick={() => setSheet('sort')} data-test="phone-sort">
-                        <ArrowDownUp aria-hidden="true" />
+                <div className="sticky top-13.25 z-30 -mx-4 grid grid-cols-2 border-y border-border bg-card sm:top-19.75 sm:-mx-6 md:hidden" data-test="phone-bar">
+                    <Button variant="ghost" className="h-11 rounded-none border-e border-border" onClick={() => setSheet('sort')} data-test="phone-sort">
+                        <IconArrowsSort aria-hidden="true" />
                         {t('catalog::shop.sort.label')}
                     </Button>
                     <Button variant="ghost" className="h-11 rounded-none" onClick={() => setSheet('filter')} data-test="phone-filter">
-                        <SlidersHorizontal aria-hidden="true" />
+                        <IconAdjustmentsHorizontal aria-hidden="true" />
                         {t('catalog::shop.filters.filter')}
-                        {chips.length > 0 ? <span className="tw-figure rounded-full bg-brand px-1.5 text-label-12 text-ink-on-brand">{figure(locale, chips.length)}</span> : null}
+                        {chips.length > 0 ? <span className="tabular-nums rounded-full bg-navy-100 px-1.5 text-label-11 font-semibold text-navy-900">{figure(locale, chips.length)}</span> : null}
                     </Button>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-[248px_1fr] md:gap-[34px]">
-                    <aside className="hidden md:sticky md:top-36 md:block md:max-h-[calc(100vh-10rem)] md:self-start md:overflow-y-auto" aria-label={t('catalog::shop.filters.title')}>
+                <div className="grid gap-6 md:grid-cols-[248px_1fr] md:gap-8.5">
+                    <aside className="hidden md:sticky md:top-36 md:block md:max-h-[calc(100vh-(--spacing(40)))] md:self-start md:overflow-y-auto" aria-label={t('catalog::shop.filters.title')}>
                         {panel}
                     </aside>
 
                     <section className="grid min-w-0 content-start gap-4" aria-label={t('catalog::shop.products')}>
                         <div className="hidden items-center justify-end gap-3 md:flex">
-                            <label htmlFor="shop-sort" className="text-copy-14 text-ink-muted">
+                            <label htmlFor="shop-sort" className="text-copy-14 text-muted-foreground">
                                 {t('catalog::shop.sort.by')}
                             </label>
-                            <NativeSelect id="shop-sort" className="h-[38px] w-56" value={chosen.sort} onChange={(event) => visit({ ...chosen, sort: event.target.value })} data-test="sort">
-                                {sorts.map((sort) => (
-                                    <NativeSelectOption key={sort} value={sort}>
-                                        {t(`catalog::shop.sort.${sort}`)}
-                                    </NativeSelectOption>
-                                ))}
-                            </NativeSelect>
+                            <StaticSelect
+                                id="shop-sort"
+                                className="w-56"
+                                options={sorts.map((sort) => ({ value: sort, label: t(`catalog::shop.sort.${sort}`) }))}
+                                value={chosen.sort}
+                                onValueChange={(sort) => visit({ ...chosen, sort })}
+                                data-test="sort"
+                            />
                             <ViewSwitch view={view} onChange={setView} />
                         </div>
 
                         <ListingSlots slots={slots} />
 
                         {list.rows.length === 0 ? (
-                            <Empty className="py-12">
+                            <Empty className="bg-transparent py-12 shadow-none">
                                 <EmptyHeader>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t(soldOut ? 'catalog::shop.nothing_now' : chips.length > 0 ? 'catalog::shop.filters.none' : 'catalog::shop.empty')}</EmptyDescription>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t(soldOut ? 'catalog::shop.nothing_now' : chips.length > 0 ? 'catalog::shop.filters.none' : 'catalog::shop.empty')}</EmptyDescription>
                                 </EmptyHeader>
                             </Empty>
                         ) : view === 'list' ? (
@@ -227,12 +229,14 @@ export default function Category({ name, slug, path, children, products, next, f
                     </SheetHeader>
                     <div className="grid" role="radiogroup" aria-label={t('catalog::shop.sort.label')}>
                         {sorts.map((sort) => (
-                            <button
+                            <Button
                                 key={sort}
                                 type="button"
+                                variant="ghost"
+                                size="xs"
                                 role="radio"
                                 aria-checked={chosen.sort === sort}
-                                className="flex h-12 items-center justify-between border-b border-line text-start text-copy-16 text-ink last:border-b-0"
+                                className="flex h-12 w-full justify-between rounded-none border-b border-border px-0 text-start text-copy-16 text-foreground last:border-b-0 hover:bg-transparent"
                                 onClick={() => {
                                     setSheet(null);
 
@@ -243,8 +247,8 @@ export default function Category({ name, slug, path, children, products, next, f
                                 data-test="sort-option"
                             >
                                 {t(`catalog::shop.sort.${sort}`)}
-                                {chosen.sort === sort ? <Check aria-hidden="true" className="size-4 text-brand" /> : null}
-                            </button>
+                                {chosen.sort === sort ? <IconCheck aria-hidden="true" className="size-4 text-primary" /> : null}
+                            </Button>
                         ))}
                     </div>
                 </SheetContent>
@@ -256,14 +260,14 @@ export default function Category({ name, slug, path, children, products, next, f
 /** One kind of filter: its choices as checkboxes with how many each would show; none that would show nothing, unless it is picked. */
 function FilterGroup({ title, choices, test, onToggle }: { title: string; choices: ShopFilterChoiceData[]; test: string; onToggle: (id: string) => void }) {
     return (
-        <fieldset className="grid gap-2.5 border-t border-line pt-4">
-            <legend className="float-start mb-2 w-full text-label-14 font-semibold text-ink">{title}</legend>
+        <fieldset className="grid gap-2.5 border-t border-border pt-4">
+            <legend className="float-start mb-2 w-full text-label-14 font-semibold text-foreground">{title}</legend>
             {choices.map((choice) => (
-                <label key={choice.id} className="flex items-center gap-2 text-copy-14 text-ink has-[button:disabled]:text-ink-muted" data-test={test}>
+                <label key={choice.id} className="flex items-center gap-2 text-copy-14 text-foreground has-[button:disabled]:text-muted-foreground" data-test={test}>
                     <Checkbox checked={choice.chosen} disabled={!choice.chosen && choice.count === 0} onCheckedChange={() => onToggle(choice.id)} />
-                    {choice.swatch !== null ? <span className="size-4 rounded-full shadow-[0_0_0_1px_var(--tw-line-strong)]" style={{ backgroundColor: choice.swatch }} aria-hidden="true" /> : null}
+                    {choice.swatch !== null ? <span className="size-4 rounded-full shadow-border" style={{ backgroundColor: choice.swatch }} aria-hidden="true" /> : null}
                     <span className="flex-1">{choice.name}</span>
-                    <span className="tw-figure text-label-12 text-ink-muted">{choice.count}</span>
+                    <span className="tabular-nums text-label-12 text-muted-foreground">{choice.count}</span>
                 </label>
             ))}
         </fieldset>

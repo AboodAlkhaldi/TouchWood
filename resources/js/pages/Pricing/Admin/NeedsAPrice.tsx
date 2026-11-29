@@ -47,7 +47,7 @@ export default function NeedsAPrice(page: NeedsAPricePage) {
                 <FormError />
                 <StoreFrame frame={frame} wiredBody={t('pricing::admin_needs_a_price.wired')} />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-wrap items-end gap-4 px-5 py-4">
                         <SearchField id="needs-search" label={t('pricing::admin_prices.filters.search')} placeholder={t('pricing::admin.search_sizes')} value={query} onValueChange={setQuery} className="max-w-sm" data-test="needs-search" />
                         {search !== '' ? (
@@ -66,19 +66,19 @@ export default function NeedsAPrice(page: NeedsAPricePage) {
                 </Card>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="needs-empty">
+                    <Empty data-test="needs-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(search !== '' ? 'pricing::admin_needs_a_price.empty.filtered_title' : 'pricing::admin_needs_a_price.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(search !== '' ? 'pricing::admin_needs_a_price.empty.filtered_body' : 'pricing::admin_needs_a_price.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(search !== '' ? 'pricing::admin_needs_a_price.empty.filtered_title' : 'pricing::admin_needs_a_price.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(search !== '' ? 'pricing::admin_needs_a_price.empty.filtered_body' : 'pricing::admin_needs_a_price.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
                         <Showing shown={list.rows.length} total={total} />
-                        <div className="material-base overflow-x-auto">
+                        <div className="bg-card rounded-xl shadow-border overflow-x-auto">
                             <Table>
                                 <TableCaption className="sr-only">{t('pricing::admin_needs_a_price.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-14">
                                             <span className="sr-only">{t('pricing::admin.column.photo')}</span>
@@ -99,9 +99,9 @@ export default function NeedsAPrice(page: NeedsAPricePage) {
                                                 <TableCell>
                                                     <RowPhoto src={row.photo} />
                                                 </TableCell>
-                                                <TableCell className="text-label-14 text-ink">{product}</TableCell>
+                                                <TableCell className="text-label-14 text-foreground">{product}</TableCell>
                                                 <TableCell>{sizeName(t, row.values)}</TableCell>
-                                                <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                                                <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                                     {row.code}
                                                 </TableCell>
                                                 <TableCell className="align-top">

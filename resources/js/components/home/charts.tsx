@@ -42,7 +42,7 @@ export function Sparkline({ values }: { values: number[] }) {
 /** Sales and orders by day (§2 C): Sales and the period before's Sales on one axis, the orders on their own. */
 export function SeriesChart({ series, formats }: { series: HomeSeries; formats: Formats }) {
     const config: ChartConfig = {};
-    const colours: Record<string, string> = { sales: colour(0), orders: colour(1), before: 'var(--tw-ink-subtle)' };
+    const colours: Record<string, string> = { sales: colour(0), orders: colour(1), before: 'var(--gray-700)' };
 
     for (const line of series.lines) {
         config[line.key] = { label: line.label, color: colours[line.key] ?? colour(2) };
@@ -64,7 +64,7 @@ export function SeriesChart({ series, formats }: { series: HomeSeries; formats: 
                             formatter={(value, name) => (
                                 <div className="flex w-full items-center justify-between gap-3">
                                     <span className="text-muted-foreground">{config[String(name)]?.label}</span>
-                                    <span className="tw-figure text-foreground">{formats.value(String(name), Number(value))}</span>
+                                    <span className="tabular-nums text-foreground">{formats.value(String(name), Number(value))}</span>
                                 </div>
                             )}
                         />
@@ -102,8 +102,8 @@ export function RingChart({ split, total }: { split: HomeSplit; total: string })
     return (
         <ChartContainer config={config} className="mx-auto aspect-square h-48" aria-hidden="true">
             <PieChart>
-                <Pie data={empty ? [{ key: 'none', value: 1, fill: 'var(--tw-line)' }] : data} dataKey="value" nameKey="key" innerRadius={56} outerRadius={80} strokeWidth={2} isAnimationActive={false}>
-                    {(empty ? [{ key: 'none', fill: 'var(--tw-line)' }] : data).map((part) => (
+                <Pie data={empty ? [{ key: 'none', value: 1, fill: 'var(--border)' }] : data} dataKey="value" nameKey="key" innerRadius={56} outerRadius={80} strokeWidth={2} isAnimationActive={false}>
+                    {(empty ? [{ key: 'none', fill: 'var(--border)' }] : data).map((part) => (
                         <Cell key={part.key} fill={part.fill} />
                     ))}
                     <Label

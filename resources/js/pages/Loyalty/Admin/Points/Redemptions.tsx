@@ -35,18 +35,18 @@ export default function Redemptions({ redemptions, nextAt, nextId, storeCode, pr
                 <StoreFilter stores={stores} value={storeCode} className="max-w-xs" />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="redemptions-empty">
+                    <Empty data-test="redemptions-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('loyalty::admin_points.empty.redemptions_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('loyalty::admin_points.empty.redemptions_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('loyalty::admin_points.empty.redemptions_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('loyalty::admin_points.empty.redemptions_body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('loyalty::admin_points.redemptions.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('loyalty::admin_points.columns.date')}</TableHead>
                                         <TableHead>{t('loyalty::admin_points.columns.order')}</TableHead>
@@ -58,19 +58,19 @@ export default function Redemptions({ redemptions, nextAt, nextId, storeCode, pr
                                 <TableBody>
                                     {list.rows.map((row) => (
                                         <TableRow key={row.id} data-test={`redemption-${row.id}`}>
-                                            <TableCell className="text-copy-13 whitespace-nowrap text-ink-muted">
+                                            <TableCell className="text-copy-13 whitespace-nowrap text-muted-foreground">
                                                 <Time value={row.occurredAt} />
                                             </TableCell>
                                             <TableCell>
-                                                <bdi dir="ltr" className="tw-figure">
+                                                <bdi dir="ltr" className="tabular-nums">
                                                     {row.orderNumber}
                                                 </bdi>
                                             </TableCell>
                                             <TableCell>
                                                 {row.customer.deleted ? (
-                                                    <span className="text-ink-muted">{t('loyalty::admin_points.deleted_customer')}</span>
+                                                    <span className="text-muted-foreground">{t('loyalty::admin_points.deleted_customer')}</span>
                                                 ) : (
-                                                    <Link href={`/admin/points/customers/${row.customer.id}?store=${encodeURIComponent(storeCode)}`} className="text-ink underline-offset-4 hover:underline">
+                                                    <Link href={`/admin/points/customers/${row.customer.id}?store=${encodeURIComponent(storeCode)}`} className="text-foreground underline-offset-4 hover:underline">
                                                         <bdi>{row.customer.name}</bdi>
                                                     </Link>
                                                 )}
@@ -92,7 +92,7 @@ export default function Redemptions({ redemptions, nextAt, nextId, storeCode, pr
                             cards={list.rows.map((row) => ({
                                 id: String(row.id),
                                 title: (
-                                    <bdi dir="ltr" className="tw-figure">
+                                    <bdi dir="ltr" className="tabular-nums">
                                         {row.orderNumber}
                                     </bdi>
                                 ),
@@ -101,7 +101,7 @@ export default function Redemptions({ redemptions, nextAt, nextId, storeCode, pr
                                     row.customer.deleted ? (
                                         <span key="c">{t('loyalty::admin_points.deleted_customer')}</span>
                                     ) : (
-                                        <Link key="c" href={`/admin/points/customers/${row.customer.id}?store=${encodeURIComponent(storeCode)}`} className="text-ink underline-offset-4 hover:underline">
+                                        <Link key="c" href={`/admin/points/customers/${row.customer.id}?store=${encodeURIComponent(storeCode)}`} className="text-foreground underline-offset-4 hover:underline">
                                             <bdi>{row.customer.name}</bdi>
                                         </Link>
                                     ),

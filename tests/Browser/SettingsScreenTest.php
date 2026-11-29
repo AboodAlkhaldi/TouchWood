@@ -89,11 +89,12 @@ it('saves one setting on its own, leaving the rest of the screen alone', functio
 });
 
 /*
-| Every box checks itself as it is typed (frontend.md §1.7): a letter in a number setting is said
-| under it at once, and its Save Setting stays out of reach until the number is in the setting's
-| range (1 to 1,440 minutes here, CustomerSecuritySettings).
+| A box says nothing until Save is pressed (frontend.md §1.7): a letter in a number setting stays
+| silent with its Save Setting in reach; the press sends nothing, says the rule and focuses the box,
+| which then follows what is typed until the number is in the setting's range (1 to 1,440 minutes
+| here, CustomerSecuritySettings).
 */
-it('says a letter typed in a number setting at once, and keeps its Save out of reach until it is in range', function () {
+it('says a letter typed in a number setting only when its Save is pressed, and saves nothing until it is in range', function () {
     $staffId = Fx::staffWith([AccessPermissions::SETTINGS_UPDATE], ['sa'], RoleLevel::Admin);
     $email = (string) DB::table('access.staff_users')->where('id', $staffId)->value('email');
     $key = CustomerSecuritySettings::LOCKOUT_MINUTES;
@@ -115,14 +116,16 @@ it('says a letter typed in a number setting at once, and keeps its Save out of r
     $save = "document.querySelector('[data-test=\"save-{$key}\"]')";
 
     $page->clear($box)->typeSlowly($box, '2x', 20);
+    $page->wait(0.3);
 
-    expect(browserUntil($page, "{$error}?.textContent === 'How long it waits (minutes) takes numbers only.'"))->toBeTrue()
-        ->and($page->script("document.getElementById('{$key}').getAttribute('aria-invalid')"))->toBe('true')
-        ->and($page->script("{$save}.getAttribute('aria-disabled')"))->toBe('true');
+    expect($page->script("{$error}"))->toBeNull()
+        ->and($page->script("document.getElementById('{$key}').getAttribute('aria-invalid')"))->toBeNull()
+        ->and($page->script("{$save}.getAttribute('aria-disabled')"))->toBeNull();
 
-    // Pressed while out of reach, it sends nothing (Playwright will not press a button marked
-    // disabled, so the press is the page's own click).
-    $page->script("{$save}.click()");
+    $page->click("[data-test=\"save-{$key}\"]");
+
+    expect(browserUntil($page, "{$error}?.textContent === 'How long it waits (minutes) takes numbers only.' && document.activeElement?.id === '{$key}'"))->toBeTrue()
+        ->and($page->script("document.getElementById('{$key}').getAttribute('aria-invalid')"))->toBe('true');
     $page->wait(0.5);
     expect(DB::table('platform.settings')->where('store_id', Fx::storeId('sa'))->where('key', $key)->exists())->toBeFalse();
 
@@ -130,7 +133,7 @@ it('says a letter typed in a number setting at once, and keeps its Save out of r
     expect(browserUntil($page, "{$error}?.textContent === 'How long it waits (minutes) is from 1 to 1,440.'"))->toBeTrue();
 
     $page->type($box, '28');
-    expect(browserUntil($page, "{$error} === null && {$save}.getAttribute('aria-disabled') === null"))->toBeTrue();
+    expect(browserUntil($page, "{$error} === null"))->toBeTrue();
 
     $page->click("[data-test=\"save-{$key}\"]")->assertNoJavaScriptErrors();
 

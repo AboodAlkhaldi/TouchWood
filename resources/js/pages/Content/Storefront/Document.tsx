@@ -35,22 +35,22 @@ export default function Document(props: ShopDocumentPageData) {
             <article className="mx-auto grid w-full max-w-3xl min-w-0 gap-6" data-test={`content-${props.kind}`}>
                 <header className="grid gap-2">
                     {back ? (
-                        <Link href={back.href} className="text-label-13 text-ink-muted underline-offset-4 hover:underline">
+                        <Link href={back.href} className="text-label-13 text-muted-foreground underline-offset-4 hover:underline">
                             {back.label}
                         </Link>
                     ) : null}
                     {props.category ? (
-                        <Link href={link('storefront.content.blog-category', { slug: props.category.slug })} className="text-label-13 text-brand underline-offset-4 hover:underline">
+                        <Link href={link('storefront.content.blog-category', { slug: props.category.slug })} className="text-label-13 text-primary underline-offset-4 hover:underline">
                             {props.category.name}
                         </Link>
                     ) : null}
-                    <h1 className="text-heading-32 text-ink">{props.title}</h1>
+                    <h1 className="text-heading-32 text-foreground">{props.title}</h1>
                     {date ? (
-                        <p className="text-copy-14 text-ink-muted" data-test="post-date">
+                        <p className="text-copy-14 text-muted-foreground" data-test="post-date">
                             {t('content::shop.post.published', { date })}
                         </p>
                     ) : null}
-                    {props.summary ? <p className="text-copy-16 text-ink-muted">{props.summary}</p> : null}
+                    {props.summary ? <p className="text-copy-16 text-muted-foreground">{props.summary}</p> : null}
                 </header>
 
                 {props.cover ? <ShopPhoto photo={props.cover as PhotoSizes} size="detail" alt={props.coverAlt ?? ''} eager className="aspect-[3/2] w-full rounded-lg" /> : null}
@@ -60,7 +60,7 @@ export default function Document(props: ShopDocumentPageData) {
 
             {products.length > 0 ? (
                 <section className="mt-10 grid gap-4" data-test="content-products">
-                    <h2 className="text-heading-20 text-ink">{t('content::shop.post.products')}</h2>
+                    <h2 className="text-heading-20 text-foreground">{t('content::shop.post.products')}</h2>
                     <ProductCards facts={facts} cards={products} />
                 </section>
             ) : null}

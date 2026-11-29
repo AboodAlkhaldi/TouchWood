@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Link } from '@inertiajs/react';
-import { Check } from 'lucide-react';
+import { IconCheck } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { Description } from '@/components/geist-only/Description';
 import { Note } from '@/components/Note';
@@ -138,7 +138,7 @@ export function SaveBeside({ look }: { look: Look }) {
     const t = useTranslator();
 
     return look !== 'saving' && look !== 'saved' ? null : (
-        <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-2 text-label-13 text-ink-muted" data-test="save-mark">
+        <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-2 text-label-13 text-muted-foreground" data-test="save-mark">
             <SaveWords look={look} t={t} />
         </span>
     );
@@ -152,7 +152,7 @@ function SaveWords({ look, t }: { look: 'saving' | 'saved'; t: Translate }) {
         </>
     ) : (
         <>
-            <Check aria-hidden="true" className="text-good" />
+            <IconCheck aria-hidden="true" className="text-green-900" />
             <InputGroupText className="text-label-13">{t('b2b::company.saved')}</InputGroupText>
         </>
     );
@@ -176,7 +176,7 @@ export function FieldState({ id, look, rule, problem }: { id: string; look: Look
             aria-live={look === 'refused' ? undefined : 'polite'}
             data-test="field-state"
             data-look={look}
-            className={cn('min-h-4.5 text-copy-13', fix ? 'text-bad' : 'text-ink-muted')}
+            className={cn('min-h-4.5 text-copy-13', fix ? 'text-red-900' : 'text-muted-foreground')}
         >
             {fix ? problem : (rule ?? '')}
             {look === 'saving' ? <span className="sr-only"> {t('b2b::company.saving')}</span> : look === 'saved' ? <span className="sr-only"> {t('b2b::company.saved')}</span> : null}
@@ -260,10 +260,10 @@ export function AddressPicker({
 
     return (
         <FieldSet className="gap-3" data-test="address-picker" aria-describedby={`company-address-hint ${stateId}`} data-invalid={problem !== null || undefined}>
-            <FieldLegend variant="label" className="text-label-14 text-ink">
+            <FieldLegend variant="label" className="text-label-14 text-foreground">
                 {t('b2b::company.field.address')}
             </FieldLegend>
-            <FieldDescription id="company-address-hint" className="text-copy-13 text-ink-muted">
+            <FieldDescription id="company-address-hint" className="text-copy-13 text-muted-foreground">
                 {t('b2b::company.address_pick')}
             </FieldDescription>
 
@@ -278,16 +278,16 @@ export function AddressPicker({
             ) : null}
 
             {addresses.length === 0 ? (
-                <Empty className="border border-dashed border-line-strong p-6" data-test="address-none">
+                <Empty className="border border-dashed border-gray-alpha-500 p-6 shadow-none" data-test="address-none">
                     <EmptyHeader>
-                        <EmptyTitle className="text-heading-16 text-ink">{t('b2b::company.address_none_title')}</EmptyTitle>
-                        <EmptyDescription className="text-copy-14 text-ink-muted">{t('b2b::company.address_none')}</EmptyDescription>
+                        <EmptyTitle className="text-heading-16 text-foreground">{t('b2b::company.address_none_title')}</EmptyTitle>
+                        <EmptyDescription className="text-copy-14 text-muted-foreground">{t('b2b::company.address_none')}</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>{add}</EmptyContent>
                 </Empty>
             ) : addresses.length > TILES ? (
                 <>
-                    <Suspense fallback={<Spinner className="text-ink-muted" aria-label={t('ui.loading')} />}>
+                    <Suspense fallback={<Spinner className="text-muted-foreground" aria-label={t('ui.loading')} />}>
                         <SearchCombobox
                             id="company-address-search"
                             label={t('b2b::company.address_saved_list')}
@@ -319,21 +319,21 @@ export function AddressPicker({
                                     key={address.id}
                                     htmlFor={id}
                                     className={cn(
-                                        'has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-brand-soft/40 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50',
+                                        'has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-navy-100 has-[:focus-visible]:focus-ring',
                                         !address.isComplete && 'cursor-not-allowed opacity-70',
                                     )}
                                 >
                                     <Field orientation="horizontal">
                                         <FieldContent>
-                                            <FieldTitle id={`${id}-title`} className="text-label-14 text-ink">
+                                            <FieldTitle id={`${id}-title`} className="text-label-14 text-foreground">
                                                 <span dir="auto">{address.label}</span>
                                             </FieldTitle>
-                                            <FieldDescription id={`${id}-text`} className="text-copy-13 text-ink-muted">
+                                            <FieldDescription id={`${id}-text`} className="text-copy-13 text-muted-foreground">
                                                 <span dir="auto" className="block whitespace-pre-line">
                                                     {address.formatted}
                                                 </span>
-                                                <span className="block text-label-12 text-ink-subtle">{storeOf(address)}</span>
-                                                {address.isComplete ? null : <span className="block text-warn">{t('b2b::company.address_incomplete')}</span>}
+                                                <span className="block text-label-12 text-gray-700">{storeOf(address)}</span>
+                                                {address.isComplete ? null : <span className="block text-orange-900">{t('b2b::company.address_incomplete')}</span>}
                                             </FieldDescription>
                                         </FieldContent>
                                         <RadioGroupItem
@@ -342,7 +342,7 @@ export function AddressPicker({
                                             disabled={!address.isComplete || busy}
                                             aria-labelledby={`${id}-title`}
                                             aria-describedby={`${id}-text`}
-                                            className="border-ink-subtle"
+                                            className="border-gray-700"
                                             data-test={`pick-address-${address.id}`}
                                         />
                                     </Field>

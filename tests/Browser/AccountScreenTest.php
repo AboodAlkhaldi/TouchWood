@@ -279,7 +279,7 @@ it('switches the account screen\'s language both ways, whatever language the acc
     $page = accountScreenSignedIn()->navigate('/admin/account');
     $page->assertSee('الحساب والإعدادات');
 
-    // One press (round 3 #13): the sidebar's own button, no menu opened first.
+    // One press (round 3 #13): the top bar's own button, no menu opened first.
     $page->assertSeeIn('[data-test="language"]', 'English')
         ->click('[data-test="language"]')
         ->assertSee('Account & Settings');

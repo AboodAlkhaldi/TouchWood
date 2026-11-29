@@ -48,7 +48,7 @@ export function ThemeCartMessage() {
     }
 
     return (
-        <p className="rounded-md bg-accent-soft px-3 py-2 text-copy-14 text-ink" data-test="cart-message">
+        <p className="rounded-md bg-copper-100 px-3 py-2 text-copy-14 text-foreground" data-test="cart-message">
             <ContentLink link={message.link} store={shop.code} locale={locale} className="underline underline-offset-4">
                 {message.text}
             </ContentLink>

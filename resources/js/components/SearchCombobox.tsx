@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { defaultFilter } from 'cmdk';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { IconCheck, IconSelector } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -79,13 +79,13 @@ export function SearchCombobox({ id, label, options, value, onChange, words, hel
                         aria-labelledby={`${id}-label ${id}-value`}
                         aria-invalid={error ? true : undefined}
                         aria-describedby={described}
-                        className="w-full justify-between font-normal"
+                        className="w-full justify-between font-medium"
                         data-test={rest['data-test'] ?? id}
                     >
                         <span id={`${id}-value`} className="truncate">
                             {chosen === undefined ? '' : text(chosen.label)}
                         </span>
-                        <ChevronsUpDown aria-hidden="true" className="opacity-50" />
+                        <IconSelector aria-hidden="true" className="opacity-50" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
@@ -106,10 +106,10 @@ export function SearchCombobox({ id, label, options, value, onChange, words, hel
                                     ) : (
                                         <span className="grid min-w-0 gap-0.5">
                                             <span className="truncate">{text(option.label)}</span>
-                                            <span className="text-copy-13 whitespace-pre-line text-ink-muted">{option.description}</span>
+                                            <span className="text-copy-13 whitespace-pre-line text-muted-foreground">{option.description}</span>
                                         </span>
                                     )}
-                                    <Check aria-hidden="true" className={cn('ms-auto shrink-0', value === option.value ? 'opacity-100' : 'opacity-0')} />
+                                    <IconCheck aria-hidden="true" className={cn('ms-auto shrink-0', value === option.value ? 'opacity-100' : 'opacity-0')} />
                                 </CommandItem>
                             ))}
                         </CommandList>

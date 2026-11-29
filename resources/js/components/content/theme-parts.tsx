@@ -1,4 +1,4 @@
-import { ChevronDown, Check, Minus } from 'lucide-react';
+import { IconCheck, IconChevronDown, IconMinus } from '@tabler/icons-react';
 import { TextField } from '@/components/Fields';
 import { ImageBox } from '@/components/content/image-box';
 import { PairFields } from '@/components/content/parts';
@@ -113,22 +113,22 @@ export function ThemePart({
     const helper = (each: Slot) => [spec.band ? t('content::admin_themes.parts.band_note') : null, spec.transparent ? t('content::admin_themes.parts.transparent') : null].filter(Boolean).join(' ') || undefined;
 
     return (
-        <Collapsible open={open} onOpenChange={onOpenChange} className="material-small min-w-0" data-test={`part-${spec.kind}`}>
+        <Collapsible open={open} onOpenChange={onOpenChange} className="bg-card rounded-xl shadow-border-small min-w-0" data-test={`part-${spec.kind}`}>
             <CollapsibleTrigger asChild>
-                <Button type="button" variant="ghost" className="h-auto w-full justify-between gap-3 px-3 py-3 text-start" data-test={`part-${spec.kind}-toggle`}>
+                <Button type="button" variant="ghost" size="xs" className="h-auto w-full justify-between gap-3 rounded-md px-3 py-3 text-start" data-test={`part-${spec.kind}-toggle`}>
                     <span className="flex min-w-0 items-center gap-2">
-                        {filled ? <Check className="size-4 shrink-0 text-good" aria-hidden /> : <Minus className="size-4 shrink-0 text-ink-muted" aria-hidden />}
-                        <span className="truncate text-label-14 text-ink">{t(`content::admin_themes.parts.name.${spec.kind}`)}</span>
-                        <span className="text-copy-13 text-ink-muted" data-test={`part-${spec.kind}-filled`}>
+                        {filled ? <IconCheck className="size-4 shrink-0 text-green-900" aria-hidden /> : <IconMinus className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
+                        <span className="truncate text-label-14 text-foreground">{t(`content::admin_themes.parts.name.${spec.kind}`)}</span>
+                        <span className="text-copy-13 text-muted-foreground" data-test={`part-${spec.kind}-filled`}>
                             {filled ? t('content::admin_themes.parts.filled') : t('content::admin_themes.parts.empty')}
                         </span>
                     </span>
-                    <ChevronDown className={open ? 'size-4 shrink-0 rotate-180 transition-transform' : 'size-4 shrink-0 transition-transform'} aria-hidden />
+                    <IconChevronDown className={open ? 'size-4 shrink-0 rotate-180 transition-transform' : 'size-4 shrink-0 transition-transform'} aria-hidden />
                 </Button>
             </CollapsibleTrigger>
             <CollapsibleContent>
                 <fieldset disabled={disabled} className="grid min-w-0 gap-4 px-3 pb-4">
-                    <p className="text-copy-13 text-ink-muted">{t(`content::admin_themes.parts.where.${spec.kind}`)}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t(`content::admin_themes.parts.where.${spec.kind}`)}</p>
                     {errors[box] ? <FieldError data-test={`part-${spec.kind}-error`}>{errors[box]}</FieldError> : null}
                     {spec.text > 0 ? (
                         <PairFields
@@ -181,7 +181,7 @@ export function ThemePart({
                               );
                           })
                         : null}
-                    {spec.perLanguage && spec.slots.length > 0 ? <p className="text-copy-13 text-ink-muted">{t('content::admin_themes.parts.words_on_art')}</p> : null}
+                    {spec.perLanguage && spec.slots.length > 0 ? <p className="text-copy-13 text-muted-foreground">{t('content::admin_themes.parts.words_on_art')}</p> : null}
                     {spec.slots.map((each) =>
                         slotKeys(spec, each.slot).map((key) => (
                             <ImageBox

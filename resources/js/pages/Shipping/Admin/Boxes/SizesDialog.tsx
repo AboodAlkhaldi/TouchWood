@@ -130,39 +130,39 @@ export function SizesDialog({ storeCode, onOpenChange, returnFocusTo }: { storeC
             }
         >
             <div className="grid gap-3">
-                <label htmlFor="sizes-search" className="text-label-14 text-ink">
+                <label htmlFor="sizes-search" className="text-label-14 text-foreground">
                     {t(`${B}.search.label`)}
                 </label>
                 <Input id="sizes-search" autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t(`${B}.search.placeholder`)} aria-describedby="sizes-search-hint" data-test="sizes-search" />
-                <p id="sizes-search-hint" className="text-copy-13 text-ink-muted">
+                <p id="sizes-search-hint" className="text-copy-13 text-muted-foreground">
                     {t(`${B}.search.hint`)}
                 </p>
 
                 <p className="sr-only" role="status">
                     {found.state === 'loading' ? t(`${B}.search.loading`) : found.state === 'ready' ? t(`${B}.hand.count`, { shown: figure(locale, found.page.rows.length), total: figure(locale, found.page.total) }) : ''}
                 </p>
-                <div className="max-h-80 overflow-y-auto rounded-md border border-line" data-test="sizes-results">
+                <div className="max-h-80 overflow-y-auto rounded-md border border-border" data-test="sizes-results">
                     {found.state === 'idle' ? null : found.state === 'loading' ? (
-                        <p className="flex items-center gap-2 p-3 text-copy-14 text-ink-muted" role="status">
+                        <p className="flex items-center gap-2 p-3 text-copy-14 text-muted-foreground" role="status">
                             <Spinner aria-hidden="true" />
                             {t(`${B}.search.loading`)}
                         </p>
                     ) : found.state === 'failed' ? (
                         <div className="flex flex-wrap items-center gap-2 p-3">
-                            <span className="text-copy-14 text-bad">{t(`${B}.search.failed`)}</span>
+                            <span className="text-copy-14 text-red-900">{t(`${B}.search.failed`)}</span>
                             <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((n) => n + 1)}>
                                 {t(`${B}.search.try_again`)}
                             </Button>
                         </div>
                     ) : found.page.rows.length === 0 ? (
-                        <p className="p-3 text-copy-14 text-ink-muted">{t(`${B}.search.none`, { query: query.trim() })}</p>
+                        <p className="p-3 text-copy-14 text-muted-foreground">{t(`${B}.search.none`, { query: query.trim() })}</p>
                     ) : (
-                        <ul className="divide-y divide-line">
+                        <ul className="divide-y divide-border">
                             {found.page.rows.map((size) => (
                                 <li key={size.variantId} className="flex items-center gap-3 px-3 py-2" data-test={`size-result-${size.variantId}`}>
                                     <Checkbox id={`tick-${size.variantId}`} checked={ticked.has(size.variantId)} onCheckedChange={(on) => toggle(size, on === true)} data-test={`tick-${size.variantId}`} />
                                     <SizeLine size={size} htmlFor={`tick-${size.variantId}`} />
-                                    {(errors.failed ?? '').split(',').includes(size.variantId) ? <span className="text-copy-13 text-bad">{t(`${B}.search.refused`)}</span> : null}
+                                    {(errors.failed ?? '').split(',').includes(size.variantId) ? <span className="text-copy-13 text-red-900">{t(`${B}.search.refused`)}</span> : null}
                                 </li>
                             ))}
                         </ul>
@@ -173,10 +173,10 @@ export function SizesDialog({ storeCode, onOpenChange, returnFocusTo }: { storeC
                         <Button type="button" variant="outline" size="sm" onClick={() => more(found.page)} data-test="sizes-more">
                             {moreFailed ? t(`${B}.search.try_again`) : t(`${B}.search.more`)}
                         </Button>
-                        {moreFailed ? <span className="text-copy-13 text-bad">{t(`${B}.search.failed`)}</span> : null}
+                        {moreFailed ? <span className="text-copy-13 text-red-900">{t(`${B}.search.failed`)}</span> : null}
                     </div>
                 ) : null}
-                {ticked.size > 0 ? <p className="text-copy-13 text-ink-muted">{t(`${B}.search.ticked`, { count: figure(locale, ticked.size) })}</p> : null}
+                {ticked.size > 0 ? <p className="text-copy-13 text-muted-foreground">{t(`${B}.search.ticked`, { count: figure(locale, ticked.size) })}</p> : null}
             </div>
         </PanelDialog>
     );

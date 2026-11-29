@@ -41,13 +41,14 @@ function adminSearchSignIn(string $staffId): mixed
         ->assertPathIs('/admin');
 }
 
-it('opens on Ctrl K, filters the pages by name and opens the one chosen with Enter', function () {
+it('opens on Ctrl K (⌘K on a Mac), filters the pages by name and opens the one chosen with Enter', function () {
     $page = adminSearchSignIn(Fx::staffWith([PlatformPermissions::STORE_VIEW, AccessPermissions::STAFF_VIEW], ['sa']));
     expect(signedInToPanel($page))->toBeTrue();
 
     $page->assertVisible('[data-test="admin-search"]');
-    // The key is pressed on the page's own button: the listener is on the document, so it hears it there.
-    $page->keys('[data-test="admin-search"]', 'Control+k');
+    // The key is pressed on the page's own button: the listener is on the document, so it hears it there. ⌘K on a Mac,
+    // Ctrl K elsewhere, as the page reads it.
+    $page->keys('[data-test="admin-search"]', 'ControlOrMeta+k');
 
     expect(browserUntil($page, "document.querySelector('[data-test=\"admin-search-input\"]') !== null"))->toBeTrue();
     $page->assertVisible('[data-test="admin-search-platform-stores"]')

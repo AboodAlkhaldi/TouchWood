@@ -89,9 +89,9 @@ export default function SignInCode({ maskedPhone, length, trustHours, resendIn, 
                             id="trust_browser"
                             checked={form.data.trust_browser}
                             onCheckedChange={(checked) => form.setData('trust_browser', checked === true)}
-                            className="border-ink-subtle"
+                            className="border-gray-700"
                         />
-                        <FieldLabel htmlFor="trust_browser" className="text-label-14 font-normal text-ink">
+                        <FieldLabel htmlFor="trust_browser" className="text-label-14 font-medium text-foreground">
                             {t('access::auth.trust_browser', { hours: figure(locale, trustHours) })}
                         </FieldLabel>
                     </Field>

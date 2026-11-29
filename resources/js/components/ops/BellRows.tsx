@@ -99,7 +99,7 @@ export function BellRows({ entries, base, words, manyStores = false, whole = fal
                 const isOpen = whole || opened.has(entry.id);
                 const inner = (
                     <ItemContent className="min-w-0">
-                        <ItemTitle className={entry.read ? 'w-full font-normal wrap-anywhere' : 'w-full font-semibold wrap-anywhere'}>
+                        <ItemTitle className={entry.read ? 'w-full font-medium wrap-anywhere' : 'w-full font-semibold wrap-anywhere'}>
                             <span className="min-w-0">
                                 {entry.title}
                                 {entry.read ? null : <span className="sr-only"> ({words.unread})</span>}
@@ -112,7 +112,7 @@ export function BellRows({ entries, base, words, manyStores = false, whole = fal
                         </span>
                     </ItemContent>
                 );
-                const look = entry.read ? 'w-full text-start hover:bg-muted/50' : 'w-full bg-muted text-start hover:bg-muted/80';
+                const look = entry.read ? 'w-full text-start hover:bg-gray-alpha-100' : 'w-full bg-muted text-start hover:bg-gray-alpha-100';
 
                 return (
                     <div role="listitem" key={entry.id} data-test="bell-row" data-read={entry.read ? 'true' : 'false'}>

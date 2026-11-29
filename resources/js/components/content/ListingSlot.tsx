@@ -28,7 +28,7 @@ export function ListingSlots({ slots }: { slots: ListingSlotsData }) {
     return (
         <div className="grid gap-3" data-test="listing-slots">
             {smartBar === null ? null : (
-                <p className="truncate rounded-md bg-brand-soft px-3 py-2 text-copy-14 text-ink" data-test="smart-bar">
+                <p className="truncate rounded-md bg-navy-100 px-3 py-2 text-copy-14 text-foreground" data-test="smart-bar">
                     <ContentLink link={smartBar.link} store={shop.code} locale={locale} className="underline-offset-4 hover:underline">
                         {smartBar.text}
                     </ContentLink>

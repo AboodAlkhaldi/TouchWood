@@ -68,9 +68,9 @@ export default function Account(account: Props) {
     return (
         <AdminLayout title={t('access::account.title')} subtitle={t('access::account.subtitle')}>
             <Tabs value={open} onValueChange={choose} className="gap-6">
-                <TabsList variant="line" className="h-10 w-full justify-start overflow-x-auto border-b border-line p-0" aria-label={t('access::account.title')}>
+                <TabsList className="overflow-x-auto" aria-label={t('access::account.title')}>
                     {TABS.map((tab) => (
-                        <TabsTrigger key={tab} value={tab} data-test={`tab-${tab}`} className="flex-none px-3 text-label-14">
+                        <TabsTrigger key={tab} value={tab} data-test={`tab-${tab}`} className="flex-none px-3">
                             {t(`access::account.tab.${tab}`)}
                         </TabsTrigger>
                     ))}

@@ -81,10 +81,9 @@ describe('the admin sign-in screens', function () {
                 ->component('Access/Admin/SignIn')
                 ->where('locale', 'ar')
                 ->where('direction', 'rtl')
-                // Arabic until this browser says otherwise, and System until chosen - rendered light,
-                // since the server cannot see the device (owner, 2026-10-02). The campaign is the
-                // base one - a campaign like any other, with its own light and dark.
-                ->where('theme.choice', 'system')
+                // Arabic until this browser says otherwise, and light until another theme is chosen. The
+                // campaign is the base one.
+                ->where('theme.choice', 'light')
                 ->where('theme.mode', 'light')
                 ->where('theme.campaign', 'base')
             );
@@ -336,7 +335,7 @@ describe('the admin panel itself', function () {
             ->assertSee("matchMedia('(prefers-color-scheme: dark)')", false);
     });
 
-    it('asks the device on a first visit, and never once light or dark is chosen', function (?string $chosen, bool $asks) {
+    it('asks the device only once System is chosen, never on a first visit or with light or dark', function (?string $chosen, bool $asks) {
         $browser = new AdminBrowser('10.2.0.8');
         $browser->get('/admin/sign-in');
 
@@ -350,7 +349,8 @@ describe('the admin panel itself', function () {
             ? $page->assertSee("matchMedia('(prefers-color-scheme: dark)')", false)
             : $page->assertDontSee('prefers-color-scheme', false);
     })->with([
-        'a first visit' => [null, true],
+        'a first visit' => [null, false],
+        'System chosen' => ['system', true],
         'light chosen' => ['light', false],
         'dark chosen' => ['dark', false],
     ]);

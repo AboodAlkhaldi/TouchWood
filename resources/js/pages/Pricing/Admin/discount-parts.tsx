@@ -15,5 +15,5 @@ export function DiscountOff({ discount }: { discount: Pick<DiscountRowData, 'per
     const t = useT();
     const locale = useLocale();
 
-    return <span className="tw-figure whitespace-nowrap">{offText(t, locale, discount)}</span>;
+    return <span className="tabular-nums whitespace-nowrap">{offText(t, locale, discount)}</span>;
 }

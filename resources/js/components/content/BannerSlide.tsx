@@ -63,11 +63,11 @@ export function BannerSlide({ banner, first, store, locale }: { banner: Banner; 
                 <BannerPicture wide={banner.image} phone={banner.phone} alt={banner.alt ?? ''} first={first} />
             </ContentLink>
             {banner.title || banner.line || banner.button ? (
-                <div className="absolute inset-x-3 bottom-3 grid max-w-md gap-1 rounded-lg bg-sidebar/85 p-3 text-sidebar-ink sm:inset-x-6 sm:bottom-6 sm:gap-2 sm:p-5" data-test="home-banner-words">
+                <div data-mode="dark" className="absolute inset-x-3 bottom-3 grid max-w-md gap-1 rounded-lg bg-logo-navy p-3 text-foreground sm:inset-x-6 sm:bottom-6 sm:gap-2 sm:p-5" data-test="home-banner-words">
                     {banner.title ? <span className="text-heading-16 sm:text-heading-24">{banner.title}</span> : null}
-                    {banner.line ? <span className="text-copy-13 text-sidebar-ink-muted sm:text-copy-14">{banner.line}</span> : null}
+                    {banner.line ? <span className="text-copy-13 text-muted-foreground sm:text-copy-14">{banner.line}</span> : null}
                     {banner.button && banner.link ? (
-                        <Button asChild size="sm" className="mt-1 justify-self-start bg-accent text-ink-on-brand hover:bg-accent/90">
+                        <Button asChild size="sm" className="mt-1 justify-self-start">
                             <ContentLink link={banner.link} store={store} locale={locale}>{banner.button}</ContentLink>
                         </Button>
                     ) : null}

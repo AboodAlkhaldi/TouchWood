@@ -59,10 +59,10 @@ export default function Index({ countries, addable }: PlacesPage) {
                 {narrow.shown.length === 0 ? (
                     <NoneShown text={narrow.text} test="countries-none" />
                 ) : (
-                    <div className="material-base overflow-x-auto">
+                    <div className="bg-card rounded-xl shadow-border overflow-x-auto">
                         <Table>
                             <TableCaption className="sr-only">{t(`${P}.title`)}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     <TableHead>{t(`${P}.column.country`)}</TableHead>
                                     <TableHead className="hidden sm:table-cell">{t(`${P}.column.ships_from`)}</TableHead>
@@ -122,7 +122,7 @@ function CountryRow({ country, retire }: { country: PlaceCountryRow; retire: (tr
                         {country.retired ? <RetiredBadge /> : null}
                     </Names>
                 </Link>
-                <span className="mt-1 grid gap-1 text-copy-13 text-ink-muted sm:hidden">
+                <span className="mt-1 grid gap-1 text-copy-13 text-muted-foreground sm:hidden">
                     <span>
                         <ShipsFrom store={country.store} />
                     </span>
@@ -137,7 +137,7 @@ function CountryRow({ country, retire }: { country: PlaceCountryRow; retire: (tr
                 <ShipsFrom store={country.store} />
             </TableCell>
             <TableCell className="hidden md:table-cell" data-test="places">
-                {places === null ? <NoPlaces /> : <span className="tw-figure">{places}</span>}
+                {places === null ? <NoPlaces /> : <span className="tabular-nums">{places}</span>}
             </TableCell>
             <TableCell className="text-end">
                 <DropdownMenu>

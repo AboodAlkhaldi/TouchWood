@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { CalendarIcon } from 'lucide-react';
+import { IconCalendar } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { SelectField } from '@/components/Fields';
 import { FormError } from '@/components/FormError';
@@ -14,7 +14,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';
@@ -69,21 +68,21 @@ export default function DailyReports({ reports, next, emails, stores, emailStore
                 <DailyEmails emails={emails} stores={emailStores} allStores={allStores} zones={zones} />
 
                 <section className="grid gap-3" aria-labelledby="reports-made">
-                    <h2 id="reports-made" className="text-heading-20 text-ink">
+                    <h2 id="reports-made" className="text-heading-20 text-foreground">
                         {t('ops::admin_daily_reports.list.title')}
                     </h2>
                     {list.rows.length === 0 ? (
-                        <Empty className="material-base" data-test="reports-empty">
+                        <Empty data-test="reports-empty">
                             <EmptyHeader>
-                                <EmptyTitle className="text-heading-16 text-ink">{t('ops::admin_daily_reports.list.empty')}</EmptyTitle>
+                                <EmptyTitle className="text-heading-16 text-foreground">{t('ops::admin_daily_reports.list.empty')}</EmptyTitle>
                             </EmptyHeader>
                         </Empty>
                     ) : (
                         <>
-                            <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                            <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                                 <Table>
                                     <TableCaption className="sr-only">{t('ops::admin_daily_reports.list.title')}</TableCaption>
-                                    <TableHeader className="bg-surface-sunken">
+                                    <TableHeader>
                                         <TableRow>
                                             <TableHead>{t('ops::admin_daily_reports.list.columns.store')}</TableHead>
                                             <TableHead>{t('ops::admin_daily_reports.list.columns.day')}</TableHead>
@@ -100,12 +99,12 @@ export default function DailyReports({ reports, next, emails, stores, emailStore
                                     <TableBody>
                                         {list.rows.map((report) => (
                                             <TableRow key={report.id} data-test={`report-${report.id}`}>
-                                                <TableCell className="text-ink" data-test="store">
+                                                <TableCell className="text-foreground" data-test="store">
                                                     {report.storeName}
                                                 </TableCell>
-                                                <TableCell className="whitespace-nowrap text-ink-muted" data-test="day">
+                                                <TableCell className="whitespace-nowrap text-muted-foreground" data-test="day">
                                                     <span className="inline-flex items-center gap-2">
-                                                        <span className="tw-figure">{day.format(new Date(`${report.day}T00:00:00Z`))}</span>
+                                                        <span className="tabular-nums">{day.format(new Date(`${report.day}T00:00:00Z`))}</span>
                                                         {report.pastDay ? (
                                                             <Badge variant="outline" data-test="past-day">
                                                                 {t('ops::admin_daily_reports.list.past_day')}
@@ -113,13 +112,13 @@ export default function DailyReports({ reports, next, emails, stores, emailStore
                                                         ) : null}
                                                     </span>
                                                 </TableCell>
-                                                <TableCell className="text-ink-muted">{report.madeBy}</TableCell>
-                                                <TableCell className="whitespace-nowrap text-ink-muted">
+                                                <TableCell className="text-muted-foreground">{report.madeBy}</TableCell>
+                                                <TableCell className="whitespace-nowrap text-muted-foreground">
                                                     <Time value={report.madeAt} />
                                                 </TableCell>
-                                                <TableCell className="text-ink-muted">{t(`ops::admin_daily_reports.language.${report.language}`)}</TableCell>
-                                                <TableCell className="tw-figure whitespace-nowrap text-ink-muted">{fileSize(report.bytes, locale)}</TableCell>
-                                                <TableCell className="whitespace-nowrap text-ink-muted">
+                                                <TableCell className="text-muted-foreground">{t(`ops::admin_daily_reports.language.${report.language}`)}</TableCell>
+                                                <TableCell className="tabular-nums whitespace-nowrap text-muted-foreground">{fileSize(report.bytes, locale)}</TableCell>
+                                                <TableCell className="whitespace-nowrap text-muted-foreground">
                                                     {report.emailedAt === null ? (
                                                         <span>
                                                             <span aria-hidden="true">—</span>
@@ -153,12 +152,12 @@ export default function DailyReports({ reports, next, emails, stores, emailStore
                                         </Badge>
                                     ) : undefined,
                                     lines: [
-                                        <span key="day" className="tw-figure">{`${t('ops::admin_daily_reports.list.columns.day')}: ${day.format(new Date(`${report.day}T00:00:00Z`))}`}</span>,
+                                        <span key="day" className="tabular-nums">{`${t('ops::admin_daily_reports.list.columns.day')}: ${day.format(new Date(`${report.day}T00:00:00Z`))}`}</span>,
                                         <span key="made">
                                             {`${report.madeBy} · `}
                                             <Time value={report.madeAt} />
                                         </span>,
-                                        <span key="size" className="tw-figure">{`${t(`ops::admin_daily_reports.language.${report.language}`)} · ${fileSize(report.bytes, locale)}`}</span>,
+                                        <span key="size" className="tabular-nums">{`${t(`ops::admin_daily_reports.language.${report.language}`)} · ${fileSize(report.bytes, locale)}`}</span>,
                                     ],
                                     menu: (
                                         <Button asChild variant="outline" size="sm">
@@ -196,7 +195,7 @@ function MakeReport({ stores, allStores, zones }: Pick<DailyReportsScreenData, '
     if (stores.length === 0 && !allStores) {
         return (
             <Card>
-                <CardContent className="text-copy-14 text-ink-muted" data-test="no-store">
+                <CardContent className="text-copy-14 text-muted-foreground" data-test="no-store">
                     {t('ops::admin_daily_reports.no_store')}
                 </CardContent>
             </Card>
@@ -211,37 +210,31 @@ function MakeReport({ stores, allStores, zones }: Pick<DailyReportsScreenData, '
     return (
         <Card>
             <CardContent className="grid gap-4">
-                <h2 className="text-heading-20 text-ink">{t('ops::admin_daily_reports.make.title')}</h2>
+                <h2 className="text-heading-20 text-foreground">{t('ops::admin_daily_reports.make.title')}</h2>
                 <SelectField
                     id="make-store"
                     label={t('ops::admin_daily_reports.make.store')}
                     className="max-w-xs"
                     value={store}
-                    onChange={(event) => setStore(event.target.value)}
+                    onValueChange={setStore}
+                    options={[...(allStores ? [{ value: '', label: t('admin.store.all') }] : []), ...stores.map((each) => ({ value: String(each.id), label: storeLabel(each, t) }))]}
                     data-test="make-store"
-                >
-                    {allStores ? <NativeSelectOption value="">{t('admin.store.all')}</NativeSelectOption> : null}
-                    {stores.map((each) => (
-                        <NativeSelectOption key={each.id} value={each.id}>
-                            {storeLabel(each, t)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                />
 
                 <FieldSet className="gap-3">
-                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                         {t('ops::admin_daily_reports.make.day')}
                     </FieldLegend>
                     <RadioGroup value={past ? 'past' : 'today'} onValueChange={(next) => setPast(next === 'past')}>
                         <Field orientation="horizontal">
                             <RadioGroupItem id="make-today" value="today" data-test="make-today" />
-                            <FieldLabel htmlFor="make-today" className="font-normal">
+                            <FieldLabel htmlFor="make-today" className="font-medium">
                                 {t('ops::admin_daily_reports.make.today')}
                             </FieldLabel>
                         </Field>
                         <Field orientation="horizontal">
                             <RadioGroupItem id="make-past" value="past" data-test="make-past" />
-                            <FieldLabel htmlFor="make-past" className="font-normal">
+                            <FieldLabel htmlFor="make-past" className="font-medium">
                                 {t('ops::admin_daily_reports.make.past')}
                             </FieldLabel>
                         </Field>
@@ -259,11 +252,11 @@ function MakeReport({ stores, allStores, zones }: Pick<DailyReportsScreenData, '
                                         type="button"
                                         variant="outline"
                                         aria-labelledby="make-date-label make-date-value"
-                                        className="w-fit min-w-40 justify-start font-normal"
+                                        className="w-fit min-w-40 justify-start font-medium"
                                         data-test="make-date"
                                     >
-                                        <CalendarIcon aria-hidden="true" className="opacity-60" />
-                                        <span id="make-date-value" className="tw-figure truncate">
+                                        <IconCalendar aria-hidden="true" className="opacity-60" />
+                                        <span id="make-date-value" className="tabular-nums truncate">
                                             {shown}
                                         </span>
                                     </Button>
@@ -272,7 +265,7 @@ function MakeReport({ stores, allStores, zones }: Pick<DailyReportsScreenData, '
                                     <Suspense
                                         fallback={
                                             <div className="grid min-h-72 min-w-64 place-items-center">
-                                                <Spinner className="text-ink-muted" aria-label={t('ui.loading')} />
+                                                <Spinner className="text-muted-foreground" aria-label={t('ui.loading')} />
                                             </div>
                                         }
                                     >
@@ -338,8 +331,8 @@ function DailyEmails({ emails, stores, allStores, zones }: Pick<DailyReportsScre
     return (
         <Card>
             <CardContent className="grid gap-4">
-                <h2 className="text-heading-20 text-ink">{t('ops::admin_daily_reports.email.title')}</h2>
-                <ul className="grid divide-y divide-line">
+                <h2 className="text-heading-20 text-foreground">{t('ops::admin_daily_reports.email.title')}</h2>
+                <ul className="grid divide-y divide-border">
                     {rows.map((row) => (
                         <EmailRow key={row.id ?? 'all'} store={row} email={emails.find((email) => email.storeId === row.id)} />
                     ))}
@@ -456,11 +449,11 @@ function EmailRow({ store, email }: { store: EmailStore; email: DailyReportEmail
                 />
                 <div className="grid min-w-0 gap-0.5">
                     <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-label-14 text-ink">{store.name}</span>
+                        <span className="text-label-14 text-foreground">{store.name}</span>
                         {store.isOn ? null : <StoreOffBadge />}
                     </span>
                     {on && email?.nextDueAt ? (
-                        <span className="tw-figure text-copy-13 text-ink-muted" data-test={`${id}-next`}>
+                        <span className="tabular-nums text-copy-13 text-muted-foreground" data-test={`${id}-next`}>
                             {t('ops::admin_daily_reports.email.next', { time: formatMoment(email.nextDueAt, store.zone, locale) })}
                         </span>
                     ) : null}
@@ -475,7 +468,7 @@ function EmailRow({ store, email }: { store: EmailStore; email: DailyReportEmail
                         inputMode="numeric"
                         autoComplete="off"
                         maxLength={5}
-                        className="tw-figure w-24"
+                        className="tabular-nums w-24"
                         aria-label={t('ops::admin_daily_reports.email.time', { store: store.name })}
                         aria-invalid={shown !== null ? true : undefined}
                         aria-describedby={[`${id}-zone`, `${id}-rule`, shown !== null && shown !== rule ? `${id}-error` : null].filter(Boolean).join(' ')}
@@ -492,10 +485,10 @@ function EmailRow({ store, email }: { store: EmailStore; email: DailyReportEmail
                         }}
                         data-test={`${id}-time`}
                     />
-                    <span id={`${id}-zone`} className="text-copy-13 text-ink-muted">
+                    <span id={`${id}-zone`} className="text-copy-13 text-muted-foreground">
                         {zoneName(store.zone, locale)}
                     </span>
-                    <span role="status" className="text-copy-13 text-ink-muted" data-test={saved ? `${id}-saved` : undefined}>
+                    <span role="status" className="text-copy-13 text-muted-foreground" data-test={saved ? `${id}-saved` : undefined}>
                         {saved ? t('ops::admin_daily_reports.email.saved') : null}
                     </span>
                 </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Star } from 'lucide-react';
+import { IconStar } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { TextareaField } from '@/components/Fields';
 import { PanelDialog } from '@/components/PanelDialog';
@@ -26,15 +26,15 @@ export function ProductCell({ product }: { product: ProductCardData }) {
     return (
         <div className="flex min-w-48 items-center gap-3">
             {product.photo === null ? (
-                <span className="size-10 shrink-0 rounded-[var(--tw-radius)] bg-surface-sunken" aria-hidden="true" />
+                <span className="size-10 shrink-0 rounded-xl bg-gray-100" aria-hidden="true" />
             ) : (
-                <img src={product.photo} alt="" className="size-10 shrink-0 rounded-[var(--tw-radius)] object-cover" />
+                <img src={product.photo} alt="" className="size-10 shrink-0 rounded-xl object-cover" />
             )}
             <div className="grid min-w-0 gap-1">
                 {product.href === null ? (
-                    <span className="truncate text-label-14 text-ink">{product.name}</span>
+                    <span className="truncate text-label-14 text-foreground">{product.name}</span>
                 ) : (
-                    <a href={product.href} target="_blank" rel="noreferrer" className="truncate text-label-14 text-ink underline-offset-2 hover:underline">
+                    <a href={product.href} target="_blank" rel="noreferrer" className="truncate text-label-14 text-foreground underline-offset-2 hover:underline">
                         {product.name}
                     </a>
                 )}
@@ -57,7 +57,7 @@ export function Stars({ rating }: { rating: number }) {
     return (
         <span className="inline-flex items-center gap-0.5" role="img" aria-label={t(`${W}.item.stars`, { rating: String(rating) })}>
             {[1, 2, 3, 4, 5].map((n) => (
-                <Star key={n} aria-hidden="true" className={`size-4 ${n <= rating ? 'fill-amber-400 text-amber-400' : 'text-ink-subtle'}`} />
+                <IconStar key={n} aria-hidden="true" className={`size-4 ${n <= rating ? 'fill-yellow-700 text-yellow-700' : 'text-gray-700'}`} />
             ))}
         </span>
     );
@@ -79,7 +79,7 @@ export function ClippedText({ text, test }: { text: string; test?: string }) {
 
     return (
         <div className="grid justify-items-start gap-1">
-            <p dir="auto" className={`text-copy-14 whitespace-pre-line text-ink ${long && !whole ? 'line-clamp-4' : ''}`} data-test={test}>
+            <p dir="auto" className={`text-copy-14 whitespace-pre-line text-foreground ${long && !whole ? 'line-clamp-4' : ''}`} data-test={test}>
                 {text}
             </p>
             {long ? (
@@ -94,7 +94,7 @@ export function ClippedText({ text, test }: { text: string; test?: string }) {
 export function Author({ author }: { author: ShopAuthorData }) {
     const t = useTranslator();
 
-    return author.deleted ? <span className="text-ink-muted">{t(`${W}.item.deleted_customer`)}</span> : <>{t(`${W}.item.author`, { first: author.firstName, initial: author.lastInitial })}</>;
+    return author.deleted ? <span className="text-muted-foreground">{t(`${W}.item.deleted_customer`)}</span> : <>{t(`${W}.item.author`, { first: author.firstName, initial: author.lastInitial })}</>;
 }
 
 /** The language box (§4.2 B3): preset to the language worked out from the text; staff may switch it. */
@@ -206,14 +206,14 @@ export function DecisionDialog({
         >
             <div className="grid gap-4">
                 {quote === undefined ? null : (
-                    <blockquote dir="auto" className="material-small border-s-2 border-line-strong bg-surface-sunken px-3 py-2 text-copy-14 whitespace-pre-line text-ink" data-test="decision-quote">
+                    <blockquote dir="auto" className="bg-card rounded-xl shadow-border-small border-s-2 border-gray-alpha-500 bg-gray-100 px-3 py-2 text-copy-14 whitespace-pre-line text-foreground" data-test="decision-quote">
                         {quote}
                     </blockquote>
                 )}
                 {answer ? <LanguageBox id="answer-language" value={locale} onChange={setLocale} /> : null}
                 {!answer && reasons.length > 0 ? (
                     <div className="grid gap-2" data-test="ready-reasons">
-                        <p className="text-label-13 text-ink">{t(`${W}.ready.label`)}</p>
+                        <p className="text-label-13 text-foreground">{t(`${W}.ready.label`)}</p>
                         <div className="flex flex-wrap gap-2">
                             {reasons.map((reason) => (
                                 <Button

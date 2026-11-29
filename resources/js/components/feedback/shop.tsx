@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RequestPayload } from '@inertiajs/core';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Heart, Star } from 'lucide-react';
+import { IconHeart, IconStar } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import { ActionButton } from '@/components/ActionButton';
 import { Messages, TextareaField } from '@/components/Fields';
@@ -58,13 +58,13 @@ export function ShopStars({ rating, className = 'size-4', label }: { rating: num
                 n - 0.5 === filled ? (
                     // Half: the empty star, its first half filled over it - the start side, so right in Arabic.
                     <span key={n} className="relative inline-flex" aria-hidden="true" data-test="half-star">
-                        <Star className={`${className} text-ink-subtle`} />
+                        <IconStar className={`${className} text-gray-700`} />
                         <span className="absolute inset-y-0 start-0 w-1/2 overflow-hidden">
-                            <Star className={`${className} fill-amber-400 text-amber-400 rtl:-scale-x-100`} />
+                            <IconStar className={`${className} fill-yellow-700 text-yellow-700 rtl:-scale-x-100`} />
                         </span>
                     </span>
                 ) : (
-                    <Star key={n} aria-hidden="true" className={`${className} ${n <= filled ? 'fill-amber-400 text-amber-400' : 'text-ink-subtle'}`} />
+                    <IconStar key={n} aria-hidden="true" className={`${className} ${n <= filled ? 'fill-yellow-700 text-yellow-700' : 'text-gray-700'}`} />
                 ),
             )}
         </span>
@@ -85,10 +85,10 @@ export function RatingLine({ reviews }: { reviews: ShopReviewsData | null | unde
     }
 
     return (
-        <a href="#reviews" className="inline-flex w-fit items-center gap-2 text-copy-14 text-ink hover:underline" aria-label={`${t(`${W}.rating.to_reviews`)}: ${t(`${W}.rating.stars`, { rating: average(locale, reviews.average) })} ${plural(t, locale, `${W}.rating.count`, reviews.count)}`} data-test="rating-line">
+        <a href="#reviews" className="inline-flex w-fit items-center gap-2 text-copy-14 text-foreground hover:underline" aria-label={`${t(`${W}.rating.to_reviews`)}: ${t(`${W}.rating.stars`, { rating: average(locale, reviews.average) })} ${plural(t, locale, `${W}.rating.count`, reviews.count)}`} data-test="rating-line">
             <ShopStars rating={reviews.average} />
-            <span className="tw-figure font-medium">{average(locale, reviews.average)}</span>
-            <span className="tw-figure text-ink-muted">{plural(t, locale, `${W}.rating.count`, reviews.count)}</span>
+            <span className="tabular-nums font-medium">{average(locale, reviews.average)}</span>
+            <span className="tabular-nums text-muted-foreground">{plural(t, locale, `${W}.rating.count`, reviews.count)}</span>
         </a>
     );
 }
@@ -118,7 +118,7 @@ export function ShopDate({ value }: { value: string }) {
               : formatDate(value, zone, locale);
 
     return (
-        <time dateTime={value} title={formatMoment(value, zone, locale)} suppressHydrationWarning className="tw-figure">
+        <time dateTime={value} title={formatMoment(value, zone, locale)} suppressHydrationWarning className="tabular-nums">
             {text}
         </time>
     );
@@ -243,7 +243,7 @@ export function SaveHeart({ wishlist, productId, name, className, test = 'save-h
             onClick={press}
             data-test={test}
         >
-            <Heart aria-hidden="true" className={`size-5 ${on ? 'fill-red-500 text-red-500' : ''}`} />
+            <IconHeart aria-hidden="true" className={`size-5 ${on ? 'fill-red-700 text-red-700' : ''}`} />
         </Button>
     );
 }
@@ -262,7 +262,7 @@ export function ReviewsSection({ reviews, url, productId }: { reviews: ShopRevie
     return (
         <section id="reviews" className="grid scroll-mt-24 gap-4" data-test="reviews">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-heading-20 text-ink">{t(`${W}.reviews.title`)}</h2>
+                <h2 className="text-heading-20 text-foreground">{t(`${W}.reviews.title`)}</h2>
                 {reviews.canWrite && !reviewed ? (
                     <Button type="button" variant="outline" onClick={() => setWriting(true)} data-test="write-review">
                         {t(`${W}.reviews.write`)}
@@ -270,23 +270,23 @@ export function ReviewsSection({ reviews, url, productId }: { reviews: ShopRevie
                 ) : null}
             </div>
             {reviewed ? (
-                <p className="text-copy-14 text-ink-muted" data-test="review-written">
+                <p className="text-copy-14 text-muted-foreground" data-test="review-written">
                     {t(`${W}.reviews.written`)}
                 </p>
             ) : null}
 
             {total === 0 ? (
-                <p className="text-copy-14 text-ink-muted">{t(`${W}.reviews.none`)}</p>
+                <p className="text-copy-14 text-muted-foreground">{t(`${W}.reviews.none`)}</p>
             ) : (
                 // The summary above, the reviews under it as two-column cards (shop-design.md §6.5).
                 <div className="grid gap-6">
                     <div className="grid max-w-md content-start gap-3">
                         {reviews.average === null ? null : (
                             <p className="flex items-center gap-2">
-                                <span className="tw-figure text-heading-32 text-ink">{average(locale, reviews.average)}</span>
+                                <span className="tabular-nums text-heading-32 text-foreground">{average(locale, reviews.average)}</span>
                                 <span className="grid gap-1">
                                     <ShopStars rating={reviews.average} />
-                                    <span className="tw-figure text-copy-13 text-ink-muted">{plural(t, locale, `${W}.rating.count`, reviews.count)}</span>
+                                    <span className="tabular-nums text-copy-13 text-muted-foreground">{plural(t, locale, `${W}.rating.count`, reviews.count)}</span>
                                 </span>
                             </p>
                         )}
@@ -296,29 +296,31 @@ export function ReviewsSection({ reviews, url, productId }: { reviews: ShopRevie
 
                                 return (
                                     <li key={each.star}>
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="xs"
                                             aria-pressed={chosen}
                                             aria-label={`${t(`${W}.reviews.only`, { star: figure(locale, each.star) })} · ${t(`${W}.reviews.bar`, { star: figure(locale, each.star), count: figure(locale, each.count) })}`}
                                             onClick={() => choose(chosen ? null : each.star)}
-                                            className={`grid w-full grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 rounded-md px-1 py-1 text-copy-13 text-ink hover:bg-surface-sunken ${chosen ? 'shadow-[0_0_0_2px_var(--tw-ink)]' : ''}`}
+                                            className={`grid h-auto w-full grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 rounded-md px-1 py-1 text-copy-13 whitespace-normal text-foreground ${chosen ? 'ring-2 ring-foreground' : ''}`}
                                             data-test={`star-${each.star}`}
                                         >
-                                            <span className="tw-figure inline-flex items-center gap-0.5">
+                                            <span className="tabular-nums inline-flex items-center gap-0.5">
                                                 {figure(locale, each.star)}
-                                                <Star aria-hidden="true" className="size-3 fill-amber-400 text-amber-400" />
+                                                <IconStar aria-hidden="true" className="size-3 fill-yellow-700 text-yellow-700" />
                                             </span>
-                                            <span className="h-2 overflow-hidden rounded-full bg-surface-sunken" aria-hidden="true">
-                                                <span className="block h-full rounded-full bg-amber-400" style={{ width: `${total === 0 ? 0 : Math.round((each.count / total) * 100)}%` }} />
+                                            <span className="h-2 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
+                                                <span className="block h-full rounded-full bg-yellow-700" style={{ width: `${total === 0 ? 0 : Math.round((each.count / total) * 100)}%` }} />
                                             </span>
-                                            <span className="tw-figure text-end text-ink-muted">{figure(locale, each.count)}</span>
-                                        </button>
+                                            <span className="tabular-nums text-end text-muted-foreground">{figure(locale, each.count)}</span>
+                                        </Button>
                                     </li>
                                 );
                             })}
                         </ul>
                         {reviews.star === null ? null : (
-                            <p className="grid gap-1 text-copy-13 text-ink-muted" data-test="star-filter">
+                            <p className="grid gap-1 text-copy-13 text-muted-foreground" data-test="star-filter">
                                 {t(`${W}.reviews.showing`, { star: figure(locale, reviews.star) })}
                                 <Button type="button" variant="link" size="sm" className="h-auto w-fit p-0" onClick={() => choose(null)} data-test="clear-star">
                                     {t(`${W}.reviews.clear`)}
@@ -329,21 +331,21 @@ export function ReviewsSection({ reviews, url, productId }: { reviews: ShopRevie
 
                     <div className="grid content-start gap-4">
                         {list.rows.length === 0 ? (
-                            <p className="text-copy-14 text-ink-muted">{t(`${W}.reviews.none_with`, { star: figure(locale, reviews.star ?? 0) })}</p>
+                            <p className="text-copy-14 text-muted-foreground">{t(`${W}.reviews.none_with`, { star: figure(locale, reviews.star ?? 0) })}</p>
                         ) : (
                             <ul className="grid gap-4 md:grid-cols-2" data-test="review-list">
                                 {list.rows.map((review) => (
-                                    <li key={review.reviewId} className="grid content-start gap-2 rounded-xl border border-line bg-surface p-4" data-test="review">
+                                    <li key={review.reviewId} className="grid content-start gap-2 rounded-xl border border-border bg-card p-4" data-test="review">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <ShopStars rating={review.rating} />
-                                            <span className="text-label-14 text-ink">{authorName(t, review.author)}</span>
+                                            <span className="text-label-14 text-foreground">{authorName(t, review.author)}</span>
                                             <Badge className={tone(review.mark === 'RETURNED' ? 'amber-subtle' : 'green-subtle')}>{t(`${W}.mark.${review.mark}`)}</Badge>
                                         </div>
-                                        <p className="flex flex-wrap gap-x-2 text-copy-13 text-ink-muted">
+                                        <p className="flex flex-wrap gap-x-2 text-copy-13 text-muted-foreground">
                                             {review.variant.length === 0 ? null : <span>{review.variant.map((value) => `${value.attribute}: ${value.value}`).join(' · ')}</span>}
                                             <ShopDate value={review.writtenAt} />
                                         </p>
-                                        <p dir="auto" lang={review.locale} className="text-copy-14 whitespace-pre-line text-ink">
+                                        <p dir="auto" lang={review.locale} className="text-copy-14 whitespace-pre-line text-foreground">
                                             {review.body}
                                         </p>
                                     </li>
@@ -380,33 +382,33 @@ export function QuestionsSection({ questions, url, productId, star }: { question
     return (
         <section id="questions" className="grid scroll-mt-24 gap-4" data-test="questions">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-heading-20 text-ink">{t(`${W}.questions.title`)}</h2>
+                <h2 className="text-heading-20 text-foreground">{t(`${W}.questions.title`)}</h2>
                 {questions.canAsk ? (
                     <Button type="button" variant="outline" onClick={() => setAsking(true)} data-test="ask-question">
                         {t(`${W}.questions.ask`)}
                     </Button>
                 ) : shopper === null || shopper === undefined ? (
-                    <Link href={link('storefront.feedback.sign-in-here', { back: url })} className="text-label-14 text-ink underline underline-offset-4" data-test="sign-in-to-ask">
+                    <Link href={link('storefront.feedback.sign-in-here', { back: url })} className="text-label-14 text-foreground underline underline-offset-4" data-test="sign-in-to-ask">
                         {t(`${W}.questions.sign_in`)}
                     </Link>
                 ) : null}
             </div>
 
             {list.rows.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted">{t(`${W}.questions.none`)}</p>
+                <p className="text-copy-14 text-muted-foreground">{t(`${W}.questions.none`)}</p>
             ) : (
                 <ul className="grid gap-4" data-test="question-list">
                     {list.rows.map((question) => (
-                        <li key={question.questionId} className="grid gap-2 border-b border-line pb-4 last:border-b-0" data-test="question">
-                            <p className="text-copy-13 text-ink-muted">{authorName(t, question.author)}</p>
-                            <p dir="auto" lang={question.locale} className="text-label-14 whitespace-pre-line text-ink">
+                        <li key={question.questionId} className="grid gap-2 border-b border-border pb-4 last:border-b-0" data-test="question">
+                            <p className="text-copy-13 text-muted-foreground">{authorName(t, question.author)}</p>
+                            <p dir="auto" lang={question.locale} className="text-label-14 whitespace-pre-line text-foreground">
                                 {question.body}
                             </p>
-                            <div className="material-small grid gap-1 bg-surface-sunken px-3 py-2">
-                                <p dir="auto" lang={question.locale} className="text-copy-14 whitespace-pre-line text-ink">
+                            <div className="bg-card rounded-xl shadow-border-small grid gap-1 bg-gray-100 px-3 py-2">
+                                <p dir="auto" lang={question.locale} className="text-copy-14 whitespace-pre-line text-foreground">
                                     {question.answer}
                                 </p>
-                                <p className="flex flex-wrap gap-x-2 text-copy-13 text-ink-muted">
+                                <p className="flex flex-wrap gap-x-2 text-copy-13 text-muted-foreground">
                                     <span>{t(`${W}.questions.answer_by`, { store: question.store })}</span>
                                     <ShopDate value={question.answeredAt} />
                                 </p>
@@ -464,7 +466,7 @@ function WriteReviewDialog({ productId, onClose, onDone }: { productId: string; 
         >
             <div className="grid gap-4">
                 <fieldset className="grid gap-2">
-                    <legend id="review-rating" className="mb-2 text-label-14 text-ink">
+                    <legend id="review-rating" className="mb-2 text-label-14 text-foreground">
                         {t(`${W}.write.stars`)}
                     </legend>
                     <div
@@ -485,20 +487,22 @@ function WriteReviewDialog({ productId, onClose, onDone }: { productId: string; 
                         }}
                     >
                         {[1, 2, 3, 4, 5].map((n) => (
-                            <button
+                            <Button
                                 key={n}
                                 id={`rate-${n}`}
                                 type="button"
+                                variant="ghost"
+                                size="icon-xs"
                                 role="radio"
                                 aria-checked={rating === n}
                                 tabIndex={rating === n || (rating === 0 && n === 1) ? 0 : -1}
                                 aria-label={plural(t, locale, `${W}.write.star`, n)}
                                 onClick={() => pick(n)}
-                                className="rounded-md p-1 hover:bg-surface-sunken"
+                                className="size-auto rounded-md p-1"
                                 data-test={`rate-${n}`}
                             >
-                                <Star aria-hidden="true" className={`size-7 ${n <= rating ? 'fill-amber-400 text-amber-400' : 'text-ink-subtle'}`} />
-                            </button>
+                                <IconStar aria-hidden="true" className={`size-7 ${n <= rating ? 'fill-yellow-700 text-yellow-700' : 'text-gray-700'}`} />
+                            </Button>
                         ))}
                     </div>
                     <Messages id="review-rating" error={stars.message} check={stars} />

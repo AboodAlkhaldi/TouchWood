@@ -6,9 +6,9 @@ import { PanelDialog } from '@/components/PanelDialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PhoneCards } from '@/components/PhoneCards';
+import { StaticSelect } from '@/components/StaticSelect';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FieldError } from '@/components/ui/field';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { figure, toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -62,29 +62,27 @@ function Codes({ page }: { page: ImportPage }) {
     const decisionControl = (row: ImportProductData, name: string, card: boolean) => (
         <>
             {deciding ? (
-                <NativeSelect
+                <StaticSelect
                     id={`decision${card ? '-card' : ''}-${row.id}`}
                     size="sm"
+                    className="min-w-40"
                     aria-label={t('catalog::admin_imports.codes.decision_label', { name })}
+                    options={[
+                        { value: '', label: t('catalog::admin_imports.codes.decision.none') },
+                        ...DECISIONS.map((decision) => ({ value: decision, label: t(`catalog::admin_imports.codes.decision.${decision}`) })),
+                    ]}
                     value={row.decision ?? ''}
                     disabled={busy}
-                    onChange={(event) => {
-                        if (event.target.value === 'RECODE') {
-                            opener.current = event.currentTarget;
+                    onValueChange={(decision) => {
+                        if (decision === 'RECODE') {
+                            opener.current = document.getElementById(`decision${card ? '-card' : ''}-${row.id}`);
                             setRecoding(row);
-                        } else if (event.target.value !== '') {
-                            decide([row], event.target.value);
+                        } else if (decision !== '') {
+                            decide([row], decision);
                         }
                     }}
                     data-test={card ? 'decision-card' : 'decision'}
-                >
-                    <NativeSelectOption value="">{t('catalog::admin_imports.codes.decision.none')}</NativeSelectOption>
-                    {DECISIONS.map((decision) => (
-                        <NativeSelectOption key={decision} value={decision}>
-                            {t(`catalog::admin_imports.codes.decision.${decision}`)}
-                        </NativeSelectOption>
-                    ))}
-                </NativeSelect>
+                />
             ) : (
                 <span className="text-copy-14">{t(`catalog::admin_imports.codes.decision.${row.decision ?? 'none'}`)}</span>
             )}
@@ -109,23 +107,18 @@ function Codes({ page }: { page: ImportPage }) {
         row.onSale && row.decision !== null && SELLING.includes(row.decision) ? (
             deciding ? (
                 <span className="grid gap-1">
-                    <NativeSelect
+                    <StaticSelect
                         id={`sale${card ? '-card' : ''}-${row.id}`}
                         size="sm"
+                        className="min-w-40"
                         aria-label={t('catalog::admin_imports.codes.sale_label', { name })}
+                        options={[{ value: '', label: t('catalog::admin_imports.codes.decision.none') }, ...SALES.map((sale) => ({ value: sale, label: t(`catalog::admin_imports.codes.sale.${sale}`) }))]}
                         value={row.sale ?? ''}
                         disabled={busy}
-                        onChange={(event) => (event.target.value === '' ? undefined : save([{ product_id: row.id, decision: row.decision ?? '', sale: event.target.value }]))}
+                        onValueChange={(sale) => (sale === '' ? undefined : save([{ product_id: row.id, decision: row.decision ?? '', sale }]))}
                         data-test={card ? 'sale-card' : 'sale'}
-                    >
-                        <NativeSelectOption value="">{t('catalog::admin_imports.codes.decision.none')}</NativeSelectOption>
-                        {SALES.map((sale) => (
-                            <NativeSelectOption key={sale} value={sale}>
-                                {t(`catalog::admin_imports.codes.sale.${sale}`)}
-                            </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
-                    {row.sale === null ? <span className="text-copy-13 text-warn">{t('catalog::admin_imports.codes.sale_needed')}</span> : null}
+                    />
+                    {row.sale === null ? <span className="text-copy-13 text-orange-900">{t('catalog::admin_imports.codes.sale_needed')}</span> : null}
                 </span>
             ) : (
                 <span className="text-copy-14">{row.sale === null ? '—' : t(`catalog::admin_imports.codes.sale.${row.sale}`)}</span>
@@ -135,14 +128,14 @@ function Codes({ page }: { page: ImportPage }) {
         );
 
     if (rows.length === 0) {
-        return <p className="text-copy-14 text-ink-muted" data-test="codes-empty">{t('catalog::admin_imports.codes.empty')}</p>;
+        return <p className="text-copy-14 text-muted-foreground" data-test="codes-empty">{t('catalog::admin_imports.codes.empty')}</p>;
     }
 
     return (
         <div className="grid gap-4">
             {deciding ? (
                 <div className="flex flex-wrap items-center gap-3">
-                    <span className="tw-figure text-copy-14 text-ink-muted">{t('catalog::admin_imports.selected', { count: figure(locale, ticked.length) })}</span>
+                    <span className="tabular-nums text-copy-14 text-muted-foreground">{t('catalog::admin_imports.selected', { count: figure(locale, ticked.length) })}</span>
                     {(['UPDATE', 'REPLACE', 'SKIP'] as const).map((decision) => (
                         <ActionButton
                             key={decision}
@@ -172,10 +165,10 @@ function Codes({ page }: { page: ImportPage }) {
                 </div>
             ) : null}
 
-            <div className="material-base hidden overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('catalog::admin_imports.part.codes')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             {deciding ? (
                                 <TableHead className="w-10">
@@ -202,16 +195,16 @@ function Codes({ page }: { page: ImportPage }) {
                                     ) : null}
                                     <TableCell>
                                         <span className="grid gap-0.5">
-                                            <bdi className="text-label-14 text-ink">{name}</bdi>
-                                            <span className="tw-figure text-copy-13 text-ink-muted">{figure(locale, row.number)}</span>
-                                            {row.codeChange ? <span className="text-copy-13 text-warn">{t('catalog::admin_imports.codes.code_change')}</span> : null}
-                                            {row.attributeChange ? <span className="text-copy-13 text-warn">{t('catalog::admin_imports.codes.attribute_change')}</span> : null}
+                                            <bdi className="text-label-14 text-foreground">{name}</bdi>
+                                            <span className="tabular-nums text-copy-13 text-muted-foreground">{figure(locale, row.number)}</span>
+                                            {row.codeChange ? <span className="text-copy-13 text-orange-900">{t('catalog::admin_imports.codes.code_change')}</span> : null}
+                                            {row.attributeChange ? <span className="text-copy-13 text-orange-900">{t('catalog::admin_imports.codes.attribute_change')}</span> : null}
                                         </span>
                                     </TableCell>
                                     <TableCell>
                                         {row.conflictProductId !== null ? (
                                             <span className="grid gap-1">
-                                                <Link href={`/admin/products/${row.conflictProductId}`} className="text-label-14 text-ink underline-offset-4 hover:underline">
+                                                <Link href={`/admin/products/${row.conflictProductId}`} className="text-label-14 text-foreground underline-offset-4 hover:underline">
                                                     {nameIn(locale, row.conflictNameAr, row.conflictNameEn) || row.conflictProductId}
                                                 </Link>
                                                 {/* Read while deciding: once brought in, the product's own page says it. */}
@@ -225,9 +218,9 @@ function Codes({ page }: { page: ImportPage }) {
                                             '—'
                                         )}
                                     </TableCell>
-                                    <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                                    <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                         {row.codes.join(' · ')}
-                                        {row.newCodes !== null ? <span className="block text-ink-muted">{Object.entries(row.newCodes).map(([from, to]) => `${from} → ${to}`).join(' · ')}</span> : null}
+                                        {row.newCodes !== null ? <span className="block text-muted-foreground">{Object.entries(row.newCodes).map(([from, to]) => `${from} → ${to}`).join(' · ')}</span> : null}
                                     </TableCell>
                                     <TableCell>{decisionControl(row, name, false)}</TableCell>
                                     <TableCell>{saleControl(row, name, false)}</TableCell>
@@ -253,14 +246,14 @@ function Codes({ page }: { page: ImportPage }) {
                                 <Badge className={tone(row.onSale ? 'green-subtle' : 'gray-subtle')}>{t(row.onSale ? 'catalog::admin_imports.codes.on_sale' : 'catalog::admin_imports.codes.not_on_sale')}</Badge>
                             ) : undefined,
                         lines: [
-                            <bdi key="c" dir="ltr" className="tw-figure text-label-12-mono">
+                            <bdi key="c" dir="ltr" className="tabular-nums text-label-12 tabular-nums">
                                 {figure(locale, row.number)} · {row.codes.join(' · ')}
                             </bdi>,
                             // The new codes a recode chose, as the table's codes cell shows them under the old.
                             ...(row.newCodes === null
                                 ? []
                                 : [
-                                      <bdi key="n" dir="ltr" className="tw-figure text-label-12-mono text-ink-muted" data-test={`code-row-new-codes-${row.number}`}>
+                                      <bdi key="n" dir="ltr" className="tabular-nums text-label-12 tabular-nums text-muted-foreground" data-test={`code-row-new-codes-${row.number}`}>
                                           {Object.entries(row.newCodes)
                                               .map(([from, to]) => `${from} → ${to}`)
                                               .join(' · ')}
@@ -273,8 +266,8 @@ function Codes({ page }: { page: ImportPage }) {
                                           {nameIn(locale, row.conflictNameAr, row.conflictNameEn) || row.conflictProductId}
                                       </Link>,
                                   ]),
-                            ...(row.codeChange ? [<span key="cc" className="text-warn">{t('catalog::admin_imports.codes.code_change')}</span>] : []),
-                            ...(row.attributeChange ? [<span key="ac" className="text-warn">{t('catalog::admin_imports.codes.attribute_change')}</span>] : []),
+                            ...(row.codeChange ? [<span key="cc" className="text-orange-900">{t('catalog::admin_imports.codes.code_change')}</span>] : []),
+                            ...(row.attributeChange ? [<span key="ac" className="text-orange-900">{t('catalog::admin_imports.codes.attribute_change')}</span>] : []),
                         ],
                         controls: (
                             <>
@@ -341,7 +334,7 @@ function RecodeDialog({
                         id={`recode-${code}`}
                         dir="ltr"
                         inputMode="numeric"
-                        inputClassName="tw-figure font-mono"
+                        inputClassName="tabular-nums font-mono"
                         label={t('catalog::admin_imports.codes.recode_field', { code })}
                         value={codes[code] ?? ''}
                         onChange={(event) => setCodes((before) => ({ ...before, [code]: toLatinDigits(event.target.value) }))}

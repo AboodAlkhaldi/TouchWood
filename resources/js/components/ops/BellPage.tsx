@@ -45,7 +45,7 @@ export function BellPage({ inbox, base, words, manyStores = false }: Props) {
                 </div>
             ) : null}
             {failed ? (
-                <p role="alert" className="text-copy-14 text-bad" data-test="bell-page-mark-failed">
+                <p role="alert" className="text-copy-14 text-red-900" data-test="bell-page-mark-failed">
                     {words.mark_failed}
                 </p>
             ) : null}

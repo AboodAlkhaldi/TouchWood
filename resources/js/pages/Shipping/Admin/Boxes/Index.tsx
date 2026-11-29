@@ -82,9 +82,9 @@ function PaddingCard({ storeCode, paddingMm }: { storeCode: string; paddingMm: n
     const valid = /^\d{1,3}$/.test(typed.trim()) && Number(typed.trim()) <= 100;
 
     return (
-        <Card className="material-base" data-test="padding">
+        <Card data-test="padding">
             <CardHeader>
-                <CardTitle className="text-heading-16 text-ink">{t(`${B}.padding.title`)}</CardTitle>
+                <CardTitle className="text-heading-16 text-foreground">{t(`${B}.padding.title`)}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-2">
                 <p className="text-copy-14" data-test="padding-state">
@@ -92,14 +92,14 @@ function PaddingCard({ storeCode, paddingMm }: { storeCode: string; paddingMm: n
                 </p>
                 <div className="flex flex-wrap items-end gap-2">
                     <div className="grid gap-1">
-                        <label htmlFor="padding-mm" className="text-label-14 text-ink">
+                        <label htmlFor="padding-mm" className="text-label-14 text-foreground">
                             {`${t(`${B}.padding.label`)} (${t(`${B}.padding.unit`)})`}
                         </label>
                         <Input
                             id="padding-mm"
                             dir="ltr"
                             inputMode="numeric"
-                            className="tw-figure w-28"
+                            className="tabular-nums w-28"
                             value={typed}
                             onChange={(event) => setTyped(toLatinDigits(event.target.value))}
                             aria-invalid={!valid ? true : undefined}
@@ -119,7 +119,7 @@ function PaddingCard({ storeCode, paddingMm }: { storeCode: string; paddingMm: n
                         {t(`${B}.padding.save`)}
                     </ActionButton>
                 </div>
-                <p id="padding-mm-hint" className="text-copy-13 text-ink-muted">
+                <p id="padding-mm-hint" className="text-copy-13 text-muted-foreground">
                     {t(`${B}.padding.hint`)}
                 </p>
                 {/* A refusal from the server is the page's, at the top (FormError). */}
@@ -142,7 +142,7 @@ function BoxesSection({ page, open }: { page: BoxesPage; open: (dialog: Dialog, 
     return (
         <section aria-labelledby="boxes-title" className="grid gap-3" data-test="boxes">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="boxes-title" className="text-heading-16 text-ink">
+                <h2 id="boxes-title" className="text-heading-16 text-foreground">
                     {t(`${B}.list.title`)}
                 </h2>
                 {rows.length > 0 ? (
@@ -153,10 +153,10 @@ function BoxesSection({ page, open }: { page: BoxesPage; open: (dialog: Dialog, 
             </div>
 
             {rows.length === 0 ? (
-                <Empty className="material-base" data-test="boxes-empty">
+                <Empty data-test="boxes-empty">
                     <EmptyHeader>
-                        <EmptyTitle className="text-heading-16 text-ink">{t(`${B}.list.empty_title`)}</EmptyTitle>
-                        <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${B}.list.empty_body`)}</EmptyDescription>
+                        <EmptyTitle className="text-heading-16 text-foreground">{t(`${B}.list.empty_title`)}</EmptyTitle>
+                        <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${B}.list.empty_body`)}</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
                         <ActionButton type="button" onClick={(event) => add(event.currentTarget)} data-test="add-box">
@@ -166,28 +166,28 @@ function BoxesSection({ page, open }: { page: BoxesPage; open: (dialog: Dialog, 
                 </Empty>
             ) : (
                 <>
-                    <p className="text-copy-13 text-ink-muted">{t(`${B}.list.order_hint`)}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t(`${B}.list.order_hint`)}</p>
                     {/* A phone: a card each, ordered from the ⋯ menu - no table to scroll. */}
                     <ul className="grid gap-3 sm:hidden">
                         {rows.map((box, index) => (
-                            <li key={box.id} className={`material-base grid gap-2 p-4 ${box.active ? '' : 'text-ink-muted'}`} data-test={`box-card-${box.id}`}>
+                            <li key={box.id} className={`bg-card rounded-xl shadow-border grid gap-2 p-4 ${box.active ? '' : 'text-muted-foreground'}`} data-test={`box-card-${box.id}`}>
                                 <div className="flex items-start justify-between gap-2">
                                     <BoxName box={box} />
                                     <BoxActions box={box} first={index === 0} last={index === rows.length - 1} toTop={() => toTop(box.id)} toBottom={() => toBottom(box.id)} open={open} test={`box-card-actions-${box.id}`} />
                                 </div>
                                 <BoxSize box={box} paddingMm={page.paddingMm} />
                                 <div className="flex items-center justify-between gap-2 text-copy-14">
-                                    <span className="tw-figure">{t(`${B}.list.weight`, { kg: kgOf(box.maxWeightG) })}</span>
+                                    <span className="tabular-nums">{t(`${B}.list.weight`, { kg: kgOf(box.maxWeightG) })}</span>
                                     <BoxSwitch box={box} storeCode={page.storeCode} test={`box-card-switch-${box.id}`} />
                                 </div>
                             </li>
                         ))}
                     </ul>
                     <SortableGroups groups={{ boxes: order }} labelOf={(id) => byId.get(id)?.name ?? id} onMove={(_, ids) => move(ids)}>
-                        <div className="material-base hidden sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t(`${B}.list.title`)}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <span className="sr-only">{t(`${B}.list.column.order`)}</span>
@@ -237,7 +237,7 @@ function BoxRow({ box, page, first, last, toTop, toBottom, open }: RowProps & { 
             ref={row.ref}
             style={row.style}
             data-dragging={row.dragging || undefined}
-            className={`relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80 ${box.active ? '' : 'text-ink-muted'}`}
+            className={`relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80 ${box.active ? '' : 'text-muted-foreground'}`}
             data-test={`box-${box.id}`}
         >
             <TableCell>
@@ -249,7 +249,7 @@ function BoxRow({ box, page, first, last, toTop, toBottom, open }: RowProps & { 
             <TableCell>
                 <BoxSize box={box} paddingMm={page.paddingMm} />
             </TableCell>
-            <TableCell className="tw-figure text-end">{t(`${B}.list.weight`, { kg: kgOf(box.maxWeightG) })}</TableCell>
+            <TableCell className="tabular-nums text-end">{t(`${B}.list.weight`, { kg: kgOf(box.maxWeightG) })}</TableCell>
             <TableCell>
                 <BoxSwitch box={box} storeCode={page.storeCode} test={`box-switch-${box.id}`} />
             </TableCell>
@@ -264,7 +264,7 @@ function BoxName({ box }: { box: BoxData }) {
     const t = useTranslator();
 
     return (
-        <span className="flex flex-wrap items-center gap-2 text-label-14 text-ink" data-test="box-name">
+        <span className="flex flex-wrap items-center gap-2 text-label-14 text-foreground" data-test="box-name">
             {box.name}
             {box.active ? null : (
                 <Badge className={tone('gray-subtle')} data-test="box-off">
@@ -282,10 +282,10 @@ function BoxSize({ box, paddingMm }: { box: BoxData; paddingMm: number }) {
 
     return (
         <span className="grid gap-0.5 text-copy-14">
-            <bdi dir="ltr" className="tw-figure">
+            <bdi dir="ltr" className="tabular-nums">
                 {t(`${B}.list.size`, { l: box.lengthMm, w: box.widthMm, h: box.heightMm })}
             </bdi>
-            <span className="text-label-12 text-ink-muted" data-test="box-room">
+            <span className="text-label-12 text-muted-foreground" data-test="box-room">
                 {room === null ? t(`${B}.list.too_small`) : t(`${B}.list.inside`, { l: room[0], w: room[1], h: room[2] })}
             </span>
         </span>
@@ -303,7 +303,7 @@ function BoxSwitch({ box, storeCode, test }: { box: BoxData; storeCode: string; 
             disabled={busy}
             onCheckedChange={(on) => router.post(`${BOXES}/${box.id}/switch`, { store: storeCode, active: on }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}
             aria-label={t(`${B}.list.switch`, { name: box.name })}
-            className="data-[state=unchecked]:bg-ink-subtle"
+            className="data-[state=unchecked]:bg-gray-700"
             data-test={test}
         />
     );
@@ -409,14 +409,14 @@ function HandPacked({ page, onAdd }: { page: BoxesPage; onAdd: (trigger: HTMLEle
     return (
         <section aria-labelledby="hand-title" className="grid gap-3" data-test="hand-packed">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="hand-title" className="text-heading-16 text-ink">
+                <h2 id="hand-title" className="text-heading-16 text-foreground">
                     {t(`${B}.hand.title`)}
                 </h2>
                 <ActionButton type="button" variant="outline" size="sm" onClick={(event) => onAdd(event.currentTarget)} data-test="add-sizes">
                     {t(`${B}.hand.add`)}
                 </ActionButton>
             </div>
-            <p className="text-copy-13 text-ink-muted">{t(`${B}.hand.body`)}</p>
+            <p className="text-copy-13 text-muted-foreground">{t(`${B}.hand.body`)}</p>
             {page.handPacked.total > 0 || page.filter !== null ? (
                 <Input
                     value={filter}
@@ -429,11 +429,11 @@ function HandPacked({ page, onAdd }: { page: BoxesPage; onAdd: (trigger: HTMLEle
             ) : null}
 
             {rows.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted" data-test="hand-empty">
+                <p className="text-copy-14 text-muted-foreground" data-test="hand-empty">
                     {page.filter !== null ? t(`${B}.hand.none_match`, { query: page.filter }) : t(`${B}.hand.empty`)}
                 </p>
             ) : (
-                <ul className="material-base divide-y divide-line">
+                <ul className="bg-card rounded-xl shadow-border divide-y divide-border">
                     {rows.map((size) => (
                         <li key={size.variantId} className="flex flex-wrap items-center gap-3 px-4 py-3" data-test={`hand-${size.variantId}`}>
                             <SizeLine size={size} />
@@ -459,14 +459,14 @@ function HandPacked({ page, onAdd }: { page: BoxesPage; onAdd: (trigger: HTMLEle
                 </ul>
             )}
             {rows.length > 0 ? (
-                <div className="flex flex-wrap items-center gap-3 text-copy-13 text-ink-muted">
+                <div className="flex flex-wrap items-center gap-3 text-copy-13 text-muted-foreground">
                     <span>{t(`${B}.hand.count`, { shown: figure(locale, rows.length), total: figure(locale, page.handPacked.total) })}</span>
                     {next !== null ? (
                         <ActionButton type="button" variant="outline" size="sm" loading={loading} onClick={loadMore} data-test="hand-more">
                             {failed ? t(`${B}.search.try_again`) : t(`${B}.hand.more`)}
                         </ActionButton>
                     ) : null}
-                    {failed ? <span className="text-bad">{t(`${B}.search.failed`)}</span> : null}
+                    {failed ? <span className="text-red-900">{t(`${B}.search.failed`)}</span> : null}
                 </div>
             ) : null}
         </section>

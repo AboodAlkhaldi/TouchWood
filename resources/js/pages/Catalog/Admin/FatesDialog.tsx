@@ -1,16 +1,16 @@
 import { type RefObject, useEffect, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { IconChevronDown } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { SelectField } from '@/components/Fields';
 import { Note } from '@/components/Note';
 import { PanelDialog } from '@/components/PanelDialog';
+import { StaticSelect } from '@/components/StaticSelect';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { FieldError, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -76,6 +76,7 @@ export function FatesDialog({
     const locale = useLocale();
     const base = kind === 'brand' ? '/admin/brands' : '/admin/categories';
     const choices: Choice[] = kind === 'brand' ? ['HIDE', 'MOVE'] : ['HIDE', 'LEAVE', 'MOVE'];
+    const targetOptions = [{ value: '', label: t('catalog::admin.fates.choose') }, ...moveTargets.map((option) => ({ value: option.id, label: option.name }))];
     const [loading, setLoading] = useState(false);
     // The products once read for this target, kept through a refused deactivation (see above).
     const [kept, setKept] = useState<ReachedProductData[] | null>(null);
@@ -175,18 +176,18 @@ export function FatesDialog({
                 </Note>
 
                 {goingWith.length > 0 ? (
-                    <p className="text-copy-14 text-ink" data-test="going-with">
+                    <p className="text-copy-14 text-foreground" data-test="going-with">
                         {t('catalog::admin.fates.going_with', { names: goingWith.join(locale === 'ar' ? '، ' : ', ') })}
                     </p>
                 ) : null}
 
                 {loading || kept === null ? (
-                    <p className="flex items-center gap-2 text-copy-14 text-ink-muted">
+                    <p className="flex items-center gap-2 text-copy-14 text-muted-foreground">
                         <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />
                         {t('catalog::admin.fates.loading')}
                     </p>
                 ) : (
-                    <p className="text-copy-14 text-ink" data-test="reached-count">
+                    <p className="text-copy-14 text-foreground" data-test="reached-count">
                         {products.length === 0 ? t(`catalog::admin.fates.none.${kind}`) : t('catalog::admin.fates.count', { count: figure(locale, products.length) })}
                     </p>
                 )}
@@ -194,14 +195,14 @@ export function FatesDialog({
                 {products.length === 0 ? null : (
                     <>
                         <FieldSet>
-                            <FieldLegend className="text-label-14 text-ink">{t('catalog::admin.fates.every')}</FieldLegend>
+                            <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin.fates.every')}</FieldLegend>
                             <RadioGroup value={form.data.every_product} onValueChange={(value) => form.setData('every_product', value as Choice)} className="grid gap-2">
                                 {choices.map((choice) => (
                                     <div key={choice} className="flex items-start gap-2">
                                         <RadioGroupItem id={`every-${choice}`} value={choice} data-test={`every-${choice}`} />
                                         <Label htmlFor={`every-${choice}`} className="grid gap-0.5 text-copy-14">
-                                            <span className="text-label-14 text-ink">{t(`catalog::admin.fates.choice.${choice}`)}</span>
-                                            <span className="text-ink-muted">{t(`catalog::admin.fates.choice_body.${kind}.${choice}`)}</span>
+                                            <span className="text-label-14 text-foreground">{t(`catalog::admin.fates.choice.${choice}`)}</span>
+                                            <span className="text-muted-foreground">{t(`catalog::admin.fates.choice_body.${kind}.${choice}`)}</span>
                                         </Label>
                                     </div>
                                 ))}
@@ -214,16 +215,10 @@ export function FatesDialog({
                                 label={t(`catalog::admin.fates.move_to.${kind}`)}
                                 value={form.data.move_to}
                                 error={form.errors.move_to}
-                                onChange={(event) => form.setData('move_to', event.target.value)}
+                                options={targetOptions}
+                                onValueChange={(value) => form.setData('move_to', value)}
                                 data-test="fates-move-to"
-                            >
-                                <NativeSelectOption value="">{t('catalog::admin.fates.choose')}</NativeSelectOption>
-                                {moveTargets.map((option) => (
-                                    <NativeSelectOption key={option.id} value={option.id}>
-                                        {option.name}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                            />
                         ) : null}
 
                         {/* A refusal about the choices is said here, never folded away with the table. */}
@@ -234,15 +229,15 @@ export function FatesDialog({
                         <Collapsible open={each} onOpenChange={setEach}>
                             <CollapsibleTrigger asChild>
                                 <Button type="button" variant="ghost" size="sm" className="justify-start px-0" data-test="fates-each">
-                                    <ChevronDown aria-hidden="true" />
+                                    <IconChevronDown aria-hidden="true" />
                                     {t('catalog::admin.fates.each')}
                                 </Button>
                             </CollapsibleTrigger>
                             <CollapsibleContent>
-                                <div className="material-base max-h-80 overflow-y-auto">
+                                <div className="bg-card rounded-xl shadow-border max-h-80 overflow-y-auto">
                                     <Table>
                                         <TableCaption className="sr-only">{t('catalog::admin.fates.each')}</TableCaption>
-                                        <TableHeader className="bg-surface-sunken">
+                                        <TableHeader>
                                             <TableRow>
                                                 <TableHead>{t('catalog::admin.fates.product')}</TableHead>
                                                 <TableHead>{t('catalog::admin.fates.stage')}</TableHead>
@@ -264,34 +259,27 @@ export function FatesDialog({
                                                         </TableCell>
                                                         {placeOf !== undefined ? <TableCell>{placeOf(product.categoryId) ?? '—'}</TableCell> : null}
                                                         <TableCell className="grid gap-2">
-                                                            <NativeSelect
+                                                            <StaticSelect
                                                                 size="sm"
+                                                                className="min-w-40"
                                                                 aria-label={t('catalog::admin.fates.its_fate_of', { name: nameIn(locale, product.nameAr, product.nameEn) })}
+                                                                options={[
+                                                                    { value: '', label: t('catalog::admin.fates.as_every') },
+                                                                    ...choices.map((choice) => ({ value: choice, label: t(`catalog::admin.fates.choice.${choice}`) })),
+                                                                ]}
                                                                 value={fate?.choice ?? ''}
-                                                                onChange={(event) => own(product.id, event.target.value as Choice | '')}
-                                                            >
-                                                                <NativeSelectOption value="">{t('catalog::admin.fates.as_every')}</NativeSelectOption>
-                                                                {choices.map((choice) => (
-                                                                    <NativeSelectOption key={choice} value={choice}>
-                                                                        {t(`catalog::admin.fates.choice.${choice}`)}
-                                                                    </NativeSelectOption>
-                                                                ))}
-                                                            </NativeSelect>
+                                                                onValueChange={(value) => own(product.id, value as Choice | '')}
+                                                            />
                                                             {fate?.choice === 'MOVE' ? (
-                                                                <NativeSelect
+                                                                <StaticSelect
                                                                     size="sm"
+                                                                    className="min-w-40"
                                                                     aria-label={t(`catalog::admin.fates.move_to.${kind}`)}
                                                                     aria-invalid={(ownMoveRefused && fate.move_to === '') || undefined}
+                                                                    options={targetOptions}
                                                                     value={fate.move_to}
-                                                                    onChange={(event) => ownTarget(product.id, event.target.value)}
-                                                                >
-                                                                    <NativeSelectOption value="">{t('catalog::admin.fates.choose')}</NativeSelectOption>
-                                                                    {moveTargets.map((option) => (
-                                                                        <NativeSelectOption key={option.id} value={option.id}>
-                                                                            {option.name}
-                                                                        </NativeSelectOption>
-                                                                    ))}
-                                                                </NativeSelect>
+                                                                    onValueChange={(value) => ownTarget(product.id, value)}
+                                                                />
                                                             ) : null}
                                                         </TableCell>
                                                     </TableRow>

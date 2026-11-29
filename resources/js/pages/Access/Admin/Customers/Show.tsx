@@ -77,15 +77,15 @@ export default function Show({ customer, communicationLocale, addresses, mayBloc
         >
             <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="grid content-start gap-6">
-                    <Card className="material-base gap-4 border-0 py-6">
+                    <Card className="gap-4 py-6">
                         <CardHeader className="px-6">
-                            <CardTitle className="text-heading-16 text-ink">
+                            <CardTitle className="text-heading-16 text-foreground">
                                 <h2>{customer.name}</h2>
                             </CardTitle>
                             <CardDescription className="min-w-0">
                                 {/* A long address breaks rather than pushing the status off a phone's
                                     screen (found by the Loyalty screens' phone check, 2026-10-19). */}
-                                <bdi dir="ltr" className="text-copy-14 break-all text-ink-muted">
+                                <bdi dir="ltr" className="text-copy-14 break-all text-muted-foreground">
                                     {customer.email}
                                 </bdi>
                             </CardDescription>
@@ -113,7 +113,7 @@ export default function Show({ customer, communicationLocale, addresses, mayBloc
                                         title: t('access::customers.phone'),
                                         content:
                                             customer.phone === null ? null : (
-                                                <bdi dir="ltr" className="tw-figure">
+                                                <bdi dir="ltr" className="tabular-nums">
                                                     {customer.phone}
                                                 </bdi>
                                             ),
@@ -143,15 +143,15 @@ export default function Show({ customer, communicationLocale, addresses, mayBloc
                         </CardContent>
 
                         <CardFooter className="px-6">
-                            <p className="text-copy-13 text-ink-muted">{t('access::customers.profile_is_theirs')}</p>
+                            <p className="text-copy-13 text-muted-foreground">{t('access::customers.profile_is_theirs')}</p>
                         </CardFooter>
                     </Card>
 
                     <section className="grid gap-3">
-                        <h2 className="text-heading-16 text-ink">{t('access::customers.addresses')}</h2>
+                        <h2 className="text-heading-16 text-foreground">{t('access::customers.addresses')}</h2>
 
                         {addresses.length === 0 ? (
-                            <Empty className="material-base">
+                            <Empty>
                                 <EmptyHeader>
                                     <EmptyTitle>{t('access::customers.no_addresses_title')}</EmptyTitle>
                                     <EmptyDescription>{t('access::customers.no_addresses')}</EmptyDescription>
@@ -172,7 +172,7 @@ export default function Show({ customer, communicationLocale, addresses, mayBloc
                 </div>
 
                 <aside className="grid content-start gap-4">
-                    <h2 className="text-heading-16 text-ink">{t('access::customers.actions')}</h2>
+                    <h2 className="text-heading-16 text-foreground">{t('access::customers.actions')}</h2>
 
                     <FormError />
 
@@ -239,7 +239,7 @@ function Addresses({ group }: { group: CustomerAddressGroup }) {
         <div className="grid gap-2" data-test={`addresses-${group.storeId}`}>
             {/* An off store's addresses are shown to staff, marked; the customer cannot use them
                 until it is on again (access.md amendment 58(d)). */}
-            <h3 className="inline-flex items-center gap-1.5 text-heading-14 text-ink">
+            <h3 className="inline-flex items-center gap-1.5 text-heading-14 text-foreground">
                 {group.storeName}
                 {group.isActive ? null : <StoreOffBadge />}
             </h3>
@@ -247,11 +247,11 @@ function Addresses({ group }: { group: CustomerAddressGroup }) {
             <div role="list" className="grid gap-2 sm:grid-cols-2">
                 {group.addresses.map((address: AddressRow) => (
                     <div key={address.id} role="listitem">
-                        <Item variant="outline" className="material-base h-full items-start border-0">
+                        <Item variant="outline" className="bg-card rounded-xl shadow-border h-full items-start border-0">
                             <ItemContent className="gap-0.5">
-                                <ItemTitle className="text-label-14 text-ink">{address.label}</ItemTitle>
-                                <ItemDescription className="line-clamp-none text-copy-14 text-ink-muted">{address.recipientName}</ItemDescription>
-                                <ItemDescription className="line-clamp-none text-copy-14 text-ink-muted">
+                                <ItemTitle className="text-label-14 text-foreground">{address.label}</ItemTitle>
+                                <ItemDescription className="line-clamp-none text-copy-14 text-muted-foreground">{address.recipientName}</ItemDescription>
+                                <ItemDescription className="line-clamp-none text-copy-14 text-muted-foreground">
                                     <AddressLines text={address.formatted} />
                                 </ItemDescription>
                             </ItemContent>
@@ -313,12 +313,12 @@ function Action({ name, url, title, body, destructive = false }: { name: string;
     );
 
     return (
-        <Card className="material-base gap-3 border-0 py-4">
+        <Card className="gap-3 py-4">
             <CardHeader className="px-4">
-                <CardTitle className="text-heading-14 text-ink">
+                <CardTitle className="text-heading-14 text-foreground">
                     <h3>{title}</h3>
                 </CardTitle>
-                <CardDescription className="text-copy-13 text-ink-muted">{body}</CardDescription>
+                <CardDescription className="text-copy-13 text-muted-foreground">{body}</CardDescription>
             </CardHeader>
             <CardFooter className="px-4">
                 <Button variant="outline" size="sm" data-test={name} onClick={() => setOpen(true)}>
@@ -331,18 +331,18 @@ function Action({ name, url, title, body, destructive = false }: { name: string;
                 // Starts on Cancel, an outside click does not dismiss it, and there is no form for
                 // Enter to send: only the named, red button confirms (Geist's Modal).
                 <AlertDialog open={open} onOpenChange={(next) => (form.processing ? undefined : next ? setOpen(true) : close())}>
-                    <AlertDialogContent onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+                    <AlertDialogContent onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                         <div className="grid gap-4 p-6">
                             <AlertDialogHeader>
-                                <AlertDialogTitle className="text-heading-20 text-ink">{title}</AlertDialogTitle>
-                                <AlertDialogDescription className="text-copy-14 text-ink-muted">{body}</AlertDialogDescription>
+                                <AlertDialogTitle className="text-foreground">{title}</AlertDialogTitle>
+                                <AlertDialogDescription className="text-copy-14 text-muted-foreground">{body}</AlertDialogDescription>
                             </AlertDialogHeader>
                             {/* A refusal keeps the dialog open, so it is said here, where the person is
                                 looking - this dialog's own, never one left over from another action. */}
                             <DialogError open={open} />
                             {reason(false)}
                         </div>
-                        <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                        <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                             <AlertDialogCancel disabled={form.processing} data-test="modal-cancel">
                                 {t('ui.cancel')}
                             </AlertDialogCancel>
@@ -354,7 +354,7 @@ function Action({ name, url, title, body, destructive = false }: { name: string;
                 </AlertDialog>
             ) : (
                 <Dialog open={open} onOpenChange={(next) => (form.processing ? undefined : next ? setOpen(true) : close())}>
-                    <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md">
+                    <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 sm:max-w-md">
                         <form
                             onSubmit={(event) => {
                                 event.preventDefault();
@@ -363,13 +363,13 @@ function Action({ name, url, title, body, destructive = false }: { name: string;
                         >
                             <div className="grid gap-4 p-6">
                                 <DialogHeader>
-                                    <DialogTitle className="text-heading-20 text-ink">{title}</DialogTitle>
-                                    <DialogDescription className="text-copy-14 text-ink-muted">{body}</DialogDescription>
+                                    <DialogTitle className="text-foreground">{title}</DialogTitle>
+                                    <DialogDescription className="text-copy-14 text-muted-foreground">{body}</DialogDescription>
                                 </DialogHeader>
                                 <DialogError open={open} />
                                 {reason(true)}
                             </div>
-                            <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                            <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                                 <Button type="button" variant="outline" disabled={form.processing} onClick={close} data-test="modal-cancel">
                                     {t('ui.cancel')}
                                 </Button>

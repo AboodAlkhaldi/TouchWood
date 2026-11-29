@@ -13,7 +13,6 @@ import { Time } from '@/components/Time';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -74,12 +73,12 @@ export default function Report(page: SyncReportPage) {
                     page.reads === null ? null : <ReadsList reads={page.reads} frame={frame} />
                 ) : (
                     <Tabs value={tab} onValueChange={choose} activationMode="manual" className="min-w-0 gap-4">
-                        <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t(`${R}.title`)}>
+                        <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t(`${R}.title`)}>
                             {TABS.map((each) => (
-                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none gap-2 px-3 text-label-14">
+                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none gap-2 px-3">
                                     {t(`${R}.tabs.${each}`)}
                                     {each === 'problems' && open > 0 ? (
-                                        <span className="tw-figure text-label-12 text-ink-muted" data-test="problems-count">
+                                        <span className="tabular-nums text-label-12 text-muted-foreground" data-test="problems-count">
                                             {figure(locale, open)}
                                         </span>
                                     ) : null}
@@ -88,7 +87,7 @@ export default function Report(page: SyncReportPage) {
                         </TabsList>
 
                         {switching ? (
-                            <p className="flex items-center gap-2 text-copy-14 text-ink-muted">
+                            <p className="flex items-center gap-2 text-copy-14 text-muted-foreground">
                                 <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />
                                 {t('ui.loading')}
                             </p>
@@ -115,8 +114,8 @@ function StatusLine({ status, frame }: { status: SyncStatusData; frame: SyncFram
 
     return (
         <div className="grid gap-3">
-            <Card className="material-base gap-0 border-0 py-0" role="group" aria-label={t(`${R}.status.label`)} data-test="status-line">
-                <CardContent className="grid gap-2 px-5 py-4 text-copy-14 text-ink">
+            <Card className="gap-0 py-0" role="group" aria-label={t(`${R}.status.label`)} data-test="status-line">
+                <CardContent className="grid gap-2 px-5 py-4 text-copy-14 text-foreground">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {status.providerName === null ? null : <span className="text-label-14">{status.providerName}</span>}
                         <StoreStateBadge state={status.state} />
@@ -126,7 +125,7 @@ function StatusLine({ status, frame }: { status: SyncStatusData; frame: SyncFram
                                     {status.lastReadAt === null ? t(`${R}.status.never_read`) : <Phrase text={t(`${R}.status.last_read`, { time: MARK })} moment={moment(status.lastReadAt)} />}
                                 </span>
                                 {status.lastFullReadAt === null ? null : (
-                                    <span className="text-ink-muted" data-test="last-full-read">
+                                    <span className="text-muted-foreground" data-test="last-full-read">
                                         <Phrase text={t(`${R}.status.last_full_read`, { time: MARK })} moment={moment(status.lastFullReadAt)} />
                                     </span>
                                 )}
@@ -134,11 +133,11 @@ function StatusLine({ status, frame }: { status: SyncStatusData; frame: SyncFram
                         )}
                     </div>
                     {status.running !== null ? (
-                        <p className="text-ink-muted" data-test="read-running">
+                        <p className="text-muted-foreground" data-test="read-running">
                             <Phrase text={t(`${R}.status.running`, { time: MARK })} moment={moment(status.running.at)} />
                         </p>
                     ) : status.waiting !== null ? (
-                        <p className="text-ink-muted" data-test="read-waiting">
+                        <p className="text-muted-foreground" data-test="read-waiting">
                             <Phrase text={t(`${R}.status.waiting`, { time: MARK })} moment={moment(status.waiting.at)} />
                         </p>
                     ) : null}
@@ -214,17 +213,14 @@ function ProblemsList({ problems, kind, frame, links }: { problems: ProblemsData
                     id="kind-filter"
                     label={t(`${R}.problems.columns.kind`)}
                     value={kind ?? ''}
-                    onChange={(event) => router.get('/admin/sync', params({ kind: event.target.value === '' ? null : event.target.value.toLowerCase() }), { preserveState: true, preserveScroll: true })}
+                    onValueChange={(value) => router.get('/admin/sync', params({ kind: value === '' ? null : value.toLowerCase() }), { preserveState: true, preserveScroll: true })}
+                    options={[
+                        { value: '', label: t(`${R}.kinds.all`) },
+                        ...problems.kinds.map((each) => ({ value: each.kind, label: t(`${R}.kind_count`, { kind: t(`${R}.kinds.${each.kind}`), count: figure(locale, each.count) }) })),
+                    ]}
                     className="max-w-xs"
                     data-test="kind-filter"
-                >
-                    <NativeSelectOption value="">{t(`${R}.kinds.all`)}</NativeSelectOption>
-                    {problems.kinds.map((each) => (
-                        <NativeSelectOption key={each.kind} value={each.kind}>
-                            {t(`${R}.kind_count`, { kind: t(`${R}.kinds.${each.kind}`), count: figure(locale, each.count) })}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                />
             </div>
 
             {list.rows.length === 0 ? (
@@ -232,10 +228,10 @@ function ProblemsList({ problems, kind, frame, links }: { problems: ProblemsData
             ) : (
                 <>
                     <Showing shown={list.rows.length} total={problems.total} />
-                    <div className="material-base hidden overflow-x-auto sm:block">
+                    <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                         <Table>
                             <TableCaption className="sr-only">{t(`${R}.tabs.problems`)}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     <TableHead>{t(`${R}.problems.columns.kind`)}</TableHead>
                                     <TableHead>{t(`${R}.problems.columns.what`)}</TableHead>
@@ -306,11 +302,12 @@ function ProblemsList({ problems, kind, frame, links }: { problems: ProblemsData
                         // the row's or, on a phone, its card's.
                         const at = list.rows.findIndex((row) => row.id === dismissing.id);
                         const near = [list.rows[at + 1], list.rows[at - 1]].find((row) => row !== undefined && row.id !== dismissing.id);
-                        opener.current =
-                            (near === undefined
-                                ? null
-                                : [...document.querySelectorAll<HTMLElement>(`[data-test="entry-actions-${near.id}"], [data-test="entry-card-actions-${near.id}"]`)].find((each) => each.getClientRects().length > 0)) ??
-                            document.getElementById('kind-filter');
+                        const nearButton =
+                            near === undefined
+                                ? undefined
+                                : [...document.querySelectorAll<HTMLElement>(`[data-test="entry-actions-${near.id}"], [data-test="entry-card-actions-${near.id}"]`)].find((each) => each.getClientRects().length > 0);
+                        // A neighbour Show More had shown may not be drawn again yet: the filter, at the top, would scroll the page away from it.
+                        opener.current = nearButton ?? (near === undefined ? document.getElementById('kind-filter') : null);
                         setDismissOpen(false);
                     }}
                     returnFocusTo={opener}
@@ -436,10 +433,10 @@ function ReadsList({ reads, frame }: { reads: ReadsData; frame: SyncFrameData })
     return (
         <div className="grid gap-4">
             <Showing shown={list.rows.length} total={reads.total} />
-            <div className="material-base hidden overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t(`${R}.tabs.reads`)}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead>{t(`${C}.kind`)}</TableHead>
                             <TableHead>{t(`${C}.state`)}</TableHead>
@@ -454,10 +451,10 @@ function ReadsList({ reads, frame }: { reads: ReadsData; frame: SyncFrameData })
                     </TableHeader>
                     <TableBody>
                         {list.rows.map((read) => (
-                            <TableRow key={read.id} className="relative hover:bg-surface-sunken" data-test={`read-${read.id}`}>
+                            <TableRow key={read.id} className="relative hover:bg-gray-alpha-100" data-test={`read-${read.id}`}>
                                 <TableCell>
                                     {/* The whole row opens the read's page: its kind's link stretches over it. */}
-                                    <Link href={`/admin/sync/reads/${read.id}`} className="text-label-14 text-ink after:absolute after:inset-0 focus-visible:after:ring-[3px]" data-test="open-read">
+                                    <Link href={`/admin/sync/reads/${read.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]" data-test="open-read">
                                         {t(`${R}.read_kinds.${read.kind}`)}
                                     </Link>
                                 </TableCell>
@@ -466,11 +463,11 @@ function ReadsList({ reads, frame }: { reads: ReadsData; frame: SyncFrameData })
                                 </TableCell>
                                 <TableCell>{read.askedBySystem ? t(`${R}.the_system`) : read.askedBy}</TableCell>
                                 <TableCell>{read.startedAt === null ? none : <Time value={read.startedAt} focusable={false} />}</TableCell>
-                                <TableCell className="tw-figure">{took(t, locale, read.tookSeconds)}</TableCell>
-                                <TableCell className="tw-figure">{figure(locale, read.pricesChanged)}</TableCell>
-                                <TableCell className="tw-figure">{figure(locale, read.stockChanged)}</TableCell>
-                                <TableCell className="tw-figure">{figure(locale, read.skipped)}</TableCell>
-                                <TableCell className="tw-figure">{read.codes === null ? none : figure(locale, read.codes)}</TableCell>
+                                <TableCell className="tabular-nums">{took(t, locale, read.tookSeconds)}</TableCell>
+                                <TableCell className="tabular-nums">{figure(locale, read.pricesChanged)}</TableCell>
+                                <TableCell className="tabular-nums">{figure(locale, read.stockChanged)}</TableCell>
+                                <TableCell className="tabular-nums">{figure(locale, read.skipped)}</TableCell>
+                                <TableCell className="tabular-nums">{read.codes === null ? none : figure(locale, read.codes)}</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
@@ -489,10 +486,10 @@ function ReadsList({ reads, frame }: { reads: ReadsData; frame: SyncFrameData })
                             {`${read.askedBySystem ? t(`${R}.the_system`) : read.askedBy} · `}
                             {read.startedAt === null ? none : <Time value={read.startedAt} focusable={false} />}
                         </span>,
-                        <span key="counts" className="tw-figure">
+                        <span key="counts" className="tabular-nums">
                             {`${t(`${C}.prices`)}: ${figure(locale, read.pricesChanged)} · ${t(`${C}.stock`)}: ${figure(locale, read.stockChanged)} · ${t(`${C}.skipped`)}: ${figure(locale, read.skipped)}`}
                         </span>,
-                        <span key="took" className="tw-figure">{`${t(`${C}.took`)}: ${took(t, locale, read.tookSeconds)}`}</span>,
+                        <span key="took" className="tabular-nums">{`${t(`${C}.took`)}: ${took(t, locale, read.tookSeconds)}`}</span>,
                     ],
                 }))}
             />

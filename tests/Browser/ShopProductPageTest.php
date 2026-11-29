@@ -19,7 +19,7 @@ use Tests\Modules\Pricing\Support\PricingFixtures as Rx;
 use function Pest\Laravel\seed;
 
 /*
-| The product page to the design, in a real browser (shop-design.md §6): the 460 px details column, the 30 px name, the
+| The product page to the design, in a real browser (shop-design.md §6): the 460 px details column, the 32 px name, the
 | price box with the price at 36 px - on a sale in red with «Save» - the choices as chips, the stepper whose total follows
 | it, Add to cart's toast with View Cart, the tabs; on a phone the buy row fixed at the bottom with no tab bar, and the
 | heart over the photo.
@@ -60,10 +60,10 @@ it('lays the product page out to the design, its total following the stepper and
 
     expect(browserSoon($page, "document.querySelector('[data-test=\"price-box\"]') !== null"))->toBeTrue()
         ->and($page->script("Math.round(document.querySelector('[data-test=\"price-box\"]').parentElement.getBoundingClientRect().width)"))->toBe(460)
-        ->and($page->script("getComputedStyle(document.querySelector('h1')).fontSize"))->toBe('30px')
-        // The size on sale: 24.00 at 36 px in our red, the old price readable, what a piece saves.
-        ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"price\"] bdi')).fontSize"))->toBe('36px')
-        ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"price\"] bdi')).color"))->toBe('rgb(152, 43, 36)')
+        ->and($page->script("getComputedStyle(document.querySelector('h1')).fontSize"))->toBe('32px')
+        // The size on sale: 24.00 at 40 px in our red, the old price readable, what a piece saves.
+        ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"price\"] bdi')).fontSize"))->toBe('40px')
+        ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"price\"] bdi')).color"))->toBe('rgb(186, 29, 58)')
         ->and($page->script("document.querySelector('[data-test=\"price-saving\"]').textContent"))->toContain('6.00')
         ->and($page->script("document.querySelectorAll('[data-test=\"choice-value\"]').length"))->toBe(2)
         ->and($page->script("[...document.querySelectorAll('[data-test^=\"tab-\"]')].map((tab) => tab.getAttribute('data-test'))"))->toContain('tab-returns');

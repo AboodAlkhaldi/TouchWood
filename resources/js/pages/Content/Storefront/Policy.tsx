@@ -30,9 +30,9 @@ export default function Policy(props: ShopPolicyPageData) {
         <StorefrontLayout title={props.head.title} address={props.address} head={props.head}>
             <article className="mx-auto grid w-full max-w-3xl min-w-0 gap-6" data-test="content-policy">
                 <header className="grid gap-2">
-                    <h1 className="text-heading-32 wrap-anywhere text-ink">{props.title}</h1>
+                    <h1 className="text-heading-32 wrap-anywhere text-foreground">{props.title}</h1>
                     {date && !props.past ? (
-                        <p className="text-copy-14 text-ink-muted" data-test="policy-updated">
+                        <p className="text-copy-14 text-muted-foreground" data-test="policy-updated">
                             {t('content::shop.policy.updated', { date })}
                         </p>
                     ) : null}

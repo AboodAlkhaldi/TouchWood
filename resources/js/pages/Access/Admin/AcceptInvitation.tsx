@@ -75,7 +75,7 @@ export default function AcceptInvitation({ token, name, email, phone, minimumLen
                         autoComplete="tel"
                         required
                         dir="ltr"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         value={form.data.phone}
                         onChange={(event) => form.setData('phone', toLatinDigits(event.target.value))}
                     />

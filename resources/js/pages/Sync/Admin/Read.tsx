@@ -1,6 +1,6 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { IconArrowRight } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { FormError } from '@/components/FormError';
 import { LoadMoreButton } from '@/components/LoadMoreButton';
@@ -74,17 +74,17 @@ export default function Read(page: SyncReadPage) {
                 lines: [
                     <span key="size">
                         {`${line.sizeExists ? sizeName(t, line.values) : '—'} · `}
-                        <bdi dir="ltr" className="tw-figure font-mono">
+                        <bdi dir="ltr" className="tabular-nums font-mono">
                             {line.code ?? '—'}
                         </bdi>
                     </span>,
                     <span key="from-to" className="inline-flex items-center gap-1.5">
-                        <bdi dir="ltr" className="tw-figure">
+                        <bdi dir="ltr" className="tabular-nums">
                             {line.before ?? '—'}
                         </bdi>
-                        <ArrowRight aria-hidden="true" className="inline size-3.5 rtl:rotate-180" />
+                        <IconArrowRight aria-hidden="true" className="inline size-3.5 rtl:rotate-180" />
                         <span className="sr-only">{t(`${R}.read.columns.to`)}</span>
-                        <bdi dir="ltr" className="tw-figure">
+                        <bdi dir="ltr" className="tabular-nums">
                             {line.after}
                         </bdi>
                     </span>,
@@ -101,7 +101,7 @@ export default function Read(page: SyncReadPage) {
         return {
             id: key,
             title: (
-                <bdi dir="ltr" className="tw-figure font-mono">
+                <bdi dir="ltr" className="tabular-nums font-mono">
                     {code}
                 </bdi>
             ),
@@ -118,11 +118,11 @@ export default function Read(page: SyncReadPage) {
         { title: t(`${H}.queued`), content: <Time value={read.queuedAt} mode="absolute" /> },
         { title: t(`${H}.started`), content: read.startedAt === null ? none : <Time value={read.startedAt} mode="absolute" /> },
         { title: t(`${H}.finished`), content: read.finishedAt === null ? none : <Time value={read.finishedAt} mode="absolute" /> },
-        { title: t(`${H}.took`), content: <span className="tw-figure">{took(t, locale, read.tookSeconds)}</span> },
+        { title: t(`${H}.took`), content: <span className="tabular-nums">{took(t, locale, read.tookSeconds)}</span> },
         {
             title: t(`${H}.counts`),
             content: (
-                <span className="tw-figure" data-test="read-counts">
+                <span className="tabular-nums" data-test="read-counts">
                     {[
                         `${t(`${R}.read.counts_parts.prices`)} ${figure(locale, read.pricesChanged)}`,
                         `${t(`${R}.read.counts_parts.stock`)} ${figure(locale, read.stockChanged)}`,
@@ -145,24 +145,24 @@ export default function Read(page: SyncReadPage) {
             <div className="grid gap-6">
                 <FormError />
 
-                <Card className="material-base gap-0 border-0 py-0" data-test="read-header">
+                <Card className="gap-0 py-0" data-test="read-header">
                     <CardContent className="px-5 py-4">
                         <Description items={header} columns={3} />
                     </CardContent>
                 </Card>
 
                 <Tabs value={section} onValueChange={choose} activationMode="manual" className="min-w-0 gap-4">
-                    <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={title}>
+                    <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={title}>
                         {shown.map((each) => (
-                            <TabsTrigger key={each} value={each} data-test={`section-${each}`} className="flex-none gap-2 px-3 text-label-14">
+                            <TabsTrigger key={each} value={each} data-test={`section-${each}`} className="flex-none gap-2 px-3">
                                 {t(`${R}.read.sections.${each}`)}
-                                <span className="tw-figure text-label-12 text-ink-muted">{figure(locale, counts[each])}</span>
+                                <span className="tabular-nums text-label-12 text-muted-foreground">{figure(locale, counts[each])}</span>
                             </TabsTrigger>
                         ))}
                     </TabsList>
 
                     {switching ? (
-                        <p className="flex items-center gap-2 text-copy-14 text-ink-muted">
+                        <p className="flex items-center gap-2 text-copy-14 text-muted-foreground">
                             <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />
                             {t('ui.loading')}
                         </p>
@@ -172,7 +172,7 @@ export default function Read(page: SyncReadPage) {
                                 <EmptyState title={t(`${R}.read.sections.${section}`)} body={t(`${R}.read.empty`)} test="section-empty" />
                             ) : (
                                 <>
-                                    <div className="material-base hidden overflow-x-auto sm:block">
+                                    <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                                         <Table>
                                             <TableCaption className="sr-only">{t(`${R}.read.sections.${section}`)}</TableCaption>
                                             {section === 'CODES' ? <CodesRows rows={list.rows} /> : section === 'REPORTED' ? <ReportedRows rows={list.rows} links={links} /> : <LineRows rows={list.rows} links={links} />}
@@ -210,7 +210,7 @@ function LineRows({ rows, links }: { rows: Row[]; links: Links }) {
 
     return (
         <>
-            <TableHeader className="bg-surface-sunken">
+            <TableHeader>
                 <TableRow>
                     <TableHead>{t(`${C}.product`)}</TableHead>
                     <TableHead>{t(`${C}.size`)}</TableHead>
@@ -224,28 +224,28 @@ function LineRows({ rows, links }: { rows: Row[]; links: Links }) {
                         <TableRow key={key} data-test={`line-${line.variantId}`}>
                             <TableCell>
                                 {!line.sizeExists || line.productId === null ? (
-                                    <span className="text-copy-14 text-ink-muted">{t(`${R}.problems.size_gone`)}</span>
+                                    <span className="text-copy-14 text-muted-foreground">{t(`${R}.problems.size_gone`)}</span>
                                 ) : links.mayViewProducts ? (
-                                    <Link href={`/admin/products/${line.productId}?tab=stores`} className="text-label-14 text-ink underline-offset-4 hover:underline">
+                                    <Link href={`/admin/products/${line.productId}?tab=stores`} className="text-label-14 text-foreground underline-offset-4 hover:underline">
                                         {nameIn(locale, line.productNameAr, line.productNameEn)}
                                     </Link>
                                 ) : (
-                                    <span className="text-label-14 text-ink">{nameIn(locale, line.productNameAr, line.productNameEn)}</span>
+                                    <span className="text-label-14 text-foreground">{nameIn(locale, line.productNameAr, line.productNameEn)}</span>
                                 )}
                             </TableCell>
                             <TableCell>{line.sizeExists ? sizeName(t, line.values) : '—'}</TableCell>
-                            <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                            <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                 {line.code ?? '—'}
                             </TableCell>
                             <TableCell>
                                 <span className="inline-flex items-center gap-1.5" data-test="from-to">
-                                    <bdi dir="ltr" className="tw-figure">
+                                    <bdi dir="ltr" className="tabular-nums">
                                         {line.before ?? '—'}
                                     </bdi>
                                     {/* "from → to": mirrored on Arabic pages, read out as "to" (pricing.md §4.3.1). */}
-                                    <ArrowRight aria-hidden="true" className="inline size-3.5 rtl:rotate-180" />
+                                    <IconArrowRight aria-hidden="true" className="inline size-3.5 rtl:rotate-180" />
                                     <span className="sr-only">{t(`${C}.to`)}</span>
-                                    <bdi dir="ltr" className="tw-figure">
+                                    <bdi dir="ltr" className="tabular-nums">
                                         {line.after}
                                     </bdi>
                                 </span>
@@ -264,7 +264,7 @@ function ReportedRows({ rows, links }: { rows: Row[]; links: Links }) {
 
     return (
         <>
-            <TableHeader className="bg-surface-sunken">
+            <TableHeader>
                 <TableRow>
                     <TableHead>{t(`${R}.problems.columns.kind`)}</TableHead>
                     <TableHead>{t(`${R}.problems.columns.what`)}</TableHead>
@@ -298,7 +298,7 @@ function CodesRows({ rows }: { rows: Row[] }) {
 
     return (
         <>
-            <TableHeader className="bg-surface-sunken">
+            <TableHeader>
                 <TableRow>
                     <TableHead>{t(`${C}.code`)}</TableHead>
                 </TableRow>
@@ -306,7 +306,7 @@ function CodesRows({ rows }: { rows: Row[] }) {
             <TableBody>
                 {rows.map(({ key, code }) => (
                     <TableRow key={key} data-test="code-row">
-                        <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                        <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                             {code}
                         </TableCell>
                     </TableRow>

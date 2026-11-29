@@ -81,7 +81,7 @@ export function PairFields({ name, labelAr, labelEn, helper, ar, en, onChange, e
                     data-test={english}
                 />
                 {note === undefined ? null : (
-                    <p className="text-copy-13 text-ink-muted" role="status" data-test={`translate-note-${name}`}>
+                    <p className="text-copy-13 text-muted-foreground" role="status" data-test={`translate-note-${name}`}>
                         {note}
                     </p>
                 )}

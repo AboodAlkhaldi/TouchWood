@@ -261,19 +261,19 @@ export default function PaymentBlock({
     return (
         <div className="grid gap-3" data-test="payment-block">
             {notice === null ? null : (
-                <p role="status" className="text-copy-14 text-ink" data-test="payment-notice">
+                <p role="status" className="text-copy-14 text-foreground" data-test="payment-notice">
                     {notice}
                 </p>
             )}
             {phase.kind === 'failed' ? (
                 <div className="grid justify-items-start gap-2" data-test="payment-failed">
-                    <p className="text-copy-14 text-ink">{phase.words}</p>
+                    <p className="text-copy-14 text-foreground">{phase.words}</p>
                     <Button variant="outline" onClick={() => setPhase({ kind: 'opening' })} data-test="payment-try-again">
                         {t(`${P}.try_again`)}
                     </Button>
                 </div>
             ) : null}
-            {phase.kind === 'opening' || phase.kind === 'reloading' ? <p className="text-copy-14 text-ink-muted">{t(`${P}.loading`)}</p> : null}
+            {phase.kind === 'opening' || phase.kind === 'reloading' ? <p className="text-copy-14 text-muted-foreground">{t(`${P}.loading`)}</p> : null}
             {phase.kind === 'live' ? (
                 <Paying
                     live={phase.live}
@@ -439,39 +439,39 @@ function Paying({ live, number, change, onOver, onLost }: { live: Live; number?:
             {view?.payment === 'UNKNOWN' && waitOver ? (
                 <Note data-test="payment-still-confirming">{t(number === undefined ? `${P}.still_confirming` : `${P}.request.still_confirming`)}</Note>
             ) : live.finished ? (
-                <p role="status" className="text-label-14 text-ink" data-test="payment-confirming">
+                <p role="status" className="text-label-14 text-foreground" data-test="payment-confirming">
                     {t(`${P}.confirming`)}
                 </p>
             ) : windowOver ? (
-                <p role="status" className="text-label-14 text-ink" data-test="payment-ran-out">
+                <p role="status" className="text-label-14 text-foreground" data-test="payment-ran-out">
                     {t(`${P}.ran_out`)}
                 </p>
             ) : (
-                <p className="flex items-center gap-2 text-copy-14 text-ink" data-test="payment-time">
+                <p className="flex items-center gap-2 text-copy-14 text-foreground" data-test="payment-time">
                     {t(`${P}.time_left`)}
-                    <span className="tw-figure text-label-14" dir="ltr" data-test="payment-time-left">
+                    <span className="tabular-nums text-label-14" dir="ltr" data-test="payment-time-left">
                         {minutesAndSeconds(left)}
                     </span>
                 </p>
             )}
             {live.frameUrl === null ? null : (
                 <Dialog open={live.frameOpen} onOpenChange={(open) => (open ? undefined : setLeaving(true))}>
-                    <DialogContent className="top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col rounded-none p-4 sm:top-[50%] sm:left-[50%] sm:h-[85vh] sm:max-w-2xl sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-lg" data-test="payment-frame-dialog">
+                    <DialogContent className="top-0 start-0 flex h-dvh max-w-none translate-x-0 rtl:translate-x-0 translate-y-0 flex-col rounded-none p-4 sm:top-1/2 sm:start-1/2 sm:h-[85vh] sm:max-w-2xl sm:-translate-x-1/2 sm:rtl:translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl" data-test="payment-frame-dialog">
                         <DialogHeader>
                             <DialogTitle>{t(`${P}.frame.title`)}</DialogTitle>
                             <DialogDescription>{t(`${P}.frame.body`)}</DialogDescription>
                             {/* The dialog fills a phone: the time left must show here too (Q4). */}
-                            <p className="flex items-center gap-2 text-copy-14 text-ink" data-test="payment-frame-time">
+                            <p className="flex items-center gap-2 text-copy-14 text-foreground" data-test="payment-frame-time">
                                 {t(`${P}.time_left`)}
-                                <span className="tw-figure text-label-14" dir="ltr">
+                                <span className="tabular-nums text-label-14" dir="ltr">
                                     {minutesAndSeconds(left)}
                                 </span>
                             </p>
                         </DialogHeader>
                         {leaving ? (
-                            <div role="alert" className="grid gap-2 rounded-md bg-surface-sunken p-3" data-test="payment-leave">
-                                <p className="text-label-14 text-ink">{t(`${P}.frame.leave_title`)}</p>
-                                <p className="text-copy-14 text-ink">{t(`${P}.frame.leave_body`, { time: clock(until) })}</p>
+                            <div role="alert" className="grid gap-2 rounded-md bg-gray-100 p-3" data-test="payment-leave">
+                                <p className="text-label-14 text-foreground">{t(`${P}.frame.leave_title`)}</p>
+                                <p className="text-copy-14 text-foreground">{t(`${P}.frame.leave_body`, { time: clock(until) })}</p>
                                 <div className="flex flex-wrap gap-2">
                                     <ActionButton variant="outline" onClick={() => setLeaving(false)} data-test="payment-stay">
                                         {t(`${P}.frame.stay`)}
@@ -490,7 +490,7 @@ function Paying({ live, number, change, onOver, onLost }: { live: Live; number?:
                             </div>
                         ) : null}
                         {/* Only the address our server received from MyFatoorah (rule 10). Stays mounted while asked about leaving. */}
-                        <iframe ref={frame} src={live.frameUrl} title={t(`${P}.frame.title`)} className="min-h-0 w-full flex-1 rounded-md border border-line bg-white" data-test="payment-frame" />
+                        <iframe ref={frame} src={live.frameUrl} title={t(`${P}.frame.title`)} className="min-h-0 w-full flex-1 rounded-md border border-border bg-white" data-test="payment-frame" />
                     </DialogContent>
                 </Dialog>
             )}

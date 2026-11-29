@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { useForm } from '@inertiajs/react';
 import { ActionButton } from '@/components/ActionButton';
 import { DateTimeField } from '@/components/DateTimeField';
@@ -165,11 +165,11 @@ export function CouponForm({ page }: { page: CouponPage }) {
                         />
                     ) : (
                         <div className="grid gap-1" data-test="code-fixed">
-                            <p className="text-label-14 text-ink">{t('promotions::admin_coupons.form.code')}</p>
-                            <bdi dir="ltr" className="font-mono text-label-14 text-ink">
+                            <p className="text-label-14 text-foreground">{t('promotions::admin_coupons.form.code')}</p>
+                            <bdi dir="ltr" className="font-mono text-label-14 text-foreground">
                                 {coupon.code}
                             </bdi>
-                            <p className="text-copy-13 text-ink-muted">{t('promotions::admin_coupons.form.code_fixed')}</p>
+                            <p className="text-copy-13 text-muted-foreground">{t('promotions::admin_coupons.form.code_fixed')}</p>
                         </div>
                     )}
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -218,7 +218,7 @@ export function CouponForm({ page }: { page: CouponPage }) {
                         <TextField id="minimum" label={t('promotions::admin_coupons.form.minimum', { currency: page.currency })} helper={t('promotions::admin_coupons.form.optional')} inputMode="decimal" dir="ltr" check={checks.box('minimum', errors.minimum)} value={form.data.minimum} onChange={digits('minimum')} />
                     </div>
                     {/* The store's ceiling, said where the discount is set (owner's Q15). */}
-                    <p className="text-copy-13 text-ink-muted" data-test="ceiling">
+                    <p className="text-copy-13 text-muted-foreground" data-test="ceiling">
                         {t('promotions::admin_coupons.form.ceiling', { percent: isolate(`${figure(locale, page.ceilingPercent)}%`) })}
                     </p>
                 </Section>
@@ -279,20 +279,20 @@ export function CouponForm({ page }: { page: CouponPage }) {
                     <div className="grid gap-4 sm:grid-cols-2">
                         {(['INCLUDE', 'EXCLUDE'] as const).map((kind) => (
                             <div key={kind} className="grid content-start gap-2" data-test={`rules-${kind}`}>
-                                <h3 className="text-heading-14 text-ink">{t(`promotions::admin_coupons.form.${kind === 'INCLUDE' ? 'includes' : 'excludes'}`)}</h3>
+                                <h3 className="text-heading-14 text-foreground">{t(`promotions::admin_coupons.form.${kind === 'INCLUDE' ? 'includes' : 'excludes'}`)}</h3>
                                 <div className="flex flex-wrap gap-2">
                                     {form.data.rules.filter((rule) => rule.kind === kind).length === 0 ? (
-                                        <span className="text-copy-13 text-ink-muted">{t(`promotions::admin_coupons.form.${kind === 'INCLUDE' ? 'every_product' : 'nothing_excluded'}`)}</span>
+                                        <span className="text-copy-13 text-muted-foreground">{t(`promotions::admin_coupons.form.${kind === 'INCLUDE' ? 'every_product' : 'nothing_excluded'}`)}</span>
                                     ) : null}
                                     {form.data.rules
                                         .filter((rule) => rule.kind === kind)
                                         .map((rule) => (
                                             <Badge key={`${rule.target}:${rule.id}`} variant="outline" className="gap-1.5 py-1 pe-1" data-test={`rule-${rule.target}-${rule.id}`}>
-                                                <span className="text-ink-muted">{t('promotions::admin_coupons.form.rule_target', { target: t(`promotions::admin_coupons.target.${rule.target}`) })}</span>
+                                                <span className="text-muted-foreground">{t('promotions::admin_coupons.form.rule_target', { target: t(`promotions::admin_coupons.target.${rule.target}`) })}</span>
                                                 {rule.path ?? rule.name ?? t('promotions::admin_coupons.form.gone')}
                                                 {/* Still on the list, matching nothing (answer 22): said beside its name. */}
                                                 {rule.sold ? null : (
-                                                    <span className="text-copy-13 text-warn" data-test="not-sold">
+                                                    <span className="text-copy-13 text-orange-900" data-test="not-sold">
                                                         {t('promotions::admin_coupons.form.not_sold')}
                                                     </span>
                                                 )}
@@ -304,7 +304,7 @@ export function CouponForm({ page }: { page: CouponPage }) {
                                                         aria-label={t('promotions::admin_coupons.form.remove_rule', { name: rule.path ?? rule.name ?? t('promotions::admin_coupons.form.gone') })}
                                                         onClick={() => remove(rule)}
                                                     >
-                                                        <X aria-hidden="true" />
+                                                        <IconX aria-hidden="true" />
                                                     </Button>
                                                 )}
                                             </Badge>
@@ -356,9 +356,9 @@ export function CouponForm({ page }: { page: CouponPage }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
-        <Card className="material-base gap-4 border-0 py-5">
+        <Card className="gap-4 py-5">
             <CardHeader className="px-5">
-                <CardTitle className="text-heading-16 text-ink">
+                <CardTitle className="text-heading-16 text-foreground">
                     <h2>{title}</h2>
                 </CardTitle>
             </CardHeader>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { TextField } from '@/components/Fields';
 import { Badge } from '@/components/ui/badge';
@@ -58,14 +58,14 @@ export function SearchTab({ page }: { page: ProductPage }) {
 
     return (
         <div className="grid gap-6">
-            <Card className="material-base border-0">
+            <Card>
                 <CardHeader>
-                    <CardTitle className="text-heading-16 text-ink">{t('catalog::admin_products.search.words_title')}</CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_products.search.words_body')}</CardDescription>
+                    <CardTitle className="text-heading-16 text-foreground">{t('catalog::admin_products.search.words_title')}</CardTitle>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.search.words_body')}</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4">
                     {words.length === 0 ? (
-                        <p className="text-copy-14 text-ink-muted">{t('catalog::admin_products.search.no_words')}</p>
+                        <p className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.search.no_words')}</p>
                     ) : (
                         <ul className="flex flex-wrap gap-2" data-test="search-words">
                             {words.map((each, index) => (
@@ -83,7 +83,7 @@ export function SearchTab({ page }: { page: ProductPage }) {
                                                 onClick={() => saveWords(words.filter((_, at) => at !== index))}
                                                 data-test={`remove-word-${index}`}
                                             >
-                                                <X aria-hidden="true" />
+                                                <IconX aria-hidden="true" />
                                             </Button>
                                         ) : null}
                                     </Badge>
@@ -108,18 +108,18 @@ export function SearchTab({ page }: { page: ProductPage }) {
                 </CardContent>
             </Card>
 
-            <Card className="material-base border-0">
+            <Card>
                 <CardHeader>
-                    <CardTitle className="text-heading-16 text-ink">{t('catalog::admin_products.search.filters_title')}</CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_products.search.filters_body')}</CardDescription>
+                    <CardTitle className="text-heading-16 text-foreground">{t('catalog::admin_products.search.filters_title')}</CardTitle>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.search.filters_body')}</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-5">
                     {filterAttributes.length === 0 ? (
-                        <p className="text-copy-14 text-ink-muted">{t('catalog::admin_products.search.no_filters')}</p>
+                        <p className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.search.no_filters')}</p>
                     ) : (
                         filterAttributes.map((attribute) => (
                             <FieldSet key={attribute.id}>
-                                <FieldLegend className="text-label-14 text-ink">{nameIn(locale, attribute.nameAr, attribute.nameEn)}</FieldLegend>
+                                <FieldLegend className="text-label-14 text-foreground">{nameIn(locale, attribute.nameAr, attribute.nameEn)}</FieldLegend>
                                 <div className="flex flex-wrap gap-x-5 gap-y-2">
                                     {attribute.values
                                         .filter((value) => value.active || filters.data.value_ids.includes(value.id))

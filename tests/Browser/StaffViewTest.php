@@ -97,7 +97,9 @@ it('takes a Super Admin into the off store they are preparing, from View Store\'
         ->click('[data-test="view-store-eg"]');
     expect(browserUntil($page, "location.pathname === '/eg/en'"))->toBeTrue();
     $page->assertPresent('[data-test="staff-view-line"]')->assertNoJavaScriptErrors();
-    expect($page->script("document.querySelector('[data-test=\"country-switch\"] option[value=\"eg\"]')?.textContent ?? ''"))->toContain('(Off)');
+    $page->click('[data-test="country-switch"]');
+    expect(browserUntil($page, "document.querySelector('[data-slot=\"static-select-content\"] [data-option=\"eg\"]')?.textContent.includes('(Off)')"))->toBeTrue('the off store is not marked Off in the country list');
+    $page->keys('[data-slot="static-select-content"]', 'Escape');
 
     $page->click('[data-test="staff-view-back"]');
     expect(browserUntil($page, "location.pathname === '/admin'"))->toBeTrue();

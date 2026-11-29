@@ -13,7 +13,6 @@ import { Note } from '@/components/Note';
 import { useLeaveGuard } from '@/components/SaveBar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { toLatinDigits } from '@/lib/digits';
@@ -149,7 +148,7 @@ export default function Form({ store, storeTimezone, placement: asked, banner, i
                 data-test="banner-form"
             >
                 <FormError />
-                <div className="flex flex-wrap items-center gap-2 text-copy-14 text-ink-muted">
+                <div className="flex flex-wrap items-center gap-2 text-copy-14 text-muted-foreground">
                     <span>{`${t('content::admin_shared.store')}: ${store.name}`}</span>
                     {banner === null ? null : <StateBadge state={state} />}
                 </div>
@@ -161,56 +160,51 @@ export default function Form({ store, storeTimezone, placement: asked, banner, i
                 {/* `contents`: the fieldset only disables what it holds; its boxes stay in the form's grid. */}
                 <fieldset disabled={ended} className="contents" data-test="banner-fields">
                     {banner === null ? (
-                        <SelectField id="placement" className="max-w-xs" label={t('content::admin_banners.placement_label')} error={errors.placement} value={form.data.placement} onChange={(event) => form.setData('placement', event.target.value)} data-test="placement">
-                            {Object.entries(placements).map(([value, label]) => (
-                                <NativeSelectOption key={value} value={value}>
-                                    {label}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        <SelectField
+                            id="placement"
+                            className="max-w-xs"
+                            label={t('content::admin_banners.placement_label')}
+                            error={errors.placement}
+                            value={form.data.placement}
+                            onValueChange={(value) => form.setData('placement', value)}
+                            options={Object.entries(placements).map(([value, label]) => ({ value, label }))}
+                            data-test="placement"
+                        />
                     ) : (
-                        <p className="text-copy-14 text-ink">{`${t('content::admin_banners.placement_label')}: ${placements[form.data.placement]}`}</p>
+                        <p className="text-copy-14 text-foreground">{`${t('content::admin_banners.placement_label')}: ${placements[form.data.placement]}`}</p>
                     )}
                     <TextField id="name" label={t('content::admin_banners.fields.name')} helper={t('content::admin_banners.fields.name_helper')} check={checks.box('name', errors.name)} value={form.data.name} onChange={(event) => form.setData('name', toLatinDigits(event.target.value))} data-test="name" />
 
                     {form.data.placement === 'LISTING' ? (
                         <FieldSet className="gap-3">
-                            <FieldLegend variant="label" className="text-label-14 text-ink">
+                            <FieldLegend variant="label" className="text-label-14 text-foreground">
                                 {t('content::admin_banners.fields.target')}
                             </FieldLegend>
                             <RadioGroup value={onCategory ? 'CATEGORY' : 'ALL'} onValueChange={(next) => setOnCategory(next === 'CATEGORY')}>
                                 <Field orientation="horizontal">
                                     <RadioGroupItem id="target-ALL" value="ALL" data-test="target-ALL" />
-                                    <FieldLabel htmlFor="target-ALL" className="font-normal">
+                                    <FieldLabel htmlFor="target-ALL" className="font-medium">
                                         {t('content::admin_banners.fields.on_all')}
                                     </FieldLabel>
                                 </Field>
                                 <Field orientation="horizontal">
                                     <RadioGroupItem id="target-CATEGORY" value="CATEGORY" data-test="target-CATEGORY" />
-                                    <FieldLabel htmlFor="target-CATEGORY" className="font-normal">
+                                    <FieldLabel htmlFor="target-CATEGORY" className="font-medium">
                                         {t('content::admin_banners.fields.on_category')}
                                     </FieldLabel>
                                 </Field>
                             </RadioGroup>
                             {onCategory ? (
-                                // A native select of the paths, the build's pick: §4.4 W3 names no picker, and the search box's code
-                                // would take this page over its 60 KB (JavaScriptBudgetTest).
                                 <SelectField
                                     id="category_id"
                                     className="max-w-md"
                                     label={t('content::admin_banners.fields.category')}
                                     check={checks.box('category_id', errors.category ?? errors.category_id)}
                                     value={form.data.category_id}
-                                    onChange={(event) => form.setData('category_id', event.target.value)}
+                                    onValueChange={(value) => form.setData('category_id', value)}
+                                    options={[{ value: '', label: t('content::admin_banners.fields.category') }, ...categories.map((each) => ({ value: String(each.id), label: inLanguage(each.pathAr, each.pathEn) }))]}
                                     data-test="category"
-                                >
-                                    <NativeSelectOption value="">{t('content::admin_banners.fields.category')}</NativeSelectOption>
-                                    {categories.map((each) => (
-                                        <NativeSelectOption key={each.id} value={each.id}>
-                                            {inLanguage(each.pathAr, each.pathEn)}
-                                        </NativeSelectOption>
-                                    ))}
-                                </SelectField>
+                                />
                             ) : null}
                         </FieldSet>
                     ) : null}
@@ -218,7 +212,7 @@ export default function Form({ store, storeTimezone, placement: asked, banner, i
                     <Field orientation="horizontal">
                         <Checkbox id="has_words" checked={form.data.has_words} onCheckedChange={(on) => form.setData('has_words', on === true)} data-test="has-words" />
                         <div className="grid min-w-0 gap-1">
-                            <FieldLabel htmlFor="has_words" className="font-normal">
+                            <FieldLabel htmlFor="has_words" className="font-medium">
                                 {t('content::admin_banners.fields.has_words')}
                             </FieldLabel>
                             <FieldDescription>{t('content::admin_banners.fields.has_words_helper')}</FieldDescription>

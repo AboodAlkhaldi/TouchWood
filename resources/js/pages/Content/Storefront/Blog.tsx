@@ -30,7 +30,7 @@ export default function Blog(props: ShopBlogPageData) {
     return (
         <StorefrontLayout title={props.head.title} address={props.address} head={props.head}>
             <div className="grid gap-6" data-test="blog">
-                <h1 className="text-heading-32 text-ink">{props.categoryName ?? t('content::shop.blog.title')}</h1>
+                <h1 className="text-heading-32 text-foreground">{props.categoryName ?? t('content::shop.blog.title')}</h1>
 
                 {props.categories.length > 0 ? (
                     <nav aria-label={t('content::shop.blog.categories')} className="-mx-4 overflow-x-auto px-4">
@@ -56,21 +56,21 @@ export default function Blog(props: ShopBlogPageData) {
                 ) : null}
 
                 {list.rows.length === 0 ? (
-                    <Empty className="py-12">
+                    <Empty className="bg-transparent py-12 shadow-none">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('content::shop.blog.empty')}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('content::shop.blog.empty')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {list.rows.map((post) => (
                             <li key={post.id}>
-                                <Link href={link('storefront.content.post', { slug: post.slug })} className="material-small group grid h-full content-start gap-3 overflow-hidden bg-surface p-3 hover:shadow-[0_0_0_1px_var(--tw-line-strong)]" data-test="blog-card">
+                                <Link href={link('storefront.content.post', { slug: post.slug })} className="group grid h-full content-start gap-3 overflow-hidden rounded-xl bg-card p-3 shadow-border-small hover:shadow-border-medium" data-test="blog-card">
                                     <ShopPhoto photo={post.cover} size="card" alt={post.coverAlt ?? ''} className="aspect-[3/2] w-full rounded-md" />
-                                    {post.category ? <span className="text-label-12 text-brand">{post.category}</span> : null}
-                                    <span className="text-heading-16 text-ink group-hover:underline">{post.title}</span>
-                                    {post.summary ? <span className="line-clamp-2 text-copy-14 text-ink-muted">{post.summary}</span> : null}
-                                    <time dateTime={post.publishedAt} className="text-copy-13 text-ink-muted">
+                                    {post.category ? <span className="text-label-12 text-primary">{post.category}</span> : null}
+                                    <span className="text-heading-16 text-foreground group-hover:underline">{post.title}</span>
+                                    {post.summary ? <span className="line-clamp-2 text-copy-14 text-muted-foreground">{post.summary}</span> : null}
+                                    <time dateTime={post.publishedAt} className="text-copy-13 text-muted-foreground">
                                         {dates.format(new Date(post.publishedAt))}
                                     </time>
                                 </Link>

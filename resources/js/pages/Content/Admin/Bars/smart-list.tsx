@@ -32,9 +32,9 @@ export function SmartBarsList({ rows, categories, onOpen, onAdd }: { rows: Smart
 
     if (rows.length === 0) {
         return (
-            <Empty className="material-base" data-test="smart-empty">
+            <Empty data-test="smart-empty">
                 <EmptyHeader>
-                    <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_bars.smart.empty')}</EmptyTitle>
+                    <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_bars.smart.empty')}</EmptyTitle>
                     <EmptyDescription>{t('content::admin_bars.smart.empty_body')}</EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
@@ -65,10 +65,10 @@ export function SmartBarsList({ rows, categories, onOpen, onAdd }: { rows: Smart
 
     return (
         <>
-            <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('content::admin_bars.tabs.smart')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead>{t('content::admin_bars.smart.columns.message')}</TableHead>
                             <TableHead>{t('content::admin_bars.smart.columns.shown_on')}</TableHead>
@@ -82,14 +82,14 @@ export function SmartBarsList({ rows, categories, onOpen, onAdd }: { rows: Smart
                     </TableHeader>
                     <TableBody>
                         {rows.map((row) => (
-                            <TableRow key={row.id} className="cursor-pointer" onClick={(event) => onOpen(row, event.currentTarget)} data-test={`smart-${row.id}`}>
-                                <TableCell className="max-w-72 truncate text-label-14 text-ink">{inLanguage(row.messageAr, row.messageEn)}</TableCell>
-                                <TableCell className="max-w-64 truncate text-ink-muted">{shownOn(row)}</TableCell>
+                            <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={(event) => onOpen(row, event.currentTarget)} data-test={`smart-${row.id}`}>
+                                <TableCell className="max-w-72 truncate text-label-14 text-foreground">{inLanguage(row.messageAr, row.messageEn)}</TableCell>
+                                <TableCell className="max-w-64 truncate text-muted-foreground">{shownOn(row)}</TableCell>
                                 <TableCell>
                                     <StateBadge state={row.state} />
                                 </TableCell>
-                                <TableCell className="whitespace-nowrap text-ink-muted">{when(row.startsAt)}</TableCell>
-                                <TableCell className="whitespace-nowrap text-ink-muted">{when(row.endsAt)}</TableCell>
+                                <TableCell className="whitespace-nowrap text-muted-foreground">{when(row.startsAt)}</TableCell>
+                                <TableCell className="whitespace-nowrap text-muted-foreground">{when(row.endsAt)}</TableCell>
                                 <TableCell className="text-end" onClick={(event) => event.stopPropagation()}>
                                     {menu(row)}
                                 </TableCell>

@@ -14,7 +14,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -54,18 +53,18 @@ export default function SmsCountries({ countries, providers, options }: SmsCount
                 </Note>
 
                 {countries.length === 0 ? (
-                    <Empty className="material-base" data-test="countries-empty">
+                    <Empty data-test="countries-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('ops::admin_sms.empty_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('ops::admin_sms.empty_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('ops::admin_sms.empty_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('ops::admin_sms.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>{addButton('empty-add-country')}</EmptyContent>
                     </Empty>
                 ) : (
-                    <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                    <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                         <Table>
                             <TableCaption className="sr-only">{t('ops::admin_sms.title')}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     <TableHead>{t('ops::admin_sms.columns.country')}</TableHead>
                                     <TableHead>{t('ops::admin_sms.columns.code')}</TableHead>
@@ -77,12 +76,12 @@ export default function SmsCountries({ countries, providers, options }: SmsCount
                             <TableBody>
                                 {countries.map((country) => (
                                     <TableRow key={country.countryCode} data-test={`country-${country.countryCode}`}>
-                                        <TableCell className="text-label-14 text-ink">{country.name}</TableCell>
-                                        <TableCell className="text-ink-muted">{country.countryCode}</TableCell>
+                                        <TableCell className="text-label-14 text-foreground">{country.name}</TableCell>
+                                        <TableCell className="text-muted-foreground">{country.countryCode}</TableCell>
                                         <TableCell>
-                                            <bdi dir="ltr" className="tw-figure" data-test="calling-code">{`+${country.callingCode}`}</bdi>
+                                            <bdi dir="ltr" className="tabular-nums" data-test="calling-code">{`+${country.callingCode}`}</bdi>
                                         </TableCell>
-                                        <TableCell className="text-ink-muted" data-test="provider">
+                                        <TableCell className="text-muted-foreground" data-test="provider">
                                             {providerName(country.provider)}
                                         </TableCell>
                                         <TableCell className="text-end">
@@ -115,7 +114,7 @@ export default function SmsCountries({ countries, providers, options }: SmsCount
                                 </span>,
                                 <span key="calling">
                                     {`${t('ops::admin_sms.columns.calling_code')}: `}
-                                    <bdi dir="ltr" className="tw-figure">{`+${country.callingCode}`}</bdi>
+                                    <bdi dir="ltr" className="tabular-nums">{`+${country.callingCode}`}</bdi>
                                 </span>,
                                 <span key="provider">{`${t('ops::admin_sms.columns.provider')}: ${providerName(country.provider)}`}</span>,
                             ],
@@ -173,7 +172,7 @@ function CallingCodeBox({ value, onChange, check }: { value: string; onChange: (
             {/* Left to right on an Arabic page too: a phone number's + comes first. */}
             <InputGroup dir="ltr">
                 <InputGroupAddon>
-                    <span className="tw-figure" data-test="calling-code-plus">
+                    <span className="tabular-nums" data-test="calling-code-plus">
                         +
                     </span>
                 </InputGroupAddon>
@@ -182,7 +181,7 @@ function CallingCodeBox({ value, onChange, check }: { value: string; onChange: (
                     id="calling-code"
                     dir="ltr"
                     inputMode="numeric"
-                    className="tw-figure"
+                    className="tabular-nums"
                     aria-invalid={check.message ? true : undefined}
                     aria-describedby={describedBy('calling-code', helper, check.message)}
                     value={value}
@@ -247,13 +246,7 @@ function AddDialog({
                     words={{ search: t('ops::admin_sms.fields.search'), none: (query) => t('ops::admin_sms.fields.none', { query }) }}
                 />
                 <CallingCodeBox value={form.data.calling_code} onChange={(value) => form.setData('calling_code', value)} check={checks.box('calling-code', form.errors.calling_code)} />
-                <SelectField id="provider" label={t('ops::admin_sms.fields.provider')} error={form.errors.provider} value={form.data.provider} onChange={(event) => form.setData('provider', event.target.value)} data-test="provider-box">
-                    {providers.map((provider) => (
-                        <NativeSelectOption key={provider} value={provider}>
-                            {providerName(provider)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                <SelectField id="provider" label={t('ops::admin_sms.fields.provider')} error={form.errors.provider} value={form.data.provider} onValueChange={(value) => form.setData('provider', value)} options={providers.map((provider) => ({ value: provider, label: providerName(provider) }))} data-test="provider-box" />
             </div>
         </PanelDialog>
     );
@@ -289,13 +282,7 @@ function ProviderDialog({
                 </ActionButton>
             }
         >
-            <SelectField id="provider" label={t('ops::admin_sms.fields.provider')} error={form.errors.provider} value={form.data.provider} onChange={(event) => form.setData('provider', event.target.value)} data-test="provider-box">
-                {providers.map((provider) => (
-                    <NativeSelectOption key={provider} value={provider}>
-                        {providerName(provider)}
-                    </NativeSelectOption>
-                ))}
-            </SelectField>
+            <SelectField id="provider" label={t('ops::admin_sms.fields.provider')} error={form.errors.provider} value={form.data.provider} onValueChange={(value) => form.setData('provider', value)} options={providers.map((provider) => ({ value: provider, label: providerName(provider) }))} data-test="provider-box" />
         </PanelDialog>
     );
 }

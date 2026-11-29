@@ -75,33 +75,33 @@ export default function CategoryDiscount(page: CategoryDiscountPage) {
                 <FormError />
                 <StoreFrame frame={{ ...frame, stores: [] }} />
 
-                <Card className="material-base border-0">
+                <Card>
                     <CardHeader>
-                        <CardTitle className="text-heading-16 text-ink">{t('pricing::admin_discounts.page.fields')}</CardTitle>
+                        <CardTitle className="text-heading-16 text-foreground">{t('pricing::admin_discounts.page.fields')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <dl className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3 text-copy-14" data-test="discount-fields">
-                            <dt className="text-ink-muted">{t('pricing::admin_discounts.column.category')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin_discounts.column.category')}</dt>
                             <dd>{title}</dd>
-                            <dt className="text-ink-muted">{t('pricing::admin_discounts.column.off')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin_discounts.column.off')}</dt>
                             <dd>
                                 <DiscountOff discount={discount} />
                             </dd>
-                            <dt className="text-ink-muted">{t('pricing::admin_discounts.column.lines')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin_discounts.column.lines')}</dt>
                             <dd>{t(`pricing::admin.lines.${discount.lines}`)}</dd>
-                            <dt className="text-ink-muted">{t('pricing::admin.column.starts')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin.column.starts')}</dt>
                             <dd>
                                 <Time value={discount.startsAt} mode="absolute" />
                             </dd>
-                            <dt className="text-ink-muted">{t('pricing::admin.column.ends')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin.column.ends')}</dt>
                             <dd>{discount.endsAt === null ? t('pricing::admin.no_end') : <Time value={discount.endsAt} mode="absolute" />}</dd>
-                            <dt className="text-ink-muted">{t('pricing::admin.column.state')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin.column.state')}</dt>
                             <dd>
                                 <StateBadge state={discount.state} />
                             </dd>
-                            <dt className="text-ink-muted">{t('pricing::admin.column.always_wins')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin.column.always_wins')}</dt>
                             <dd>{discount.alwaysWins ? <Mark tone="amber-subtle">{t('pricing::admin.badge.always_wins')}</Mark> : '—'}</dd>
-                            <dt className="text-ink-muted">{t('pricing::admin_discounts.column.left_out')}</dt>
+                            <dt className="text-muted-foreground">{t('pricing::admin_discounts.column.left_out')}</dt>
                             <dd>{discount.leftOutNames.length === 0 ? t('pricing::admin_discounts.none') : discount.leftOutNames.join(t('pricing::admin.list_separator'))}</dd>
                         </dl>
                     </CardContent>

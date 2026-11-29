@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { CardPriceLine, CardRating } from '@/components/shop/ProductCards';
 import { ShopPhoto } from '@/components/shop/ShopPhoto';
 import { ActionButton } from '@/components/ActionButton';
@@ -29,9 +29,9 @@ export default function MyWishlist({ stores }: MyWishlistPage) {
         <AccountLayout title={t(`${W}.my.wishlist.title`)} subtitle={t(`${W}.my.wishlist.subtitle`)} page="feedback.wishlist">
             <div className="grid min-w-0 content-start gap-4">
                 {stores.length === 0 ? (
-                    <Empty className="material-base" data-test="my-wishlist-empty">
+                    <Empty className="bg-transparent shadow-none" data-test="my-wishlist-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${W}.my.wishlist.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${W}.my.wishlist.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -49,8 +49,8 @@ function StoreGroup({ group }: { group: MyWishlistGroupData }) {
     return (
         <section className="grid gap-3" data-test={`wishlist-store-${group.storeCode}`}>
             <header className="grid gap-0.5">
-                <h2 className="text-heading-16 text-ink">{group.name}</h2>
-                {group.isOpen ? null : <p className="text-copy-13 text-ink-muted">{t(`${W}.my.wishlist.store_off`)}</p>}
+                <h2 className="text-heading-16 text-foreground">{group.name}</h2>
+                {group.isOpen ? null : <p className="text-copy-13 text-muted-foreground">{t(`${W}.my.wishlist.store_off`)}</p>}
             </header>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 min-[1025px]:grid-cols-4">
                 {group.items.map((item) => (
@@ -73,8 +73,8 @@ function Tile({ item, storeId, card }: { item: WishlistItemData; storeId: string
     const product = item.product;
 
     return (
-        <li className={`relative grid content-start gap-2 rounded-xl border border-line bg-surface p-2 transition-colors hover:border-line-strong ${card ? '' : 'opacity-70'}`} data-test="wishlist-item">
-            <div className="aspect-square overflow-hidden rounded-lg bg-surface-sunken" data-test="wishlist-photo">
+        <li className={`relative grid content-start gap-2 rounded-xl border border-border bg-card p-2 transition-colors hover:border-gray-alpha-500 ${card ? '' : 'opacity-70'}`} data-test="wishlist-item">
+            <div className="aspect-square overflow-hidden rounded-lg bg-gray-100" data-test="wishlist-photo">
                 {card ? (
                     <ShopPhoto photo={card.photo} size="card" alt="" className="size-full object-contain" />
                 ) : product.photo ? (
@@ -84,9 +84,9 @@ function Tile({ item, storeId, card }: { item: WishlistItemData; storeId: string
             </div>
             <div className="grid gap-1 px-1 pb-1">
                 {product.href === null ? (
-                    <span className="line-clamp-2 min-h-[2lh] text-label-14 text-ink">{product.name}</span>
+                    <span className="line-clamp-2 min-h-[2lh] text-label-14 text-foreground">{product.name}</span>
                 ) : (
-                    <Link href={product.href} className="line-clamp-2 min-h-[2lh] text-label-14 text-ink after:absolute after:inset-0 after:rounded-xl hover:underline" data-test="wishlist-link">
+                    <Link href={product.href} className="line-clamp-2 min-h-[2lh] text-label-14 text-foreground after:absolute after:inset-0 after:rounded-xl hover:underline" data-test="wishlist-link">
                         {product.name}
                     </Link>
                 )}
@@ -104,12 +104,12 @@ function Tile({ item, storeId, card }: { item: WishlistItemData; storeId: string
                 size="icon"
                 variant="outline"
                 loading={busy}
-                className="absolute end-3 top-3 z-10 size-9 rounded-full bg-surface/90"
+                className="absolute end-3 top-3 z-10 size-9 rounded-full bg-card"
                 aria-label={t(`${W}.save.remove`, { name: product.name })}
                 onClick={() => router.post(link('storefront.feedback.remove-saved'), { store: storeId, product: product.id }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) })}
                 data-test="remove"
             >
-                <X aria-hidden="true" />
+                <IconX aria-hidden="true" />
             </ActionButton>
         </li>
     );

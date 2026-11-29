@@ -89,7 +89,7 @@ export default function Prices(page: PricesPage & { drawer: SizePricesData | nul
                 <FormError />
                 <StoreFrame frame={frame} />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-wrap items-end gap-4 px-5 py-4">
                         <SearchField id="prices-search" label={t('pricing::admin_prices.filters.search')} placeholder={t('pricing::admin.search_sizes')} value={query} onValueChange={setQuery} className="max-w-sm" data-test="prices-search" />
                         <ToggleGroup
@@ -123,19 +123,19 @@ export default function Prices(page: PricesPage & { drawer: SizePricesData | nul
                 </Card>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="prices-empty">
+                    <Empty data-test="prices-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(filtered ? 'pricing::admin_prices.empty.filtered_title' : 'pricing::admin_prices.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(filtered ? 'pricing::admin_prices.empty.filtered_body' : 'pricing::admin_prices.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(filtered ? 'pricing::admin_prices.empty.filtered_title' : 'pricing::admin_prices.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(filtered ? 'pricing::admin_prices.empty.filtered_body' : 'pricing::admin_prices.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
                         <Showing shown={list.rows.length} total={total} />
-                        <div className="material-base overflow-x-auto">
+                        <div className="bg-card rounded-xl shadow-border overflow-x-auto">
                             <Table>
                                 <TableCaption className="sr-only">{t('pricing::admin_prices.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-14">
                                             <span className="sr-only">{t('pricing::admin.column.photo')}</span>
@@ -175,13 +175,13 @@ export default function Prices(page: PricesPage & { drawer: SizePricesData | nul
                                                                 opener.current = event.currentTarget as HTMLElement;
                                                                 drawer.open(id);
                                                             }}
-                                                            className="text-label-14 text-ink hover:underline"
+                                                            className="text-label-14 text-foreground hover:underline"
                                                             data-test={`open-size-${id}`}
                                                         >
                                                             {nameIn(locale, row.size.productNameAr, row.size.productNameEn)}
                                                         </Link>
                                                         {otherName(locale, row.size.productNameAr, row.size.productNameEn) ? (
-                                                            <span className="text-label-12 text-ink-muted" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
+                                                            <span className="text-label-12 text-muted-foreground" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
                                                                 {otherName(locale, row.size.productNameAr, row.size.productNameEn)}
                                                             </span>
                                                         ) : null}
@@ -194,9 +194,9 @@ export default function Prices(page: PricesPage & { drawer: SizePricesData | nul
                                                         {row.size.archived ? <Mark tone="amber-subtle" test="archived">{t('pricing::admin.badge.archived')}</Mark> : null}
                                                     </span>
                                                     {/* Read-only, and why (§4.3.3 P1 "Marks on a row"). */}
-                                                    {row.size.archived ? <span className="mt-1 block max-w-56 text-copy-13 text-ink-muted">{frame.reasons.archived}</span> : null}
+                                                    {row.size.archived ? <span className="mt-1 block max-w-56 text-copy-13 text-muted-foreground">{frame.reasons.archived}</span> : null}
                                                 </TableCell>
-                                                <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                                                <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                                     {row.size.code}
                                                 </TableCell>
                                                 <TableCell className="align-top" data-test="retail">
@@ -233,7 +233,7 @@ export default function Prices(page: PricesPage & { drawer: SizePricesData | nul
                                                     ) : row.keptNotSoldWholesale ? (
                                                         <Mark tone="gray-subtle">{t('pricing::admin.kept_not_sold')}</Mark>
                                                     ) : (
-                                                        <span className="tw-figure">{plural(t, locale, 'pricing::admin.bands', row.bands)}</span>
+                                                        <span className="tabular-nums">{plural(t, locale, 'pricing::admin.bands', row.bands)}</span>
                                                     )}
                                                 </TableCell>
                                                 <TableCell className="text-end align-top">
@@ -334,7 +334,7 @@ function RetailSource({ row }: { row: PriceRowData }) {
 
     if (row.retail === null) {
         return (
-            <span className="text-label-12 text-ink-muted" data-test="no-price">
+            <span className="text-label-12 text-muted-foreground" data-test="no-price">
                 {row.size.archived ? null : '— '}
                 {t('pricing::admin.no_price')}
             </span>
@@ -342,7 +342,7 @@ function RetailSource({ row }: { row: PriceRowData }) {
     }
 
     return (
-        <span className="text-label-12 text-ink-muted">
+        <span className="text-label-12 text-muted-foreground">
             {t(`pricing::admin.source.${row.retail.source}`)} · <Time value={row.retail.updatedAt} inSentence />
         </span>
     );
@@ -365,7 +365,7 @@ function Today({ row, zone }: { row: PriceRowData; zone: string }) {
 
     return (
         <span className="grid gap-1">
-            {today.before !== null ? <Money value={today.before} className="text-label-12 text-ink-muted line-through" /> : null}
+            {today.before !== null ? <Money value={today.before} className="text-label-12 text-muted-foreground line-through" /> : null}
             <Money value={today.price} />
             {today.why === 'SALE' || today.why === 'CATEGORY' || today.why === 'CAMPAIGN' ? (
                 <span className="flex flex-wrap items-center gap-1">
@@ -375,7 +375,7 @@ function Today({ row, zone }: { row: PriceRowData; zone: string }) {
                     {today.alwaysWins ? <Mark tone="amber-subtle">{t('pricing::admin.badge.always_wins')}</Mark> : null}
                 </span>
             ) : null}
-            {today.endsAt !== null && today.why !== 'BASE' ? <span className="tw-figure text-label-12 text-ink-muted">{t('pricing::admin.until', { date: date(today.endsAt) })}</span> : null}
+            {today.endsAt !== null && today.why !== 'BASE' ? <span className="tabular-nums text-label-12 text-muted-foreground">{t('pricing::admin.until', { date: date(today.endsAt) })}</span> : null}
         </span>
     );
 }
@@ -451,7 +451,7 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
     return (
         <div className="grid gap-6" data-test="drawer-body">
             <section className="grid gap-2" aria-labelledby="drawer-retail">
-                <h3 id="drawer-retail" className="text-heading-14 text-ink">
+                <h3 id="drawer-retail" className="text-heading-14 text-foreground">
                     {t('pricing::admin_prices.drawer.retail')}
                 </h3>
                 {editable ? (
@@ -475,21 +475,21 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
                 ) : view.retail !== null ? (
                     <Money value={view.retail.price} />
                 ) : (
-                    <p className="text-copy-14 text-ink-muted">{t('pricing::admin.no_price')}</p>
+                    <p className="text-copy-14 text-muted-foreground">{t('pricing::admin.no_price')}</p>
                 )}
                 {view.retail !== null ? (
-                    <p className="text-label-12 text-ink-muted">
+                    <p className="text-label-12 text-muted-foreground">
                         {t(`pricing::admin.source.${view.retail.source}`)} · <Time value={view.retail.updatedAt} inSentence />
                     </p>
                 ) : null}
             </section>
 
             <section className="grid gap-2" aria-labelledby="drawer-today">
-                <h3 id="drawer-today" className="text-heading-14 text-ink">
+                <h3 id="drawer-today" className="text-heading-14 text-foreground">
                     {t('pricing::admin_prices.drawer.today')}
                 </h3>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-copy-14">
-                    <dt className="text-ink-muted">{t('pricing::admin_prices.drawer.one_piece')}</dt>
+                    <dt className="text-muted-foreground">{t('pricing::admin_prices.drawer.one_piece')}</dt>
                     <dd>
                         {!view.soldRetail ? (
                             t('pricing::admin_prices.drawer.not_sold_retail')
@@ -498,20 +498,20 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
                         ) : (
                             <span className="grid">
                                 <Money value={view.todayRetail.price} />
-                                <span className="text-label-12 text-ink-muted">{t(`pricing::admin_prices.drawer.why.${view.todayRetail.why}`)}</span>
+                                <span className="text-label-12 text-muted-foreground">{t(`pricing::admin_prices.drawer.why.${view.todayRetail.why}`)}</span>
                             </span>
                         )}
                     </dd>
                     {view.wholesaleQuantity !== null ? (
                         <>
-                            <dt className="text-ink-muted">{plural(t, locale, 'pricing::admin_prices.drawer.wholesale_line', view.wholesaleQuantity)}</dt>
+                            <dt className="text-muted-foreground">{plural(t, locale, 'pricing::admin_prices.drawer.wholesale_line', view.wholesaleQuantity)}</dt>
                             <dd>
                                 {view.todayWholesale === null ? (
                                     '—'
                                 ) : (
                                     <span className="grid">
                                         <Money value={view.todayWholesale.price} />
-                                        <span className="text-label-12 text-ink-muted">{t(`pricing::admin_prices.drawer.why.${view.todayWholesale.why}`)}</span>
+                                        <span className="text-label-12 text-muted-foreground">{t(`pricing::admin_prices.drawer.why.${view.todayWholesale.why}`)}</span>
                                     </span>
                                 )}
                             </dd>
@@ -521,16 +521,16 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
             </section>
 
             <section className="grid gap-3" aria-labelledby="drawer-reaches">
-                <h3 id="drawer-reaches" className="text-heading-14 text-ink">
+                <h3 id="drawer-reaches" className="text-heading-14 text-foreground">
                     {t('pricing::admin_prices.drawer.reaches')}
                 </h3>
-                {view.sales.length === 0 && view.discounts.length === 0 && view.campaigns.length === 0 && view.bands.length === 0 ? <p className="text-copy-14 text-ink-muted">{t('pricing::admin_prices.drawer.nothing')}</p> : null}
+                {view.sales.length === 0 && view.discounts.length === 0 && view.campaigns.length === 0 && view.bands.length === 0 ? <p className="text-copy-14 text-muted-foreground">{t('pricing::admin_prices.drawer.nothing')}</p> : null}
                 <ul className="grid gap-3">
                     {view.sales.map((sale) => (
                         <li key={sale.id} className="grid gap-1" data-test={`reach-offer-${sale.id}`}>
                             <span className="flex flex-wrap items-center gap-2">
                                 <StateBadge state={sale.state} />
-                                <span className="text-copy-14 text-ink">{t('pricing::admin_prices.drawer.offer', { off: offOf(sale.percentBasisPoints, sale.salePrice) })}</span>
+                                <span className="text-copy-14 text-foreground">{t('pricing::admin_prices.drawer.offer', { off: offOf(sale.percentBasisPoints, sale.salePrice) })}</span>
                                 {sale.priceOnSize !== null ? (
                                     <span className="text-copy-13">
                                         <ToArrow /> <Money value={sale.priceOnSize} />
@@ -539,8 +539,8 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
                                 {sale.alwaysWins ? <Mark tone="amber-subtle">{t('pricing::admin.badge.always_wins')}</Mark> : null}
                                 {sale.winsNow ? <Mark tone="green-subtle">{t('pricing::admin_prices.drawer.wins_now')}</Mark> : null}
                             </span>
-                            <span className="tw-figure text-label-12 text-ink-muted">{t('pricing::admin.note.dates', { start: date(sale.startsAt), end: sale.endsAt === null ? t('pricing::admin.no_end') : date(sale.endsAt) })}</span>
-                            <Link href={`/admin/offers?store=${frame.storeCode}&sale=${sale.id}`} className="w-fit text-copy-13 text-ink underline underline-offset-4">
+                            <span className="tabular-nums text-label-12 text-muted-foreground">{t('pricing::admin.note.dates', { start: date(sale.startsAt), end: sale.endsAt === null ? t('pricing::admin.no_end') : date(sale.endsAt) })}</span>
+                            <Link href={`/admin/offers?store=${frame.storeCode}&sale=${sale.id}`} className="w-fit text-copy-13 text-foreground underline underline-offset-4">
                                 {t('pricing::admin_prices.drawer.open_offer')}
                             </Link>
                         </li>
@@ -549,7 +549,7 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
                         <li key={discount.id} className="grid gap-1" data-test={`reach-discount-${discount.id}`}>
                             <span className="flex flex-wrap items-center gap-2">
                                 <StateBadge state={discount.state} />
-                                <span className="text-copy-14 text-ink">
+                                <span className="text-copy-14 text-foreground">
                                     {t('pricing::admin.discount_line', { category: discount.categoryPath.join(' › '), off: discount.percentBasisPoints !== null ? t('pricing::admin.percent_off', { percent: ltr(percentOf(locale, discount.percentBasisPoints)) }) : offText(t, locale, discount) })}
                                 </span>
                                 {discount.priceOnSize !== null ? (
@@ -560,9 +560,9 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
                                 {discount.alwaysWins ? <Mark tone="amber-subtle">{t('pricing::admin.badge.always_wins')}</Mark> : null}
                                 {discount.winsNow ? <Mark tone="green-subtle">{t('pricing::admin_prices.drawer.wins_now')}</Mark> : null}
                             </span>
-                            {discount.skipped !== null ? <span className="text-copy-13 text-warn">{t(`pricing::admin_prices.drawer.skipped.${discount.skipped}`)}</span> : null}
-                            <span className="tw-figure text-label-12 text-ink-muted">{t('pricing::admin.note.dates', { start: date(discount.startsAt), end: discount.endsAt === null ? t('pricing::admin.no_end') : date(discount.endsAt) })}</span>
-                            <Link href={`/admin/category-discounts/${discount.id}`} className="w-fit text-copy-13 text-ink underline underline-offset-4">
+                            {discount.skipped !== null ? <span className="text-copy-13 text-orange-900">{t(`pricing::admin_prices.drawer.skipped.${discount.skipped}`)}</span> : null}
+                            <span className="tabular-nums text-label-12 text-muted-foreground">{t('pricing::admin.note.dates', { start: date(discount.startsAt), end: discount.endsAt === null ? t('pricing::admin.no_end') : date(discount.endsAt) })}</span>
+                            <Link href={`/admin/category-discounts/${discount.id}`} className="w-fit text-copy-13 text-foreground underline underline-offset-4">
                                 {t('pricing::admin_prices.drawer.open_discount')}
                             </Link>
                         </li>
@@ -571,7 +571,7 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
                         <li key={campaign.id} className="grid gap-1" data-test={`reach-campaign-${campaign.id}`}>
                             <span className="flex flex-wrap items-center gap-2">
                                 <StateBadge state={campaign.state} />
-                                <span className="text-copy-14 text-ink">{t('pricing::admin.badge.campaign')}</span>
+                                <span className="text-copy-14 text-foreground">{t('pricing::admin.badge.campaign')}</span>
                                 {campaign.priceOnSize !== null ? (
                                     <span className="text-copy-13">
                                         <ToArrow /> <Money value={campaign.priceOnSize} />
@@ -579,15 +579,15 @@ function DrawerBody({ view, frame, zone, onBands, onDirty }: { view: SizePricesD
                                 ) : null}
                                 {campaign.winsNow ? <Mark tone="green-subtle">{t('pricing::admin_prices.drawer.wins_now')}</Mark> : null}
                             </span>
-                            <span className="tw-figure text-label-12 text-ink-muted">{t('pricing::admin.note.dates', { start: date(campaign.startsAt), end: campaign.endsAt === null ? t('pricing::admin.no_end') : date(campaign.endsAt) })}</span>
+                            <span className="tabular-nums text-label-12 text-muted-foreground">{t('pricing::admin.note.dates', { start: date(campaign.startsAt), end: campaign.endsAt === null ? t('pricing::admin.no_end') : date(campaign.endsAt) })}</span>
                         </li>
                     ))}
                     {view.bands.length > 0 ? (
                         <li className="grid gap-1" data-test="reach-bands">
-                            <span className="text-copy-14 text-ink">{t('pricing::admin_prices.drawer.bands')}</span>
-                            <span className="tw-figure text-copy-13 text-ink-muted">{view.bands.map((band) => t('pricing::admin_prices.drawer.band_line', { from: figure(locale, band.fromQuantity), price: ltr(band.price.text) })).join(' · ')}</span>
+                            <span className="text-copy-14 text-foreground">{t('pricing::admin_prices.drawer.bands')}</span>
+                            <span className="tabular-nums text-copy-13 text-muted-foreground">{view.bands.map((band) => t('pricing::admin_prices.drawer.band_line', { from: figure(locale, band.fromQuantity), price: ltr(band.price.text) })).join(' · ')}</span>
                             {view.minimumChanged && view.wholesaleMinimum !== null ? (
-                                <span className="text-copy-13 text-warn">{t('pricing::admin_prices.drawer.minimum_changed', { minimum: figure(locale, view.wholesaleMinimum), first: figure(locale, view.bands[0]?.fromQuantity ?? 0) })}</span>
+                                <span className="text-copy-13 text-orange-900">{t('pricing::admin_prices.drawer.minimum_changed', { minimum: figure(locale, view.wholesaleMinimum), first: figure(locale, view.bands[0]?.fromQuantity ?? 0) })}</span>
                             ) : null}
                             {frame.mayEditWholesale ? (
                                 <Button type="button" variant="link" className="h-auto w-fit p-0 text-copy-13" onClick={(event) => onBands(event.currentTarget)} data-test="drawer-bands">

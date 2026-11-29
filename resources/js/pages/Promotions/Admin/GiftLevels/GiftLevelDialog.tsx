@@ -142,14 +142,14 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
                 />
 
                 <FieldSet>
-                    <FieldLegend className="text-label-14 text-ink">{t('promotions::admin_gifts.form.gift')}</FieldLegend>
+                    <FieldLegend className="text-label-14 text-foreground">{t('promotions::admin_gifts.form.gift')}</FieldLegend>
                     {gift === null ? null : (
-                        <div className="flex items-center gap-3 rounded-[var(--tw-radius)] border border-line p-2" data-test="chosen-gift">
+                        <div className="flex items-center gap-3 rounded-xl border border-border p-2" data-test="chosen-gift">
                             <Photo src={gift.photo} />
                             <div className="min-w-0">
-                                <p className="truncate text-label-14 text-ink">{gift.productName ?? t('promotions::admin_gifts.list.gone')}</p>
+                                <p className="truncate text-label-14 text-foreground">{gift.productName ?? t('promotions::admin_gifts.list.gone')}</p>
                                 {gift.code === null ? null : (
-                                    <p className="font-mono text-copy-13 text-ink-muted">
+                                    <p className="font-mono text-copy-13 text-muted-foreground">
                                         <bdi dir="ltr">{gift.code}</bdi>
                                     </p>
                                 )}
@@ -158,9 +158,9 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
                     )}
                     <SearchField id="search-size" aria-describedby={errors.gift_variant ? 'gift-error' : undefined} aria-invalid={errors.gift_variant ? true : undefined} label={t('promotions::admin_gifts.form.search')} placeholder={t('promotions::admin_gifts.form.search')} value={text} onValueChange={setText} />
                     {text.trim().length < 2 ? (
-                        <p className="text-copy-13 text-ink-muted">{t('promotions::admin_gifts.form.type_two')}</p>
+                        <p className="text-copy-13 text-muted-foreground">{t('promotions::admin_gifts.form.type_two')}</p>
                     ) : searching || page.sizes.length === 0 ? (
-                        <p role="status" className="py-4 text-center text-copy-14 text-ink-muted">
+                        <p role="status" className="py-4 text-center text-copy-14 text-muted-foreground">
                             {searching ? t('promotions::admin_gifts.form.searching') : t('promotions::admin_gifts.form.none')}
                         </p>
                     ) : (
@@ -169,12 +169,12 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
                                 const chosen = gift?.id === size.id;
 
                                 return (
-                                    <div key={size.id} role="listitem" className="flex items-center justify-between gap-3 rounded-[var(--tw-radius)] px-2 py-1.5 hover:bg-surface-sunken">
+                                    <div key={size.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100">
                                         <span className="flex min-w-0 items-center gap-3">
                                             <Photo src={size.photo} />
                                             <span className="min-w-0">
-                                                <span className="block truncate text-label-14 text-ink">{size.productName}</span>
-                                                <bdi dir="ltr" className="block font-mono text-copy-13 text-ink-muted">
+                                                <span className="block truncate text-label-14 text-foreground">{size.productName}</span>
+                                                <bdi dir="ltr" className="block font-mono text-copy-13 text-muted-foreground">
                                                     {size.code}
                                                 </bdi>
                                             </span>
@@ -196,7 +196,7 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
                         </div>
                     )}
                     {errors.gift_variant ? (
-                        <p id="gift-error" role="alert" className="text-copy-13 text-bad">
+                        <p id="gift-error" role="alert" className="text-copy-13 text-red-900">
                             {errors.gift_variant}
                         </p>
                     ) : null}
@@ -215,14 +215,14 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
                             aria-describedby={page.mayManageStock ? 'stock-line' : 'stock-line stock-reason'}
                         />
                         <div className="grid gap-1">
-                            <FieldLabel htmlFor="make_stock_dependent" className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor="make_stock_dependent" className="text-label-14 font-medium text-foreground">
                                 {t('promotions::admin_gifts.form.stock_box')}
                             </FieldLabel>
-                            <FieldDescription id="stock-line" className="text-copy-13 text-ink-muted">
+                            <FieldDescription id="stock-line" className="text-copy-13 text-muted-foreground">
                                 {t('promotions::admin_gifts.form.stock_line')}
                             </FieldDescription>
                             {page.mayManageStock ? null : (
-                                <FieldDescription id="stock-reason" className="text-copy-13 text-ink-muted" data-test="stock-reason">
+                                <FieldDescription id="stock-reason" className="text-copy-13 text-muted-foreground" data-test="stock-reason">
                                     {t('promotions::admin_gifts.form.stock_reason')}
                                 </FieldDescription>
                             )}
@@ -231,13 +231,13 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
                 ) : null}
 
                 <FieldSet>
-                    <FieldLegend className="text-label-14 text-ink">{t('promotions::admin_gifts.form.who')}</FieldLegend>
+                    <FieldLegend className="text-label-14 text-foreground">{t('promotions::admin_gifts.form.who')}</FieldLegend>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <Toggle id="for_public" label={t('promotions::admin_gifts.who.individuals')} checked={form.data.for_public} onChange={(on) => form.setData('for_public', on)} invalid={errors.buyers ? 'buyers-error' : undefined} />
                         <Toggle id="for_company" label={t('promotions::admin_gifts.who.companies')} checked={form.data.for_company} onChange={(on) => form.setData('for_company', on)} invalid={errors.buyers ? 'buyers-error' : undefined} />
                     </div>
                     {errors.buyers ? (
-                        <p id="buyers-error" role="alert" className="text-copy-13 text-bad">
+                        <p id="buyers-error" role="alert" className="text-copy-13 text-red-900">
                             {errors.buyers}
                         </p>
                     ) : null}
@@ -253,5 +253,5 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
 }
 
 function Photo({ src }: { src: string | null }) {
-    return src === null ? <span className="size-10 shrink-0 rounded-[var(--tw-radius)] bg-surface-sunken" aria-hidden="true" /> : <img src={src} alt="" className="size-10 shrink-0 rounded-[var(--tw-radius)] object-cover" />;
+    return src === null ? <span className="size-10 shrink-0 rounded-xl bg-gray-100" aria-hidden="true" /> : <img src={src} alt="" className="size-10 shrink-0 rounded-xl object-cover" />;
 }

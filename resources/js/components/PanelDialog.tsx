@@ -62,13 +62,13 @@ export function PanelDialog({
         <div className="grid max-h-[70vh] gap-4 overflow-y-auto p-6">
             {destructive ? (
                 <AlertDialogHeader>
-                    <AlertDialogTitle className="text-heading-20 wrap-anywhere text-ink">{title}</AlertDialogTitle>
-                    <AlertDialogDescription className="text-copy-14 text-ink-muted">{description}</AlertDialogDescription>
+                    <AlertDialogTitle className="wrap-anywhere text-foreground">{title}</AlertDialogTitle>
+                    <AlertDialogDescription className="text-copy-14 text-muted-foreground">{description}</AlertDialogDescription>
                 </AlertDialogHeader>
             ) : (
                 <DialogHeader>
-                    <DialogTitle className="text-heading-20 wrap-anywhere text-ink">{title}</DialogTitle>
-                    <DialogDescription className="text-copy-14 text-ink-muted">{description}</DialogDescription>
+                    <DialogTitle className="wrap-anywhere text-foreground">{title}</DialogTitle>
+                    <DialogDescription className="text-copy-14 text-muted-foreground">{description}</DialogDescription>
                 </DialogHeader>
             )}
             {/* Inside the dialog: a refusal that names no field would sit behind its backdrop. */}
@@ -79,9 +79,9 @@ export function PanelDialog({
 
     return destructive ? (
         <AlertDialog open={open} onOpenChange={change}>
-            <AlertDialogContent onCloseAutoFocus={returnFocus} className={`material-modal gap-0 overflow-hidden border-0 p-0 text-start ${alertWidth}`}>
+            <AlertDialogContent onCloseAutoFocus={returnFocus} className={`bg-popover rounded-2xl shadow-modal gap-0 overflow-hidden border-0 p-0 text-start ${alertWidth}`}>
                 {body}
-                <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                     <AlertDialogCancel disabled={busy} data-test="modal-cancel">
                         {cancelLabel ?? t('ui.cancel')}
                     </AlertDialogCancel>
@@ -91,9 +91,9 @@ export function PanelDialog({
         </AlertDialog>
     ) : (
         <Dialog open={open} onOpenChange={change}>
-            <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className={`material-modal gap-0 overflow-hidden border-0 p-0 text-start ${dialogWidth}`}>
+            <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className={`bg-popover rounded-2xl shadow-modal gap-0 overflow-hidden border-0 p-0 text-start ${dialogWidth}`}>
                 {body}
-                <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                     <Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)} data-test="modal-cancel">
                         {cancelLabel ?? t('ui.cancel')}
                     </Button>

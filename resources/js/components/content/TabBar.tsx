@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
 import type { ComponentType } from 'react';
-import { Heart, Search, ShoppingCart, UserRound } from 'lucide-react';
+import { IconHeart, IconSearch, IconShoppingCart, IconUser } from '@tabler/icons-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { figure } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
 import type { SharedProps } from '@/types/page';
@@ -31,7 +32,7 @@ export default function TabBar({ House, shop, locale, url, words, sales, staffVi
     const link = useLink();
     const path = url.split('?')[0] ?? url;
     const base = `/${shop}/${locale}`;
-    const tab = 'flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] leading-none text-ink aria-[current=page]:font-semibold aria-[current=page]:text-brand';
+    const tab = 'flex h-14 flex-1 flex-col items-center justify-center gap-0.5 text-label-11 leading-none text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-primary';
     const on = (href: string, exact = false) => (exact ? path === href : path === href || path.startsWith(`${href}/`));
     const icon = (active: boolean) => (active ? 'size-6 fill-current' : 'size-6');
     const account = link('storefront.account');
@@ -45,22 +46,22 @@ export default function TabBar({ House, shop, locale, url, words, sales, staffVi
     }
 
     return (
-        <nav aria-label={words.tabs} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden" data-test="tab-bar">
+        <nav aria-label={words.tabs} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] sm:hidden" data-test="tab-bar">
             <div className="flex">
                 <Link href={base} className={tab} aria-current={on(base, true) ? 'page' : undefined} data-test="tab-home">
                     <House aria-hidden="true" className={icon(on(base, true))} />
                     {words.home}
                 </Link>
-                <button type="button" className={tab} onClick={explore} data-test="tab-explore">
-                    <Search aria-hidden="true" className={icon(on(`${base}/search`))} />
+                <Button type="button" variant="ghost" size="xs" className={`${tab} rounded-none px-0 hover:bg-transparent`} onClick={explore} data-test="tab-explore">
+                    <IconSearch aria-hidden="true" className={icon(on(`${base}/search`))} />
                     {words.explore}
-                </button>
+                </Button>
                 {sales ? (
                     <Link href={`${base}/cart`} className={tab} aria-current={on(`${base}/cart`) ? 'page' : undefined} data-test="tab-cart">
                         <span className="relative">
-                            <ShoppingCart aria-hidden="true" className={icon(on(`${base}/cart`))} />
+                            <IconShoppingCart aria-hidden="true" className={icon(on(`${base}/cart`))} />
                             {sales.products > 0 ? (
-                                <Badge className="tw-figure absolute -end-2 -top-1.5 h-4 min-w-4 rounded-full bg-accent px-1 text-[10px] leading-none text-ink-on-brand" data-test="tab-cart-count">
+                                <Badge className="tabular-nums absolute -end-2 -top-1.5 h-4 min-w-4 rounded-full bg-copper-100 px-1 text-label-11 leading-none font-semibold text-copper-900" data-test="tab-cart-count">
                                     {sales.products > 99 ? '99+' : figure(locale, sales.products)}
                                 </Badge>
                             ) : null}
@@ -70,12 +71,12 @@ export default function TabBar({ House, shop, locale, url, words, sales, staffVi
                 ) : null}
                 {staffView ? null : (
                     <Link href={favourites} className={tab} aria-current={on(favourites) ? 'page' : undefined} data-test="tab-favourites">
-                        <Heart aria-hidden="true" className={icon(on(favourites))} />
+                        <IconHeart aria-hidden="true" className={icon(on(favourites))} />
                         {words.favourites}
                     </Link>
                 )}
                 <Link href={account} className={tab} aria-current={inAccount ? 'page' : undefined} data-test="tab-account">
-                    <UserRound aria-hidden="true" className={icon(inAccount)} />
+                    <IconUser aria-hidden="true" className={icon(inAccount)} />
                     {words.account}
                 </Link>
             </div>

@@ -74,9 +74,9 @@ export default function Index({ messages, next, stores, storeCode }: MessagesLis
                 <RefreshWhileSending rows={list.rows} only={['messages', 'next']} />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="messages-empty">
+                    <Empty data-test="messages-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('ops::admin_written.messages.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('ops::admin_written.messages.empty')}</EmptyTitle>
                         </EmptyHeader>
                         <EmptyContent>
                             <Button asChild>
@@ -86,10 +86,10 @@ export default function Index({ messages, next, stores, storeCode }: MessagesLis
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('ops::admin_written.messages.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('ops::admin_written.messages.columns.to')}</TableHead>
                                         <TableHead>{t('ops::admin_written.messages.columns.title')}</TableHead>
@@ -102,8 +102,8 @@ export default function Index({ messages, next, stores, storeCode }: MessagesLis
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((message) => (
-                                        <TableRow key={message.id} className="cursor-pointer" onClick={() => setOpen(message)} data-test={`message-${message.id}`}>
-                                            <TableCell className="text-ink" data-test="to">
+                                        <TableRow key={message.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => setOpen(message)} data-test={`message-${message.id}`}>
+                                            <TableCell className="text-foreground" data-test="to">
                                                 {audience(message)}
                                             </TableCell>
                                             <TableCell>
@@ -120,15 +120,15 @@ export default function Index({ messages, next, stores, storeCode }: MessagesLis
                                                     {inLanguage(message.titleAr, message.titleEn)}
                                                 </Button>
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{channelWords(message, t)}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{channelWords(message, t)}</TableCell>
                                             <TableCell>
                                                 <WrittenStatus status={message.status} />
                                             </TableCell>
                                             <TableCell>
                                                 <Reached row={message} />
                                             </TableCell>
-                                            <TableCell className="text-ink-muted">{message.sentBy}</TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">
+                                            <TableCell className="text-muted-foreground">{message.sentBy}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">
                                                 <Time value={message.createdAt} />
                                             </TableCell>
                                         </TableRow>

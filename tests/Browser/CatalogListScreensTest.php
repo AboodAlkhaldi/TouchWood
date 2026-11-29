@@ -255,8 +255,8 @@ it('adds a brand from its dialog, and deactivates another after reading the prod
 
     $page->click('[data-test="add-brand"]')
         ->type('#brand-name-ar', "هيتش {$n}")
-        ->type('#brand-name-en', "Hettich {$n}")
-        ->select('#brand-agency', 'EXCLUSIVE_AGENT')
+        ->type('#brand-name-en', "Hettich {$n}");
+    chooseOption($page, '#brand-agency', 'EXCLUSIVE_AGENT')
         ->click('[data-test="confirm-brand"]');
 
     $added = catalogListBrowserSoon(
@@ -300,7 +300,7 @@ it('shows the tree for the store chosen, folds and opens a branch, and adds a ca
     $page->assertSee('Categories');
 
     // The first level opens with the page; its button folds a branch and opens it again.
-    expect($page->script('document.querySelector("[data-test=\"store-filter\"]").selectedOptions[0].textContent'))->toBe('Egypt')
+    expect($page->script('document.querySelector("[data-test=\"store-filter\"]").textContent'))->toBe('Egypt')
         ->and($page->script("document.querySelector('[data-test=\"category-{$child}\"]') !== null"))->toBeTrue();
 
     $page->click("[data-test=\"toggle-{$top}\"]");
@@ -314,8 +314,8 @@ it('shows the tree for the store chosen, folds and opens a branch, and adds a ca
 
     $page->click('[data-test="add-category"]')
         ->type('#category-name-ar', "مقابض {$n}")
-        ->type('#category-name-en', "Handles {$n}")
-        ->select('#category-parent', $top)
+        ->type('#category-name-en', "Handles {$n}");
+    chooseOption($page, '#category-parent', $top)
         ->click('[data-test="confirm-add-category"]');
 
     $parent = catalogListBrowserSoon(
@@ -336,8 +336,8 @@ it('adds a colour attribute, opens it, and gives it a value with its swatch', fu
 
     $page->click('[data-test="add-attribute"]')
         ->type('#attribute-name-ar', "لون {$n}")
-        ->type('#attribute-name-en', "Colour {$n}")
-        ->select('#attribute-kind', 'VARIANT')
+        ->type('#attribute-name-en', "Colour {$n}");
+    chooseOption($page, '#attribute-kind', 'VARIANT')
         ->click('#attribute-colour')
         ->click('[data-test="confirm-attribute"]');
 
@@ -418,11 +418,12 @@ it('adds a warranty for life, with its terms as typed', function () {
 });
 
 /*
-| Every box checks itself as it is typed (frontend.md §1.7; catalog.md amendment 16(f)): the owner's
-| own case, a letter typed into a number box, is said under it at once, and Save stays out of reach
-| until the box holds a number in its range.
+| A box says nothing until Save is pressed (frontend.md §1.7; catalog.md amendment 16(f)): the owner's
+| own case, a letter typed into a number box, stays silent with Save in reach; Save then sends nothing,
+| says the rule under the box and focuses it, and from then on the box follows what is typed until it
+| holds a number in its range.
 */
-it('says a letter typed in the period at once, and keeps Save out of reach until the period is right', function () {
+it('says a letter typed in the period only when Save is pressed, and sends nothing until the period is right', function () {
     $n = catalogListBrowserFresh();
     $page = catalogListBrowser([P::WARRANTY_MANAGE]);
     $page->navigate('/admin/warranties', BROWSER_PAGE_LOAD);
@@ -437,15 +438,19 @@ it('says a letter typed in the period at once, and keeps Save out of reach until
     expect($page->script('document.getElementById("warranty-period-error")'))->toBeNull()
         ->and($page->script('document.querySelector(\'[data-test="confirm-warranty"]\').getAttribute("aria-disabled")'))->toBeNull();
 
+    // Typed wrong, it still says nothing, and Save stays in reach.
     $page->typeSlowly('#warranty-period', '2a', 20);
+    $page->wait(0.3);
 
-    expect(browserUntil($page, 'document.getElementById("warranty-period-error")?.textContent === "Months takes numbers only."'))->toBeTrue()
-        ->and($page->script('document.getElementById("warranty-period").getAttribute("aria-invalid")'))->toBe('true')
-        ->and($page->script('document.querySelector(\'[data-test="confirm-warranty"]\').getAttribute("aria-disabled")'))->toBe('true');
+    expect($page->script('document.getElementById("warranty-period-error")'))->toBeNull()
+        ->and($page->script('document.getElementById("warranty-period").getAttribute("aria-invalid")'))->toBeNull()
+        ->and($page->script('document.querySelector(\'[data-test="confirm-warranty"]\').getAttribute("aria-disabled")'))->toBeNull();
 
-    // Pressed while out of reach, it sends nothing. (Playwright itself will not press a button marked
-    // disabled, so the press is the page's own click.)
-    $page->script('document.querySelector(\'[data-test="confirm-warranty"]\').click()');
+    // Pressed, it sends nothing, says the rule and puts the focus on the box.
+    $page->click('[data-test="confirm-warranty"]');
+
+    expect(browserUntil($page, 'document.getElementById("warranty-period-error")?.textContent === "Months takes numbers only." && document.activeElement?.id === "warranty-period"'))->toBeTrue()
+        ->and($page->script('document.getElementById("warranty-period").getAttribute("aria-invalid")'))->toBe('true');
     $page->wait(0.5);
     expect(DB::table('catalog.warranties')->where('name_en', "Two Years {$n}")->exists())->toBeFalse();
 
@@ -454,7 +459,7 @@ it('says a letter typed in the period at once, and keeps Save out of reach until
     expect(browserUntil($page, 'document.getElementById("warranty-period-error")?.textContent === "Months is from 1 to 600."'))->toBeTrue();
 
     $page->type('#warranty-period', '24');
-    expect(browserUntil($page, 'document.getElementById("warranty-period-error") === null && document.querySelector(\'[data-test="confirm-warranty"]\').getAttribute("aria-disabled") === null'))->toBeTrue();
+    expect(browserUntil($page, 'document.getElementById("warranty-period-error") === null'))->toBeTrue();
 
     $page->click('[data-test="confirm-warranty"]');
 

@@ -106,7 +106,7 @@ function CountrySection({ country, page, open }: { country: CarrierCountryData; 
         // Its id is the Stores page's link target when a ship-to removal is refused for its carriers (Q14).
         <section id={`carriers-${country.code}`} aria-labelledby={heading} className="grid scroll-mt-20 gap-3" data-test={`carriers-${country.code}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 id={heading} className="flex items-center gap-2 text-heading-16 text-ink">
+                <h2 id={heading} className="flex items-center gap-2 text-heading-16 text-foreground">
                     {country.name}
                     {country.own ? (
                         <Badge className={tone('blue-subtle')} data-test="country-own">
@@ -122,10 +122,10 @@ function CountrySection({ country, page, open }: { country: CarrierCountryData; 
             </div>
 
             {rows.length === 0 ? (
-                <Empty className="material-base" data-test={`carriers-empty-${country.code}`}>
+                <Empty data-test={`carriers-empty-${country.code}`}>
                     <EmptyHeader>
-                        <EmptyTitle className="text-heading-16 text-ink">{t(`${C}.empty.title`, { country: country.name })}</EmptyTitle>
-                        <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${C}.empty.body`, { country: country.name })}</EmptyDescription>
+                        <EmptyTitle className="text-heading-16 text-foreground">{t(`${C}.empty.title`, { country: country.name })}</EmptyTitle>
+                        <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${C}.empty.body`, { country: country.name })}</EmptyDescription>
                     </EmptyHeader>
                     {page.mayManage ? (
                         <EmptyContent>
@@ -153,10 +153,10 @@ function CountrySection({ country, page, open }: { country: CarrierCountryData; 
                     ))}
                 </ul>
                 <SortableGroups groups={{ [country.code]: order }} labelOf={(id) => (byId.has(id) ? nameOf(byId.get(id) as CarrierData) : id)} onMove={(_, ids) => move(ids)}>
-                    <div className="material-base hidden sm:block">
+                    <div className="bg-card rounded-xl shadow-border hidden sm:block">
                         <Table>
                             <TableCaption className="sr-only">{country.name}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     {page.mayManage ? (
                                         <TableHead className="w-10">
@@ -231,7 +231,7 @@ function Row({
             ref={row.ref}
             style={row.style}
             data-dragging={row.dragging || undefined}
-            className={`relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80 ${carrier.active ? '' : 'text-ink-muted'}`}
+            className={`relative z-0 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80 ${carrier.active ? '' : 'text-muted-foreground'}`}
             data-test={`carrier-${carrier.id}`}
         >
             {page.mayManage ? (
@@ -244,7 +244,7 @@ function Row({
                     <CarrierLogo carrier={carrier} name={name} />
                     <div className="grid min-w-0 gap-0.5">
                         <span className="flex flex-wrap items-center gap-2">
-                            <Link href={`${LIST}/${carrier.id}?store=${encodeURIComponent(page.storeCode)}`} className="truncate text-label-14 text-ink underline-offset-4 hover:underline" data-test="carrier-name">
+                            <Link href={`${LIST}/${carrier.id}?store=${encodeURIComponent(page.storeCode)}`} className="truncate text-label-14 text-foreground underline-offset-4 hover:underline" data-test="carrier-name">
                                 {name}
                             </Link>
                             {carrier.active ? null : (
@@ -253,7 +253,7 @@ function Row({
                                 </Badge>
                             )}
                         </span>
-                        {other !== '' && other !== name ? <span className="truncate text-copy-13 text-ink-muted">{other}</span> : null}
+                        {other !== '' && other !== name ? <span className="truncate text-copy-13 text-muted-foreground">{other}</span> : null}
                         <FreeAbove carrier={carrier} page={page} />
                     </div>
                 </div>
@@ -297,17 +297,17 @@ function Card({ carrier, page, first, last, toTop, toBottom, open }: RowProps) {
     const other = otherOf(carrier);
 
     return (
-        <li className={`material-base grid gap-3 p-4 ${carrier.active ? '' : 'text-ink-muted'}`} data-test={`carrier-card-${carrier.id}`}>
+        <li className={`bg-card rounded-xl shadow-border grid gap-3 p-4 ${carrier.active ? '' : 'text-muted-foreground'}`} data-test={`carrier-card-${carrier.id}`}>
             <div className="flex items-start gap-3">
                 <CarrierLogo carrier={carrier} name={name} />
                 <div className="grid min-w-0 flex-1 gap-0.5">
                     <span className="flex flex-wrap items-center gap-2">
-                        <Link href={`${LIST}/${carrier.id}?store=${encodeURIComponent(page.storeCode)}`} className="break-words text-label-14 text-ink underline-offset-4 hover:underline">
+                        <Link href={`${LIST}/${carrier.id}?store=${encodeURIComponent(page.storeCode)}`} className="break-words text-label-14 text-foreground underline-offset-4 hover:underline">
                             {name}
                         </Link>
                         {carrier.active ? null : <Badge className={tone('gray-subtle')}>{t(`${C}.off`)}</Badge>}
                     </span>
-                    {other !== '' && other !== name ? <span className="break-words text-copy-13 text-ink-muted">{other}</span> : null}
+                    {other !== '' && other !== name ? <span className="break-words text-copy-13 text-muted-foreground">{other}</span> : null}
                     <FreeAbove carrier={carrier} page={page} />
                 </div>
                 {page.mayManage ? <RowActions carrier={carrier} name={name} first={first} last={last} toTop={toTop} toBottom={toBottom} open={open} test={`carrier-card-actions-${carrier.id}`} /> : null}
@@ -353,18 +353,18 @@ export function Contact({ carrier }: { carrier: CarrierData }) {
     const t = useTranslator();
 
     if (carrier.phone === null && carrier.website === null) {
-        return <span className="text-copy-14 text-ink-muted">{t(`${C}.no_contact`)}</span>;
+        return <span className="text-copy-14 text-muted-foreground">{t(`${C}.no_contact`)}</span>;
     }
 
     return (
         <div className="grid gap-0.5 text-copy-14">
             {carrier.phone !== null ? (
-                <bdi dir="ltr" className="tw-figure">
+                <bdi dir="ltr" className="tabular-nums">
                     {carrier.phone}
                 </bdi>
             ) : null}
             {carrier.website !== null ? (
-                <a href={carrier.website} target="_blank" rel="noreferrer" className="truncate text-ink underline-offset-4 hover:underline" dir="ltr">
+                <a href={carrier.website} target="_blank" rel="noreferrer" className="truncate text-foreground underline-offset-4 hover:underline" dir="ltr">
                     {carrier.website.replace(/^https:\/\//i, '')}
                 </a>
             ) : null}
@@ -378,7 +378,7 @@ function FreeAbove({ carrier, page }: { carrier: CarrierData; page: CarriersPage
     const amount = page.storeFreeAbove ?? carrier.freeAbove;
 
     return amount === null ? null : (
-        <span className="text-copy-13 text-ink-muted" data-test="carrier-free-above">
+        <span className="text-copy-13 text-muted-foreground" data-test="carrier-free-above">
             {t(`${P}.freeship.row`, { amount: amount.text })}
         </span>
     );

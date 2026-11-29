@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { ImageIcon } from 'lucide-react';
+import { IconPhoto } from '@tabler/icons-react';
 import { Note } from '@/components/Note';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -85,17 +85,17 @@ export function ImageBox({ id, label, kind, store, image, onChange, size, helper
         <Field data-invalid={shown ? true : undefined} data-test={`image-${id}`}>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
             <div className="flex min-w-0 flex-wrap items-center gap-3">
-                <div className="material-small flex size-16 shrink-0 items-center justify-center overflow-hidden bg-surface-sunken">
-                    {image?.thumbnail ? <img src={image.thumbnail} alt="" className="size-full object-cover" /> : <ImageIcon className="size-5 text-ink-muted" aria-hidden />}
+                <div className="bg-card rounded-xl shadow-border-small flex size-16 shrink-0 items-center justify-center overflow-hidden bg-gray-100">
+                    {image?.thumbnail ? <img src={image.thumbnail} alt="" className="size-full object-cover" /> : <IconPhoto className="size-5 text-muted-foreground" aria-hidden />}
                 </div>
                 <div className="grid min-w-0 flex-1 gap-1">
-                    <span className="truncate text-copy-14 text-ink" data-test={`image-${id}-name`}>
+                    <span className="truncate text-copy-14 text-foreground" data-test={`image-${id}-name`}>
                         {image === null ? t('content::admin_shared.image.none') : image.name}
                     </span>
                     {image === null ? null : image.status === 'PENDING' ? (
-                        <span className="text-copy-13 text-ink-muted">{t('content::admin_shared.image.pending')}</span>
+                        <span className="text-copy-13 text-muted-foreground">{t('content::admin_shared.image.pending')}</span>
                     ) : image.status === 'FAILED' ? (
-                        <span className="text-copy-13 text-bad">{t('content::admin_shared.image.failed')}</span>
+                        <span className="text-copy-13 text-red-900">{t('content::admin_shared.image.failed')}</span>
                     ) : null}
                 </div>
                 <div className="flex gap-2">
@@ -129,7 +129,7 @@ export function ImageBox({ id, label, kind, store, image, onChange, size, helper
             {percent === null ? null : (
                 <div className="grid gap-1">
                     <Progress value={percent} aria-labelledby={`${id}-progress`} />
-                    <span id={`${id}-progress`} className="tw-figure text-copy-13 text-ink-muted">
+                    <span id={`${id}-progress`} className="tabular-nums text-copy-13 text-muted-foreground">
                         {t('content::admin_shared.image.uploading', { percent })}
                     </span>
                 </div>

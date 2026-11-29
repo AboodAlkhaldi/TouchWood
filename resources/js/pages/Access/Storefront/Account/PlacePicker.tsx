@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { defaultFilter } from 'cmdk';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { IconCheck, IconSelector } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -92,18 +92,18 @@ export function PlacePicker({ id, label, list, value, shownName, retired = false
                         aria-describedby={described === '' ? undefined : described}
                         aria-required={check.required || undefined}
                         aria-disabled={disabledReason !== undefined || undefined}
-                        className="w-full justify-between font-normal aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                        className="w-full justify-between font-medium aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         data-test={id}
                     >
                         <span id={`${id}-value`} className="flex min-w-0 items-center gap-2">
-                            <span className="truncate">{name === '' ? <span className="text-ink-muted">{t('access::account.places.pick')}</span> : name}</span>
+                            <span className="truncate">{name === '' ? <span className="text-muted-foreground">{t('access::account.places.pick')}</span> : name}</span>
                             {retired ? (
                                 <Badge className={tone('amber-subtle')} data-test={`${id}-retired`}>
                                     {t('access::account.places.no_longer_listed')}
                                 </Badge>
                             ) : null}
                         </span>
-                        <ChevronsUpDown aria-hidden="true" className="opacity-50" />
+                        <IconSelector aria-hidden="true" className="opacity-50" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
@@ -118,28 +118,28 @@ export function PlacePicker({ id, label, list, value, shownName, retired = false
                                     {places.map((place) => (
                                         <CommandItem key={place.id} value={place.id} keywords={[place.name, place.otherName]} onSelect={() => choose(place.id)} data-test={`${id}-option`}>
                                             <bdi>{place.name}</bdi>
-                                            <Check aria-hidden="true" className={cn('ms-auto', value === place.id ? 'opacity-100' : 'opacity-0')} />
+                                            <IconCheck aria-hidden="true" className={cn('ms-auto', value === place.id ? 'opacity-100' : 'opacity-0')} />
                                         </CommandItem>
                                     ))}
                                     {/* Last, and kept whatever is typed: a place the list lacks is still an address. */}
                                     {other ? (
                                         <CommandItem value={OTHER} keywords={[OTHER]} onSelect={() => choose(OTHER)} data-test={`${id}-other`}>
                                             {t('access::account.places.other')}
-                                            <Check aria-hidden="true" className={cn('ms-auto', value === OTHER ? 'opacity-100' : 'opacity-0')} />
+                                            <IconCheck aria-hidden="true" className={cn('ms-auto', value === OTHER ? 'opacity-100' : 'opacity-0')} />
                                         </CommandItem>
                                     ) : null}
                                 </CommandGroup>
                             </CommandList>
                         </Command>
                     ) : list.state === 'failed' ? (
-                        <div className="grid justify-items-start gap-2 p-3 text-copy-14 text-ink-muted" role="alert">
+                        <div className="grid justify-items-start gap-2 p-3 text-copy-14 text-muted-foreground" role="alert">
                             {t('access::account.places.load_failed')}
                             <Button type="button" variant="outline" size="sm" onClick={onOpen} data-test={`${id}-retry`}>
                                 {t('access::account.places.try_again')}
                             </Button>
                         </div>
                     ) : (
-                        <div className="flex items-center gap-2 p-3 text-copy-14 text-ink-muted" role="status">
+                        <div className="flex items-center gap-2 p-3 text-copy-14 text-muted-foreground" role="status">
                             <Spinner aria-hidden="true" />
                             {t('access::account.places.loading')}
                         </div>

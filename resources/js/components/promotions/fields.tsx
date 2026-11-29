@@ -30,7 +30,7 @@ export function Choice({
 }) {
     return (
         <FieldSet>
-            <FieldLegend className="text-label-14 text-ink">{legend}</FieldLegend>
+            <FieldLegend className="text-label-14 text-foreground">{legend}</FieldLegend>
             <RadioGroup
                 name={name}
                 value={value}
@@ -43,19 +43,19 @@ export function Choice({
                 {options.map((option) => (
                     <Field key={option.value} orientation="horizontal" className="gap-2">
                         <RadioGroupItem id={`${name}-${option.value}`} value={option.value} data-test={`${name}-${option.value}`} />
-                        <FieldLabel htmlFor={`${name}-${option.value}`} className="text-label-14 font-normal text-ink">
+                        <FieldLabel htmlFor={`${name}-${option.value}`} className="text-label-14 font-medium text-foreground">
                             {option.label}
                         </FieldLabel>
                     </Field>
                 ))}
             </RadioGroup>
             {reason ? (
-                <FieldDescription id={`${name}-reason`} className="text-copy-13 text-ink-muted">
+                <FieldDescription id={`${name}-reason`} className="text-copy-13 text-muted-foreground">
                     {reason}
                 </FieldDescription>
             ) : null}
             {error ? (
-                <p id={`${name}-error`} role="alert" className="text-copy-13 text-bad">
+                <p id={`${name}-error`} role="alert" className="text-copy-13 text-red-900">
                     {error}
                 </p>
             ) : null}
@@ -68,10 +68,10 @@ export function Toggle({ id, label, hint, checked, onChange, invalid }: { id: st
         <Field orientation="horizontal" className="items-start gap-3">
             <Switch id={id} checked={checked} onCheckedChange={onChange} data-test={id} aria-describedby={invalid} aria-invalid={invalid === undefined ? undefined : true} />
             <div className="grid gap-0.5">
-                <FieldLabel htmlFor={id} className="text-label-14 font-normal text-ink">
+                <FieldLabel htmlFor={id} className="text-label-14 font-medium text-foreground">
                     {label}
                 </FieldLabel>
-                {hint === undefined ? null : <FieldDescription className="text-copy-13 text-ink-muted">{hint}</FieldDescription>}
+                {hint === undefined ? null : <FieldDescription className="text-copy-13 text-muted-foreground">{hint}</FieldDescription>}
             </div>
         </Field>
     );

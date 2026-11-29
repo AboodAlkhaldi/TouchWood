@@ -41,11 +41,12 @@ it('adds a category in its dialog, files a post under it, and keeps the category
 
     $page->navigate('/admin/content/blog/posts/new?store=ae', BROWSER_SLOW_PAGE_LOAD);
     expect(browserSoon($page, "document.querySelector('[data-test=\"document-form\"]') !== null"))->toBeTrue();
-    $page->type('#title_ar', "تدوينة {$run}")->type('#title_en', "Post {$run}")->type('#body_ar', 'نص')->select('#category', $category);
+    $page->type('#title_ar', "تدوينة {$run}")->type('#title_en', "Post {$run}")->type('#body_ar', 'نص');
+    chooseOption($page, '#category', $category);
     $page->click('[data-test="save-draft"]');
     expect(browserSoon($page, "window.location.pathname === '/admin/content/blog' && document.body.textContent.includes('Post saved')"))->toBeTrue();
 
-    $page->select('#category-filter', $category);
+    chooseOption($page, '#category-filter', $category);
     $post = (string) DB::table('content.blog_post_translations')->where('title', "Post {$run}")->value('post_id');
     expect(browserSoon($page, "window.location.search.includes('category={$category}') && document.querySelector('[data-test=\"document-{$post}\"]') !== null"))->toBeTrue();
 

@@ -287,6 +287,11 @@ admin screens need the same thing; where the shared version lives is decided wit
 
 ### 1.8 Look: fonts, colours, digits
 
+> **Superseded for the look (2026-11-29).** How every screen looks is set by the design system
+> (`docs/design-system/`: SKILL.md, DESIGN.md and its rules). This section's visual rules (fonts,
+> colours, corners, Geist's components) no longer apply. Its rules on digits, campaign themes as data and the
+> currency signs still stand where the skill does not say otherwise.
+
 **[DECIDED 2026-10-01/02, owner] Geist is the design system** (https://vercel.com/geist), for the
 whole system — admin panel and storefront, light and dark:
 
@@ -379,6 +384,10 @@ Playwright's browsers.
 
 ### 1.10 The Geist foundation (built 2026-10-02)
 
+> **Superseded for the look (2026-11-29).** How every screen looks is set by the design system
+> (`docs/design-system/`). This section's visual rules (colours, type, surfaces, corners, sizes) no
+> longer apply. Store time and the writing rules still stand where the skill does not say otherwise.
+
 What §1.8's decision becomes in code. Written and built in the owner's overnight run: the owner
 chose the colours (set B) before leaving; every other pick below was the builder's, provisional,
 as the owner instructed for that night — **settled by the owner on 2026-10-02/03**: the type,
@@ -449,6 +458,11 @@ stylesheet, the same day.
 | Never | "please", "successfully", "Unable to", "Something went wrong", "Oops" | |
 
 ### 1.11 shadcn's code under Geist's rules (owner, 2026-10-02 and 2026-10-03)
+
+> **Superseded for the look (2026-11-29).** How every screen looks, and which component does which job, is set
+> by the design system (`docs/design-system/`). This section's visual rules (Geist's look on
+> shadcn, its badges, toasts, sidebar and switches) no longer apply. The decisions on behaviour it records
+> still stand where the skill does not say otherwise.
 
 **The rule** (owner, 2026-10-02): never design or build a UI piece that Geist or shadcn already has
 — use theirs, 100 %. Search both first: Geist's component pages, and shadcn's components, blocks

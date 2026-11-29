@@ -9,7 +9,6 @@ import { HowItGoes, MessageBoxes, messageBoxes, SegmentPicker, SendToManyDialog,
 import { useLeaveGuard } from '@/components/SaveBar';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { toLatinDigits } from '@/lib/digits';
@@ -155,28 +154,23 @@ export default function Form({ stores, storeCode, notice }: NoticeFormPageData) 
                         label={t('ops::admin_written.fields.store')}
                         className="max-w-xs"
                         value={form.data.store}
-                        onChange={(event) => {
+                        onValueChange={(next) => {
                             setSegment(null);
                             setPicking((before) => before + 1);
-                            form.setData((data) => ({ ...data, store: event.target.value, segment: '' }));
+                            form.setData((data) => ({ ...data, store: next, segment: '' }));
                         }}
+                        options={stores.map((other) => ({ value: other.code, label: storeOption(other, t) }))}
                         data-test="store"
-                    >
-                        {stores.map((other) => (
-                            <NativeSelectOption key={other.code} value={other.code}>
-                                {storeOption(other, t)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                    />
                 ) : (
-                    <p className="text-copy-14 text-ink" data-test="store-line">
-                        <span className="text-ink-muted">{`${t('ops::admin_written.fields.store')}: `}</span>
+                    <p className="text-copy-14 text-foreground" data-test="store-line">
+                        <span className="text-muted-foreground">{`${t('ops::admin_written.fields.store')}: `}</span>
                         {store === undefined ? null : storeOption(store, t)}
                     </p>
                 )}
 
                 <FieldSet className="gap-3" data-test="who">
-                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                         {t('ops::admin_written.fields.who')}
                     </FieldLegend>
                     <RadioGroup
@@ -188,13 +182,13 @@ export default function Form({ stores, storeCode, notice }: NoticeFormPageData) 
                     >
                         <Field orientation="horizontal">
                             <RadioGroupItem id="who-STORE" value="STORE" data-test="who-STORE" />
-                            <FieldLabel htmlFor="who-STORE" className="font-normal">
+                            <FieldLabel htmlFor="who-STORE" className="font-medium">
                                 {t('ops::admin_written.fields.store_all')}
                             </FieldLabel>
                         </Field>
                         <Field orientation="horizontal">
                             <RadioGroupItem id="who-SEGMENT" value="SEGMENT" data-test="who-SEGMENT" />
-                            <FieldLabel htmlFor="who-SEGMENT" className="font-normal">
+                            <FieldLabel htmlFor="who-SEGMENT" className="font-medium">
                                 {t('ops::admin_written.fields.segment')}
                             </FieldLabel>
                         </Field>
@@ -249,19 +243,19 @@ export default function Form({ stores, storeCode, notice }: NoticeFormPageData) 
                 />
 
                 <FieldSet className="gap-3" data-test="when-mode">
-                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                         {t('ops::admin_written.notices.when')}
                     </FieldLegend>
                     <RadioGroup value={withCampaign ? 'CAMPAIGN' : 'TIME'} onValueChange={(next) => setWithCampaign(next === 'CAMPAIGN')}>
                         <Field orientation="horizontal">
                             <RadioGroupItem id="when-TIME" value="TIME" data-test="when-TIME" />
-                            <FieldLabel htmlFor="when-TIME" className="font-normal">
+                            <FieldLabel htmlFor="when-TIME" className="font-medium">
                                 {t('ops::admin_written.notices.when_time')}
                             </FieldLabel>
                         </Field>
                         <Field orientation="horizontal">
                             <RadioGroupItem id="when-CAMPAIGN" value="CAMPAIGN" data-test="when-CAMPAIGN" />
-                            <FieldLabel htmlFor="when-CAMPAIGN" className="font-normal">
+                            <FieldLabel htmlFor="when-CAMPAIGN" className="font-medium">
                                 {t('ops::admin_written.notices.when_campaign')}
                             </FieldLabel>
                         </Field>

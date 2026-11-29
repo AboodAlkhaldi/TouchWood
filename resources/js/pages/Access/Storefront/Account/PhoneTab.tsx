@@ -50,7 +50,7 @@ export function PhoneTab({ account }: Props) {
     ]);
 
     return (
-        <Card className="material-base gap-0 border-0 py-0">
+        <Card className="gap-0 py-0">
             <form
                 // Enter on a short code says why under it, as the button does on hover (the final review).
                 onKeyDown={(event) =>
@@ -92,10 +92,10 @@ export function PhoneTab({ account }: Props) {
                 }}
             >
                 <CardHeader className="px-6 pt-5 pb-4">
-                    <CardTitle className="text-heading-20 text-ink">
+                    <CardTitle className="text-foreground">
                         <h2>{account.phone === null ? t('access::account.shop_add_phone') : t('access::account.shop_change_phone')}</h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t('access::account.shop_phone_dialog_body')}</CardDescription>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.shop_phone_dialog_body')}</CardDescription>
                 </CardHeader>
 
                 <CardContent className="grid gap-6 px-6 pb-5">
@@ -111,13 +111,13 @@ export function PhoneTab({ account }: Props) {
                                             read. Left to right and in Latin digits, as a dialled
                                             number is everywhere. */}
                                         {account.phone === null ? (
-                                            <span className="text-ink-muted">{t('access::account.shop_no_phone')}</span>
+                                            <span className="text-muted-foreground">{t('access::account.shop_no_phone')}</span>
                                         ) : (
-                                            <span className="tw-figure">
+                                            <span className="tabular-nums">
                                                 <bdi dir="ltr">{account.phone}</bdi>
                                             </span>
                                         )}
-                                        <span className="text-copy-13 text-ink-muted">{t('access::account.shop_phone_hint')}</span>
+                                        <span className="text-copy-13 text-muted-foreground">{t('access::account.shop_phone_hint')}</span>
                                     </span>
                                 ),
                             },
@@ -138,7 +138,7 @@ export function PhoneTab({ account }: Props) {
                                 required
                                 dir="ltr"
                                 autoComplete="tel"
-                                inputClassName="tw-figure"
+                                inputClassName="tabular-nums"
                                 value={request.data.phone}
                                 onChange={(event) =>
                                     // Arabic-Indic digits are what an Arabic keyboard gives, and E.164
@@ -164,7 +164,7 @@ export function PhoneTab({ account }: Props) {
                     </FieldGroup>
                 </CardContent>
 
-                <CardFooter className="justify-end gap-2 border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                     {step === 'number' ? (
                         <ActionButton type="submit" loading={request.processing} disabledReason={checks.reason} data-test="send-phone-code">
                             {t('access::account.send_code')}

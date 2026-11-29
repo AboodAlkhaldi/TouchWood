@@ -93,13 +93,13 @@ export default function Index({ coupons, nextAt, nextId, state, code, mayManage,
 
                 {/* min-w-0: five tabs and their counts are wider than a phone; their bar scrolls, never the page. */}
                 <Tabs className="min-w-0" value={state ?? 'ALL'} onValueChange={(next) => router.get(LIST, asked(storeCode, next === 'ALL' ? null : next, code ?? ''), { preserveState: true })}>
-                    <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" data-test="state-tabs" aria-label={t('promotions::admin_coupons.list.states_label')}>
-                        <TabsTrigger value="ALL" className="flex-none gap-2 px-3 text-label-14">
+                    <TabsList className="max-w-full min-w-0 overflow-x-auto" data-test="state-tabs" aria-label={t('promotions::admin_coupons.list.states_label')}>
+                        <TabsTrigger value="ALL" className="flex-none gap-2 px-3">
                             {t('promotions::admin_coupons.list.all')}
                             <TabCount count={counts.ALL} test="count-ALL" />
                         </TabsTrigger>
                         {STATES.map((each) => (
-                            <TabsTrigger key={each} value={each} data-test={`state-${each}`} className="flex-none gap-2 px-3 text-label-14">
+                            <TabsTrigger key={each} value={each} data-test={`state-${each}`} className="flex-none gap-2 px-3">
                                 {t(`promotions::admin_coupons.state.${each}`)}
                                 <TabCount count={counts[each]} test={`count-${each}`} />
                             </TabsTrigger>
@@ -108,14 +108,14 @@ export default function Index({ coupons, nextAt, nextId, state, code, mayManage,
                 </Tabs>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="coupons-empty">
+                    <Empty data-test="coupons-empty">
                         <EmptyHeader>
                             {filtered ? (
-                                <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_coupons.list.none_match')}</EmptyDescription>
+                                <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_coupons.list.none_match')}</EmptyDescription>
                             ) : (
                                 <>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('promotions::admin_coupons.list.empty_title')}</EmptyTitle>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_coupons.list.empty_body')}</EmptyDescription>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('promotions::admin_coupons.list.empty_title')}</EmptyTitle>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_coupons.list.empty_body')}</EmptyDescription>
                                 </>
                             )}
                         </EmptyHeader>
@@ -137,10 +137,10 @@ export default function Index({ coupons, nextAt, nextId, state, code, mayManage,
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('promotions::admin_coupons.list.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('promotions::admin_coupons.columns.code')}</TableHead>
                                         <TableHead>{t('promotions::admin_coupons.columns.name')}</TableHead>
@@ -173,7 +173,7 @@ export default function Index({ coupons, nextAt, nextId, state, code, mayManage,
                                 lines: [
                                     <span key="n">{coupon.name}</span>,
                                     <span key="d">{`${discount(coupon.discountKind, coupon.percent, coupon.amount, coupon.cap)} · ${t(`promotions::admin_coupons.who.${coupon.eligibility}`)}`}</span>,
-                                    <span key="u" className="tw-figure">
+                                    <span key="u" className="tabular-nums">
                                         {`${t('promotions::admin_coupons.columns.uses')}: `}
                                         <bdi dir="ltr">{coupon.maxUsesTotal === null ? figure(locale, coupon.usesTotal) : `${figure(locale, coupon.usesTotal)} / ${figure(locale, coupon.maxUsesTotal)}`}</bdi>
                                     </span>,
@@ -207,21 +207,21 @@ function Row({ coupon }: { coupon: CouponRowData }) {
     const discount = useDiscountWords();
 
     return (
-        <TableRow data-test={`coupon-${coupon.code}`} className="relative hover:bg-surface-sunken">
+        <TableRow data-test={`coupon-${coupon.code}`} className="relative hover:bg-gray-alpha-100">
             <TableCell>
                 <Link
                     href={`${LIST}/${coupon.id}`}
-                    className="font-mono text-label-14 text-ink after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+                    className="font-mono text-label-14 text-foreground after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:focus-ring"
                 >
                     <bdi dir="ltr">{coupon.code}</bdi>
                 </Link>
             </TableCell>
             <TableCell className="min-w-40">{coupon.name}</TableCell>
             <TableCell className="whitespace-nowrap">{discount(coupon.discountKind, coupon.percent, coupon.amount, coupon.cap)}</TableCell>
-            <TableCell className="text-ink-muted">{t(`promotions::admin_coupons.who.${coupon.eligibility}`)}</TableCell>
+            <TableCell className="text-muted-foreground">{t(`promotions::admin_coupons.who.${coupon.eligibility}`)}</TableCell>
             {/* Start over end, one under the other: on one line the column alone pushed the table past a
                 1280 px screen in English (the owner's look at the screens, 2026-10-20). */}
-            <TableCell className="text-copy-13 text-ink-muted">
+            <TableCell className="text-copy-13 text-muted-foreground">
                 <span className="relative z-10 block whitespace-nowrap">
                     <Time value={coupon.startsAt} />
                 </span>
@@ -239,7 +239,7 @@ function Row({ coupon }: { coupon: CouponRowData }) {
                 </span>
             </TableCell>
             <TableCell className="text-end">
-                <bdi dir="ltr" className="tw-figure">
+                <bdi dir="ltr" className="tabular-nums">
                     {coupon.maxUsesTotal === null ? figure(locale, coupon.usesTotal) : `${figure(locale, coupon.usesTotal)} / ${figure(locale, coupon.maxUsesTotal)}`}
                 </bdi>
             </TableCell>

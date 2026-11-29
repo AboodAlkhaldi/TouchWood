@@ -77,17 +77,7 @@ it('tells the admin on the home page, counts in the menu, and retries one job an
         // (frontend.md §1.11, the owner's fix list, 2026-10-04).
         ->assertSeeIn('[data-test="area-system"]', 'Failed Jobs')
         ->assertSeeIn('[data-test="count-platform.failed_jobs"]', '2')
-        ->assertMissing('[data-test="dot-system"]')
         ->assertNoJavaScriptErrors();
-
-    // On the rail of icons the number has no room; a dot on the area's icon says something waits
-    // (owner, 2026-09-29). Opened again after, as the rest of the test reads the full sidebar.
-    $page->click('[data-sidebar="trigger"]')
-        ->assertVisible('[data-test="dot-system"]')
-        ->assertMissing('[data-test="count-platform.failed_jobs"]')
-        ->click('[data-sidebar="trigger"]')
-        ->assertVisible('[data-test="count-platform.failed_jobs"]')
-        ->assertMissing('[data-test="dot-system"]');
 
     $page->click('[data-test="waiting-platform.failed_jobs"]')
         ->assertPathIs('/admin/failed-jobs')

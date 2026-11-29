@@ -245,7 +245,7 @@ export default function Form(page: ThemeFormPageData) {
                             <StateBadge state={state} />
                             {state === 'MIXED'
                                 ? theme.states.map((each) => (
-                                      <span key={each.storeId} className="inline-flex items-center gap-1 text-copy-13 text-ink-muted">
+                                      <span key={each.storeId} className="inline-flex items-center gap-1 text-copy-13 text-muted-foreground">
                                           <bdi dir="ltr" className="font-mono uppercase">
                                               {each.code}
                                           </bdi>
@@ -285,7 +285,7 @@ export default function Form(page: ThemeFormPageData) {
                                     translation={translation}
                                 />
                                 <FieldSet className="gap-2" data-invalid={errors.stores ? true : undefined}>
-                                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                                         {t('content::admin_themes.details.stores')}
                                     </FieldLegend>
                                     <div className="flex flex-wrap gap-4" data-test="stores">
@@ -297,7 +297,7 @@ export default function Form(page: ThemeFormPageData) {
                                                     onCheckedChange={(on) => form.setData('stores', on === true ? [...form.data.stores, store.id] : form.data.stores.filter((id) => id !== store.id))}
                                                     data-test={`store-${store.code}`}
                                                 />
-                                                <FieldLabel htmlFor={`store-${store.code}`} className="font-normal">
+                                                <FieldLabel htmlFor={`store-${store.code}`} className="font-medium">
                                                     {store.name}
                                                 </FieldLabel>
                                             </Field>
@@ -335,10 +335,10 @@ export default function Form(page: ThemeFormPageData) {
                                             zone={zone}
                                             check={checks.box('ends', errors.ends_at)}
                                         />
-                                        {ends.time.trim() === '00:00' ? <p className="text-copy-13 text-ink-muted">{t('content::admin_themes.details.midnight')}</p> : null}
+                                        {ends.time.trim() === '00:00' ? <p className="text-copy-13 text-muted-foreground">{t('content::admin_themes.details.midnight')}</p> : null}
                                     </div>
                                 </div>
-                                <p className="text-copy-13 text-ink-muted">{t('content::admin_themes.details.clock')}</p>
+                                <p className="text-copy-13 text-muted-foreground">{t('content::admin_themes.details.clock')}</p>
                             </CardContent>
                         </Card>
 
@@ -380,12 +380,12 @@ export default function Form(page: ThemeFormPageData) {
                             </CardHeader>
                             <CardContent data-test="linked-campaigns">
                                 {campaigns.length === 0 ? (
-                                    <p className="text-copy-14 text-ink-muted">{t('content::admin_themes.campaigns.none')}</p>
+                                    <p className="text-copy-14 text-muted-foreground">{t('content::admin_themes.campaigns.none')}</p>
                                 ) : (
                                     <ul className="grid gap-1">
                                         {campaigns.map((campaign) => (
                                             <li key={campaign.id}>
-                                                <Link href={`/admin/content/campaigns/${campaign.id}`} className="text-copy-14 text-ink underline underline-offset-4">
+                                                <Link href={`/admin/content/campaigns/${campaign.id}`} className="text-copy-14 text-foreground underline underline-offset-4">
                                                     {name(campaign.nameAr, campaign.nameEn ?? campaign.nameAr)}
                                                 </Link>
                                             </li>
@@ -479,7 +479,7 @@ function PreviewTheme({ themeId, storeCode, name, previewing, dirty }: { themeId
             </ActionButton>
             {previewing ? (
                 <>
-                    <span className="text-copy-13 text-ink-muted" role="status" data-test="previewing">
+                    <span className="text-copy-13 text-muted-foreground" role="status" data-test="previewing">
                         {t('content::admin_themes.preview.on', { name })}
                     </span>
                     <Button type="button" variant="ghost" size="sm" onClick={() => router.delete(`${LIST}/preview`, { preserveScroll: true })} data-test="preview-stop">

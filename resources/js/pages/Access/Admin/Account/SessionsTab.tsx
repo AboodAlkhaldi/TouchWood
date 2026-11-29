@@ -58,12 +58,12 @@ export function SessionsTab({ account }: Props) {
         <div className="grid gap-6">
             <FormError />
 
-            <Card className="material-base gap-3 border-0 py-5">
+            <Card className="gap-3 py-5">
                 <CardHeader className="px-6">
-                    <CardTitle className="text-heading-20 text-ink">
+                    <CardTitle className="text-foreground">
                         <h2>{t('access::account.sessions')}</h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t('access::account.sessions_hint')}</CardDescription>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.sessions_hint')}</CardDescription>
                 </CardHeader>
                 <CardContent className="px-0">
                     <ItemGroup>
@@ -77,14 +77,14 @@ export function SessionsTab({ account }: Props) {
                 </CardContent>
             </Card>
 
-            <Card className="material-base gap-0 border-0 py-0">
+            <Card className="gap-0 py-0">
                 <CardHeader className="px-6 pt-5 pb-4">
-                    <CardTitle className="text-heading-20 text-ink">
+                    <CardTitle className="text-foreground">
                         <h2>{t('access::account.sign_out_everywhere')}</h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t('access::account.sign_out_everywhere_hint')}</CardDescription>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.sign_out_everywhere_hint')}</CardDescription>
                 </CardHeader>
-                <CardFooter className="justify-end border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                <CardFooter className="justify-end border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                     <Confirm
                         title={t('access::account.sign_out_everywhere')}
                         description={t('access::account.sign_out_everywhere_body')}
@@ -94,12 +94,12 @@ export function SessionsTab({ account }: Props) {
                 </CardFooter>
             </Card>
 
-            <Card className="material-base gap-3 border-0 py-5">
+            <Card className="gap-3 py-5">
                 <CardHeader className="px-6">
-                    <CardTitle className="text-heading-20 text-ink">
+                    <CardTitle className="text-foreground">
                         <h2>{t('access::account.trusted_browsers')}</h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t('access::account.trusted_browsers_hint')}</CardDescription>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.trusted_browsers_hint')}</CardDescription>
                 </CardHeader>
                 <CardContent className="px-0">
                     {account.trustedBrowsers.length === 0 ? (
@@ -122,7 +122,7 @@ export function SessionsTab({ account }: Props) {
                     )}
                 </CardContent>
                 {account.trustedBrowsers.length === 0 ? null : (
-                    <CardFooter className="justify-end border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                    <CardFooter className="justify-end border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                         <Confirm
                             title={t('access::account.forget_all_browsers')}
                             description={t('access::account.forget_all_browsers_body')}
@@ -142,17 +142,17 @@ function Session({ session }: { session: StaffSessionRow }) {
     return (
         <Item size="sm" className="rounded-none px-6" data-test={`session-${session.id}`}>
             <ItemContent className="min-w-0">
-                <ItemTitle className="flex-wrap text-label-14 text-ink">
+                <ItemTitle className="flex-wrap text-label-14 text-foreground">
                     {/* The browser's own string, named rather than guessed at: a guess that says
                         "Windows" to somebody holding a phone is worse than the string itself. */}
                     <span className="break-words">{session.userAgent ?? t('access::account.unknown_device')}</span>
                     {session.isCurrent ? <Badge className={tone('blue-subtle')}>{t('access::account.this_browser')}</Badge> : null}
                 </ItemTitle>
-                <ItemDescription className="line-clamp-none text-copy-13 text-ink-muted">
+                <ItemDescription className="line-clamp-none text-copy-13 text-muted-foreground">
                     {t('access::account.session_seen')}: <Time value={session.lastActivity} inSentence />
                     {' · '}
                     {t('access::account.session_ip')}:{' '}
-                    <bdi dir="ltr" className="tw-figure">
+                    <bdi dir="ltr" className="tabular-nums">
                         {session.ipAddress ?? '—'}
                     </bdi>
                 </ItemDescription>
@@ -177,7 +177,7 @@ function Trusted({ browser }: { browser: TrustedBrowserRow }) {
     return (
         <Item size="sm" className="rounded-none px-6" data-test={`trusted-${browser.id}`}>
             <ItemContent>
-                <ItemTitle className="tw-figure text-label-14 text-ink">{t('access::account.trusted_until', { date: isolate(moments.date(browser.expiresAt)) })}</ItemTitle>
+                <ItemTitle className="tabular-nums text-label-14 text-foreground">{t('access::account.trusted_until', { date: isolate(moments.date(browser.expiresAt)) })}</ItemTitle>
             </ItemContent>
             <ItemActions>
                 <Confirm
@@ -226,15 +226,15 @@ function Confirm({ title, description, test, url, small = false }: { title: stri
                     {`${title}…`}
                 </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+            <AlertDialogContent className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                 <div className="grid gap-4 p-6">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-heading-20 text-ink">{title}</AlertDialogTitle>
-                        <AlertDialogDescription className="text-copy-14 text-ink-muted">{description}</AlertDialogDescription>
+                        <AlertDialogTitle className="text-foreground">{title}</AlertDialogTitle>
+                        <AlertDialogDescription className="text-copy-14 text-muted-foreground">{description}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <DialogError open={open} />
                 </div>
-                <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                     <AlertDialogCancel disabled={posting} data-test="modal-cancel">
                         {t('ui.cancel')}
                     </AlertDialogCancel>

@@ -58,13 +58,8 @@ function backStaffIn(int $width, int $height): mixed
     return $page;
 }
 
-function backStaffOut(mixed $page, int $width): void
+function backStaffOut(mixed $page): void
 {
-    // On a phone the person's menu is inside the sidebar's sheet.
-    if ($width < 768) {
-        $page->click('[data-sidebar="trigger"]');
-    }
-
     $page->click('[data-test="person-menu"]');
     expect(browserSoon($page, "[...document.querySelectorAll('[role=\"menuitem\"]')].some((item) => item.textContent.includes('Sign Out'))"))->toBeTrue();
     $page->script("(() => { [...document.querySelectorAll('[role=\"menuitem\"]')].find((item) => item.textContent.includes('Sign Out')).click(); })()");
@@ -203,7 +198,7 @@ it('shows staff none of a list\'s rows on Back after signing out', function (int
     $page = backStaffIn($width, $height);
     backCouponsOpen($page, $code);
 
-    backStaffOut($page, $width);
+    backStaffOut($page);
     backWatch($page, $code);
     backAndExpectGone($page, $code, '/admin/sign-in');
 })->with('back after sign-out widths');
@@ -212,7 +207,7 @@ it('shows nothing on a Back that crosses a whole page load after signing out', f
     $code = backCode();
     $page = backStaffIn(1280, 800);
     backCouponsOpen($page, $code);
-    backStaffOut($page, 1280);
+    backStaffOut($page);
 
     // A page of the signed-out, loaded whole: Back now starts a new document, and the browser hands it the old entry.
     $page->navigate('/admin/password/forgot', BROWSER_PAGE_LOAD);

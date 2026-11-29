@@ -61,12 +61,12 @@ export function AuthenticatorBlock({ account }: Props) {
     }
 
     return (
-        <Card className="material-base gap-0 border-0 py-0" data-test="authenticator-block">
+        <Card className="gap-0 py-0" data-test="authenticator-block">
             <CardHeader className="px-6 pt-5 pb-4">
-                <CardTitle className="text-heading-20 text-ink">
+                <CardTitle className="text-foreground">
                     <h2>{t('access::account.authenticator_title')}</h2>
                 </CardTitle>
-                <CardDescription className="grid gap-1 text-copy-14 text-ink-muted">
+                <CardDescription className="grid gap-1 text-copy-14 text-muted-foreground">
                     <span data-test="authenticator-state">
                         {app.hasApp && app.confirmedAt !== null ? (
                             <>
@@ -77,7 +77,7 @@ export function AuthenticatorBlock({ account }: Props) {
                         )}
                     </span>
                     <span data-test="authenticator-method">{t(app.method === 'AUTHENTICATOR' ? 'access::account.authenticator_uses_app' : 'access::account.authenticator_uses_sms')}</span>
-                    {app.hasApp ? <span className="tw-figure">{t('access::account.codes_left', { count: figure(locale, app.recoveryCodesLeft) })}</span> : null}
+                    {app.hasApp ? <span className="tabular-nums">{t('access::account.codes_left', { count: figure(locale, app.recoveryCodesLeft) })}</span> : null}
                 </CardDescription>
             </CardHeader>
 
@@ -91,13 +91,13 @@ export function AuthenticatorBlock({ account }: Props) {
                         className="grid gap-3"
                     >
                         <FieldSet>
-                            <FieldLabel className="text-label-14 text-ink">{t('access::account.sign_in_method')}</FieldLabel>
-                            <CardDescription className="text-copy-13 text-ink-muted">{t('access::account.sign_in_method_hint')}</CardDescription>
+                            <FieldLabel className="text-label-14 text-foreground">{t('access::account.sign_in_method')}</FieldLabel>
+                            <CardDescription className="text-copy-13 text-muted-foreground">{t('access::account.sign_in_method_hint')}</CardDescription>
                             <RadioGroup value={method.data.method} onValueChange={(value) => method.setData('method', value)} className="grid gap-2" data-test="sign-in-method">
                                 {(['SMS', 'AUTHENTICATOR'] as const).map((choice) => (
                                     <Field key={choice} orientation="horizontal">
                                         <RadioGroupItem value={choice} id={`method-${choice}`} />
-                                        <FieldLabel htmlFor={`method-${choice}`} className="text-label-14 font-normal text-ink">
+                                        <FieldLabel htmlFor={`method-${choice}`} className="text-label-14 font-medium text-foreground">
                                             {t(choice === 'SMS' ? 'access::account.method_sms' : 'access::account.method_authenticator')}
                                         </FieldLabel>
                                     </Field>
@@ -139,10 +139,10 @@ export function AuthenticatorBlock({ account }: Props) {
             ) : null}
 
             {app.authenticatorEnabled || app.hasApp ? (
-                <CardFooter className="flex flex-wrap justify-end gap-2 border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                <CardFooter className="flex flex-wrap justify-end gap-2 border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                     {app.hasApp ? (
                         <>
-                            <Button type="button" variant="ghost" size="sm" className="text-bad" onClick={() => setAsking('remove')} data-test="remove-app">
+                            <Button type="button" variant="ghost" size="sm" className="text-red-900" onClick={() => setAsking('remove')} data-test="remove-app">
                                 {t('access::account.remove_app')}
                             </Button>
                             <Button type="button" variant="outline" size="sm" onClick={() => setAsking('renew')} data-test="renew-codes">
@@ -163,7 +163,7 @@ export function AuthenticatorBlock({ account }: Props) {
             ) : null}
 
             <Dialog open={asking !== null} onOpenChange={(next) => (password.processing || next ? undefined : close())}>
-                <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md">
+                <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 sm:max-w-md">
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -178,8 +178,8 @@ export function AuthenticatorBlock({ account }: Props) {
                     >
                         <div className="grid gap-4 p-6">
                             <DialogHeader>
-                                <DialogTitle className="text-heading-20 text-ink">{t(asking === 'remove' ? 'access::account.remove_app' : 'access::account.renew_codes')}</DialogTitle>
-                                <DialogDescription className="text-copy-14 text-ink-muted">
+                                <DialogTitle className="text-foreground">{t(asking === 'remove' ? 'access::account.remove_app' : 'access::account.renew_codes')}</DialogTitle>
+                                <DialogDescription className="text-copy-14 text-muted-foreground">
                                     {t(asking === 'remove' ? 'access::account.remove_app_body' : 'access::account.renew_codes_body')}
                                     {asking === 'remove' && removeLeadsToSetup ? ` ${t('access::account.remove_app_required_body')}` : ''}
                                 </DialogDescription>
@@ -197,7 +197,7 @@ export function AuthenticatorBlock({ account }: Props) {
                                 onChange={(event) => password.setData('current_password', event.target.value)}
                             />
                         </div>
-                        <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                        <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                             <Button type="button" variant="outline" disabled={password.processing} onClick={close} data-test="modal-cancel">
                                 {t('ui.cancel')}
                             </Button>

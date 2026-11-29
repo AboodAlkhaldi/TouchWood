@@ -53,7 +53,7 @@ export function ProgressStops({ value, max, stops, label, valueText, className }
                 aria-valuenow={Math.round(share(value))}
                 aria-valuetext={valueText}
                 aria-label={label}
-                className="h-2.5 rounded-[var(--tw-radius-sm)] bg-surface-sunken shadow-[inset_0_0_0_1px_var(--tw-line)] rtl:-scale-x-100 [&>[data-slot=progress-indicator]]:bg-brand"
+                className="h-2.5 rounded-md bg-gray-100 shadow-[inset_0_0_0_1px_var(--border)] [&>[data-slot=progress-indicator]]:bg-primary"
             />
             {stops.map((stop) => (
                 <Tooltip key={stop.value}>
@@ -66,8 +66,8 @@ export function ProgressStops({ value, max, stops, label, valueText, className }
                             style={{ insetInlineStart: `calc(${share(stop.value)}% - 7px)` }}
                             data-test={`stop-${stop.value}`}
                         >
-                            <span aria-hidden="true" className="h-full w-px bg-ink-subtle" />
-                            <span aria-hidden="true" className="h-full w-px bg-surface" />
+                            <span aria-hidden="true" className="h-full w-px bg-gray-700" />
+                            <span aria-hidden="true" className="h-full w-px bg-card" />
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>{stop.tooltip}</TooltipContent>

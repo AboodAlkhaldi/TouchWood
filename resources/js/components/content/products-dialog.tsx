@@ -85,15 +85,15 @@ export function ProductDialog({ search, store, chosen, max, onAdd, onClose }: { 
             <div className="grid gap-3">
                 <Input type="search" aria-label={t('content::admin_documents.products.search')} placeholder={t('content::admin_documents.products.search')} value={query} onChange={(event) => setQuery(event.target.value)} data-test="product-search" />
                 {loading ? <Spinner /> : null}
-                {failed ? <p className="text-copy-14 text-bad">{t('content::admin_documents.products.failed')}</p> : null}
-                {found !== null && found.length === 0 ? <p className="text-copy-14 text-ink-muted">{t('content::admin_documents.products.none', { query: query.trim() })}</p> : null}
+                {failed ? <p className="text-copy-14 text-red-900">{t('content::admin_documents.products.failed')}</p> : null}
+                {found !== null && found.length === 0 ? <p className="text-copy-14 text-muted-foreground">{t('content::admin_documents.products.none', { query: query.trim() })}</p> : null}
                 <ul className="grid max-h-72 gap-1 overflow-y-auto">
                     {(found ?? []).map((product) => {
                         const added = chosen.some((each) => each.id === product.id);
 
                         return (
                             <li key={product.id} className="flex min-w-0 items-center justify-between gap-2">
-                                <span className="truncate text-copy-14 text-ink">{name(product.nameAr, product.nameEn ?? product.nameAr)}</span>
+                                <span className="truncate text-copy-14 text-foreground">{name(product.nameAr, product.nameEn ?? product.nameAr)}</span>
                                 <Button type="button" size="sm" variant="outline" disabled={added || full} onClick={() => onAdd(product)} data-test={`choose-product-${product.id}`}>
                                     {added ? t('content::admin_documents.products.added') : t('content::admin_documents.products.add')}
                                 </Button>

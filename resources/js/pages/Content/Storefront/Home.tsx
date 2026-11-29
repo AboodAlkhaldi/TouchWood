@@ -3,7 +3,8 @@ import { Link, usePage } from '@inertiajs/react';
 import { type Banner, BannerSlide } from '@/components/content/BannerSlide';
 import { ContentLink } from '@/components/content/ContentLink';
 import { promiseIcon } from '@/components/content/promise-icons';
-import { ProductCards, ProductRows, useCardFacts, useShopView, ViewSwitch } from '@/components/shop/ProductCards';
+import { ProductCards, useCardFacts, useShopView, ViewSwitch } from '@/components/shop/ProductCards';
+import { ProductRows } from '@/components/shop/ProductRows';
 import { ShopPhoto, type PhotoSizes } from '@/components/shop/ShopPhoto';
 import { Button } from '@/components/ui/button';
 import { StorefrontLayout } from '@/layouts/StorefrontLayout';
@@ -91,13 +92,13 @@ export default function Home(props: ShopHomePageData) {
     );
 }
 
-/** A section's frame, in its own 1400 px box: its heading at the design's 28 px, then what it holds. */
+/** A section's frame, in its own 1400 px box: its heading, then what it holds. */
 function Band({ heading, children, test, aside }: { heading: string | null; children: ReactNode; test: string; aside?: ReactNode }) {
     return (
         <section className="shop-box grid min-w-0 gap-4" data-test={test}>
             {heading || aside ? (
                 <div className="flex items-center justify-between gap-3">
-                    {heading ? <h2 className="text-heading-20 text-ink sm:text-[28px] sm:leading-tight sm:font-semibold">{heading}</h2> : <span />}
+                    {heading ? <h2 className="text-heading-20 text-foreground sm:text-heading-24">{heading}</h2> : <span />}
                     {aside}
                 </div>
             ) : null}
@@ -113,7 +114,7 @@ function Hero({ words, banners, store, locale }: { words: Words; banners: Banner
         <section className="grid gap-4 pt-4 sm:pt-6" data-test="home-hero">
             {banners.length > 0 ? <Banners banners={banners} store={store} locale={locale} /> : null}
             {/* The store's title stays the page's H1, a slim line under the banners (option (b); P16: alone with none). */}
-            {title ? <h1 className="shop-box text-heading-20 text-ink sm:text-heading-24" data-test="home-title">{title}</h1> : null}
+            {title ? <h1 className="shop-box text-heading-20 text-foreground sm:text-heading-24" data-test="home-title">{title}</h1> : null}
         </section>
     );
 }
@@ -161,7 +162,7 @@ function Promises({ words, theme }: { words: Words; theme: ShopHomePageData['the
     // hero's facts became promises): 2 columns up to 820 px, then 4, and 5 from 1025 px when there are 5. Each centred in
     // its column, as the owner's promise artwork (2026-11-24).
     return (
-        <section className={`border-b border-line ${theme.promisesArt ? 'bg-cover bg-center [background-image:var(--tw-theme-promises)]' : ''}`} data-test="home-promises">
+        <section className={`border-b border-border ${theme.promisesArt ? 'bg-cover bg-center [background-image:var(--tw-theme-promises)]' : ''}`} data-test="home-promises">
             {promises.length > 0 ? (
                 <ul className={`shop-box grid grid-cols-2 gap-3 py-4 min-[821px]:grid-cols-4 sm:gap-0 sm:py-2 ${promises.length === 5 ? 'min-[1025px]:grid-cols-5' : ''}`}>
                     {promises.map((promise, index) => {
@@ -171,10 +172,10 @@ function Promises({ words, theme }: { words: Words; theme: ShopHomePageData['the
 
                         return (
                             <li key={index} className="flex items-center justify-center gap-3 sm:p-4">
-                                <Icon aria-hidden className="size-5 shrink-0 text-accent" />
+                                <Icon aria-hidden className="size-5 shrink-0 text-copper-900" />
                                 <span className="grid">
-                                    <span className="text-label-13 text-ink sm:text-label-14">{title}</span>
-                                    {promise.line ? <span className="hidden text-copy-13 text-ink-muted sm:block">{promise.line}</span> : null}
+                                    <span className="text-label-13 text-foreground sm:text-label-14">{title}</span>
+                                    {promise.line ? <span className="hidden text-copy-13 text-muted-foreground sm:block">{promise.line}</span> : null}
                                 </span>
                             </li>
                         );
@@ -193,9 +194,9 @@ function Tiles({ heading, tiles }: { heading: string | null; tiles: Tile[] }) {
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {tiles.map((tile) => (
                     <li key={tile.slug}>
-                        <Link href={link('storefront.catalog.category', { slug: tile.slug })} className="material-small group grid overflow-hidden bg-surface hover:shadow-[0_0_0_1px_var(--tw-line-strong)]" data-test="home-tile">
+                        <Link href={link('storefront.catalog.category', { slug: tile.slug })} className="group grid overflow-hidden rounded-xl bg-card shadow-border-small hover:shadow-border-medium" data-test="home-tile">
                             <ShopPhoto photo={tile.photo} size="card" alt="" className="aspect-[4/3] w-full" />
-                            <span className="truncate p-3 text-label-14 text-ink group-hover:underline">{tile.name}</span>
+                            <span className="truncate p-3 text-label-14 text-foreground group-hover:underline">{tile.name}</span>
                         </Link>
                     </li>
                 ))}
@@ -217,7 +218,7 @@ function Projects({ heading, project, guides }: { heading: string | null; projec
             heading={heading}
             test="home-projects"
             aside={
-                <Link href={link('storefront.content.projects')} className="text-label-14 text-ink underline-offset-4 hover:underline">
+                <Link href={link('storefront.content.projects')} className="text-label-14 text-foreground underline-offset-4 hover:underline">
                     {t('content::shop.home.all_projects')}
                 </Link>
             }
@@ -227,19 +228,19 @@ function Projects({ heading, project, guides }: { heading: string | null; projec
                     <ShopPhoto photo={Array.isArray(project.image) ? null : project.image} size="detail" alt="" className="aspect-[2/1] w-full rounded-xl" />
                     {/* The caption is under the photo, which has no overlay and no gradient (flags-2026-11.md S4.2): the title at 16 px, then the city and the client in the muted ink. */}
                     <span className="grid grid-cols-1 gap-1" data-test="home-project-caption">
-                        <span className="text-heading-16 text-ink group-hover:underline">{project.title}</span>
+                        <span className="text-heading-16 text-foreground group-hover:underline">{project.title}</span>
                         {project.line || project.client ? (
-                            <span className="text-copy-14 break-words text-ink-muted">{[project.line, project.client ? t('content::shop.project.with', { client: project.client }) : null].filter(Boolean).join(' · ')}</span>
+                            <span className="text-copy-14 break-words text-muted-foreground">{[project.line, project.client ? t('content::shop.project.with', { client: project.client }) : null].filter(Boolean).join(' · ')}</span>
                         ) : null}
                     </span>
                 </Link>
                 {guides.length > 0 ? (
                     <div className="grid content-start gap-3">
-                        <span className="text-label-13 text-ink-muted">{t('content::shop.home.guides')}</span>
+                        <span className="text-label-13 text-muted-foreground">{t('content::shop.home.guides')}</span>
                         {guides.map((guide) => (
                             <Link key={guide.slug} href={link('storefront.content.post', { slug: guide.slug })} className="group grid grid-cols-[6rem_1fr] items-center gap-3" data-test="home-guide">
                                 <ShopPhoto photo={Array.isArray(guide.image) ? null : guide.image} size="card" alt="" className="aspect-[3/1] w-full rounded-md sm:aspect-[4/3]" />
-                                <span className="text-label-14 text-ink group-hover:underline">{guide.title}</span>
+                                <span className="text-label-14 text-foreground group-hover:underline">{guide.title}</span>
                             </Link>
                         ))}
                     </div>
@@ -252,17 +253,16 @@ function Projects({ heading, project, guides }: { heading: string | null; projec
 function Audience({ words, store, locale }: { words: Words; store: string; locale: string }) {
     const blocks = [words.individuals, words.companies] as ({ title: string | null; line: string | null; button: ButtonWords } | undefined)[];
 
-    // The design's two blocks (H4): small headings, one button each; the companies' block soft blue, its button copper
-    // (flags-2026-11.md S1.5, option A; the accent is copper in both modes).
+    // The design's two blocks (H4): small headings, one button each; the companies' block soft blue (flags-2026-11.md S1.5, option A).
     return (
         <section className="shop-box grid gap-4 sm:grid-cols-2" data-test="home-audience">
             {blocks.map((block, index) =>
                 block?.title ? (
-                    <div key={index} className={`grid content-start gap-3 rounded-xl border p-6 ${index === 1 ? 'border-line bg-brand-soft text-ink' : 'border-line bg-surface'}`} data-test={index === 1 ? 'audience-companies' : 'audience-individuals'}>
-                        <h3 className="text-heading-16 text-ink">{block.title}</h3>
-                        {block.line ? <p className="text-copy-14 text-ink-muted">{block.line}</p> : null}
+                    <div key={index} className={`grid content-start gap-3 rounded-xl border p-6 ${index === 1 ? 'border-border bg-navy-100 text-foreground' : 'border-border bg-card'}`} data-test={index === 1 ? 'audience-companies' : 'audience-individuals'}>
+                        <h3 className="text-heading-16 text-foreground">{block.title}</h3>
+                        {block.line ? <p className="text-copy-14 text-muted-foreground">{block.line}</p> : null}
                         {block.button?.text && block.button.link ? (
-                            <Button asChild className={`h-[46px] justify-self-start ${index === 1 ? 'bg-accent text-ink-on-brand hover:bg-accent/90' : ''}`}>
+                            <Button asChild className="justify-self-start">
                                 <ContentLink link={block.button.link} store={store} locale={locale}>{block.button.text}</ContentLink>
                             </Button>
                         ) : null}
@@ -277,23 +277,23 @@ function Points({ words, points, theme, locale }: { words: Words; points: NonNul
     const t = useTranslator();
     const heading = theme.pointsHeading ?? text(words.heading);
 
-    // The design's band (H5): a warm ground, a 30 px heading, and two cards whose figures are the store's settings, never typed (Q16 (b)).
+    // The design's band (H5): a warm ground, a 32 px heading, and two cards whose figures are the store's settings, never typed (Q16 (b)).
     return (
         <section className={`bg-sand text-sand-ink ${theme.pointsArt ? 'bg-cover bg-center [background-image:var(--tw-theme-points)]' : ''}`} data-test="home-points">
             <div className="shop-box grid gap-6 py-8 sm:grid-cols-[3fr_2fr] sm:items-center sm:py-12">
                 <div className="grid gap-2">
-                    {text(words.small_heading) ? <span className="text-label-13 text-accent">{text(words.small_heading)}</span> : null}
-                    {heading ? <h2 className="text-heading-24 sm:text-[30px] sm:leading-tight sm:font-semibold">{heading}</h2> : null}
+                    {text(words.small_heading) ? <span className="text-label-13 text-copper-900">{text(words.small_heading)}</span> : null}
+                    {heading ? <h2 className="text-heading-24 sm:text-heading-32">{heading}</h2> : null}
                     {text(words.line) ? <p className="text-copy-14">{text(words.line)}</p> : null}
                 </div>
                 <ul className="grid grid-cols-2 gap-3">
-                    <li className="grid gap-1 rounded-xl border border-line-warm bg-surface p-4 text-ink" data-test="points-earn">
-                        <span className="tw-figure text-heading-24 text-accent">{figure(locale, points.earn)}</span>
-                        <span className="text-copy-13 text-ink-muted">{t('content::shop.home.points_earn', { points: figure(locale, points.earn), currency: points.currency })}</span>
+                    <li className="grid gap-1 rounded-xl border border-line-warm bg-card p-4 text-foreground" data-test="points-earn">
+                        <span className="tabular-nums text-heading-24 text-copper-900">{figure(locale, points.earn)}</span>
+                        <span className="text-copy-13 text-muted-foreground">{t('content::shop.home.points_earn', { points: figure(locale, points.earn), currency: points.currency })}</span>
                     </li>
-                    <li className="grid gap-1 rounded-xl border border-line-warm bg-surface p-4 text-ink" data-test="points-off">
-                        <span className="tw-figure text-heading-24 text-accent">{figure(locale, points.off)}</span>
-                        <span className="text-copy-13 text-ink-muted">{t('content::shop.home.points_off', { points: figure(locale, points.off), currency: points.currency })}</span>
+                    <li className="grid gap-1 rounded-xl border border-line-warm bg-card p-4 text-foreground" data-test="points-off">
+                        <span className="tabular-nums text-heading-24 text-copper-900">{figure(locale, points.off)}</span>
+                        <span className="text-copy-13 text-muted-foreground">{t('content::shop.home.points_off', { points: figure(locale, points.off), currency: points.currency })}</span>
                     </li>
                 </ul>
             </div>
@@ -301,7 +301,7 @@ function Points({ words, points, theme, locale }: { words: Words; points: NonNul
     );
 }
 
-const TILE = 'grid h-[78px] w-[180px] place-items-center rounded-lg border border-line bg-surface grayscale transition hover:grayscale-0';
+const TILE = 'grid h-19.5 w-45 place-items-center rounded-lg border border-border bg-card grayscale transition hover:grayscale-0';
 
 function Logos({ heading, logos, art, store, locale }: { heading: string | null; logos: Logo[]; art: boolean; store: string; locale: string }) {
     // The design's band (H7): edge to edge, the logos as tiles, grey until hovered, moving slowly - twice over, so the
@@ -311,19 +311,19 @@ function Logos({ heading, logos, art, store, locale }: { heading: string | null;
             {/* The copy is a picture only, so the keyboard meets each logo once. */}
             {copy ? (
                 <span className={TILE}>
-                    <ShopPhoto photo={logo.image} size="card" alt="" className="h-[62px] w-[164px] object-contain" />
+                    <ShopPhoto photo={logo.image} size="card" alt="" className="h-15.5 w-41 object-contain" />
                 </span>
             ) : (
                 <ContentLink link={logo.link} store={store} locale={locale} className={TILE}>
-                    <ShopPhoto photo={logo.image} size="card" alt={logo.name ?? ''} className="h-[62px] w-[164px] object-contain" />
+                    <ShopPhoto photo={logo.image} size="card" alt={logo.name ?? ''} className="h-15.5 w-41 object-contain" />
                 </ContentLink>
             )}
         </li>
     );
 
     return (
-        <section className={`grid gap-4 overflow-hidden border-y border-line bg-surface-sunken py-8 ${art ? 'bg-cover bg-center [background-image:var(--tw-theme-logos)]' : ''}`} data-test="home-logos">
-            {heading ? <h2 className="shop-box text-heading-20 text-ink">{heading}</h2> : null}
+        <section className={`grid gap-4 overflow-hidden border-y border-border bg-gray-100 py-8 ${art ? 'bg-cover bg-center [background-image:var(--tw-theme-logos)]' : ''}`} data-test="home-logos">
+            {heading ? <h2 className="shop-box text-heading-20 text-foreground">{heading}</h2> : null}
             {/* One copy is the logos repeated until it is wider than a wide screen (196 px a tile), then drawn twice. */}
             <ul className="flex w-max animate-[tw-marquee_40s_linear_infinite] gap-4 hover:[animation-play-state:paused] motion-reduce:animate-none rtl:animate-[tw-marquee-rtl_40s_linear_infinite] rtl:motion-reduce:animate-none">
                 {logos.map((logo, index) => tile(logo, index, false))}

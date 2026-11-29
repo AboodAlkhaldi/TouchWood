@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { ArrowLeftRight } from 'lucide-react';
+import { IconArrowsLeftRight } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { TextField } from '@/components/Fields';
@@ -59,14 +59,14 @@ export default function Index({ pairs, mayChange, searches, page, more, storeCod
                 <FormError />
 
                 <section className="grid gap-3" aria-labelledby="pairs-title">
-                    <h2 id="pairs-title" className="text-heading-16 text-ink">
+                    <h2 id="pairs-title" className="text-heading-16 text-foreground">
                         {t('catalog::admin_search_words.pairs.title')}
                     </h2>
                     {pairs.length === 0 ? (
-                        <Empty className="material-base" data-test="pairs-empty">
+                        <Empty data-test="pairs-empty">
                             <EmptyHeader>
-                                <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_search_words.pairs.empty_title')}</EmptyTitle>
-                                <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_search_words.pairs.empty_body')}</EmptyDescription>
+                                <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_search_words.pairs.empty_title')}</EmptyTitle>
+                                <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_search_words.pairs.empty_body')}</EmptyDescription>
                             </EmptyHeader>
                             <EmptyContent>
                                 <ActionButton type="button" onClick={() => setDialog({ action: 'add', words: '' })} disabledReason={reason}>
@@ -76,10 +76,10 @@ export default function Index({ pairs, mayChange, searches, page, more, storeCod
                         </Empty>
                     ) : (
                         <>
-                            <div className="material-base hidden overflow-x-auto sm:block">
+                            <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                                 <Table>
                                     <TableCaption className="sr-only">{t('catalog::admin_search_words.pairs.title')}</TableCaption>
-                                    <TableHeader className="bg-surface-sunken">
+                                    <TableHeader>
                                         <TableRow>
                                             <TableHead>{t('catalog::admin_search_words.pairs.column')}</TableHead>
                                             <TableHead className="w-32">
@@ -93,7 +93,7 @@ export default function Index({ pairs, mayChange, searches, page, more, storeCod
                                                 <TableCell>
                                                     <span className="flex items-center gap-2">
                                                         <bdi>{pair.wordA}</bdi>
-                                                        <ArrowLeftRight aria-label={t('catalog::admin_search_words.pairs.means')} className="size-4 text-ink-muted" />
+                                                        <IconArrowsLeftRight aria-label={t('catalog::admin_search_words.pairs.means')} className="size-4 text-muted-foreground" />
                                                         <bdi>{pair.wordB}</bdi>
                                                     </span>
                                                 </TableCell>
@@ -121,7 +121,7 @@ export default function Index({ pairs, mayChange, searches, page, more, storeCod
                                     id: pair.id,
                                     title: (
                                         <>
-                                            <bdi>{pair.wordA}</bdi> <ArrowLeftRight aria-label={t('catalog::admin_search_words.pairs.means')} className="inline size-4 text-ink-muted" /> <bdi>{pair.wordB}</bdi>
+                                            <bdi>{pair.wordA}</bdi> <IconArrowsLeftRight aria-label={t('catalog::admin_search_words.pairs.means')} className="inline size-4 text-muted-foreground" /> <bdi>{pair.wordB}</bdi>
                                         </>
                                     ),
                                     lines: [],
@@ -146,25 +146,25 @@ export default function Index({ pairs, mayChange, searches, page, more, storeCod
                 {searches === null ? null : (
                     <section className="grid gap-3" aria-labelledby="searches-title">
                         <div className="grid gap-1">
-                            <h2 id="searches-title" className="text-heading-16 text-ink">
+                            <h2 id="searches-title" className="text-heading-16 text-foreground">
                                 {t('catalog::admin_search_words.searches.title')}
                             </h2>
-                            <p className="text-copy-13 text-ink-muted">{t('catalog::admin_search_words.searches.body')}</p>
+                            <p className="text-copy-13 text-muted-foreground">{t('catalog::admin_search_words.searches.body')}</p>
                         </div>
                         <StoreFilter stores={stores} value={storeCode} all className="max-w-xs" />
                         {list.rows.length === 0 ? (
-                            <Empty className="material-base" data-test="searches-empty">
+                            <Empty data-test="searches-empty">
                                 <EmptyHeader>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_search_words.searches.empty_title')}</EmptyTitle>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_search_words.searches.empty_body')}</EmptyDescription>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_search_words.searches.empty_title')}</EmptyTitle>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_search_words.searches.empty_body')}</EmptyDescription>
                                 </EmptyHeader>
                             </Empty>
                         ) : (
                             <>
-                                <div className="material-base hidden overflow-x-auto sm:block">
+                                <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                                     <Table>
                                         <TableCaption className="sr-only">{t('catalog::admin_search_words.searches.title')}</TableCaption>
-                                        <TableHeader className="bg-surface-sunken">
+                                        <TableHeader>
                                             <TableRow>
                                                 <TableHead>{t('catalog::admin_search_words.searches.column.words')}</TableHead>
                                                 <TableHead>{t('catalog::admin_search_words.searches.column.store')}</TableHead>
@@ -184,7 +184,7 @@ export default function Index({ pairs, mayChange, searches, page, more, storeCod
                                                     </TableCell>
                                                     <TableCell>{search.storeName}</TableCell>
                                                     <TableCell>{search.locale === 'ar' ? 'العربية' : 'English'}</TableCell>
-                                                    <TableCell className="tw-figure text-end">{figure(locale, search.times)}</TableCell>
+                                                    <TableCell className="tabular-nums text-end">{figure(locale, search.times)}</TableCell>
                                                     <TableCell>
                                                         <Time value={search.lastSearchedAt} />
                                                     </TableCell>
@@ -214,7 +214,7 @@ export default function Index({ pairs, mayChange, searches, page, more, storeCod
                                         title: <bdi>{search.query}</bdi>,
                                         lines: [
                                             <span key="s">{`${search.storeName} · ${search.locale === 'ar' ? 'العربية' : 'English'}`}</span>,
-                                            <span key="t" className="tw-figure">
+                                            <span key="t" className="tabular-nums">
                                                 {`${t('catalog::admin_search_words.searches.column.times')}: ${figure(locale, search.times)} · ${t('catalog::admin_search_words.searches.column.last')}: `}
                                                 <Time value={search.lastSearchedAt} />
                                             </span>,

@@ -107,26 +107,26 @@ export function PermissionPicker({ permissions, groups, chosen, onChange, disabl
                         aria-describedby={allLocked === undefined ? undefined : `${allId}-locked`}
                         // Empty - none or some ticked - it ticks them all; ticked, it clears them.
                         onCheckedChange={(next) => (allLocked === undefined ? setAll(givable, next === true) : undefined)}
-                        className="border-ink-subtle aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                        className="border-gray-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         data-test={allId}
                     />
                 );
 
                 return (
-                    <Card key={group.key} className="material-base gap-0 border-0 py-0" data-test={`area-${group.key}`}>
+                    <Card key={group.key} className="gap-0 py-0" data-test={`area-${group.key}`}>
                             <CardContent className="p-0">
                                 {/* Named by its legend through aria-labelledby: the legend sits beside the count, inside
                                 a row, and a fieldset takes its name only from a legend that is its own first child
                                 (the review of batch A). */}
                                 <FieldSet className="gap-0" aria-labelledby={`area-${group.key}-legend`}>
-                                    <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-                                        <FieldLegend id={`area-${group.key}-legend`} className="mb-0 text-heading-14 text-ink">
+                                    <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+                                        <FieldLegend id={`area-${group.key}-legend`} className="mb-0 text-heading-14 text-foreground">
                                             {group.label}
                                         </FieldLegend>
                                         <div className="flex items-center gap-3">
                                             {chosenHere > 0 ? (
                                                 <Badge className={tone('blue-subtle')}>
-                                                    <span className="tw-figure">{t('access::roles.chosen_count', { count: chosenHere, total: inGroup.length })}</span>
+                                                    <span className="tabular-nums">{t('access::roles.chosen_count', { count: chosenHere, total: inGroup.length })}</span>
                                                 </Badge>
                                             ) : null}
                                             <Field orientation="horizontal" className="w-auto gap-2">
@@ -146,7 +146,7 @@ export function PermissionPicker({ permissions, groups, chosen, onChange, disabl
                                                         {allLocked}
                                                     </span>
                                                 )}
-                                                <FieldLabel htmlFor={allId} className={allLocked === undefined ? 'text-label-13 text-ink' : 'text-label-13 text-ink-subtle'}>
+                                                <FieldLabel htmlFor={allId} className={allLocked === undefined ? 'text-label-13 text-foreground' : 'text-label-13 text-gray-700'}>
                                                     {t('access::roles.select_all')}
                                                 </FieldLabel>
                                             </Field>
@@ -167,7 +167,7 @@ export function PermissionPicker({ permissions, groups, chosen, onChange, disabl
                                                     // tied to the box itself (the batch B review).
                                                     aria-describedby={[permission.storeFree ? `${id}-description` : null, locked === undefined ? null : `${id}-locked`].filter(Boolean).join(' ') || undefined}
                                                     onCheckedChange={(next) => (locked === undefined ? toggle(permission.name, next === true) : undefined)}
-                                                    className="border-ink-subtle aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                                                    className="border-gray-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                                                     data-test={id}
                                                 />
                                             );
@@ -199,11 +199,11 @@ export function PermissionPicker({ permissions, groups, chosen, onChange, disabl
                                                         </span>
                                                     )}
                                                     <FieldContent className="gap-0.5">
-                                                        <FieldLabel htmlFor={id} className={locked === undefined ? 'text-label-14 text-ink' : 'text-label-14 text-ink-subtle'}>
+                                                        <FieldLabel htmlFor={id} className={locked === undefined ? 'text-label-14 text-foreground' : 'text-label-14 text-gray-700'}>
                                                             {permission.label}
                                                         </FieldLabel>
                                                         {permission.storeFree ? (
-                                                            <FieldDescription id={`${id}-description`} className="text-copy-13 text-ink-muted">
+                                                            <FieldDescription id={`${id}-description`} className="text-copy-13 text-muted-foreground">
                                                                 {t('access::roles.store_free')}
                                                             </FieldDescription>
                                                         ) : null}

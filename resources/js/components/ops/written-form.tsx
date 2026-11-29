@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePage } from '@inertiajs/react';
-import { ChevronsUpDown } from 'lucide-react';
+import { IconSelector } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { PanelDialog } from '@/components/PanelDialog';
 import { TextareaField, TextField } from '@/components/Fields';
@@ -114,18 +114,18 @@ export function HowItGoes({ bell, email, onBell, onEmail, emailNote, error }: { 
 
     return (
         <FieldSet className="gap-3" data-test="how">
-            <FieldLegend variant="label" className="text-label-14 text-ink">
+            <FieldLegend variant="label" className="text-label-14 text-foreground">
                 {t('ops::admin_written.fields.how')}
             </FieldLegend>
             <Field orientation="horizontal">
                 <Checkbox id="by-bell" checked={bell} onCheckedChange={(on) => onBell(on === true)} data-test="by-bell" />
-                <FieldLabel htmlFor="by-bell" className="font-normal">
+                <FieldLabel htmlFor="by-bell" className="font-medium">
                     {t('ops::admin_written.fields.bell')}
                 </FieldLabel>
             </Field>
             <Field orientation="horizontal">
                 <Checkbox id="by-email" checked={email} onCheckedChange={(on) => onEmail(on === true)} data-test="by-email" />
-                <FieldLabel htmlFor="by-email" className="font-normal">
+                <FieldLabel htmlFor="by-email" className="font-medium">
                     {t('ops::admin_written.fields.email')}
                 </FieldLabel>
             </Field>
@@ -169,13 +169,13 @@ function PickerFrame({
                         aria-expanded={open}
                         aria-labelledby={`${id}-label ${id}-value`}
                         aria-invalid={error ? true : undefined}
-                        className="w-full justify-between font-normal"
+                        className="w-full justify-between font-medium"
                         data-test={id}
                     >
                         <span id={`${id}-value`} className="truncate">
                             {shown}
                         </span>
-                        <ChevronsUpDown aria-hidden="true" className="opacity-50" />
+                        <IconSelector aria-hidden="true" className="opacity-50" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
@@ -205,7 +205,7 @@ export function CustomerPicker({ store, chosen, onChoose, error }: { store: stri
         return (
             <Field>
                 <FieldLabel>{t('ops::admin_written.customer.label')}</FieldLabel>
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line p-3" data-test="chosen-customer">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border p-3" data-test="chosen-customer">
                     <CustomerLines customer={chosen} />
                     <Button type="button" variant="outline" size="sm" onClick={() => onChoose(null)} data-test="change-customer">
                         {t('ops::admin_written.customer.change')}
@@ -222,11 +222,11 @@ export function CustomerPicker({ store, chosen, onChoose, error }: { store: stri
                 <CommandInput placeholder={t('ops::admin_written.customer.search')} value={query} onValueChange={setQuery} className="h-9" data-test="customer-search" />
                 <CommandList aria-busy={found.loading || undefined}>
                     {typed.length < 3 ? (
-                        <p className="p-3 text-copy-13 text-ink-muted" data-test="customer-more">
+                        <p className="p-3 text-copy-13 text-muted-foreground" data-test="customer-more">
                             {t('ops::admin_written.customer.more')}
                         </p>
                     ) : found.failed ? (
-                        <div className="grid justify-items-start gap-2 p-3 text-copy-13 text-ink-muted">
+                        <div className="grid justify-items-start gap-2 p-3 text-copy-13 text-muted-foreground">
                             {t('ops::admin_written.customer.failed')}
                             <Button type="button" size="sm" variant="outline" onClick={found.retry}>
                                 {t('ops::admin_written.customer.try_again')}
@@ -235,7 +235,7 @@ export function CustomerPicker({ store, chosen, onChoose, error }: { store: stri
                     ) : found.data === null ? (
                         // Until the first answer, the pause before the read included: nothing is known to be missing yet.
                         <div className="flex justify-center p-3">
-                            <Spinner aria-label={t('ui.loading')} className="text-ink-muted" />
+                            <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" />
                         </div>
                     ) : (
                         <CommandEmpty data-test="customer-none">{t('ops::admin_written.customer.none')}</CommandEmpty>
@@ -265,10 +265,10 @@ export function CustomerPicker({ store, chosen, onChoose, error }: { store: stri
 function CustomerLines({ customer }: { customer: CustomerToMessageData }) {
     return (
         <span className="grid min-w-0 gap-0.5">
-            <span className="truncate text-label-14 text-ink">{`${customer.firstName} ${customer.lastName}`.trim()}</span>
-            <span className="truncate text-copy-13 text-ink-muted">{customer.email}</span>
+            <span className="truncate text-label-14 text-foreground">{`${customer.firstName} ${customer.lastName}`.trim()}</span>
+            <span className="truncate text-copy-13 text-muted-foreground">{customer.email}</span>
             {customer.phone === null ? null : (
-                <bdi dir="ltr" className="tw-figure truncate text-start text-copy-13 text-ink-muted">
+                <bdi dir="ltr" className="tabular-nums truncate text-start text-copy-13 text-muted-foreground">
                     {customer.phone}
                 </bdi>
             )}
@@ -324,7 +324,7 @@ export function SegmentPicker({ path, store, chosen, onChoose, error }: { path: 
                 <CommandInput placeholder={t('ops::admin_written.segments.search')} className="h-9" data-test="segment-search" />
                 <CommandList aria-busy={loading || undefined}>
                     {rows !== null && rows.length === 0 ? (
-                        <p className="p-3 text-copy-13 text-ink-muted" data-test="segments-none">
+                        <p className="p-3 text-copy-13 text-muted-foreground" data-test="segments-none">
                             {t('ops::admin_written.segments.none')}
                         </p>
                     ) : null}
@@ -341,7 +341,7 @@ export function SegmentPicker({ path, store, chosen, onChoose, error }: { path: 
                         >
                             <span className="grid min-w-0 gap-0.5">
                                 <span className="truncate text-label-14">{inLanguage(segment.nameAr, segment.nameEn)}</span>
-                                <span className="text-copy-13 text-ink-muted">
+                                <span className="text-copy-13 text-muted-foreground">
                                     {segment.memberCount === 0
                                         ? t('ops::admin_written.segments.no_members')
                                         : segment.memberCount === 1
@@ -352,7 +352,7 @@ export function SegmentPicker({ path, store, chosen, onChoose, error }: { path: 
                         </CommandItem>
                     ))}
                     {failed ? (
-                        <div className="grid justify-items-start gap-2 p-3 text-copy-13 text-ink-muted">
+                        <div className="grid justify-items-start gap-2 p-3 text-copy-13 text-muted-foreground">
                             {t('ops::admin_written.segments.failed')}
                             <Button type="button" size="sm" variant="outline" onClick={() => read(next)}>
                                 {t('ops::admin_written.customer.try_again')}
@@ -360,7 +360,7 @@ export function SegmentPicker({ path, store, chosen, onChoose, error }: { path: 
                         </div>
                     ) : loading ? (
                         <div className="flex justify-center p-3">
-                            <Spinner aria-label={t('ui.loading')} className="text-ink-muted" />
+                            <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" />
                         </div>
                     ) : next !== null ? (
                         <div className="p-2">
@@ -453,18 +453,18 @@ export function SendToManyDialog({
             }
         >
             {count === 0 ? (
-                <p className="text-copy-14 text-ink" data-test="nobody">
+                <p className="text-copy-14 text-foreground" data-test="nobody">
                     {segment === null ? t('ops::admin_written.confirm.none_store') : t('ops::admin_written.confirm.none_segment')}
                 </p>
             ) : failed ? (
-                <div className="grid justify-items-start gap-2 text-copy-14 text-ink" data-test="count-failed">
+                <div className="grid justify-items-start gap-2 text-copy-14 text-foreground" data-test="count-failed">
                     {t('ops::admin_written.confirm.read_failed')}
                     <Button type="button" size="sm" variant="outline" onClick={() => setAttempt((before) => before + 1)}>
                         {t('ops::admin_written.confirm.try_again')}
                     </Button>
                 </div>
             ) : count === null ? (
-                <p className="flex items-center gap-2 text-copy-14 text-ink-muted">
+                <p className="flex items-center gap-2 text-copy-14 text-muted-foreground">
                     <Spinner aria-hidden="true" />
                     {t('ops::admin_written.confirm.reading')}
                 </p>

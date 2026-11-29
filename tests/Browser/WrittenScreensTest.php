@@ -190,9 +190,9 @@ it('forgets the customer and the segment when the store changes, and sends to th
     expect(browserSoon($page, "document.querySelector('[data-test=\"chosen-customer\"]') !== null"))->toBeTrue();
 
     // Another store: the customer is that store's no more.
-    $page->select('[data-test="store"]', 'sa');
+    chooseOption($page, '[data-test="store"]', 'sa');
     expect(browserSoon($page, "document.querySelector('[data-test=\"chosen-customer\"]') === null && document.querySelector('[data-test=\"customer\"]') !== null"))->toBeTrue();
-    $page->select('[data-test="store"]', 'ae');
+    chooseOption($page, '[data-test="store"]', 'ae');
     expect(browserSoon($page, "document.querySelector('[data-test=\"customer\"]') !== null"))->toBeTrue();
 
     // A customer chosen, then the whole store: the customer isn't sent, or the server would refuse it.

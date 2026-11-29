@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode, type RefObject } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { Note } from '@/components/Note';
 import { Button } from '@/components/ui/button';
@@ -104,7 +104,7 @@ export function DestructiveActionDialog({
                 showCloseButton={false}
                 onCloseAutoFocus={returnFocus}
                 onInteractOutside={(event) => (loading || typed !== '' || dirty ? event.preventDefault() : undefined)}
-                className="material-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md"
+                className="bg-popover rounded-2xl shadow-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md"
                 data-test="destructive-dialog"
             >
                 <form
@@ -117,16 +117,16 @@ export function DestructiveActionDialog({
                 >
                     <div className="grid gap-4 p-6">
                         <DialogHeader>
-                            <DialogTitle className="text-heading-20 text-ink">{title}</DialogTitle>
+                            <DialogTitle className="text-foreground">{title}</DialogTitle>
                             <DialogDescription asChild>
-                                <div className="text-copy-14 text-ink-muted">{description}</div>
+                                <div className="text-copy-14 text-muted-foreground">{description}</div>
                             </DialogDescription>
                         </DialogHeader>
 
                         {body === undefined ? null : <div className="grid gap-4">{body}</div>}
 
                         <Field>
-                            <FieldLabel id={`${id}-prompt`} htmlFor={`${id}-verification`} className="text-copy-14 font-normal text-ink">
+                            <FieldLabel id={`${id}-prompt`} htmlFor={`${id}-verification`} className="text-copy-14 font-medium text-foreground">
                                 {prompt}
                             </FieldLabel>
                             <Input
@@ -149,13 +149,13 @@ export function DestructiveActionDialog({
                     </div>
 
                     {irreversibleDescription === undefined ? null : (
-                        <div className="flex items-start gap-2 bg-bad-soft px-6 py-3 text-copy-13 text-bad" data-test="destructive-irreversible">
-                            <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                        <div className="flex items-start gap-2 bg-red-100 px-6 py-3 text-copy-13 text-red-900" data-test="destructive-irreversible">
+                            <IconAlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                             <span>{irreversibleDescription}</span>
                         </div>
                     )}
 
-                    <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                    <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                         <Button type="button" variant="outline" disabled={loading} onClick={() => onOpenChange(false)} data-test="modal-cancel">
                             {cancelLabel ?? t('ui.cancel')}
                         </Button>

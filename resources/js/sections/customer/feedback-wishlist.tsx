@@ -17,16 +17,16 @@ export function Section({ data }: { data: Record<string, unknown> }) {
 
     return (
         <section className="grid gap-3" data-test="wishlist-section">
-            <h2 className="text-heading-16 text-ink">{t('feedback::admin_support.wishlist.title')}</h2>
+            <h2 className="text-heading-16 text-foreground">{t('feedback::admin_support.wishlist.title')}</h2>
 
             {section.stores.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted" data-test="wishlist-none">
+                <p className="text-copy-14 text-muted-foreground" data-test="wishlist-none">
                     {t('feedback::admin_support.wishlist.none')}
                 </p>
             ) : (
                 section.stores.map((store) => (
-                    <div key={store.name} className="material-base grid gap-2 p-4" data-test="wishlist-store">
-                        <h3 className="inline-flex items-center gap-1.5 text-label-14 text-ink">
+                    <div key={store.name} className="bg-card rounded-xl shadow-border grid gap-2 p-4" data-test="wishlist-store">
+                        <h3 className="inline-flex items-center gap-1.5 text-label-14 text-foreground">
                             {store.name}
                             {store.isOpen ? null : <StoreOffBadge />}
                         </h3>
@@ -34,7 +34,7 @@ export function Section({ data }: { data: Record<string, unknown> }) {
                             {store.items.map((item) => (
                                 <li key={item.product.id} className="flex flex-wrap items-center justify-between gap-2">
                                     <ProductCell product={item.product} />
-                                    <span className="text-copy-13 text-ink-muted">
+                                    <span className="text-copy-13 text-muted-foreground">
                                         <Time value={item.savedAt} />
                                     </span>
                                 </li>

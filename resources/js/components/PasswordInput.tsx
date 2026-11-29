@@ -1,5 +1,5 @@
 import { type ComponentProps, type ReactNode, useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { IconEye, IconEyeOff } from '@tabler/icons-react';
 import { checked, describedBy, Messages } from '@/components/Fields';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
@@ -65,7 +65,7 @@ export function PasswordInput({ id, label, helper, error, labelEnd, className, c
                 />
                 <InputGroupAddon align="inline-end">
                     <InputGroupButton size="icon-xs" aria-pressed={shown} aria-label={t('ui.show_password')} onClick={() => setShown((was) => !was)}>
-                        {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                        {shown ? <IconEyeOff aria-hidden="true" /> : <IconEye aria-hidden="true" />}
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>

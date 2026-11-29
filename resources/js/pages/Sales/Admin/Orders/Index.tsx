@@ -41,9 +41,9 @@ export default function Index(page: OrdersPage) {
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
                 <FormError />
                 {page.customerId === null ? null : (
-                    <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-copy-14 text-ink" data-test="customer-only">
+                    <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-copy-14 text-foreground" data-test="customer-only">
                         <span className="text-label-14">{page.customerName === null ? t(`${W}.orders.of_deleted`) : t(`${W}.orders.of_customer`, { name: page.customerName })}</span>
-                        <Link href={LIST} className="text-ink-muted underline underline-offset-4" data-test="every-customer">
+                        <Link href={LIST} className="text-muted-foreground underline underline-offset-4" data-test="every-customer">
                             {t(`${W}.orders.every_customer`)}
                         </Link>
                     </p>
@@ -70,9 +70,9 @@ export default function Index(page: OrdersPage) {
                 </div>
                 {page.customerId !== null ? null : (
                     <Tabs value={page.tab} onValueChange={(next) => router.get(LIST, { ...query({}), tab: next }, { preserveState: true })}>
-                        <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t(`${W}.orders.tabs_label`)} data-test="order-tabs">
+                        <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t(`${W}.orders.tabs_label`)} data-test="order-tabs">
                             {page.tabs.map((each) => (
-                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none gap-2 px-3 text-label-14">
+                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none gap-2 px-3">
                                     {t(`${W}.tab.${each}`)}
                                     <TabCount count={page.counts[each]} test={`count-${each}`} />
                                 </TabsTrigger>
@@ -82,17 +82,17 @@ export default function Index(page: OrdersPage) {
                 )}
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="orders-empty">
+                    <Empty data-test="orders-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{page.q === '' ? t(`${W}.orders.empty`) : t(`${W}.orders.empty_search`, { q: page.q })}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{page.q === '' ? t(`${W}.orders.empty`) : t(`${W}.orders.empty_search`, { q: page.q })}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden overflow-x-auto md:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto md:block">
                             <Table>
                                 <TableCaption className="sr-only">{t(`${W}.orders.title`)}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t(`${W}.orders.number`)}</TableHead>
                                         <TableHead>{t(`${W}.orders.placed`)}</TableHead>
@@ -104,14 +104,14 @@ export default function Index(page: OrdersPage) {
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((order) => (
-                                        <TableRow key={order.id} className="relative hover:bg-surface-sunken" data-test={`order-${order.number}`}>
+                                        <TableRow key={order.id} className="relative hover:bg-gray-alpha-100" data-test={`order-${order.number}`}>
                                             <TableCell>
                                                 {/* The whole row opens the order (round 3 #12): the number's link stretches over it, as Catalog's lists. */}
-                                                <Link href={`${LIST}/${order.id}`} className="tw-figure text-label-14 text-ink after:absolute after:inset-0 focus-visible:after:ring-[3px]">
+                                                <Link href={`${LIST}/${order.id}`} className="tabular-nums text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                                                     <bdi dir="ltr">{order.number}</bdi>
                                                 </Link>
                                             </TableCell>
-                                            <TableCell className="text-copy-13 text-ink-muted">
+                                            <TableCell className="text-copy-13 text-muted-foreground">
                                                 {/* Above the row's stretched link, so its card still opens on hover. */}
                                                 <Time value={order.placedAt} className="relative z-10" data-test={`placed-${order.number}`} />
                                             </TableCell>
@@ -124,7 +124,7 @@ export default function Index(page: OrdersPage) {
                                             </TableCell>
                                             <TableCell className="text-end">
                                                 <Money value={order.total} />
-                                                {order.shippingFeePending ? <span className="block text-copy-13 text-ink-muted">{t(`${W}.orders.before_shipping`)}</span> : null}
+                                                {order.shippingFeePending ? <span className="block text-copy-13 text-muted-foreground">{t(`${W}.orders.before_shipping`)}</span> : null}
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -135,17 +135,17 @@ export default function Index(page: OrdersPage) {
                         <ul className="grid gap-2 md:hidden" data-test="order-cards">
                             {list.rows.map((order) => (
                                 <li key={order.id}>
-                                    <Link href={`${LIST}/${order.id}`} className="material-small grid gap-1 bg-surface px-3 py-2" data-test={`order-card-${order.number}`}>
+                                    <Link href={`${LIST}/${order.id}`} className="bg-card rounded-xl shadow-border-small grid gap-1 bg-card px-3 py-2" data-test={`order-card-${order.number}`}>
                                         <span className="flex items-baseline justify-between gap-2">
-                                            <bdi dir="ltr" className="tw-figure text-label-14 text-ink">
+                                            <bdi dir="ltr" className="tabular-nums text-label-14 text-foreground">
                                                 {order.number}
                                             </bdi>
                                             <span className="text-end">
                                                 <Money value={order.total} className="text-label-14" />
-                                                {order.shippingFeePending ? <span className="block text-copy-13 text-ink-muted">{t(`${W}.orders.before_shipping`)}</span> : null}
+                                                {order.shippingFeePending ? <span className="block text-copy-13 text-muted-foreground">{t(`${W}.orders.before_shipping`)}</span> : null}
                                             </span>
                                         </span>
-                                        <span className="text-copy-13 text-ink-muted">
+                                        <span className="text-copy-13 text-muted-foreground">
                                             <CustomerName customer={order.customer} /> · <Time value={order.placedAt} focusable={false} />
                                             {allStores ? <span className="uppercase"> · {order.storeCode}</span> : null}
                                         </span>
@@ -166,5 +166,5 @@ export default function Index(page: OrdersPage) {
 export function CustomerName({ customer }: { customer: OrderCustomerData }) {
     const t = useTranslator();
 
-    return customer.deleted || customer.name === null ? <span className="text-ink-muted">{t(`${W}.deleted_customer`)}</span> : <>{customer.name}</>;
+    return customer.deleted || customer.name === null ? <span className="text-muted-foreground">{t(`${W}.deleted_customer`)}</span> : <>{customer.name}</>;
 }

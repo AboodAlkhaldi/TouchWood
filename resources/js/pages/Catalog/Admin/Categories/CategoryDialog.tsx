@@ -5,7 +5,6 @@ import { SelectField, TextField } from '@/components/Fields';
 import { PanelDialog } from '@/components/PanelDialog';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { useTranslator } from '@/lib/t';
 import { useChecks } from '@/lib/use-checks';
 import type { CategoryData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
@@ -128,14 +127,15 @@ export function CategoryDialog({
                 )}
 
                 {mode === 'edit' ? null : (
-                    <SelectField id="category-parent" label={t('catalog::admin_categories.field.parent')} value={form.data.parent_id} error={form.errors.parent_id} onChange={(event) => form.setData('parent_id', event.target.value)} data-test="category-parent">
-                        <NativeSelectOption value="">{t('catalog::admin_categories.field.top')}</NativeSelectOption>
-                        {parents.map((each) => (
-                            <NativeSelectOption key={each.id} value={each.id}>
-                                {nameIn(locale, each.nameAr, each.nameEn)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                    <SelectField
+                        id="category-parent"
+                        label={t('catalog::admin_categories.field.parent')}
+                        options={[{ value: '', label: t('catalog::admin_categories.field.top') }, ...parents.map((each) => ({ value: each.id, label: nameIn(locale, each.nameAr, each.nameEn) }))]}
+                        value={form.data.parent_id}
+                        error={form.errors.parent_id}
+                        onValueChange={(value) => form.setData('parent_id', value)}
+                        data-test="category-parent"
+                    />
                 )}
 
                 {mode === 'move' ? null : (

@@ -182,7 +182,7 @@ it('reads right to left in Arabic, at a phone\'s width, with nothing wider than 
     // The codes part's decision is chosen on the card itself, and saved as it is chosen.
     $page->navigate("/admin/imports/{$codes}?part=codes", BROWSER_PAGE_LOAD);
     expect(browserSoon($page, "document.querySelector('[data-test=\"decision-card\"]')?.getClientRects().length > 0"))->toBeTrue();
-    $page->select('[data-test="decision-card"]', 'SKIP');
+    chooseOption($page, '[data-test="decision-card"]', 'SKIP');
     expect(catalogImportBrowserSoon($page, fn (): mixed => DB::table('catalog.import_products')->where('import_id', $codes)->value('decision'), fn ($found): bool => $found === 'SKIP'))->toBe('SKIP');
 
     // A recode's new codes read on the card too, as the table's codes cell shows them (the review of #391). The

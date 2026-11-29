@@ -49,7 +49,7 @@ export function StoreSections({ store }: { store: StoreCardData }) {
 
                 return Part === null ? null : (
                     <div key={`${section.module}-${section.component}`} className="grid gap-2" data-test={`store-${store.code}-section-${section.module}`}>
-                        <Suspense fallback={<Spinner className="text-ink-muted" aria-label={t('ui.loading')} />}>
+                        <Suspense fallback={<Spinner className="text-muted-foreground" aria-label={t('ui.loading')} />}>
                             <Part data={section.data} store={store} />
                         </Suspense>
                     </div>

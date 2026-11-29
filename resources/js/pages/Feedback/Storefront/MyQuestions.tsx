@@ -27,9 +27,9 @@ export default function MyQuestions({ questions, next }: MyQuestionsPage) {
         <AccountLayout title={t(`${W}.my.questions.title`)} subtitle={t(`${W}.my.questions.subtitle`)} page="feedback.questions">
             <div className="grid min-w-0 content-start gap-4">
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="my-questions-empty">
+                    <Empty className="bg-transparent shadow-none" data-test="my-questions-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${W}.my.questions.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${W}.my.questions.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -44,24 +44,24 @@ export default function MyQuestions({ questions, next }: MyQuestionsPage) {
                                                 {t(`${W}.question_status.${question.status}`)}
                                             </Badge>
                                         </div>
-                                        <p dir="auto" lang={question.locale} className="text-label-14 whitespace-pre-line text-ink">
+                                        <p dir="auto" lang={question.locale} className="text-label-14 whitespace-pre-line text-foreground">
                                             {question.body}
                                         </p>
-                                        <p className="text-copy-13 text-ink-muted">
+                                        <p className="text-copy-13 text-muted-foreground">
                                             <ShopDate value={question.askedAt} />
                                         </p>
                                         {question.answer === null ? null : (
-                                            <div className="material-small grid gap-1 bg-surface-sunken px-3 py-2" data-test="answer">
-                                                <p dir="auto" lang={question.locale} className="text-copy-14 whitespace-pre-line text-ink">
+                                            <div className="bg-card rounded-xl shadow-border-small grid gap-1 bg-gray-100 px-3 py-2" data-test="answer">
+                                                <p dir="auto" lang={question.locale} className="text-copy-14 whitespace-pre-line text-foreground">
                                                     {question.answer}
                                                 </p>
-                                                <p className="flex flex-wrap gap-x-2 text-copy-13 text-ink-muted">
+                                                <p className="flex flex-wrap gap-x-2 text-copy-13 text-muted-foreground">
                                                     <span>{t(`${W}.questions.answer_by`, { store: question.storeName })}</span>
                                                     {question.answeredAt === null ? null : <ShopDate value={question.answeredAt} />}
                                                 </p>
                                             </div>
                                         )}
-                                        {question.reason === null ? null : <p className="text-copy-13 text-ink-muted">{t(`${W}.reason`, { reason: question.reason })}</p>}
+                                        {question.reason === null ? null : <p className="text-copy-13 text-muted-foreground">{t(`${W}.reason`, { reason: question.reason })}</p>}
                                     </CardContent>
                                 </Card>
                             </li>

@@ -62,7 +62,7 @@ export function AddressFormLoader(props: Props) {
 
     if (offer === 'loading') {
         return (
-            <div className="flex items-center gap-2 py-4 text-copy-14 text-ink-muted" role="status" data-test={`address-form-loading-${props.store.storeCode}`}>
+            <div className="flex items-center gap-2 py-4 text-copy-14 text-muted-foreground" role="status" data-test={`address-form-loading-${props.store.storeCode}`}>
                 <Spinner aria-hidden="true" />
                 {t('access::account.places.loading_form')}
             </div>
@@ -305,7 +305,7 @@ function AddressForm({ store, address, returnTo, onDone, offer }: Props & { offe
     };
 
     return (
-        <Card className="material-base gap-0 border-0 py-0">
+        <Card className="gap-0 py-0">
             <form
                 aria-labelledby={heading}
                 onSubmit={(event) => {
@@ -331,7 +331,7 @@ function AddressForm({ store, address, returnTo, onDone, offer }: Props & { offe
                 data-test={`address-form-${code}`}
             >
                 <CardHeader className="px-6 pt-5 pb-4">
-                    <CardTitle className="text-heading-16 text-ink">
+                    <CardTitle className="text-heading-16 text-foreground">
                         {/* Which address is being changed, by its name: the form opens under the
                             list, away from the row it came from. */}
                         <h3 id={heading}>{address === null ? t('access::account.add_address') : `${t('access::account.edit_address')}: ${address.label}`}</h3>
@@ -392,7 +392,7 @@ function AddressForm({ store, address, returnTo, onDone, offer }: Props & { offe
                             ) : (
                                 served.map((country) =>
                                     country.servedBy === null ? null : (
-                                        <p key={country.code} className="text-copy-13 text-ink-muted" data-test={`${code}-served-${country.code}`}>
+                                        <p key={country.code} className="text-copy-13 text-muted-foreground" data-test={`${code}-served-${country.code}`}>
                                             {servedNote(t, country.name, country.servedBy)} <ServedLink store={country.servedBy} />
                                         </p>
                                     ),
@@ -416,16 +416,16 @@ function AddressForm({ store, address, returnTo, onDone, offer }: Props & { offe
                                 id={`default-${code}`}
                                 checked={form.data.is_default}
                                 onCheckedChange={(checked) => form.setData('is_default', checked === true)}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                             />
-                            <FieldLabel htmlFor={`default-${code}`} className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor={`default-${code}`} className="text-label-14 font-medium text-foreground">
                                 {t('access::account.default_address')}
                             </FieldLabel>
                         </Field>
                     </FieldGroup>
                 </CardContent>
 
-                <CardFooter className="justify-end gap-2 border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                     <Button type="button" variant="ghost" onClick={onDone} data-test={`cancel-address-${code}`}>
                         {t('access::account.cancel')}
                     </Button>

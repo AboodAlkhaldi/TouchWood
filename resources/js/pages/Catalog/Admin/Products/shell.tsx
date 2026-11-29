@@ -126,7 +126,7 @@ export function ProductShell({ page, children }: { page: ProductPage; children: 
                 <div className="flex flex-wrap items-center gap-3">
                     <StageBadge stage={product.stage} />
                     {product.codes.length > 0 ? (
-                        <span className="tw-figure font-mono text-copy-13 text-ink-muted" dir="ltr" data-test="product-codes">
+                        <span className="tabular-nums font-mono text-copy-13 text-muted-foreground" dir="ltr" data-test="product-codes">
                             {product.codes.join(' · ')}
                         </span>
                     ) : null}
@@ -151,17 +151,17 @@ export function ProductShell({ page, children }: { page: ProductPage; children: 
                 {/* min-w-0: five tabs are wider than a phone; their strip scrolls, never the page. Each tab is
                     read from the server, so the arrows move between them and Enter or Space opens one. */}
                 <Tabs value={open} onValueChange={choose} activationMode="manual" className="min-w-0 gap-6">
-                    <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t('catalog::admin_products.tabs_label')}>
+                    <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t('catalog::admin_products.tabs_label')}>
                         {TABS.map((tab) => (
-                            <TabsTrigger key={tab} value={tab} data-test={`tab-${tab}`} className="flex-none gap-2 px-3 text-label-14">
+                            <TabsTrigger key={tab} value={tab} data-test={`tab-${tab}`} className="flex-none gap-2 px-3">
                                 {t(`catalog::admin_products.tab.${tab}`)}
-                                {counts[tab] !== null && (counts[tab] ?? 0) > 0 ? <span className="tw-figure text-label-12 text-ink-muted">{figure(locale, counts[tab] ?? 0)}</span> : null}
+                                {counts[tab] !== null && (counts[tab] ?? 0) > 0 ? <span className="tabular-nums text-label-12 text-muted-foreground">{figure(locale, counts[tab] ?? 0)}</span> : null}
                             </TabsTrigger>
                         ))}
                     </TabsList>
 
                     {loading || page.tab !== open ? (
-                        <p className="flex items-center gap-2 text-copy-14 text-ink-muted">
+                        <p className="flex items-center gap-2 text-copy-14 text-muted-foreground">
                             <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />
                             {t('ui.loading')}
                         </p>

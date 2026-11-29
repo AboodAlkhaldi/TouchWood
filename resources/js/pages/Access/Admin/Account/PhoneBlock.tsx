@@ -73,9 +73,9 @@ export function PhoneBlock({ account }: Props) {
     }
 
     return (
-        <Card className="material-base gap-3 border-0 py-5">
+        <Card className="gap-3 py-5">
             <CardHeader className="px-6">
-                <CardTitle className="text-heading-20 text-ink">
+                <CardTitle className="text-foreground">
                     <h2>{t('access::account.phone')}</h2>
                 </CardTitle>
                 <CardDescription className="grid gap-1">
@@ -84,11 +84,11 @@ export function PhoneBlock({ account }: Props) {
                         to right and in Latin digits, as a dialled number is everywhere: isolated in
                         a bdi, so on an Arabic page it still sits at the start, under the title. */}
                     {account.phone === null ? null : (
-                        <span className="tw-figure text-copy-14 text-ink-muted">
+                        <span className="tabular-nums text-copy-14 text-muted-foreground">
                             <bdi dir="ltr">{account.phone}</bdi>
                         </span>
                     )}
-                    <span className="text-copy-13 text-ink-muted">{t(account.phone === null ? 'access::account.no_phone' : 'access::account.phone_hint')}</span>
+                    <span className="text-copy-13 text-muted-foreground">{t(account.phone === null ? 'access::account.no_phone' : 'access::account.phone_hint')}</span>
                 </CardDescription>
                 <CardAction>
                     <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)} data-test="open-phone-dialog">
@@ -98,7 +98,7 @@ export function PhoneBlock({ account }: Props) {
             </CardHeader>
 
             <Dialog open={open} onOpenChange={(next) => (busy ? undefined : next ? setOpen(true) : close())}>
-                <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md">
+                <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 sm:max-w-md">
                     {step === 'phone' ? (
                         <form
                             onSubmit={(event) => {
@@ -114,8 +114,8 @@ export function PhoneBlock({ account }: Props) {
                         >
                             <div className="grid gap-4 p-6">
                                 <DialogHeader>
-                                    <DialogTitle className="text-heading-20 text-ink">{t('access::account.phone_dialog_title')}</DialogTitle>
-                                    <DialogDescription className="text-copy-14 text-ink-muted">{t('access::account.phone_dialog_body')}</DialogDescription>
+                                    <DialogTitle className="text-foreground">{t('access::account.phone_dialog_title')}</DialogTitle>
+                                    <DialogDescription className="text-copy-14 text-muted-foreground">{t('access::account.phone_dialog_body')}</DialogDescription>
                                 </DialogHeader>
                                 <DialogError open={open} />
                                 <TextField
@@ -129,7 +129,7 @@ export function PhoneBlock({ account }: Props) {
                                     autoFocus
                                     dir="ltr"
                                     autoComplete="tel"
-                                    inputClassName="tw-figure"
+                                    inputClassName="tabular-nums"
                                     value={request.data.phone}
                                     onChange={(event) => request.setData('phone', toLatinDigits(event.target.value))}
                                 />
@@ -144,7 +144,7 @@ export function PhoneBlock({ account }: Props) {
                                     onChange={(event) => request.setData('current_password', event.target.value)}
                                 />
                             </div>
-                            <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                            <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                                 <Button type="button" variant="outline" disabled={busy} onClick={close} data-test="modal-cancel">
                                     {t('ui.cancel')}
                                 </Button>
@@ -176,8 +176,8 @@ export function PhoneBlock({ account }: Props) {
                         >
                             <div className="grid gap-4 p-6">
                                 <DialogHeader>
-                                    <DialogTitle className="text-heading-20 text-ink">{t('access::account.phone_dialog_title')}</DialogTitle>
-                                    <DialogDescription className="text-copy-14 text-ink-muted">{t('access::account.phone_dialog_body')}</DialogDescription>
+                                    <DialogTitle className="text-foreground">{t('access::account.phone_dialog_title')}</DialogTitle>
+                                    <DialogDescription className="text-copy-14 text-muted-foreground">{t('access::account.phone_dialog_body')}</DialogDescription>
                                 </DialogHeader>
                                 <DialogError open={open} />
                                 <Suspense fallback={null}>
@@ -195,7 +195,7 @@ export function PhoneBlock({ account }: Props) {
                                     />
                                 </Suspense>
                             </div>
-                            <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                            <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                                 <Button type="button" variant="outline" disabled={busy} onClick={close} data-test="modal-cancel">
                                     {t('ui.cancel')}
                                 </Button>

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Modules\Access\Support\AccessFixtures as Fx;
 use Tests\Modules\Access\Support\FakeBreachList;
 use Tests\Modules\Access\Support\RecordingSecurityMessages;
+use Tests\Modules\Catalog\Support\CatalogProducts;
 use Tests\Modules\Sales\Support\CheckoutFixtures as Cx;
 
 use function Pest\Laravel\seed;
@@ -35,6 +36,7 @@ beforeEach(function () {
     RecordingSecurityMessages::install();
     Storage::fake('local', ['serve' => true]);
     Queue::fake();
+    CatalogProducts::numberFrom((int) substr((string) hrtime(true), -8));
 });
 
 function adminDashboardBrowserSignIn(string $staffId): mixed
@@ -71,7 +73,7 @@ it('shows the dashboard\'s sections, loads its charts after the page, and keeps 
         ->assertSeeIn('[data-test="section-sales.recent_orders"]', 'View All Orders')
         ->assertPresent('[data-test="home-updated"] [data-test="home-refresh"]')
         ->assertNoJavaScriptErrors();
-    expect($page->script("document.querySelector('[data-test=\"period-filter\"]').value"))->toBe('month');
+    expect($page->script("document.querySelector('[data-test=\"period-filter\"]').dataset.value"))->toBe('month');
 
     // The charts arrive by their own import once the page shows: every place drawn, none left waiting.
     expect(browserSoon($page, "document.querySelector('[data-test=\"home-series\"] .recharts-surface') !== null"))->toBeTrue('the line chart never arrived')
@@ -85,9 +87,9 @@ it('shows the dashboard\'s sections, loads its charts after the page, and keeps 
     expect(browserSoon($page, "document.querySelector('[data-test=\"section-sales.by_day\"] [data-test=\"panel-eg\"]')?.offsetParent !== null"))->toBeTrue();
 
     // The period, then a store: both kept in the address.
-    $page->select('[data-test="period-filter"]', 'year');
+    chooseOption($page, '[data-test="period-filter"]', 'year');
     expect(browserSoon($page, "new URLSearchParams(location.search).get('period') === 'year'"))->toBeTrue();
-    $page->select('[data-test="store-filter"]', 'sa');
+    chooseOption($page, '[data-test="store-filter"]', 'sa');
     expect(browserSoon($page, "new URLSearchParams(location.search).get('store') === 'sa' && new URLSearchParams(location.search).get('period') === 'year'"))->toBeTrue()
         ->and(browserSoon($page, "document.querySelector('[data-test=\"section-sales.by_day\"] [data-test=\"store-tab-sa\"]') === null"))->toBeTrue('one store needs no tabs');
 

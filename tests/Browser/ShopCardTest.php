@@ -74,8 +74,8 @@ it('draws a reduced price in red with the old one and what it saves, the percent
     $sale = "[...document.querySelectorAll('[data-test=\"card\"]')].find((card) => card.querySelector('[data-test=\"price-before\"]') !== null)";
     expect($page->script("{$sale}.querySelector('[data-test=\"price-now\"] bdi').textContent"))->toBe("\u{20C1} 24.00")
         // Red: our error colour, #982b24 in light mode.
-        ->and($page->script("getComputedStyle({$sale}.querySelector('[data-test=\"price-now\"] bdi')).color"))->toBe('rgb(152, 43, 36)')
-        ->and($page->script("parseFloat(getComputedStyle({$sale}.querySelector('[data-test=\"price-before\"]')).fontSize)"))->toBe(15)
+        ->and($page->script("getComputedStyle({$sale}.querySelector('[data-test=\"price-now\"] bdi')).color"))->toBe('rgb(186, 29, 58)')
+        ->and($page->script("parseFloat(getComputedStyle({$sale}.querySelector('[data-test=\"price-before\"]')).fontSize)"))->toBe(14)
         ->and($page->script("{$sale}.querySelector('[data-test=\"price-saving\"]').textContent"))->toContain('6.00')
         ->and($page->script("{$sale}.querySelector('[data-test=\"card-off\"]').textContent"))->toContain('20')
         ->and($page->script("{$sale}.querySelector('[data-test=\"card-add\"]') !== null"))->toBeTrue();
@@ -132,10 +132,10 @@ it('lays the category page out to the design: the count, the price sort, the lis
     $page->resize(1440, 1000);
     $page->navigate('/sa/en/categories/'.$items['slug'].'?sort=price-low', BROWSER_PAGE_LOAD);
 
-    // «Showing 1–2 of 2», the 34 px name, the 248 px filter column; the reduced 24.00 before the 30.00.
+    // «Showing 1–2 of 2», the 32 px name, the 248 px filter column; the reduced 24.00 before the 30.00.
     expect(browserSoon($page, "document.querySelectorAll('[data-test=\"card\"]').length === 2"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=\"category-showing\"]').textContent"))->toBe('Showing 1–2 of 2')
-        ->and($page->script("getComputedStyle(document.querySelector('h1')).fontSize"))->toBe('34px')
+        ->and($page->script("getComputedStyle(document.querySelector('h1')).fontSize"))->toBe('32px')
         ->and($page->script("Math.round(document.querySelector('aside').getBoundingClientRect().width)"))->toBe(248)
         ->and($page->script("document.querySelector('[data-test=\"card\"] [data-test=\"price-now\"] bdi').textContent"))->toBe("\u{20C1} 24.00");
 

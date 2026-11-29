@@ -1,11 +1,8 @@
 /*
-| Geist's Badge colours (frontend.md §1.10, §1.11), as classes for shadcn's Badge.
-|
-| shadcn's Badge keeps its own code: the colours are given at the point of use, through
-| `className`, never by adding variants to it (§1.11 allows five edits to shadcn's code, and this
-| is not one of them). Geist's rules: colour carries meaning - green healthy, red error, amber
-| warning, blue information, grey neutral - and never alone: the word is always there. `-subtle`
-| tones it down on dense rows.
+| A status's colour, as classes for the Badge. The colour follows the meaning, the same in every module: green new or
+| live; yellow waiting (approval, payment, a date); cyan accepted, work not started; amber (orange) under way or needs
+| a look; blue finished well; red ended badly; gray neutral; black cancelled or void. The word is always there.
+| Badges are soft: the colour's tint with its strong text, never a solid fill with white text.
 */
 
 export type Tone =
@@ -14,6 +11,9 @@ export type Tone =
     | 'green'
     | 'amber'
     | 'red'
+    | 'yellow'
+    | 'cyan'
+    | 'black'
     | 'gray-subtle'
     | 'blue-subtle'
     | 'green-subtle'
@@ -21,22 +21,23 @@ export type Tone =
     | 'red-subtle';
 
 const TONE: Record<Tone, string> = {
-    gray: 'bg-ink-muted text-surface',
-    blue: 'bg-info text-ink-on-brand',
-    green: 'bg-good text-ink-on-brand',
-    amber: 'bg-warn text-ink-on-brand',
-    red: 'bg-bad text-ink-on-brand',
-    'gray-subtle': 'bg-surface-sunken text-ink-muted',
-    'blue-subtle': 'bg-info-soft text-info',
-    'green-subtle': 'bg-good-soft text-good',
-    'amber-subtle': 'bg-warn-soft text-warn',
-    'red-subtle': 'bg-bad-soft text-bad',
+    gray: 'bg-gray-100 text-gray-900',
+    blue: 'bg-blue-100 text-blue-900',
+    green: 'bg-green-100 text-green-900',
+    amber: 'bg-orange-100 text-orange-900',
+    red: 'bg-red-100 text-red-900',
+    yellow: 'bg-yellow-100 text-yellow-900',
+    cyan: 'bg-cyan-100 text-cyan-900',
+    black: 'bg-gray-200 text-gray-1000',
+    'gray-subtle': 'bg-gray-alpha-100 text-gray-900',
+    'blue-subtle': 'bg-blue-100 text-blue-900',
+    'green-subtle': 'bg-green-100 text-green-900',
+    'amber-subtle': 'bg-orange-100 text-orange-900',
+    'red-subtle': 'bg-red-100 text-red-900',
 };
 
-/** Geist's medium badge: 24 px high, label-12 type. */
-const SIZE = 'h-6 px-2.5 text-label-12';
+const SIZE = 'h-5 rounded-full px-2.5 text-label-11 font-semibold';
 
-/** The classes that give shadcn's Badge one of Geist's colours. */
 export function tone(name: Tone): string {
     return `${TONE[name]} ${SIZE} border-transparent`;
 }

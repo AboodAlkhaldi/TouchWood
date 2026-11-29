@@ -124,7 +124,7 @@ describe('Add Store (platform.md §9.7 #3, #4)', function () {
         // The currency is picked, never typed: "New Currency…" opens its fields - or, with none
         // free, they are the only way and already open.
         if ($page->script("() => document.querySelector('#new-store-currency') !== null") === true) {
-            $page->select('#new-store-currency', '__new');
+            chooseOption($page, '#new-store-currency', '__new');
         }
         $page->assertPresent('[data-test="new-store-new-currency"]')
             ->assertPresent('#new-currency-code')

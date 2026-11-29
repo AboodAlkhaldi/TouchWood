@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { formatMoment } from '@/components/Time';
 import { Note } from '@/components/Note';
@@ -166,20 +166,20 @@ export function CampaignPrices({ run, version, onChanged }: { run: CampaignRunDa
                 </Note>
             ) : null}
             {ceiling === null ? null : (
-                <p className="tw-figure text-copy-13 text-ink-muted" data-test="ceiling">
+                <p className="tabular-nums text-copy-13 text-muted-foreground" data-test="ceiling">
                     {t('content::admin_campaigns.prices.ceiling', { percent: figure(locale, ceiling) })}
                 </p>
             )}
 
             <FieldSet className="gap-2">
-                <FieldLegend variant="label" className="text-label-14 text-ink">
+                <FieldLegend variant="label" className="text-label-14 text-foreground">
                     {t('content::admin_campaigns.prices.lines')}
                 </FieldLegend>
                 <RadioGroup value={lines} onValueChange={(next) => touch(() => setLines(next))} disabled={!editable} className="flex flex-wrap gap-4" data-test="lines">
                     {LINES.map((line) => (
                         <div key={line} className="flex items-center gap-2">
                             <RadioGroupItem id={`lines-${run.id}-${line}`} value={line} data-test={`line-${line}`} />
-                            <Label htmlFor={`lines-${run.id}-${line}`} className="font-normal">
+                            <Label htmlFor={`lines-${run.id}-${line}`} className="font-medium">
                                 {t(`content::admin_campaigns.prices.line.${line}`)}
                             </Label>
                         </div>
@@ -188,19 +188,19 @@ export function CampaignPrices({ run, version, onChanged }: { run: CampaignRunDa
             </FieldSet>
 
             <div className="grid min-w-0 gap-2">
-                <h3 className="text-label-14 text-ink">{t('content::admin_campaigns.prices.targets')}</h3>
-                {targets.length === 0 ? <p className="text-copy-13 text-ink-muted">{t('content::admin_campaigns.prices.none')}</p> : null}
+                <h3 className="text-label-14 text-foreground">{t('content::admin_campaigns.prices.targets')}</h3>
+                {targets.length === 0 ? <p className="text-copy-13 text-muted-foreground">{t('content::admin_campaigns.prices.none')}</p> : null}
                 <ul className="grid min-w-0 gap-3" data-test="targets">
                     {targets.map((target, index) => {
                         const id = `target-${run.id}-${index}`;
                         const shown = (tried || target.value !== '' ? problem(target) : undefined) ?? (target.kind === 'SIZE' ? marked[target.id] : undefined);
 
                         return (
-                            <li key={`${target.kind}:${target.id}`} className="material-small grid min-w-0 gap-2 p-3" data-test={`target-${target.kind}-${target.id}`} data-marked={marked[target.id] !== undefined ? 'true' : undefined}>
+                            <li key={`${target.kind}:${target.id}`} className="bg-card rounded-xl shadow-border-small grid min-w-0 gap-2 p-3" data-test={`target-${target.kind}-${target.id}`} data-marked={marked[target.id] !== undefined ? 'true' : undefined}>
                                 <div className="flex min-w-0 items-start justify-between gap-2">
                                     <div className="grid min-w-0 gap-0.5">
-                                        <span className="truncate text-label-14 text-ink">{name(target.nameAr, target.nameEn ?? target.nameAr)}</span>
-                                        <span className="flex flex-wrap items-center gap-2 text-copy-13 text-ink-muted">
+                                        <span className="truncate text-label-14 text-foreground">{name(target.nameAr, target.nameEn ?? target.nameAr)}</span>
+                                        <span className="flex flex-wrap items-center gap-2 text-copy-13 text-muted-foreground">
                                             {t(`content::admin_campaigns.prices.kind.${target.kind}`)}
                                             {target.detail === null ? null : <bdi dir="ltr">{target.detail}</bdi>}
                                             {target.archived ? <Badge variant="outline">{t('content::admin_campaigns.prices.archived')}</Badge> : null}
@@ -208,7 +208,7 @@ export function CampaignPrices({ run, version, onChanged }: { run: CampaignRunDa
                                     </div>
                                     {editable ? (
                                         <Button type="button" variant="ghost" size="icon" aria-label={`${t('content::admin_campaigns.prices.remove')}: ${name(target.nameAr, target.nameEn ?? target.nameAr)}`} onClick={() => touch(() => setTargets((was) => was.filter((_, at) => at !== index)))} data-test="remove-target">
-                                            <X aria-hidden />
+                                            <IconX aria-hidden />
                                         </Button>
                                     ) : null}
                                 </div>
@@ -223,7 +223,7 @@ export function CampaignPrices({ run, version, onChanged }: { run: CampaignRunDa
                                             {(['percent', 'fixed'] as const).map((mode) => (
                                                 <div key={mode} className="flex items-center gap-2">
                                                     <RadioGroupItem id={`${id}-${mode}`} value={mode} />
-                                                    <Label htmlFor={`${id}-${mode}`} className="font-normal">
+                                                    <Label htmlFor={`${id}-${mode}`} className="font-medium">
                                                         {t(`content::admin_campaigns.prices.${mode}`)}
                                                     </Label>
                                                 </div>
@@ -239,7 +239,7 @@ export function CampaignPrices({ run, version, onChanged }: { run: CampaignRunDa
                                                 id={id}
                                                 dir="ltr"
                                                 inputMode="decimal"
-                                                className="tw-figure"
+                                                className="tabular-nums"
                                                 disabled={!editable}
                                                 value={target.value}
                                                 aria-invalid={shown ? true : undefined}
@@ -277,17 +277,17 @@ export function CampaignPrices({ run, version, onChanged }: { run: CampaignRunDa
             </div>
 
             <div className="grid min-w-0 gap-2">
-                <h3 className="text-label-14 text-ink">{t('content::admin_campaigns.prices.left_out')}</h3>
-                <p className="text-copy-13 text-ink-muted">{t('content::admin_campaigns.prices.left_out_helper')}</p>
+                <h3 className="text-label-14 text-foreground">{t('content::admin_campaigns.prices.left_out')}</h3>
+                <p className="text-copy-13 text-muted-foreground">{t('content::admin_campaigns.prices.left_out_helper')}</p>
                 <ul className="flex flex-wrap gap-2" data-test="left-out">
                     {leftOut.map((product) => (
                         <li key={product.id}>
                             <Badge variant="outline" className="gap-1">
                                 <span className="max-w-48 truncate">{name(product.nameAr, product.nameEn ?? product.nameAr)}</span>
                                 {editable ? (
-                                    <button type="button" aria-label={`${t('content::admin_campaigns.prices.remove')}: ${name(product.nameAr, product.nameEn ?? product.nameAr)}`} onClick={() => touch(() => setLeftOut((was) => was.filter((each) => each.id !== product.id)))}>
-                                        <X className="size-3" aria-hidden />
-                                    </button>
+                                    <Button type="button" variant="ghost" size="icon-xs" className="size-auto hover:bg-transparent" aria-label={`${t('content::admin_campaigns.prices.remove')}: ${name(product.nameAr, product.nameEn ?? product.nameAr)}`} onClick={() => touch(() => setLeftOut((was) => was.filter((each) => each.id !== product.id)))}>
+                                        <IconX className="size-3" aria-hidden />
+                                    </Button>
                                 ) : null}
                             </Badge>
                         </li>
@@ -308,7 +308,7 @@ export function CampaignPrices({ run, version, onChanged }: { run: CampaignRunDa
                         {t('content::admin_campaigns.prices.save')}
                     </ActionButton>
                     {changed ? (
-                        <span className="text-copy-13 text-ink-muted" role="status" data-test="prices-unsaved">
+                        <span className="text-copy-13 text-muted-foreground" role="status" data-test="prices-unsaved">
                             {t('content::admin_campaigns.prices.unsaved')}
                         </span>
                     ) : null}
@@ -362,12 +362,12 @@ function PricesPreview({ run, preview, deep, marked, empty }: { run: CampaignRun
     return (
         <section className="grid min-w-0 gap-3" aria-labelledby={`preview-${run.id}`} aria-busy={preview.loading} data-test="preview">
             <div className="flex items-center gap-2">
-                <h3 id={`preview-${run.id}`} className="text-label-14 text-ink">
+                <h3 id={`preview-${run.id}`} className="text-label-14 text-foreground">
                     {t('content::admin_campaigns.preview.title')}
                 </h3>
                 {preview.loading ? <Spinner aria-label={t('content::admin_campaigns.preview.refreshing')} /> : null}
             </div>
-            {empty ? <p className="text-copy-13 text-ink-muted">{t('content::admin_campaigns.preview.empty')}</p> : null}
+            {empty ? <p className="text-copy-13 text-muted-foreground">{t('content::admin_campaigns.preview.empty')}</p> : null}
             {preview.failed ? (
                 <Note variant="error" size="small" action={<Button type="button" size="sm" variant="outline" onClick={preview.retry}>{t('content::admin_campaigns.preview.retry')}</Button>}>
                     {t('content::admin_campaigns.preview.failed')}
@@ -375,19 +375,19 @@ function PricesPreview({ run, preview, deep, marked, empty }: { run: CampaignRun
             ) : null}
             {data === null ? null : (
                 <div className={preview.loading ? 'grid min-w-0 gap-3 opacity-60' : 'grid min-w-0 gap-3'}>
-                    <p className="tw-figure text-copy-13 text-ink" data-test="preview-totals">
+                    <p className="tabular-nums text-copy-13 text-foreground" data-test="preview-totals">
                         {t('content::admin_campaigns.preview.reached', { products: figure(locale, data.reachedProducts), sizes: figure(locale, data.reachedSizes) })}
                         {data.skippedSizes > 0 ? ` · ${t('content::admin_campaigns.preview.skipped', { count: figure(locale, data.skippedSizes) })}` : ''}
                         {data.deepestBasisPoints === null ? '' : ` · ${t('content::admin_campaigns.preview.deepest', { percent: percent(data.deepestBasisPoints) })}`}
                     </p>
                     {deep && run.ceilingPercent !== null ? (
-                        <p className="text-copy-13 text-warn" data-test="preview-over-ceiling">
+                        <p className="text-copy-13 text-orange-900" data-test="preview-over-ceiling">
                             {t('content::admin_campaigns.prices.over_ceiling', { ceiling: figure(locale, run.ceilingPercent) })}
                         </p>
                     ) : null}
                     {data.products.map((product) => (
-                        <div key={product.productId} className="material-small min-w-0 overflow-x-auto">
-                            <p className="truncate px-3 pt-2 text-label-13 text-ink">{name(product.nameAr, product.nameEn ?? product.nameAr)}</p>
+                        <div key={product.productId} className="bg-card rounded-xl shadow-border-small min-w-0 overflow-x-auto">
+                            <p className="truncate px-3 pt-2 text-label-13 text-foreground">{name(product.nameAr, product.nameEn ?? product.nameAr)}</p>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -399,23 +399,23 @@ function PricesPreview({ run, preview, deep, marked, empty }: { run: CampaignRun
                                 </TableHeader>
                                 <TableBody>
                                     {product.sizes.map((size) => (
-                                        <TableRow key={size.variantId} data-test={`preview-size-${size.variantId}`} data-marked={marked[size.variantId] !== undefined ? 'true' : undefined} className={marked[size.variantId] !== undefined ? 'bg-bad-soft' : undefined}>
+                                        <TableRow key={size.variantId} data-test={`preview-size-${size.variantId}`} data-marked={marked[size.variantId] !== undefined ? 'true' : undefined} className={marked[size.variantId] !== undefined ? 'bg-red-100' : undefined}>
                                             <TableCell>
                                                 <bdi dir="ltr">{size.code}</bdi>
-                                                {marked[size.variantId] !== undefined ? <span className="block text-copy-13 text-bad">{marked[size.variantId]}</span> : null}
+                                                {marked[size.variantId] !== undefined ? <span className="block text-copy-13 text-red-900">{marked[size.variantId]}</span> : null}
                                             </TableCell>
-                                            <TableCell className="tw-figure whitespace-nowrap">{size.retail === null ? '—' : <bdi dir="ltr">{`${size.retail} ${data.currency}`}</bdi>}</TableCell>
-                                            <TableCell className="tw-figure whitespace-nowrap">
+                                            <TableCell className="tabular-nums whitespace-nowrap">{size.retail === null ? '—' : <bdi dir="ltr">{`${size.retail} ${data.currency}`}</bdi>}</TableCell>
+                                            <TableCell className="tabular-nums whitespace-nowrap">
                                                 {size.skipped !== null && size.skipped !== 'past_ceiling' ? (
-                                                    <span className="text-ink-muted">{t(`content::admin_campaigns.preview.skip.${size.skipped}`)}</span>
+                                                    <span className="text-muted-foreground">{t(`content::admin_campaigns.preview.skip.${size.skipped}`)}</span>
                                                 ) : size.newPrice === null ? (
                                                     '—'
                                                 ) : (
                                                     <bdi dir="ltr">{`${size.newPrice} ${data.currency}`}</bdi>
                                                 )}
-                                                {size.skipped === 'past_ceiling' ? <span className="block text-copy-13 text-warn">{t('content::admin_campaigns.preview.skip.past_ceiling')}</span> : null}
+                                                {size.skipped === 'past_ceiling' ? <span className="block text-copy-13 text-orange-900">{t('content::admin_campaigns.preview.skip.past_ceiling')}</span> : null}
                                             </TableCell>
-                                            <TableCell className="tw-figure whitespace-nowrap">{size.depthBp === null ? '—' : `${percent(size.depthBp)}%`}</TableCell>
+                                            <TableCell className="tabular-nums whitespace-nowrap">{size.depthBp === null ? '—' : `${percent(size.depthBp)}%`}</TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
@@ -424,15 +424,15 @@ function PricesPreview({ run, preview, deep, marked, empty }: { run: CampaignRun
                     ))}
                     {data.otherOffers.length === 0 ? null : (
                         <div className="grid gap-1" data-test="preview-offers">
-                            <h4 className="text-label-13 text-ink">{t('content::admin_campaigns.preview.offers')}</h4>
+                            <h4 className="text-label-13 text-foreground">{t('content::admin_campaigns.preview.offers')}</h4>
                             <ul className="grid gap-1">
                                 {data.otherOffers.map((offer) => (
-                                    <li key={`${offer.kind}:${offer.id}`} className="flex flex-wrap items-center gap-2 text-copy-13 text-ink-muted">
-                                        <span className="text-ink">{t(`content::admin_campaigns.preview.offer.${offer.kind}`)}</span>
-                                        <span className="tw-figure">
+                                    <li key={`${offer.kind}:${offer.id}`} className="flex flex-wrap items-center gap-2 text-copy-13 text-muted-foreground">
+                                        <span className="text-foreground">{t(`content::admin_campaigns.preview.offer.${offer.kind}`)}</span>
+                                        <span className="tabular-nums">
                                             {formatMoment(offer.startsAt, run.store.timezone, locale)} – {offer.endsAt === null ? '—' : formatMoment(offer.endsAt, run.store.timezone, locale)}
                                         </span>
-                                        <span className="tw-figure">{t('content::admin_campaigns.preview.offer_sizes', { count: figure(locale, offer.sizes) })}</span>
+                                        <span className="tabular-nums">{t('content::admin_campaigns.preview.offer_sizes', { count: figure(locale, offer.sizes) })}</span>
                                         {offer.alwaysWins ? <Badge variant="outline">{t('content::admin_campaigns.preview.always_wins')}</Badge> : null}
                                     </li>
                                 ))}

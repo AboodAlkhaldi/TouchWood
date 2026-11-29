@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronRight, FileText, RefreshCw } from 'lucide-react';
+import { IconChevronRight, IconFileText, IconRefresh } from '@tabler/icons-react';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { AdminLayout } from '@/layouts/AdminLayout';
@@ -14,9 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from '@/components/ui/item';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/cn';
 import { figure, intlLocale } from '@/lib/digits';
@@ -99,7 +98,7 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
             <ChartsContext.Provider value={charts}>
                 <div className="grid gap-4">
                     {readAt === null ? null : (
-                        <p className="flex flex-wrap items-center gap-2 text-copy-13 text-ink-muted" data-test="home-updated">
+                        <p className="flex flex-wrap items-center gap-2 text-copy-13 text-muted-foreground" data-test="home-updated">
                             <span>
                                 {t('admin.home.updated')} <Time value={readAt} inSentence />
                             </span>
@@ -110,7 +109,7 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
                                 data-test="home-refresh"
                                 onClick={() => router.post('/admin/home/refresh', { store: storeCode ?? '', period }, { preserveScroll: true })}
                             >
-                                <RefreshCw aria-hidden="true" />
+                                <IconRefresh aria-hidden="true" />
                                 {t('admin.home.refresh')}
                             </Button>
                         </p>
@@ -128,7 +127,7 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
 
                     {cards.length > 0 ? (
                         <section className="grid gap-3" aria-labelledby="attention-label">
-                            <h2 id="attention-label" className="text-heading-16 text-ink">
+                            <h2 id="attention-label" className="text-heading-16 text-foreground">
                                 {t('admin.home.attention')}
                             </h2>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12" data-test="home-cards">
@@ -141,7 +140,7 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
 
                     {sections.length === 0 && cards.length === 0 && waiting.length === 0 ? (
                         // Said only while nothing waits and no card shows: under them it would contradict them.
-                        <Empty className="material-base">
+                        <Empty>
                             <EmptyHeader>
                                 <EmptyTitle>{t('admin.home.empty_title')}</EmptyTitle>
                                 <EmptyDescription>{t('admin.home.empty')}</EmptyDescription>
@@ -154,7 +153,7 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
     );
 }
 
-/** The period menu (§3.3), the same native select as the store filter, kept in the address. */
+/** The period menu (§3.3), the same select as the store filter, kept in the address. */
 function PeriodFilter({ value, periods }: Pick<Props, 'periods'> & { value: string }) {
     const t = useTranslator();
 
@@ -165,18 +164,13 @@ function PeriodFilter({ value, periods }: Pick<Props, 'periods'> & { value: stri
             value={value}
             className="w-full sm:w-40"
             data-test="period-filter"
-            onChange={(event) => {
+            options={periods.map((one) => ({ value: one.value, label: one.label }))}
+            onValueChange={(period) => {
                 const params = new URLSearchParams(window.location.search);
-                params.set('period', event.target.value);
+                params.set('period', period);
                 router.get(`${window.location.pathname}?${params.toString()}`, {}, { preserveScroll: true });
             }}
-        >
-            {periods.map((one) => (
-                <NativeSelectOption key={one.value} value={one.value}>
-                    {one.label}
-                </NativeSelectOption>
-            ))}
-        </SelectField>
+        />
     );
 }
 
@@ -221,7 +215,7 @@ function ActionButton({ action }: { action: HomeAction }) {
 
     return (
         <Button type="button" variant="outline" disabled={busy} onClick={() => void run()} data-test="home-action">
-            <FileText aria-hidden="true" />
+            <IconFileText aria-hidden="true" />
             {busy ? action.busy : action.label}
         </Button>
     );
@@ -237,18 +231,18 @@ function Waiting({ entries }: { entries: MenuEntry[] }) {
                 {t('admin.home.waiting_note')}
             </Note>
 
-            <ItemGroup className="material-base">
+            <ItemGroup className="bg-card rounded-xl shadow-border">
                 {entries.map((entry, index) => (
                     <div key={`${entry.module}.${entry.key}`} role="listitem">
                         {index === 0 ? null : <ItemSeparator />}
                         <Item asChild size="sm" className="rounded-none">
                             <Link href={entry.href} data-test={`waiting-${entry.module}.${entry.key}`}>
                                 <ItemContent>
-                                    <ItemTitle className="text-label-14 text-ink">{entry.label}</ItemTitle>
+                                    <ItemTitle className="text-label-14 text-foreground">{entry.label}</ItemTitle>
                                 </ItemContent>
                                 <ItemActions>
                                     {/* The number for the eye; the same said in words for a screen reader, as the sidebar says it. */}
-                                    <Badge className={`tw-figure ${tone('amber-subtle')}`} aria-hidden="true">
+                                    <Badge className={`tabular-nums ${tone('amber-subtle')}`} aria-hidden="true">
                                         {figure(locale, entry.count ?? 0)}
                                     </Badge>
                                     <span className="sr-only">
@@ -256,7 +250,7 @@ function Waiting({ entries }: { entries: MenuEntry[] }) {
                                             count: String(entry.count),
                                         })}
                                     </span>
-                                    <ChevronRight aria-hidden="true" className="size-4 text-ink-muted rtl:rotate-180" />
+                                    <IconChevronRight aria-hidden="true" className="size-4 text-muted-foreground rtl:rotate-180" />
                                 </ItemActions>
                             </Link>
                         </Item>
@@ -270,10 +264,10 @@ function Waiting({ entries }: { entries: MenuEntry[] }) {
 /** One of the period's sections, drawn by what it carries. */
 function Section({ card }: { card: HomeCardBlock }) {
     return (
-        <Card className={cn('material-base min-w-0 gap-0 border-0 py-0', SPAN[card.size] ?? SPAN.half)} data-test={`section-${card.key}`}>
+        <Card className={cn('bg-card rounded-xl shadow-border min-w-0 gap-0 border-0 py-0', SPAN[card.size] ?? SPAN.half)} data-test={`section-${card.key}`}>
             <CardHeader className="px-5 pt-5 pb-3">
                 <CardTitle>
-                    <h2 className="text-heading-16 text-ink">{card.title}</h2>
+                    <h2 className="text-heading-16 text-foreground">{card.title}</h2>
                 </CardTitle>
                 {card.href === null || card.openLabel === null ? null : (
                     <CardAction>
@@ -402,29 +396,29 @@ function SeriesBlock({ series }: { series: HomeSeries }) {
             )}
             {/* sr-only on a wrapper: a table grows to its cells whatever width it is given, and pushed a phone's page sideways. */}
             <div className="sr-only">
-                <table>
-                    <caption>{series.lines.map((line) => line.label).join(' · ')}</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">{series.byMonth ? t('admin.home.month') : t('admin.home.day')}</th>
+                <Table>
+                    <TableCaption>{series.lines.map((line) => line.label).join(' · ')}</TableCaption>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead scope="col">{series.byMonth ? t('admin.home.month') : t('admin.home.day')}</TableHead>
                             {series.lines.map((line) => (
-                                <th key={line.key} scope="col">
+                                <TableHead key={line.key} scope="col">
                                     {line.label}
-                                </th>
+                                </TableHead>
                             ))}
-                        </tr>
-                    </thead>
-                    <tbody>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
                         {series.points.map((point) => (
-                            <tr key={point.at}>
-                                <th scope="row">{pointLabel(point.at, locale, series.byMonth)}</th>
+                            <TableRow key={point.at}>
+                                <TableHead scope="row">{pointLabel(point.at, locale, series.byMonth)}</TableHead>
                                 {series.lines.map((line) => (
-                                    <td key={line.key}>{written(line.key, point.values[line.key])}</td>
+                                    <TableCell key={line.key}>{written(line.key, point.values[line.key])}</TableCell>
                                 ))}
-                            </tr>
+                            </TableRow>
                         ))}
-                    </tbody>
-                </table>
+                    </TableBody>
+                </Table>
             </div>
         </figure>
     );
@@ -440,11 +434,11 @@ function SplitParts({ split }: { split: HomeSplit }) {
                 <li key={part.label} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-copy-14">
                     <span className="flex min-w-0 items-center gap-2">
                         <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: colour(index) }} />
-                        <span className="truncate text-ink">{part.label}</span>
+                        <span className="truncate text-foreground">{part.label}</span>
                     </span>
                     <span className="flex items-center gap-2">
-                        <Value value={part.value} className="text-label-14 text-ink" />
-                        <span className="tw-figure text-copy-13 text-ink-muted">{share(locale, part.share)}</span>
+                        <Value value={part.value} className="text-label-14 text-foreground" />
+                        <span className="tabular-nums text-copy-13 text-muted-foreground">{share(locale, part.share)}</span>
                         <Change change={part.change} />
                     </span>
                 </li>
@@ -473,11 +467,11 @@ function BarBlock({ split }: { split: HomeSplit }) {
     return (
         <figure className="grid min-w-0 gap-3" aria-labelledby={`split-${split.label}`} data-test="home-bar">
             <figcaption id={`split-${split.label}`} className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-label-14 text-ink">{split.label}</span>
-                {split.total === null ? null : <Value value={split.total} className="text-label-14 text-ink-muted" />}
+                <span className="text-label-14 text-foreground">{split.label}</span>
+                {split.total === null ? null : <Value value={split.total} className="text-label-14 text-muted-foreground" />}
             </figcaption>
             {split.parts.length === 0 ? (
-                <p className="text-copy-13 text-ink-muted">{t('admin.home.nothing')}</p>
+                <p className="text-copy-13 text-muted-foreground">{t('admin.home.nothing')}</p>
             ) : (
                 <>
                     {charts === null ? <Skeleton className="h-8 w-full" data-test="chart-waiting" /> : <charts.SplitBarChart split={split} rtl={direction === 'rtl'} />}
@@ -492,7 +486,7 @@ function TableBlock({ table }: { table: HomeTable }) {
     const [first, ...rest] = table.columns;
 
     if (table.rows.length === 0) {
-        return <p className="text-copy-14 text-ink-muted">{table.empty}</p>;
+        return <p className="text-copy-14 text-muted-foreground">{table.empty}</p>;
     }
 
     return (
@@ -513,19 +507,19 @@ function TableBlock({ table }: { table: HomeTable }) {
                         <TableCell>
                             <div className="flex min-w-48 items-center gap-3">
                                 {row.photo === null ? (
-                                    <span aria-hidden="true" className="size-10 shrink-0 rounded-md bg-surface-sunken" />
+                                    <span aria-hidden="true" className="size-10 shrink-0 rounded-md bg-gray-100" />
                                 ) : (
                                     <img src={row.photo} alt="" width={40} height={40} loading="lazy" className="size-10 shrink-0 rounded-md object-cover" />
                                 )}
                                 <span className="grid min-w-0">
                                     {row.href === null ? (
-                                        <span className="truncate text-label-14 text-ink">{row.title}</span>
+                                        <span className="truncate text-label-14 text-foreground">{row.title}</span>
                                     ) : (
-                                        <Link href={row.href} className="truncate text-label-14 text-ink hover:underline hover:underline-offset-4" data-test="home-table-row">
+                                        <Link href={row.href} className="truncate text-label-14 text-foreground hover:underline hover:underline-offset-4" data-test="home-table-row">
                                             {row.title}
                                         </Link>
                                     )}
-                                    {row.detail === null ? null : <span className="truncate text-copy-13 text-ink-muted">{row.detail}</span>}
+                                    {row.detail === null ? null : <span className="truncate text-copy-13 text-muted-foreground">{row.detail}</span>}
                                 </span>
                             </div>
                         </TableCell>
@@ -558,7 +552,7 @@ function Value({ value, className }: { value: HomeValue | null; className?: stri
     const { locale } = usePage<SharedProps>().props;
 
     if (value === null) {
-        return <span className={cn('tw-figure', className)}>—</span>;
+        return <span className={cn('tabular-nums', className)}>—</span>;
     }
 
     if (value.money !== null) {
@@ -573,7 +567,7 @@ function Value({ value, className }: { value: HomeValue | null; className?: stri
               }).format(value.value)
             : figure(locale, value.value);
 
-    return <span className={cn('tw-figure', className)}>{written}</span>;
+    return <span className={cn('tabular-nums', className)}>{written}</span>;
 }
 
 function share(locale: string, percent: number): string {
@@ -602,7 +596,7 @@ function Change({ change }: { change: HomeChange | null }) {
     const amount = share(locale, Math.abs(change.percent));
 
     return (
-        <span className={cn('tw-figure text-label-13', up ? 'text-good' : down ? 'text-bad' : 'text-ink-muted')} data-test="change">
+        <span className={cn('tabular-nums text-label-13', up ? 'text-green-900' : down ? 'text-red-900' : 'text-muted-foreground')} data-test="change">
             <span aria-hidden="true">
                 {up ? '▲ ' : down ? '▼ ' : ''}
                 {amount}
@@ -622,21 +616,21 @@ function Figure({ metric }: { metric: HomeMetric }) {
         <div className="grid gap-3" data-test="home-figure">
             {metric.lines.map((line, index) => (
                 <div key={line.store ?? index} className="grid gap-1">
-                    {line.store === null ? null : <span className="text-label-13 text-ink-muted">{line.store}</span>}
+                    {line.store === null ? null : <span className="text-label-13 text-muted-foreground">{line.store}</span>}
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                         <Linked href={metric.href}>
-                            <Value value={line.value} className={many ? 'text-heading-20 text-ink' : 'text-heading-24 text-ink'} />
+                            <Value value={line.value} className={many ? 'text-heading-20 text-foreground' : 'text-heading-24 text-foreground'} />
                         </Linked>
                         <Change change={line.change} />
                     </div>
-                    {line.note === null ? null : <span className="text-copy-13 text-ink-muted">{line.note}</span>}
+                    {line.note === null ? null : <span className="text-copy-13 text-muted-foreground">{line.note}</span>}
                     {line.trend.length < 2 ? null : charts === null ? <Skeleton className="h-10 w-full" data-test="chart-waiting" /> : <charts.Sparkline values={line.trend} />}
                 </div>
             ))}
             {metric.total === null ? null : (
-                <div className="flex flex-wrap items-baseline gap-x-3 border-t border-line pt-2">
-                    <span className="text-label-13 text-ink-muted">{t('admin.home.total')}</span>
-                    <Value value={metric.total.value} className="text-heading-20 text-ink" />
+                <div className="flex flex-wrap items-baseline gap-x-3 border-t border-border pt-2">
+                    <span className="text-label-13 text-muted-foreground">{t('admin.home.total')}</span>
+                    <Value value={metric.total.value} className="text-heading-20 text-foreground" />
                     <Change change={metric.total.change} />
                 </div>
             )}
@@ -650,18 +644,18 @@ function SmallFigure({ metric }: { metric: HomeMetric }) {
     const shown = metric.total ?? metric.lines[0] ?? null;
 
     return (
-        <div className="grid content-start gap-1 rounded-md border border-line px-3 py-2.5" data-test="home-small-figure">
-            <dt className="text-label-13 text-ink-muted">{metric.label}</dt>
+        <div className="grid content-start gap-1 rounded-md border border-border px-3 py-2.5" data-test="home-small-figure">
+            <dt className="text-label-13 text-muted-foreground">{metric.label}</dt>
             <dd className="grid gap-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
                     <Linked href={metric.href}>
-                        <Value value={shown?.value ?? null} className="text-heading-24 text-ink" />
+                        <Value value={shown?.value ?? null} className="text-heading-24 text-foreground" />
                     </Linked>
                     <Change change={shown?.change ?? null} />
                 </span>
                 {metric.lines.length > 1
                     ? metric.lines.map((line, index) => (
-                          <span key={line.store ?? index} className="flex justify-between gap-2 text-copy-13 text-ink-muted">
+                          <span key={line.store ?? index} className="flex justify-between gap-2 text-copy-13 text-muted-foreground">
                               <span className="truncate">{line.store}</span>
                               <Value value={line.value} />
                           </span>
@@ -677,7 +671,7 @@ function Linked({ href, children }: { href: string | null; children: ReactNode }
     return href === null ? (
         <>{children}</>
     ) : (
-        <Link href={href} className="rounded-sm hover:underline hover:underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+        <Link href={href} className="rounded-sm hover:underline hover:underline-offset-4 focus-visible:focus-ring focus-visible:outline-none">
             {children}
         </Link>
     );
@@ -686,10 +680,10 @@ function Linked({ href, children }: { href: string | null; children: ReactNode }
 /** One of Needs Attention's cards: its figures, its short list, and the way to its whole screen. */
 function HomeCard({ card }: { card: HomeCardBlock }) {
     return (
-        <Card className={cn('material-base min-w-0 gap-0 border-0 py-0', SPAN[card.size] ?? SPAN.half)} data-test={`card-${card.key}`}>
+        <Card className={cn('bg-card rounded-xl shadow-border min-w-0 gap-0 border-0 py-0', SPAN[card.size] ?? SPAN.half)} data-test={`card-${card.key}`}>
             <CardHeader className="px-5 pt-5 pb-3">
                 <CardTitle>
-                    <h3 className="text-heading-16 text-ink">{card.title}</h3>
+                    <h3 className="text-heading-16 text-foreground">{card.title}</h3>
                 </CardTitle>
                 {card.href === null || card.openLabel === null ? null : (
                     <CardAction>
@@ -714,8 +708,8 @@ function HomeCard({ card }: { card: HomeCardBlock }) {
 
                 {card.rows.length === 0 ? null : (
                     <section className="grid gap-1.5" aria-label={card.rowsLabel ?? undefined}>
-                        {card.rowsLabel === null ? null : <h4 className="text-label-13 text-ink-muted">{card.rowsLabel}</h4>}
-                        <ItemGroup className="rounded-md border border-line">
+                        {card.rowsLabel === null ? null : <h4 className="text-label-13 text-muted-foreground">{card.rowsLabel}</h4>}
+                        <ItemGroup className="rounded-md border border-border">
                             {card.rows.map((row, index) => (
                                 <div key={`${row.label}-${index}`} role="listitem">
                                     {index === 0 ? null : <ItemSeparator />}
@@ -744,17 +738,17 @@ function RowContent({ label, detail, at, linked }: { label: string; detail: stri
     return (
         <>
             <ItemContent>
-                <ItemTitle className="text-label-14 text-ink">{label}</ItemTitle>
-                {detail === null ? null : <ItemDescription className="text-copy-13 text-ink-muted">{detail}</ItemDescription>}
+                <ItemTitle className="text-label-14 text-foreground">{label}</ItemTitle>
+                {detail === null ? null : <ItemDescription className="text-copy-13 text-muted-foreground">{detail}</ItemDescription>}
             </ItemContent>
             <ItemActions>
                 {/* Not focusable inside a row that is itself a link (Time's own rule). */}
                 {at === null ? null : (
-                    <span className="text-copy-13 text-ink-muted">
+                    <span className="text-copy-13 text-muted-foreground">
                         <Time value={at} focusable={!linked} />
                     </span>
                 )}
-                {linked ? <ChevronRight aria-hidden="true" className="size-4 text-ink-muted rtl:rotate-180" /> : null}
+                {linked ? <IconChevronRight aria-hidden="true" className="size-4 text-muted-foreground rtl:rotate-180" /> : null}
             </ItemActions>
         </>
     );
@@ -764,18 +758,18 @@ function RowContent({ label, detail, at, linked }: { label: string; detail: stri
 function CountFigure({ figureBlock }: { figureBlock: HomeFigureBlock }) {
     const { locale } = usePage<SharedProps>().props;
     const value = figureBlock.unit === 'bytes' ? fileSize(figureBlock.value, locale) : figure(locale, figureBlock.value);
-    const number = <span className={cn('text-heading-24 tabular-nums', figureBlock.tone === 'amber' && figureBlock.value > 0 ? 'text-warn' : 'text-ink')}>{value}</span>;
+    const number = <span className={cn('text-heading-24 tabular-nums', figureBlock.tone === 'amber' && figureBlock.value > 0 ? 'text-orange-900' : 'text-foreground')}>{value}</span>;
 
     return (
-        <div className="grid gap-0.5 rounded-md border border-line px-3 py-2.5">
-            <dt className="text-label-13 text-ink-muted">{figureBlock.label}</dt>
+        <div className="grid gap-0.5 rounded-md border border-border px-3 py-2.5">
+            <dt className="text-label-13 text-muted-foreground">{figureBlock.label}</dt>
             <dd>
                 {figureBlock.href === null ? (
                     number
                 ) : (
                     <Link
                         href={figureBlock.href}
-                        className="rounded-sm hover:underline hover:underline-offset-4 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                        className="rounded-sm hover:underline hover:underline-offset-4 focus-visible:focus-ring focus-visible:outline-none"
                     >
                         {number}
                     </Link>

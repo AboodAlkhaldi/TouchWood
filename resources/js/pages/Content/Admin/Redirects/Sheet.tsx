@@ -61,28 +61,28 @@ export default function Sheet({ uploadId, lines, counts, applied, tab }: Redirec
                 ) : null}
                 <div className="min-w-0 max-w-full overflow-x-auto">
                     <Tabs value={tab} onValueChange={(next) => router.get(`${LIST}/sheets/${uploadId}`, { tab: next }, { preserveScroll: true, replace: true })}>
-                        <TabsList variant="line">
+                        <TabsList>
                             {RESULTS.map((result) => (
                                 <TabsTrigger key={result} value={result} data-test={`tab-${result}`}>
                                     {names[result]}
-                                    <span className="tw-figure text-ink-muted">{counts[result] ?? 0}</span>
+                                    <span className="tabular-nums text-muted-foreground">{counts[result] ?? 0}</span>
                                 </TabsTrigger>
                             ))}
                         </TabsList>
                     </Tabs>
                 </div>
                 {shown.length === 0 ? (
-                    <Empty className="material-base" data-test="sheet-empty">
+                    <Empty data-test="sheet-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_redirects.sheet.none')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_redirects.sheet.none')}</EmptyTitle>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{names[tab]}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-16">{t('content::admin_redirects.sheet.columns.line')}</TableHead>
                                         <TableHead>{t('content::admin_redirects.sheet.columns.old')}</TableHead>
@@ -93,14 +93,14 @@ export default function Sheet({ uploadId, lines, counts, applied, tab }: Redirec
                                 <TableBody>
                                     {shown.map((line) => (
                                         <TableRow key={line.line} data-test={`sheet-line-${line.line}`}>
-                                            <TableCell className="tw-figure">{line.line}</TableCell>
+                                            <TableCell className="tabular-nums">{line.line}</TableCell>
                                             <TableCell className="max-w-56 truncate font-mono text-copy-13" dir="ltr">
                                                 {line.old}
                                             </TableCell>
-                                            <TableCell className="max-w-56 truncate font-mono text-copy-13 text-ink-muted" dir="ltr">
+                                            <TableCell className="max-w-56 truncate font-mono text-copy-13 text-muted-foreground" dir="ltr">
                                                 {line.new}
                                             </TableCell>
-                                            {tab === 'REFUSED' ? <TableCell className="min-w-48 text-copy-13 text-ink">{reason(line.reason)}</TableCell> : null}
+                                            {tab === 'REFUSED' ? <TableCell className="min-w-48 text-copy-13 text-foreground">{reason(line.reason)}</TableCell> : null}
                                         </TableRow>
                                     ))}
                                 </TableBody>
@@ -120,7 +120,7 @@ export default function Sheet({ uploadId, lines, counts, applied, tab }: Redirec
                                     <span key="new" dir="ltr" className="font-mono">
                                         {line.new}
                                     </span>,
-                                    <span key="line" className="tw-figure">{`${t('content::admin_redirects.sheet.columns.line')}: ${line.line}`}</span>,
+                                    <span key="line" className="tabular-nums">{`${t('content::admin_redirects.sheet.columns.line')}: ${line.line}`}</span>,
                                     ...(tab === 'REFUSED' ? [<span key="why">{`${t('content::admin_redirects.sheet.columns.reason')}: ${reason(line.reason)}`}</span>] : []),
                                 ],
                             }))}

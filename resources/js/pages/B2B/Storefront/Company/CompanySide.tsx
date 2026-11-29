@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Circle, CircleCheck, CircleDot, CircleX } from 'lucide-react';
+import { IconCircle, IconCircleCheck, IconCircleDot, IconCircleX } from '@tabler/icons-react';
 import { Time } from '@/components/Time';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,9 +58,9 @@ export function CompanySide({ page }: { page: CompanyPage }) {
 
     return (
         <aside className="grid content-start gap-4 lg:sticky lg:top-36 lg:self-start" data-test="company-side">
-            <Card data-test="steps" className="material-base gap-0 border-0 py-0">
+            <Card data-test="steps" className="gap-0 py-0">
                 <CardHeader className="gap-1 px-5 pt-5 pb-4">
-                    <CardTitle className="text-heading-16 text-ink">
+                    <CardTitle className="text-heading-16 text-foreground">
                         <h2>{t('b2b::company.steps.title')}</h2>
                     </CardTitle>
                     {badge === null ? null : <CardAction>{badge}</CardAction>}
@@ -77,12 +77,12 @@ export function CompanySide({ page }: { page: CompanyPage }) {
     );
 }
 
-const ICON: Record<Mark, { icon: typeof Circle; className: string }> = {
-    done: { icon: CircleCheck, className: 'text-brand' },
-    current: { icon: CircleDot, className: 'text-brand' },
-    upcoming: { icon: Circle, className: 'text-ink-subtle' },
-    good: { icon: CircleCheck, className: 'text-good' },
-    bad: { icon: CircleX, className: 'text-bad' },
+const ICON: Record<Mark, { icon: typeof IconCircle; className: string }> = {
+    done: { icon: IconCircleCheck, className: 'text-primary' },
+    current: { icon: IconCircleDot, className: 'text-primary' },
+    upcoming: { icon: IconCircle, className: 'text-gray-700' },
+    good: { icon: IconCircleCheck, className: 'text-green-900' },
+    bad: { icon: IconCircleX, className: 'text-red-900' },
 };
 
 /** One step: its circle, a line down to the next, its name, and what it says now. */
@@ -94,15 +94,15 @@ function Step({ mark, name, line, last = false }: { mark: Mark; name: string; li
         <li className="grid grid-cols-[1.25rem_1fr] gap-x-3" data-test={`step-${mark}`} aria-current={mark === 'current' ? 'step' : undefined}>
             <div className="flex flex-col items-center">
                 <Icon aria-hidden="true" className={cn('size-5 shrink-0', className)} />
-                {last ? null : <span aria-hidden="true" className={cn('my-1 w-px flex-1', mark === 'upcoming' || mark === 'current' ? 'bg-line' : 'bg-brand')} />}
+                {last ? null : <span aria-hidden="true" className={cn('my-1 w-px flex-1', mark === 'upcoming' || mark === 'current' ? 'bg-border' : 'bg-primary')} />}
             </div>
             <div className={cn('grid gap-0.5', last ? null : 'pb-4')}>
-                <span className={cn('text-label-14 font-medium', mark === 'upcoming' ? 'text-ink-subtle' : 'text-ink')}>
+                <span className={cn('text-label-14 font-medium', mark === 'upcoming' ? 'text-gray-700' : 'text-foreground')}>
                     {name}
                     {/* The circle said in words, for a screen reader; the current step says so itself. */}
                     {mark === 'current' ? null : <span className="sr-only">{t('b2b::company.separator') + t(`b2b::company.steps.mark.${mark}`)}</span>}
                 </span>
-                {line === null ? null : <span className="text-copy-13 text-ink-muted">{line}</span>}
+                {line === null ? null : <span className="text-copy-13 text-muted-foreground">{line}</span>}
             </div>
         </li>
     );

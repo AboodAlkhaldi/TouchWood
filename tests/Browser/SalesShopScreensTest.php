@@ -84,9 +84,9 @@ it('adds a piece in the cart, checks out and places the order at a phone\'s widt
         ->and($page->script("Math.round(window.innerHeight - document.querySelector('[data-test=\"checkout-row\"]').getBoundingClientRect().bottom)"))->toBe(0)
         ->and($page->script("document.querySelector('[data-test=\"checkout-bar-subtotal\"]')?.textContent.includes('before VAT') === true"))->toBeTrue();
 
-    // At a computer's width: the 34 px heading with the count of products, the 392 px summary, the 50 px Checkout, the line's chips.
+    // At a computer's width: the 32 px heading with the count of products, the 392 px summary, the 50 px Checkout, the line's chips.
     $page->resize(1440, 1000);
-    expect(browserSoon($page, "getComputedStyle(document.querySelector('[data-test=\"cart-heading\"]')).fontSize === '34px'"))->toBeTrue()
+    expect(browserSoon($page, "getComputedStyle(document.querySelector('[data-test=\"cart-heading\"]')).fontSize === '32px'"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=\"cart-heading\"]').textContent"))->toContain('products')
         ->and($page->script("Math.round(document.querySelector('[data-test=\"cart-summary\"]').getBoundingClientRect().width)"))->toBe(392)
         // 50 px once the button's height transition from the phone's 48 px has run (it animates, `transition-all`).
@@ -203,9 +203,8 @@ it('draws My Orders, an order, asking a return and the return at a phone\'s widt
     $page->click('[data-test="ask-return"]');
     expect(browserUntil($page, "location.pathname.endsWith('/return')"))->toBeTrue()
         ->and(salesShopWide($page))->toBe('', 'asking a return scrolls sideways');
-    $page->click('[data-test="return-lines"] li:first-child [data-test="more"]')
-        ->select('#return-reason', 'DAMAGED')
-        ->click('[data-test="send-return"]');
+    $page->click('[data-test="return-lines"] li:first-child [data-test="more"]');
+    chooseOption($page, '#return-reason', 'DAMAGED')->click('[data-test="send-return"]');
     expect(browserUntil($page, "location.pathname.includes('/account/returns/')"))->toBeTrue()
         ->and(salesShopWide($page))->toBe('', 'the return scrolls sideways');
     $page->assertPresent('[data-test="withdraw"]');

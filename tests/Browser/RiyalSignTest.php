@@ -7,7 +7,7 @@ use Database\Seeders\PlatformSeeder;
 use function Pest\Laravel\seed;
 
 /*
-| The Saudi riyal sign, U+20C1, has a face of its own (resources/css/app.css, "TouchWood Riyal"): IBM Plex Sans Arabic has
+| The Saudi riyal sign, U+20C1, has a face of its own (resources/css/app.css, "TouchWood Riyal"): Noto Sans Arabic has
 | no glyph for it, so each device drew it with its own font or as a box (the owner's report, 2026-11-24). The face is
 | fetched only for a page that shows the sign (`unicode-range`), in both weights, and every other character stays IBM
 | Plex's.
@@ -30,7 +30,7 @@ it('draws the riyal sign with its own face, in both weights, and nothing else wi
         })()
         JS);
 
-    // One face each for the sign; none for a letter, which IBM Plex keeps.
+    // One face each for the sign; none for a letter, which Noto keeps.
     expect($loaded)->toBe([1, 1, 0]);
 
     // The page's own font names the riyal's face first, so a price picks it up wherever it is written.

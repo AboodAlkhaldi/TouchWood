@@ -116,7 +116,7 @@ it('says a promise\'s refusal under that promise alone', function () {
 
     // The server refuses an English title with no Arabic (`promise_title_ar`): said under the second promise, not under each, nor above.
     expect(browserSoon($page, "document.querySelector('#promise1title_ar-error') !== null"))->toBeTrue()
-        ->and($page->script("document.querySelector('#promise0title_ar-error') === null && document.querySelector('[data-test=\"promises\"] > p.text-bad') === null"))->toBeTrue();
+        ->and($page->script("document.querySelector('#promise0title_ar-error') === null && document.querySelector('[data-test=\"promises\"] > p.text-red-900') === null"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 

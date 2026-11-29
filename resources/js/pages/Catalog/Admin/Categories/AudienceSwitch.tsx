@@ -73,7 +73,7 @@ export function AudienceSwitch({
                             aria-disabled={busy === undefined ? undefined : true}
                             aria-describedby={busy === undefined ? undefined : `${id}-busy`}
                             onCheckedChange={flip}
-                            className="data-[state=unchecked]:bg-ink-subtle aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                            className="data-[state=unchecked]:bg-gray-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                             data-test={id}
                         />
                     </span>

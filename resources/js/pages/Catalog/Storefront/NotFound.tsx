@@ -19,12 +19,12 @@ export default function NotFound() {
 
     return (
         <StorefrontLayout title={t('catalog::shop.not_found.title')}>
-            <Empty className="py-16" data-test="not-found">
+            <Empty className="bg-transparent py-16 shadow-none" data-test="not-found">
                 <EmptyHeader>
-                    <EmptyTitle className="text-heading-24 text-ink">
+                    <EmptyTitle className="text-heading-24 text-foreground">
                         <h1>{t('catalog::shop.not_found.title')}</h1>
                     </EmptyTitle>
-                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('errors.shop.sentence.404')}</EmptyDescription>
+                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('errors.shop.sentence.404')}</EmptyDescription>
                 </EmptyHeader>
                 <EmptyContent>
                     <Button asChild>

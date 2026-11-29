@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
-import { Check, Minus } from 'lucide-react';
+import { IconCheck, IconMinus } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { StateBadge } from '@/components/content/list';
 import { sentMoment } from '@/components/content/moments';
@@ -18,7 +18,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AdminLayout } from '@/layouts/AdminLayout';
@@ -230,7 +229,7 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
                         <StateBadge state={campaign.state} />
                         {campaign.state === 'MIXED'
                             ? runs.map((run) => (
-                                  <span key={run.id} className="inline-flex items-center gap-1 text-copy-13 text-ink-muted" data-test={`run-state-${run.store.code}`}>
+                                  <span key={run.id} className="inline-flex items-center gap-1 text-copy-13 text-muted-foreground" data-test={`run-state-${run.store.code}`}>
                                       {run.store.name}
                                       <StateBadge state={run.state} />
                                   </span>
@@ -244,8 +243,8 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
                     as the browser sends it. */}
                 {runs.some((run) => run.addresses.length > 0) ? (
                     <div className="grid min-w-0 gap-1" data-test="campaign-addresses">
-                        <span className="text-label-14 text-ink">{t('content::admin_campaigns.details.page_address')}</span>
-                        <span className="text-copy-13 text-ink-muted">{t('content::admin_campaigns.details.page_address_helper')}</span>
+                        <span className="text-label-14 text-foreground">{t('content::admin_campaigns.details.page_address')}</span>
+                        <span className="text-copy-13 text-muted-foreground">{t('content::admin_campaigns.details.page_address_helper')}</span>
                         <ul className="grid gap-1">
                             {runs.flatMap((run) =>
                                 run.addresses.map((address) => {
@@ -253,10 +252,10 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
 
                                     return (
                                         <li key={`${run.id}-${address.locale}`} className="flex min-w-0 items-center gap-2" data-test={`campaign-address-${run.store.code}-${address.locale}`}>
-                                            <span className="shrink-0 text-copy-13 text-ink-muted">
+                                            <span className="shrink-0 text-copy-13 text-muted-foreground">
                                                 {run.store.name} · {language}
                                             </span>
-                                            <code dir="ltr" className="min-w-0 truncate text-label-13-mono text-ink">
+                                            <code dir="ltr" className="min-w-0 truncate text-label-13 tabular-nums text-foreground">
                                                 {decodeURI(address.url)}
                                             </code>
                                             <CopyButton text={address.url} label={t('content::admin_campaigns.details.page_address_copy', { store: run.store.name, language })} />
@@ -265,7 +264,7 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
                                 }),
                             )}
                         </ul>
-                        <span className="text-copy-13 text-ink-muted" data-test="campaign-address-note">
+                        <span className="text-copy-13 text-muted-foreground" data-test="campaign-address-note">
                             {t('content::admin_campaigns.details.page_address_note')}
                         </span>
                     </div>
@@ -291,7 +290,7 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
                                 translation={translation}
                             />
                             <FieldSet className="gap-2" data-invalid={errorsOf.stores ? true : undefined}>
-                                <FieldLegend variant="label" className="text-label-14 text-ink">
+                                <FieldLegend variant="label" className="text-label-14 text-foreground">
                                     {t('content::admin_campaigns.details.stores')}
                                 </FieldLegend>
                                 <FieldDescription>{halfLive ? t('content::admin_campaigns.details.stores_locked') : t('content::admin_campaigns.details.stores_helper')}</FieldDescription>
@@ -305,7 +304,7 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
                                                 onCheckedChange={(on) => form.setData('stores', on === true ? [...form.data.stores, store.id] : form.data.stores.filter((id) => id !== store.id))}
                                                 data-test={`store-${store.code}`}
                                             />
-                                            <FieldLabel htmlFor={`store-${store.code}`} className="font-normal">
+                                            <FieldLabel htmlFor={`store-${store.code}`} className="font-medium">
                                                 {store.name}
                                             </FieldLabel>
                                         </Field>
@@ -345,13 +344,13 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
                                         check={checks.box('ends', errorsOf.ends_at)}
                                     />
                                     {ends.time.trim() === '00:00' ? (
-                                        <p className="text-copy-13 text-ink-muted" data-test="midnight">
+                                        <p className="text-copy-13 text-muted-foreground" data-test="midnight">
                                             {t('content::admin_campaigns.details.midnight')}
                                         </p>
                                     ) : null}
                                 </div>
                             </div>
-                            <p className="text-copy-13 text-ink-muted" data-test="clock">
+                            <p className="text-copy-13 text-muted-foreground" data-test="clock">
                                 {t('content::admin_campaigns.details.clock')}
                             </p>
                         </fieldset>
@@ -394,7 +393,7 @@ export default function Form({ stores, campaign, runs, linkedTheme, themes, mayO
                             <CardContent className="min-w-0">
                                 <Tabs defaultValue={runs[0]?.id}>
                                     <div className="max-w-full overflow-x-auto">
-                                        <TabsList variant="line">
+                                        <TabsList>
                                             {runs.map((run) => (
                                                 <TabsTrigger key={run.id} value={run.id} data-test={`prices-tab-${run.store.code}`}>
                                                     {run.store.name}
@@ -524,7 +523,7 @@ function ThemeCard({
             </CardHeader>
             <CardContent className="grid min-w-0 gap-4" data-test="theme-card">
                 {locked || !mounted ? (
-                    <p className="text-copy-14 text-ink" data-test="theme-linked">
+                    <p className="text-copy-14 text-foreground" data-test="theme-linked">
                         {options.find((option) => option.value === value)?.label ?? t('content::admin_campaigns.theme.none')}
                     </p>
                 ) : (
@@ -545,15 +544,15 @@ function ThemeCard({
                 {shown === null ? null : (
                     <div className="grid min-w-0 gap-3" data-test="theme-summary">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-label-14 text-ink">{name(shown.nameAr, shown.nameEn ?? shown.nameAr)}</span>
+                            <span className="text-label-14 text-foreground">{name(shown.nameAr, shown.nameEn ?? shown.nameAr)}</span>
                             <StateBadge state={shown.state} />
-                            <bdi dir="ltr" className="tw-figure text-copy-13 text-ink-muted">{`${shown.startsLocal} – ${shown.endsLocal}`}</bdi>
+                            <bdi dir="ltr" className="tabular-nums text-copy-13 text-muted-foreground">{`${shown.startsLocal} – ${shown.endsLocal}`}</bdi>
                         </div>
                         <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2" aria-label={t('content::admin_campaigns.theme.parts')}>
                             {shown.parts.map((part) => (
                                 <li key={part.part} className="flex items-center gap-2 text-copy-13" data-test={`theme-part-${part.part}`} data-filled={part.filled ? 'true' : 'false'}>
-                                    {part.filled ? <Check className="size-4 text-good" aria-hidden /> : <Minus className="size-4 text-ink-muted" aria-hidden />}
-                                    <span className={part.filled ? 'text-ink' : 'text-ink-muted'}>{t(`content::admin_themes.parts.name.${part.part}`)}</span>
+                                    {part.filled ? <IconCheck className="size-4 text-green-900" aria-hidden /> : <IconMinus className="size-4 text-muted-foreground" aria-hidden />}
+                                    <span className={part.filled ? 'text-foreground' : 'text-muted-foreground'}>{t(`content::admin_themes.parts.name.${part.part}`)}</span>
                                     <span className="sr-only">{part.filled ? t('content::admin_campaigns.theme.filled') : t('content::admin_campaigns.theme.empty')}</span>
                                 </li>
                             ))}
@@ -600,15 +599,19 @@ function NoticeRow({ run, version }: { run: CampaignRunData; version: number }) 
         <div className="grid min-w-0 gap-2" data-test={id}>
             {open ? (
                 <div className="flex flex-wrap items-end gap-3">
-                    <SelectField id={id} label={t('content::admin_campaigns.notice.label', { store: run.store.name })} className="max-w-sm min-w-0 flex-1" value={notice} onChange={(event) => setNotice(event.target.value)} data-test={`${id}-select`}>
-                        <NativeSelectOption value="">{t('content::admin_campaigns.notice.none')}</NativeSelectOption>
-                        {run.notice !== null && !run.drafts.some((draft) => draft.id === run.notice?.id) ? <NativeSelectOption value={run.notice.id}>{title(run.notice)}</NativeSelectOption> : null}
-                        {run.drafts.map((draft) => (
-                            <NativeSelectOption key={draft.id} value={draft.id}>
-                                {title(draft)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                    <SelectField
+                        id={id}
+                        label={t('content::admin_campaigns.notice.label', { store: run.store.name })}
+                        className="max-w-sm min-w-0 flex-1"
+                        value={notice}
+                        onValueChange={setNotice}
+                        options={[
+                            { value: '', label: t('content::admin_campaigns.notice.none') },
+                            ...(run.notice !== null && !run.drafts.some((draft) => draft.id === run.notice?.id) ? [{ value: String(run.notice.id), label: title(run.notice) }] : []),
+                            ...run.drafts.map((draft) => ({ value: String(draft.id), label: title(draft) })),
+                        ]}
+                        data-test={`${id}-select`}
+                    />
                     <ActionButton
                         type="button"
                         variant="outline"
@@ -622,20 +625,20 @@ function NoticeRow({ run, version }: { run: CampaignRunData; version: number }) 
                     </ActionButton>
                 </div>
             ) : (
-                <p className="text-copy-14 text-ink">
+                <p className="text-copy-14 text-foreground">
                     {`${run.store.name}: `}
                     {run.notice === null ? t('content::admin_campaigns.notice.none') : title(run.notice)}
                 </p>
             )}
-            {open && run.drafts.length === 0 && run.notice === null ? <p className="text-copy-13 text-ink-muted">{t('content::admin_campaigns.notice.no_drafts')}</p> : null}
+            {open && run.drafts.length === 0 && run.notice === null ? <p className="text-copy-13 text-muted-foreground">{t('content::admin_campaigns.notice.no_drafts')}</p> : null}
             {open && run.notice !== null && run.notice.status !== 'DRAFT' ? (
                 <Note variant="error" size="small" data-test={`${id}-stale`}>
                     {t(`content::admin_campaigns.notice.status.${run.notice.status}`)}
                 </Note>
             ) : null}
-            {!open && run.notice !== null && run.state !== 'CANCELLED' ? <p className="text-copy-13 text-ink-muted">{t('content::admin_campaigns.notice.sent')}</p> : null}
+            {!open && run.notice !== null && run.state !== 'CANCELLED' ? <p className="text-copy-13 text-muted-foreground">{t('content::admin_campaigns.notice.sent')}</p> : null}
             {run.mayNotices ? (
-                <Link href={`/admin/notices?store=${encodeURIComponent(run.store.code)}`} className="text-copy-13 text-ink-muted underline underline-offset-4 hover:text-ink" data-test={`${id}-link`}>
+                <Link href={`/admin/notices?store=${encodeURIComponent(run.store.code)}`} className="text-copy-13 text-muted-foreground underline underline-offset-4 hover:text-foreground" data-test={`${id}-link`}>
                     {t('content::admin_campaigns.notice.open')}
                 </Link>
             ) : null}

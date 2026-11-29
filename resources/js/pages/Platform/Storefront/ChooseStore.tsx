@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { IconChevronRight } from '@tabler/icons-react';
 import { StorefrontLayout } from '@/layouts/StorefrontLayout';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item';
 import { useTranslator } from '@/lib/t';
@@ -29,18 +29,18 @@ export default function ChooseStore({ stores }: Props) {
         <StorefrontLayout title={t('platform::stores.choose_title')}>
             <div className="mx-auto grid max-w-2xl gap-6 py-10">
                 <div className="grid gap-2 text-center">
-                    <h1 className="text-heading-24 text-ink">{t('platform::stores.choose_title')}</h1>
-                    <p className="text-copy-14 text-ink-muted">{t('platform::stores.choose_intro')}</p>
+                    <h1 className="text-heading-24 text-foreground">{t('platform::stores.choose_title')}</h1>
+                    <p className="text-copy-14 text-muted-foreground">{t('platform::stores.choose_intro')}</p>
                 </div>
 
                 <ItemGroup className="grid gap-3 sm:grid-cols-3">
                     {stores.map((store) => (
                         <div key={store.code} role="listitem">
-                            <Item variant="outline" asChild className="h-full bg-surface">
+                            <Item variant="outline" asChild className="h-full bg-card">
                                 <Link href={store.href} data-test={`choose-${store.code}`}>
                                     <ItemContent>
-                                        <ItemTitle className="text-label-14 font-medium text-ink">{store.name}</ItemTitle>
-                                        <ItemDescription className="tw-figure text-label-12 text-ink-muted">
+                                        <ItemTitle className="text-label-14 font-medium text-foreground">{store.name}</ItemTitle>
+                                        <ItemDescription className="tabular-nums text-label-12 text-muted-foreground">
                                             <bdi dir="ltr">
                                                 {store.currency} {store.symbol}
                                             </bdi>
@@ -48,7 +48,7 @@ export default function ChooseStore({ stores }: Props) {
                                     </ItemContent>
                                     <ItemActions>
                                         {/* Points the way the page reads: mirrored on an Arabic page. */}
-                                        <ChevronRight aria-hidden="true" className="size-4 text-ink-subtle rtl:-scale-x-100" />
+                                        <IconChevronRight aria-hidden="true" className="size-4 text-gray-700 rtl:-scale-x-100" />
                                     </ItemActions>
                                 </Link>
                             </Item>

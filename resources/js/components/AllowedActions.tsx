@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/react';
-import { Check } from 'lucide-react';
+import { IconCheck } from '@tabler/icons-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from '@/components/ui/item';
@@ -47,27 +47,27 @@ export function AllowedActions({ groups, rows }: { groups: AllowedGroup[]; rows:
                 }
 
                 return (
-                    <Card key={group.key} className="material-base gap-0 overflow-hidden border-0 py-0" data-test={`allows-${group.key}`}>
-                        <CardHeader className="flex items-center justify-between gap-3 border-b border-line bg-surface-sunken px-4 py-3 [.border-b]:pb-3">
-                            <CardTitle className="text-label-14 font-semibold text-ink">
+                    <Card key={group.key} className="gap-0 overflow-hidden py-0" data-test={`allows-${group.key}`}>
+                        <CardHeader className="flex items-center justify-between gap-3 border-b border-border bg-gray-100 px-4 py-3 [.border-b]:pb-3">
+                            <CardTitle className="text-label-14 font-semibold text-foreground">
                                 <h3>{group.label}</h3>
                             </CardTitle>
                             {/* How many the area holds; the list under it names them. */}
-                            <Badge className={`tw-figure ${tone('gray-subtle')}`} aria-hidden="true">
+                            <Badge className={`tabular-nums ${tone('gray-subtle')}`} aria-hidden="true">
                                 {figure(locale, inGroup.length)}
                             </Badge>
                         </CardHeader>
                         <CardContent className="px-0">
-                            <ItemGroup>
+                            <ItemGroup className="gap-0">
                                 {inGroup.map((row, index) => (
                                     <div key={row.key} role="listitem">
-                                        {index === 0 ? null : <ItemSeparator />}
+                                        {index === 0 ? null : <ItemSeparator className="my-0" />}
                                         <Item size="sm" className="rounded-none">
                                             <ItemMedia>
-                                                <Check aria-hidden="true" className="size-4 text-good" />
+                                                <IconCheck aria-hidden="true" className="size-4 text-green-900" />
                                             </ItemMedia>
                                             <ItemContent className="gap-0.5">
-                                                <ItemTitle className="flex-wrap text-copy-14 font-normal text-ink">
+                                                <ItemTitle className="flex-wrap text-copy-14 font-medium text-foreground">
                                                     {row.label}
                                                     {row.badge === undefined ? null : (
                                                         <Tooltip>
@@ -83,7 +83,7 @@ export function AllowedActions({ groups, rows }: { groups: AllowedGroup[]; rows:
                                                     )}
                                                 </ItemTitle>
                                                 {row.detail === undefined || row.detail === '' ? null : (
-                                                    <ItemDescription className="text-copy-13 text-ink-muted">{row.detail}</ItemDescription>
+                                                    <ItemDescription className="text-copy-13 text-muted-foreground">{row.detail}</ItemDescription>
                                                 )}
                                             </ItemContent>
                                         </Item>

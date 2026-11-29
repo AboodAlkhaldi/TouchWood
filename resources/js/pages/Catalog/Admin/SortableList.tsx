@@ -16,7 +16,7 @@ import {
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical } from 'lucide-react';
+import { IconGripVertical } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -184,13 +184,13 @@ function Row({ item, index, testPrefix, layout, disabled }: { item: SortableItem
             data-dragging={row.dragging || undefined}
             className={
                 layout === 'list'
-                    ? 'material-small relative z-0 flex items-center gap-2 px-2 py-1.5 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80'
-                    : 'material-small relative z-0 grid gap-2 p-2 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80'
+                    ? 'bg-card rounded-xl shadow-border-small relative z-0 flex items-center gap-2 px-2 py-1.5 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80'
+                    : 'bg-card rounded-xl shadow-border-small relative z-0 grid gap-2 p-2 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80'
             }
             style={row.style}
         >
             <DragHandle handle={row.handle} label={item.label} disabled={disabled} test={`${testPrefix}-drag-${index}`} />
-            {item.content ?? <span className="text-copy-14 text-ink">{item.label}</span>}
+            {item.content ?? <span className="text-copy-14 text-foreground">{item.label}</span>}
             {item.extra ? <span className={layout === 'list' ? 'ms-auto' : undefined}>{item.extra}</span> : null}
         </div>
     );
@@ -259,7 +259,7 @@ export function DragHandle({ handle, label, reason, disabled = false, test }: { 
     if (reason !== undefined) {
         return (
             <ActionButton type="button" variant="ghost" size="icon-sm" aria-label={name} disabledReason={reason} className="text-muted-foreground" data-test={test}>
-                <GripVertical aria-hidden="true" />
+                <IconGripVertical aria-hidden="true" />
             </ActionButton>
         );
     }
@@ -278,7 +278,7 @@ export function DragHandle({ handle, label, reason, disabled = false, test }: { 
             className="cursor-grab text-muted-foreground hover:bg-transparent active:cursor-grabbing"
             data-test={test}
         >
-            <GripVertical aria-hidden="true" />
+            <IconGripVertical aria-hidden="true" />
         </Button>
     );
 }
@@ -316,7 +316,7 @@ function MoveItem({ label, reason, onSelect, test }: { label: string; reason: st
         >
             <span className="grid gap-0.5">
                 <span className={reason !== null ? 'opacity-60' : undefined}>{label}</span>
-                {reason !== null ? <span className="text-copy-13 text-ink-muted">{reason}</span> : null}
+                {reason !== null ? <span className="text-copy-13 text-muted-foreground">{reason}</span> : null}
             </span>
         </DropdownMenuItem>
     );

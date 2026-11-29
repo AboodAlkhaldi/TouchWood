@@ -60,7 +60,7 @@ export function ProductVideos({ page }: { page: ProductPage }) {
     };
 
     return (
-        <Card className="material-base border-0">
+        <Card>
             <CardContent className="grid gap-4 pt-5">
                 <VideosField
                     videos={list}

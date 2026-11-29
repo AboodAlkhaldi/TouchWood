@@ -12,7 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useTranslator } from '@/lib/t';
 import { tone } from '@/lib/tones';
@@ -99,9 +98,9 @@ export default function Index({ customers, total, page, perPage, search, status,
                         event.preventDefault();
                         apply(form);
                     }}
-                    className="material-base grid gap-4 p-4"
+                    className="bg-card rounded-xl shadow-border grid gap-4 p-4"
                 >
-                    <h2 id="filters" className="text-heading-14 text-ink">
+                    <h2 id="filters" className="text-heading-14 text-foreground">
                         {t('access::customers.filters')}
                     </h2>
 
@@ -127,19 +126,13 @@ export default function Index({ customers, total, page, perPage, search, status,
                             label={t('access::customers.type')}
                             className="w-44"
                             value={form.type}
-                            onChange={(event) => {
-                                const next = { ...form, type: event.target.value };
+                            options={[{ value: '', label: t('access::customers.any') }, ...accountTypes.map((value) => ({ value, label: t(`access::customers.account_type.${value}`) }))]}
+                            onValueChange={(value) => {
+                                const next = { ...form, type: value };
                                 setForm(next);
                                 apply(next);
                             }}
-                        >
-                            <NativeSelectOption value="">{t('access::customers.any')}</NativeSelectOption>
-                            {accountTypes.map((value) => (
-                                <NativeSelectOption key={value} value={value}>
-                                    {t(`access::customers.account_type.${value}`)}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        />
 
                         <SelectField
                             id="status"
@@ -147,19 +140,13 @@ export default function Index({ customers, total, page, perPage, search, status,
                             label={t('access::customers.status')}
                             className="w-44"
                             value={form.status}
-                            onChange={(event) => {
-                                const next = { ...form, status: event.target.value };
+                            options={[{ value: '', label: t('access::customers.any') }, ...statuses.map((value) => ({ value, label: t(`access::customers.account_status.${value}`) }))]}
+                            onValueChange={(value) => {
+                                const next = { ...form, status: value };
                                 setForm(next);
                                 apply(next);
                             }}
-                        >
-                            <NativeSelectOption value="">{t('access::customers.any')}</NativeSelectOption>
-                            {statuses.map((value) => (
-                                <NativeSelectOption key={value} value={value}>
-                                    {t(`access::customers.account_status.${value}`)}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        />
 
                         <div className="flex items-center gap-2">
                             <Button type="submit" data-test="apply-filters">
@@ -184,7 +171,7 @@ export default function Index({ customers, total, page, perPage, search, status,
                     not the card, scrolls sideways on a phone (frontend.md §2.1; the phone audit). */}
                 <div className="min-w-0">
                     {customers.length === 0 ? (
-                        <Empty className="material-base" data-test="customers-empty">
+                        <Empty data-test="customers-empty">
                             <EmptyHeader>
                                 <EmptyTitle>{t(filtered ? 'access::customers.none_title' : 'access::customers.empty_title')}</EmptyTitle>
                                 <EmptyDescription>{t(filtered ? 'access::customers.none' : 'access::customers.empty')}</EmptyDescription>
@@ -199,9 +186,9 @@ export default function Index({ customers, total, page, perPage, search, status,
                         </Empty>
                     ) : (
                         <>
-                            <div className="material-base hidden overflow-hidden sm:block">
+                            <div className="bg-card rounded-xl shadow-border hidden overflow-hidden sm:block">
                                 <Table>
-                                    <TableHeader className="bg-surface-sunken">
+                                    <TableHeader>
                                         <TableRow>
                                             <TableHead>{t('access::customers.name')}</TableHead>
                                             <TableHead>{t('access::customers.email')}</TableHead>
@@ -269,12 +256,12 @@ function Row({ customer }: { customer: CustomerRow }) {
         // The whole row opens the customer (the owner's fix list, 2026-10-04, as the companies and
         // roles lists): the name's link stretches over it, still the one link a keyboard and a
         // screen reader meet; the moments sit above it, so their full time still opens.
-        <TableRow data-test={`customer-row-${customer.id}`} className="relative hover:bg-surface-sunken">
+        <TableRow data-test={`customer-row-${customer.id}`} className="relative hover:bg-gray-alpha-100">
             <TableCell>
                 <Link
                     href={`/admin/customers/${customer.id}`}
                     data-test={`customer-${customer.id}`}
-                    className="font-medium text-ink after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+                    className="font-medium text-foreground after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:focus-ring"
                 >
                     {customer.name}
                 </Link>
@@ -283,12 +270,12 @@ function Row({ customer }: { customer: CustomerRow }) {
             {/* An email address reads left to right inside an Arabic row; without bdi its parts
                 are reordered on the screen (the staff cards' own bug, 2026-09-24). */}
             <TableCell>
-                <bdi dir="ltr" className="text-ink-muted">
+                <bdi dir="ltr" className="text-muted-foreground">
                     {customer.email}
                 </bdi>
             </TableCell>
 
-            <TableCell className="text-ink-muted">{t(`access::customers.account_type.${customer.accountType}`)}</TableCell>
+            <TableCell className="text-muted-foreground">{t(`access::customers.account_type.${customer.accountType}`)}</TableCell>
 
             <TableCell>
                 <Confirmed on={customer.emailVerified} />
@@ -299,14 +286,14 @@ function Row({ customer }: { customer: CustomerRow }) {
             </TableCell>
 
             {/* A customer of an off store stays listed, flagged (access.md amendment 58(c)). */}
-            <TableCell className="text-ink-muted">
+            <TableCell className="text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                     {customer.homeStore}
                     {customer.homeStoreIsActive ? null : <StoreOffBadge />}
                 </span>
             </TableCell>
 
-            <TableCell className="text-ink-muted">
+            <TableCell className="text-muted-foreground">
                 <span className="relative z-10">
                     <Time value={customer.registeredAt} />
                 </span>
@@ -342,7 +329,7 @@ function Status({ customer }: { customer: CustomerRow }) {
         return (
             <span className="inline-flex flex-wrap items-center gap-1.5">
                 <Badge className={tone('amber-subtle')}>{t('access::customers.closing')}</Badge>
-                <span className="relative z-10 text-copy-13 text-ink-muted">
+                <span className="relative z-10 text-copy-13 text-muted-foreground">
                     <Time value={customer.deletionScheduledFor} />
                 </span>
             </span>

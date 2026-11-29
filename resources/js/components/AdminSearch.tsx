@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
-import { Search } from 'lucide-react';
+import { IconSearch } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { useTranslator } from '@/lib/t';
@@ -60,7 +60,7 @@ export function AdminSearch() {
                     setOpen(true);
                 }}
             >
-                <Search aria-hidden="true" />
+                <IconSearch aria-hidden="true" />
                 <span className="text-muted-foreground max-md:hidden">{words}</span>
                 {/* shadcn's Kbd (frontend.md §1.11), as its docs show a shortcut inside a Button. */}
                 <Kbd className="ms-auto max-md:hidden" dir="ltr">

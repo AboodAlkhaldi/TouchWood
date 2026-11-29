@@ -49,7 +49,7 @@ export default function SignInPhone() {
                         required
                         autoFocus
                         dir="ltr"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         value={form.data.phone}
                         onChange={(event) => form.setData('phone', toLatinDigits(event.target.value))}
                     />

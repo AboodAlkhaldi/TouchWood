@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Download } from 'lucide-react';
+import { IconDownload } from '@tabler/icons-react';
 import { SignInLayout } from '@/layouts/SignInLayout';
 import { CopyButton } from '@/components/geist-only/CopyButton';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,7 @@ export default function RecoveryCodes({ codes, continueTo }: Props) {
     return (
         <SignInLayout title={t('access::account.codes_title')} subtitle={t('access::account.codes_body')}>
             <FieldGroup className="gap-5">
-                <ol dir="ltr" className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md bg-surface-sunken px-4 py-3 font-mono text-label-14 text-ink" data-test="recovery-codes">
+                <ol dir="ltr" className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md bg-gray-100 px-4 py-3 font-mono text-label-14 text-foreground" data-test="recovery-codes">
                     {codes.map((code) => (
                         <li key={code} className="select-all">
                             {code}
@@ -44,7 +44,7 @@ export default function RecoveryCodes({ codes, continueTo }: Props) {
                 <div className="flex items-center justify-center gap-2">
                     <CopyButton text={codes.join('\n')} label={t('access::account.copy_codes')} />
                     <Button type="button" variant="outline" size="sm" onClick={download} data-test="download-codes">
-                        <Download aria-hidden="true" />
+                        <IconDownload aria-hidden="true" />
                         {t('access::account.download_codes')}
                     </Button>
                 </div>

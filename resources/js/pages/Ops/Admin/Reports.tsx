@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Field, FieldLabel } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -78,9 +77,9 @@ export default function Reports({ report, reports, zones, opening, shown, previe
             <div className="grid min-w-0 gap-4">
                 {/* Each kind a link to its own address, as B2B's type lists are (§4.15 O8). */}
                 <Tabs value={report} activationMode="manual" className="min-w-0">
-                    <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t('ops::admin_reports.kinds_label')}>
+                    <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t('ops::admin_reports.kinds_label')}>
                         {reports.map((choice) => (
-                            <TabsTrigger key={choice.kind} value={choice.kind} asChild className="flex-none px-3 text-label-14">
+                            <TabsTrigger key={choice.kind} value={choice.kind} asChild className="flex-none px-3">
                                 <Link
                                     href={`/admin/reports/${choice.kind}`}
                                     data-test={`kind-${choice.kind}`}
@@ -100,22 +99,19 @@ export default function Reports({ report, reports, zones, opening, shown, previe
                     </TabsList>
                 </Tabs>
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <CardContent className="grid gap-4 px-5 py-4 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label={t('ops::admin_reports.choices_label')}>
                         <SelectField
                             id="report-store"
                             label={t('admin.store.label')}
                             value={form.store}
-                            onChange={(event) => setForm({ ...form, store: event.target.value })}
+                            onValueChange={(value) => setForm({ ...form, store: value })}
+                            options={[
+                                ...(open?.allStores ? [{ value: ALL, label: t('admin.store.all') }] : []),
+                                ...(open?.stores ?? []).map((store) => ({ value: store.code, label: store.isOn ? store.name : t('admin.store.option_off', { store: store.name }) })),
+                            ]}
                             data-test="report-store"
-                        >
-                            {open?.allStores ? <NativeSelectOption value={ALL}>{t('admin.store.all')}</NativeSelectOption> : null}
-                            {(open?.stores ?? []).map((store) => (
-                                <NativeSelectOption key={store.code} value={store.code}>
-                                    {store.isOn ? store.name : t('admin.store.option_off', { store: store.name })}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        />
 
                         {ranged(report) ? (
                             <DateRangeField
@@ -137,7 +133,7 @@ export default function Reports({ report, reports, zones, opening, shown, previe
                                 }}
                             />
                         ) : (
-                            <p className="self-end text-copy-14 text-ink-muted sm:col-span-2" data-test="as-now">
+                            <p className="self-end text-copy-14 text-muted-foreground sm:col-span-2" data-test="as-now">
                                 {t('ops::admin_reports.as_now')}
                             </p>
                         )}
@@ -163,7 +159,7 @@ export default function Reports({ report, reports, zones, opening, shown, previe
                             </Field>
                         ) : null}
                     </CardContent>
-                    <CardFooter className="flex-wrap justify-end gap-2 border-t border-line bg-surface-sunken px-5 py-3 [.border-t]:pt-3">
+                    <CardFooter className="flex-wrap justify-end gap-2 border-t border-border bg-gray-100 px-5 py-3 [.border-t]:pt-3">
                         {preview !== null && !changed ? (
                             <Button asChild variant="outline" data-test="download">
                                 <a href={preview.downloadUrl}>{t('ops::admin_reports.download')}</a>
@@ -203,17 +199,17 @@ function Report({ preview, pageLocale }: { preview: ReportPreviewData; pageLocal
     return (
         <div className="grid min-w-0 gap-3">
             {preview.locale !== pageLocale ? (
-                <p className="text-copy-13 text-ink-muted" data-test="report-language">
+                <p className="text-copy-13 text-muted-foreground" data-test="report-language">
                     {preview.locale === 'ar' ? t('ops::admin_reports.language.ar') : t('ops::admin_reports.language.en')}
                 </p>
             ) : null}
             {/* The report's own language and direction, as the server wrote it. */}
             <section dir={preview.rightToLeft ? 'rtl' : 'ltr'} lang={preview.locale} className="grid min-w-0 gap-3" data-test="report">
                 <header className="grid gap-1">
-                    <h2 className="text-heading-20 text-ink" data-test="report-title">
+                    <h2 className="text-heading-20 text-foreground" data-test="report-title">
                         {preview.title}
                     </h2>
-                    <p className="text-copy-14 text-ink-muted" data-test="report-subtitle">
+                    <p className="text-copy-14 text-muted-foreground" data-test="report-subtitle">
                         {preview.subtitle}
                     </p>
                 </header>
@@ -222,9 +218,9 @@ function Report({ preview, pageLocale }: { preview: ReportPreviewData; pageLocal
                 ) : (
                     // Kept apart by their order, never their names (§4.12).
                     <Tabs value={sheet} onValueChange={setSheet} className="min-w-0 gap-3">
-                        <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t('ops::admin_reports.sheets_label')}>
+                        <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t('ops::admin_reports.sheets_label')}>
                             {preview.sheets.map((each, index) => (
-                                <TabsTrigger key={index} value={String(index)} data-test={`sheet-${index}`} className="flex-none px-3 text-label-14">
+                                <TabsTrigger key={index} value={String(index)} data-test={`sheet-${index}`} className="flex-none px-3">
                                     {each.name}
                                 </TabsTrigger>
                             ))}
@@ -258,19 +254,19 @@ function Sheet({ sheet, locale, pageLocale, index }: { sheet: ReportSheetData; l
                 </Note>
             ) : null}
             {sheet.rows.length === 0 ? (
-                <Empty className="material-base" data-test="empty">
+                <Empty data-test="empty">
                     <EmptyHeader>
-                        <EmptyTitle className="text-heading-16 text-ink" {...own}>
+                        <EmptyTitle className="text-heading-16 text-foreground" {...own}>
                             {t('ops::admin_reports.empty')}
                         </EmptyTitle>
                     </EmptyHeader>
                 </Empty>
             ) : (
                 <>
-                    <div tabIndex={0} className="material-base hidden max-w-full min-w-0 overflow-x-auto sm:block" data-test="table">
+                    <div tabIndex={0} className="bg-card rounded-xl shadow-border hidden max-w-full min-w-0 overflow-x-auto sm:block" data-test="table">
                         <Table>
                             <TableCaption className="sr-only">{sheet.name}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     {sheet.columns.map((column) => (
                                         <TableHead key={column.key} className={figureColumn(column) ? 'text-end' : undefined}>
@@ -283,7 +279,7 @@ function Sheet({ sheet, locale, pageLocale, index }: { sheet: ReportSheetData; l
                                 {sheet.rows.map((row, at) => (
                                     <TableRow key={at} data-test="row">
                                         {sheet.columns.map((column, place) => (
-                                            <TableCell key={column.key} className={figureColumn(column) ? 'text-end whitespace-nowrap' : 'text-ink-muted'}>
+                                            <TableCell key={column.key} className={figureColumn(column) ? 'text-end whitespace-nowrap' : 'text-muted-foreground'}>
                                                 <Value value={row[place] ?? null} column={column} locale={locale} />
                                             </TableCell>
                                         ))}
@@ -292,7 +288,7 @@ function Sheet({ sheet, locale, pageLocale, index }: { sheet: ReportSheetData; l
                             </TableBody>
                             {/* A second body, not shadcn's TableFooter: nothing else uses that, and importing it adds to the table chunk of every page with a table. */}
                             {sheet.totals.length > 0 ? (
-                                <TableBody className="border-t border-line bg-surface-sunken" data-test="totals">
+                                <TableBody className="border-t border-border bg-gray-100" data-test="totals">
                                     {sheet.totals.map((row, at) => (
                                         <TableRow key={at} className="font-semibold" data-test="total">
                                             {sheet.columns.map((column, place) => (
@@ -321,7 +317,7 @@ function Sheet({ sheet, locale, pageLocale, index }: { sheet: ReportSheetData; l
                         }))}
                     />
                     {sheet.more ? (
-                        <p className="text-copy-13 text-ink-muted" data-test="more-rows" {...own}>
+                        <p className="text-copy-13 text-muted-foreground" data-test="more-rows" {...own}>
                             {t('ops::admin_reports.more')}
                         </p>
                     ) : null}
@@ -351,12 +347,12 @@ function figureColumn(column: ReportColumnData): boolean {
  */
 function Value({ value, column, locale }: { value: string | number | null; column: ReportColumnData; locale: string }) {
     if (value === null) {
-        return <span className="text-ink-subtle">—</span>;
+        return <span className="text-gray-700">—</span>;
     }
 
     if (column.type === 'count' && typeof value === 'number') {
         return (
-            <bdi dir="ltr" className="tw-figure">
+            <bdi dir="ltr" className="tabular-nums">
                 {figure(locale, value)}
             </bdi>
         );
@@ -367,7 +363,7 @@ function Value({ value, column, locale }: { value: string | number | null; colum
     }
 
     return (
-        <bdi dir="ltr" className="tw-figure">
+        <bdi dir="ltr" className="tabular-nums">
             {String(value)}
         </bdi>
     );

@@ -23,7 +23,6 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { FieldDescription, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import type { Rules } from '@/lib/checks';
 import { figure, toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -90,10 +89,10 @@ export default function Index({ stores, timezones, maySwitch, add, shipToChoices
                 {add !== null && adding ? <AddStoreForm add={add} timezones={timezones} onDone={() => setAdding(false)} /> : null}
 
                 {stores.length === 0 ? (
-                    <Empty className="material-base">
+                    <Empty>
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('platform::admin_stores.none_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('platform::admin_stores.no_stores')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('platform::admin_stores.none_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('platform::admin_stores.no_stores')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -198,7 +197,7 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
     ]);
 
     return (
-        <Card className="material-base gap-0 border-0 py-0" data-test="add-store-form">
+        <Card className="gap-0 py-0" data-test="add-store-form">
             <form
                 aria-labelledby="add-store-title"
                 onSubmit={(event) => {
@@ -211,11 +210,11 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
             >
                 <CardHeader className="px-5 pt-5 pb-4">
                     <CardTitle>
-                        <h2 id="add-store-title" className="text-heading-16 text-ink">
+                        <h2 id="add-store-title" className="text-heading-16 text-foreground">
                             {t('platform::admin_stores.add')}
                         </h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-13 text-ink-muted">{t('platform::admin_stores.starts_off')}</CardDescription>
+                    <CardDescription className="text-copy-13 text-muted-foreground">{t('platform::admin_stores.starts_off')}</CardDescription>
                 </CardHeader>
 
                 <CardContent className="grid gap-5 px-5 pb-5 sm:grid-cols-2">
@@ -228,7 +227,7 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
                         // The form appears because Add Store was pressed: its first field takes the focus.
                         autoFocus
                         dir="ltr"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         value={form.data.code}
                         // Lower case as it is typed: it is the shop's address.
                         onChange={(event) => form.setData('code', event.target.value.toLowerCase())}
@@ -241,7 +240,7 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
                         required
                         dir="ltr"
                         inputMode="numeric"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         value={form.data.position}
                         onChange={(event) => form.setData('position', toLatinDigits(event.target.value))}
                     />
@@ -294,7 +293,7 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
                         required
                         dir="ltr"
                         inputMode="decimal"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         value={form.data.tax_rate}
                         onChange={(event) => form.setData('tax_rate', typedRate(event.target.value))}
                     />
@@ -318,28 +317,21 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
                             id="new-store-currency"
                             label={t('platform::admin_stores.currency')}
                             helper={t('platform::admin_stores.currency_hint')}
+                            options={[
+                                ...add.freeCurrencies.map((currency) => ({ value: currency.code, label: `${currency.code} · ${currency.name}` })),
+                                { value: NEW_CURRENCY, label: t('platform::admin_stores.currency_new_option') },
+                            ]}
                             value={newCurrency ? NEW_CURRENCY : currency}
-                            onChange={(event) =>
-                                event.target.value === NEW_CURRENCY
-                                    ? form.setData('new_currency', true)
-                                    : form.setData((data) => ({ ...data, currency: event.target.value, new_currency: false }))
-                            }
+                            onValueChange={(value) => (value === NEW_CURRENCY ? form.setData('new_currency', true) : form.setData((data) => ({ ...data, currency: value, new_currency: false })))}
                             className="sm:col-span-2"
                             data-test="new-store-currency"
-                        >
-                            {add.freeCurrencies.map((currency) => (
-                                <NativeSelectOption key={currency.code} value={currency.code}>
-                                    {`${currency.code} · ${currency.name}`}
-                                </NativeSelectOption>
-                            ))}
-                            <NativeSelectOption value={NEW_CURRENCY}>{t('platform::admin_stores.currency_new_option')}</NativeSelectOption>
-                        </SelectField>
+                        />
                     )}
 
                     {newCurrency ? (
-                        <FieldSet className="gap-4 rounded-md border border-line p-4 sm:col-span-2" data-test="new-store-new-currency">
-                            <FieldLegend className="mb-0 text-label-14 text-ink">{t('platform::admin_stores.currency_new')}</FieldLegend>
-                            <FieldDescription className="text-copy-13 text-ink-muted">
+                        <FieldSet className="gap-4 rounded-md border border-border p-4 sm:col-span-2" data-test="new-store-new-currency">
+                            <FieldLegend className="mb-0 text-label-14 text-foreground">{t('platform::admin_stores.currency_new')}</FieldLegend>
+                            <FieldDescription className="text-copy-13 text-muted-foreground">
                                 {noneFree ? `${t('platform::admin_stores.currency_none_free')} ${t('platform::admin_stores.currency_new_hint')}` : t('platform::admin_stores.currency_new_hint')}
                             </FieldDescription>
                             <div className="grid gap-5 sm:grid-cols-2">
@@ -350,7 +342,7 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
                                     check={checks.box('new-currency-code')}
                                     required
                                     dir="ltr"
-                                    inputClassName="tw-figure"
+                                    inputClassName="tabular-nums"
                                     value={form.data.currency_code}
                                     onChange={(event) => form.setData('currency_code', event.target.value.toUpperCase())}
                                 />
@@ -358,15 +350,10 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
                                     id="new-currency-exponent"
                                     label={t('platform::admin_currencies.exponent')}
                                     helper={t('platform::admin_currencies.exponent_hint', { two: figure(locale, 2), zero: figure(locale, 0) })}
+                                    options={add.exponents.map((places) => ({ value: String(places), label: figure(locale, places) }))}
                                     value={form.data.currency_exponent}
-                                    onChange={(event) => form.setData('currency_exponent', toLatinDigits(event.target.value))}
-                                >
-                                    {add.exponents.map((places) => (
-                                        <NativeSelectOption key={places} value={String(places)}>
-                                            {figure(locale, places)}
-                                        </NativeSelectOption>
-                                    ))}
-                                </SelectField>
+                                    onValueChange={(value) => form.setData('currency_exponent', toLatinDigits(value))}
+                                />
                                 <TextField
                                     id="new-currency-name_ar"
                                     label={t('platform::admin_currencies.name_ar')}
@@ -422,7 +409,7 @@ function AddStoreForm({ add, timezones, onDone }: { add: NewStoreForm; timezones
                     ) : null}
                 </CardContent>
 
-                <CardFooter className="justify-end gap-2 border-t border-line bg-surface-sunken px-5 py-3 [.border-t]:pt-3">
+                <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-5 py-3 [.border-t]:pt-3">
                     <Button type="button" variant="outline" disabled={form.processing} data-test="cancel-add-store" onClick={onDone}>
                         {t('platform::admin_stores.cancel')}
                     </Button>
@@ -484,10 +471,10 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
 
     return (
         <Collapsible open={open} onOpenChange={onOpenChange} asChild>
-            <Card id={`store-${store.code}`} className="material-base scroll-mt-20 gap-0 overflow-hidden border-0 py-0" data-test={`store-${store.code}`}>
+            <Card id={`store-${store.code}`} className="scroll-mt-20 gap-0 overflow-hidden py-0" data-test={`store-${store.code}`}>
                 <CardHeader className="px-5 py-4">
                     <CardTitle className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-heading-16 text-ink">{store.name}</h2>
+                        <h2 className="text-heading-16 text-foreground">{store.name}</h2>
                         {/* The state is only a Super Admin's to see, as an off store is (§1.6). */}
                         {maySwitch ? (
                             <Badge className={tone(store.isActive ? 'green-subtle' : 'gray-subtle')} data-test={`state-${store.code}`}>
@@ -495,9 +482,9 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
                             </Badge>
                         ) : null}
                     </CardTitle>
-                    <CardDescription className="text-copy-13 text-ink-muted">
-                        <span className="tw-figure">{store.code.toUpperCase()}</span> · <bdi dir="ltr">{`${store.currencyCode} ${store.currencySymbol}`}</bdi> ·{' '}
-                        <span className="tw-figure">{store.taxRatePercent}%</span> · <bdi dir="ltr">{store.timezone}</bdi>
+                    <CardDescription className="text-copy-13 text-muted-foreground">
+                        <span className="tabular-nums">{store.code.toUpperCase()}</span> · <bdi dir="ltr">{`${store.currencyCode} ${store.currencySymbol}`}</bdi> ·{' '}
+                        <span className="tabular-nums">{store.taxRatePercent}%</span> · <bdi dir="ltr">{store.timezone}</bdi>
                         {maySwitch && store.isBase ? ` · ${t('platform::admin_stores.base')}` : ''}
                     </CardDescription>
                     <CardAction className="flex flex-wrap items-center gap-2">
@@ -533,17 +520,17 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
                 <ShipsTo store={store} choices={shipToChoices} />
 
                 <AlertDialog open={confirmingOff} onOpenChange={(next) => (switching ? undefined : setConfirmingOff(next))}>
-                    <AlertDialogContent onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+                    <AlertDialogContent onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                         <div className="grid gap-4 p-6">
                             <AlertDialogHeader>
-                                <AlertDialogTitle className="text-heading-20 text-ink">{t('platform::admin_stores.turn_off')}</AlertDialogTitle>
-                                <AlertDialogDescription className="text-copy-14 text-ink-muted">
+                                <AlertDialogTitle className="text-foreground">{t('platform::admin_stores.turn_off')}</AlertDialogTitle>
+                                <AlertDialogDescription className="text-copy-14 text-muted-foreground">
                                     {t('platform::admin_stores.turn_off_confirm', { name: store.name })}
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <DialogError open={confirmingOff} />
                         </div>
-                        <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                        <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                             <AlertDialogCancel disabled={switching} data-test="modal-cancel">
                                 {t('ui.cancel')}
                             </AlertDialogCancel>
@@ -565,7 +552,7 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
                             event.preventDefault();
                             checks.submit(() => form.post(`/admin/stores/${store.code}`, { onSuccess: () => onOpenChange(false) }));
                         }}
-                        className="border-t border-line"
+                        className="border-t border-border"
                     >
                         <CardContent className="grid gap-5 p-5 sm:grid-cols-2">
                             <TextField
@@ -598,7 +585,7 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
                                 required
                                 dir="ltr"
                                 inputMode="decimal"
-                                inputClassName="tw-figure"
+                                inputClassName="tabular-nums"
                                 value={form.data.tax_rate}
                                 // A rate typed on an Arabic keyboard is the same rate (frontend.md §1.8).
                                 onChange={(event) => form.setData('tax_rate', typedRate(event.target.value))}
@@ -612,7 +599,7 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
                                 required
                                 dir="ltr"
                                 inputMode="numeric"
-                                inputClassName="tw-figure"
+                                inputClassName="tabular-nums"
                                 value={form.data.position}
                                 onChange={(event) => form.setData('position', toLatinDigits(event.target.value))}
                             />
@@ -646,8 +633,8 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
                             </div>
                         </CardContent>
 
-                        <CardFooter className="flex-wrap justify-between gap-3 border-t border-line bg-surface-sunken px-5 py-3 [.border-t]:pt-3">
-                            <p className="text-copy-13 text-ink-muted">{t('platform::admin_stores.immutable')}</p>
+                        <CardFooter className="flex-wrap justify-between gap-3 border-t border-border bg-gray-100 px-5 py-3 [.border-t]:pt-3">
+                            <p className="text-copy-13 text-muted-foreground">{t('platform::admin_stores.immutable')}</p>
                             <ActionButton type="submit" loading={form.processing} disabledReason={checks.reason} data-test={`save-${store.code}`}>
                                 {t('platform::admin_stores.save')}
                             </ActionButton>
@@ -662,7 +649,7 @@ function StoreCard({ store, maySwitch, shipToChoices, timezones, open, onOpenCha
 /** A value that is what the store is: a code, read left to right in either language. */
 function Fixed({ value }: { value: string }) {
     return (
-        <span className="tw-figure">
+        <span className="tabular-nums">
             <bdi dir="ltr">{value}</bdi>
         </span>
     );

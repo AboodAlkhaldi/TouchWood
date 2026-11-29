@@ -47,7 +47,7 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
         notice.sendAtLocal === null ? (
             <span data-test="with-campaign">{t('ops::admin_written.notices.with_campaign')}</span>
         ) : (
-            <bdi dir="ltr" className="tw-figure">
+            <bdi dir="ltr" className="tabular-nums">
                 {notice.sendAtLocal}
             </bdi>
         );
@@ -71,7 +71,7 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
                     )}
                 </ReadBackLine>
                 <ReadBackLine label={t('ops::admin_written.read_back.sends')}>
-                    {when(notice)} {notice.sendAtLocal === null ? null : <span className="text-copy-13 text-ink-muted">{zoneName(storeTimezone, locale)}</span>}
+                    {when(notice)} {notice.sendAtLocal === null ? null : <span className="text-copy-13 text-muted-foreground">{zoneName(storeTimezone, locale)}</span>}
                 </ReadBackLine>
                 <ReadBackLine label={t('ops::admin_written.read_back.written_by')}>{notice.writtenBy}</ReadBackLine>
                 {notice.startedAt === null ? null : (
@@ -101,9 +101,9 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
                 <RefreshWhileSending rows={list.rows} only={['notices', 'next']} />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="notices-empty">
+                    <Empty data-test="notices-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('ops::admin_written.notices.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('ops::admin_written.notices.empty')}</EmptyTitle>
                         </EmptyHeader>
                         <EmptyContent>
                             <Button asChild>
@@ -113,10 +113,10 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
                     </Empty>
                 ) : (
                     <>
-                        <div ref={table} tabIndex={-1} className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div ref={table} tabIndex={-1} className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('ops::admin_written.notices.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('ops::admin_written.notices.columns.title')}</TableHead>
                                         <TableHead>{t('ops::admin_written.notices.columns.audience')}</TableHead>
@@ -132,7 +132,7 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((notice) => (
-                                        <TableRow key={notice.id} className="cursor-pointer" onClick={() => setOpen(notice)} data-test={`notice-${notice.id}`}>
+                                        <TableRow key={notice.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => setOpen(notice)} data-test={`notice-${notice.id}`}>
                                             <TableCell>
                                                 <Button
                                                     type="button"
@@ -147,20 +147,20 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
                                                     {inLanguage(notice.titleAr, notice.titleEn)}
                                                 </Button>
                                             </TableCell>
-                                            <TableCell className="text-ink" data-test="audience">
+                                            <TableCell className="text-foreground" data-test="audience">
                                                 {audience(notice)}
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{channelWords(notice, t)}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{channelWords(notice, t)}</TableCell>
                                             <TableCell>
                                                 <WrittenStatus status={notice.status} />
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted" data-test="sends">
+                                            <TableCell className="whitespace-nowrap text-muted-foreground" data-test="sends">
                                                 {notice.status === 'SENT' ? t('ops::admin_written.notices.sent') : when(notice)}
                                             </TableCell>
                                             <TableCell>
                                                 <Reached row={notice} />
                                             </TableCell>
-                                            <TableCell className="text-ink-muted">{notice.writtenBy}</TableCell>
+                                            <TableCell className="text-muted-foreground">{notice.writtenBy}</TableCell>
                                             <TableCell className="text-end" onClick={(event) => event.stopPropagation()}>
                                                 {notice.changeable ? (
                                                     <RowActions
@@ -195,7 +195,7 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
                                         ) : notice.sendAtLocal === null ? (
                                             t('ops::admin_written.notices.with_campaign')
                                         ) : (
-                                            <bdi dir="ltr" className="tw-figure">
+                                            <bdi dir="ltr" className="tabular-nums">
                                                 {notice.sendAtLocal}
                                             </bdi>
                                         )}

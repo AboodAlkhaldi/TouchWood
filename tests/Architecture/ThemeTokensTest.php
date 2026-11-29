@@ -3,14 +3,8 @@
 declare(strict_types=1);
 
 /*
-| A theme is data, not code (frontend.md §1.8, owner 2026-09-22).
-|
-| The owner intends campaign themes — the whole system dressed for National Day, Ramadan, a sale —
-| each one a named set of values. That is only possible while no component carries a colour of its
-| own: one hard-coded navy in one button is a button that stays navy through every campaign, and
-| nobody finds it until the campaign is live.
-|
-| So: colours live in resources/css/themes.css and nowhere else.
+| Colours live in resources/css/themes.css (and app.css, which maps them to Tailwind's names) and nowhere else: one
+| hard-coded colour in one component is a component that ignores dark mode and every later palette change.
 */
 
 /** The one file allowed to hold colour values, plus the file that maps them to Tailwind's names. */
@@ -71,7 +65,7 @@ it('ignores a selector that finds Recharts\' default lines by their value, and s
 });
 
 it('ignores code that names a token instead of a colour', function () {
-    expect(colourLiteralsIn('className="bg-brand text-ink-muted rounded-lg shadow-card"'))->toBeEmpty();
+    expect(colourLiteralsIn('className="bg-primary text-muted-foreground bg-red-100 rounded-lg shadow-border-small"'))->toBeEmpty();
 });
 
 it('keeps every colour in the theme files, so a campaign theme is data', function () {
@@ -118,34 +112,30 @@ it('allows colours in the theme files and nowhere else', function (string $path,
     'another css file' => ['resources/css/print.css', false],
 ]);
 
-it('gives every mode and campaign the same tokens, so none can forget one', function () {
+it('gives light and dark the same tokens, so neither can forget one', function () {
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/resources/css/themes.css');
-
-    // Comments go first: they explain the shape of a campaign by showing one, braces and all, and
-    // a parser that cannot tell an example from a rule reads the whole preamble as a selector.
     $css = (string) preg_replace('#/\*.*?\*/#s', '', $css);
 
-    // Each block is "selector { ... }" at the top level of the file.
     preg_match_all('/(?<selector>[^{}]+)\{(?<body>[^{}]*)\}/s', $css, $blocks, PREG_SET_ORDER);
 
-    $themes = [];
+    $modes = [];
 
     foreach ($blocks as $block) {
-        preg_match_all('/--tw-[a-z0-9-]+/', $block['body'], $names);
-        $themes[trim($block['selector'])] = array_unique($names[0]);
+        $selector = trim($block['selector']);
+
+        if (str_contains($selector, "data-mode='")) {
+            preg_match_all('/--[a-z0-9-]+(?=\s*:)/', $block['body'], $names);
+            $modes[$selector] = array_values(array_unique($names[0]));
+            sort($modes[$selector]);
+        }
     }
 
-    expect(count($themes))->toBeGreaterThan(1);
+    expect($modes)->toHaveCount(2);
 
-    $first = array_key_first($themes);
-    $expected = $themes[$first];
-    sort($expected);
+    [$light, $dark] = array_values($modes);
 
-    foreach ($themes as $selector => $tokens) {
-        sort($tokens);
-
-        // A block missing a token silently inherits another's value, which is how a campaign ends
-        // up with one wrong button that nobody can explain.
-        expect($tokens)->toBe($expected, "The block \"{$selector}\" does not define the same tokens as \"{$first}\".");
-    }
+    // A step missing from one mode silently keeps the other's value, which is how one badge ends up unreadable.
+    expect(count($light))->toBeGreaterThan(100)
+        ->and(array_values(array_diff($light, $dark)))->toBe([], 'defined in light only')
+        ->and(array_values(array_diff($dark, $light)))->toBe([], 'defined in dark only');
 });

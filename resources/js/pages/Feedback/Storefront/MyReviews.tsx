@@ -28,9 +28,9 @@ export default function MyReviews({ reviews, next }: MyReviewsPage) {
         <AccountLayout title={t(`${W}.my.reviews.title`)} subtitle={t(`${W}.my.reviews.subtitle`)} page="feedback.reviews">
             <div className="grid min-w-0 content-start gap-4">
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="my-reviews-empty">
+                    <Empty className="bg-transparent shadow-none" data-test="my-reviews-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${W}.my.reviews.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${W}.my.reviews.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -45,16 +45,16 @@ export default function MyReviews({ reviews, next }: MyReviewsPage) {
                                                 {t(`${W}.review_status.${review.status}`)}
                                             </Badge>
                                         </div>
-                                        <div className="flex flex-wrap items-center gap-2 text-copy-13 text-ink-muted">
+                                        <div className="flex flex-wrap items-center gap-2 text-copy-13 text-muted-foreground">
                                             <ShopStars rating={review.rating} />
                                             <Badge className={tone(review.mark === 'RETURNED' ? 'amber-subtle' : 'green-subtle')}>{t(`${W}.mark.${review.mark}`)}</Badge>
                                             {review.variant.length === 0 ? null : <span>{review.variant.map((value) => `${value.attribute}: ${value.value}`).join(' · ')}</span>}
                                             <ShopDate value={review.writtenAt} />
                                         </div>
-                                        <p dir="auto" lang={review.locale} className="text-copy-14 whitespace-pre-line text-ink">
+                                        <p dir="auto" lang={review.locale} className="text-copy-14 whitespace-pre-line text-foreground">
                                             {review.body}
                                         </p>
-                                        {review.reason === null ? null : <p className="text-copy-13 text-ink-muted">{t(`${W}.reason`, { reason: review.reason })}</p>}
+                                        {review.reason === null ? null : <p className="text-copy-13 text-muted-foreground">{t(`${W}.reason`, { reason: review.reason })}</p>}
                                     </CardContent>
                                 </Card>
                             </li>

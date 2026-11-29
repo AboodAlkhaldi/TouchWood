@@ -315,29 +315,29 @@ it('draws the specifications as the design: one box with the tabs inside, rows t
 
     $page->click('[data-test="tab-specs"]');
 
-    // Each row's value by its text, as [is it the mono face, its own direction] (a measure says ltr).
-    $value = static fn (string $text): string => "(() => { const dd = [...{$box}.querySelectorAll('[data-test=\"detail-row\"] dd')].find((d) => d.textContent === '{$text}'); return dd ? [getComputedStyle(dd).fontFamily.includes('Plex Mono'), dd.dir] : null; })()";
+    // Each row's value by its text, as [are its figures tabular, its own direction] (a measure says ltr).
+    $value = static fn (string $text): string => "(() => { const dd = [...{$box}.querySelectorAll('[data-test=\"detail-row\"] dd')].find((d) => d.textContent === '{$text}'); return dd ? [getComputedStyle(dd).fontVariantNumeric.includes('tabular-nums'), dd.dir] : null; })()";
     // The brand token's colour, as the browser computes it in the theme shown.
-    $brand = "(() => { const i = document.createElement('i'); i.style.color = 'var(--tw-brand)'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; })()";
+    $brand = "(() => { const i = document.createElement('i'); i.style.color = 'var(--primary)'; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; })()";
 
     expect(browserUntil($page, "{$box}.querySelectorAll('[data-test=\"detail-row\"]').length === 5"))->toBeTrue()
         ->and($page->script("getComputedStyle({$box}).borderTopWidth"))->toBe('1px')
         ->and($page->script("getComputedStyle({$box}).borderTopLeftRadius"))->toBe('12px')
-        // The tabs are the box's strip: each tab inside the strip's height, the strip's line under it (the strip once
-        // stayed 36 px tall while a tab was 52, so the tabs spilled out of it - the review of 3a).
-        ->and($page->script("(() => { const list = {$box}.querySelector('[role=\"tablist\"]').getBoundingClientRect(); const tab = document.querySelector('[data-test=\"tab-specs\"]').getBoundingClientRect(); return tab.top >= list.top - 0.5 && list.bottom - tab.bottom >= 0 && list.bottom - tab.bottom <= 1.5; })()"))->toBeTrue('a tab spills out of the strip')
+        // Each tab sits inside its segmented track (the strip once stayed 36 px tall while a tab was 52, so the tabs
+        // spilled out of it - the review of 3a).
+        ->and($page->script("(() => { const list = {$box}.querySelector('[role=\"tablist\"]').getBoundingClientRect(); const tab = document.querySelector('[data-test=\"tab-specs\"]').getBoundingClientRect(); return tab.top >= list.top - 0.5 && tab.bottom <= list.bottom + 0.5; })()"))->toBeTrue('a tab spills out of the strip')
         // A screen reader keeps each label with its value: a description list.
         ->and($page->script("{$box}.querySelector('[data-test=\"details\"]').tagName + ' ' + {$box}.querySelector('[data-test=\"detail-row\"]').firstElementChild.tagName"))->toBe('DL DT')
         // A long value wraps: its row is taller than a one-line row.
         ->and($page->script("(() => { const h = [...{$box}.querySelectorAll('[data-test=\"detail-row\"]')].map((row) => row.getBoundingClientRect().height); return Math.max(...h) > Math.min(...h) + 15; })()"))->toBeTrue()
-        // Only measures in the mono face, left to right: the number kept with its unit and the weight; not a number
+        // Only measures with tabular figures, left to right: the number kept with its unit and the weight; not a number
         // typed as text, nor plain text.
         ->and($page->script($value('35 kg')))->toBe([true, 'ltr'])
         ->and($page->script($value('1450 g')))->toBe([true, 'ltr'])
         ->and($page->script($value('50 pcs')))->toBe([false, ''])
         ->and($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue()
-        // The active tab: a 2 px underline in the brand's colour (waited for, as it fades in).
-        ->and(browserSoon($page, "(() => { const line = getComputedStyle(document.querySelector('[data-test=\"tab-specs\"]'), '::after'); return line.height === '2px' && line.opacity === '1' && line.backgroundColor === {$brand}; })()"))->toBeTrue('the active tab has no 2 px brand underline');
+        // The active tab: the strip's chosen tab, in the brand's colour.
+        ->and(browserSoon($page, "(() => { const tab = document.querySelector('[data-test=\"tab-specs\"]'); return tab.dataset.state === 'active' && getComputedStyle(tab).color === {$brand}; })()"))->toBeTrue('the active tab is not in the brand colour');
 
     // Arabic: right to left; a measure still reads left to right, a number typed as text reads with the page.
     $page->navigate('/sa/ar/products/'.shopBrowserSlug('product', $product, 'ar'), BROWSER_PAGE_LOAD);
@@ -353,12 +353,12 @@ it('draws the specifications as the design: one box with the tabs inside, rows t
     expect(browserSoon($page, "getComputedStyle(document.querySelector('[data-test=\"product-folds\"]')).display !== 'none' && getComputedStyle({$box}).display === 'none' && document.documentElement.scrollWidth <= window.innerWidth"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 
-    // Dark mode: the active tab's words and its underline are the brand's colour there too.
-    $dark = visit('/sa/en/products/'.shopBrowserSlug('product', $product))->inDarkMode();
+    // Dark mode: the active tab is the brand's colour there too.
+    $dark = visitOnDarkDevice('/sa/en/products/'.shopBrowserSlug('product', $product));
     $dark->resize(1440, 900);
     expect(browserUntil($dark, "document.documentElement.dataset.mode === 'dark' && {$box} !== null"))->toBeTrue();
     $dark->click('[data-test="tab-specs"]');
-    expect(browserSoon($dark, "(() => { const tab = document.querySelector('[data-test=\"tab-specs\"]'); const line = getComputedStyle(tab, '::after'); return getComputedStyle(tab).color === {$brand} && line.opacity === '1' && line.backgroundColor === {$brand}; })()"))->toBeTrue('the active tab is not brand in dark mode');
+    expect(browserSoon($dark, "(() => { const tab = document.querySelector('[data-test=\"tab-specs\"]'); return tab.dataset.state === 'active' && getComputedStyle(tab).color === {$brand}; })()"))->toBeTrue('the active tab is not in the brand colour in dark mode');
 });
 
 it('keeps the category row to whole names that fit, «Order wholesale» always on the screen', function () {
