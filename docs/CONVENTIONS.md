@@ -146,32 +146,39 @@ step branches under them: they left a tangled history, with no version marking w
   with a clear, translated error. The database should never receive a row it would refuse.
 - A new constraint ships with its code-level rule and a test that the code refuses the value first.
 
-## Database: Laravel's tools first (owner, 2026-11-11)
+## Database: Laravel's query builder (owner, 2026-11-11, 2026-11-29)
 
-The database is PostgreSQL today; it may change after launch, depending on the hosting provider. The
-code already holds about 500 raw SQL pieces outside migrations and 700 inside them (measured
-2026-11-11); converting them is planned for later, not now. New code must not add to them.
+The database is PostgreSQL and stays PostgreSQL. The code reaches it the standard Laravel way (owner,
+2026-11-29: "we want to keep postgress, but have our db layer using the normal standard popular way of
+using db"). The runtime code was converted from hand-written SQL to the query builder on 2026-11-29;
+`tests/Architecture/StandardQueriesTest.php` keeps it that way.
 
-- **Queries** go through Eloquent or the query builder: `where`, `whereIn`, `join`, `whereLike`,
-  `where('column->key', …)`, `whereJsonContains`, `lockForUpdate()`, `sharedLock()`, `upsert()`,
-  `insertOrIgnore()`. `upsert()` and `insertOrIgnore()` never on store-scoped tables: those rows are
-  created through the model (see Stores).
-- **Migrations** use the Schema builder: `enum()` for a fixed list of values, `json()` or `jsonb()`
-  (MySQL gets `json`), `timestampTz()`. Indexes with `index()` / `unique()`.
-- **No new PostgreSQL-only SQL written by hand**: `pg_advisory_*` locks, `ON CONFLICT`, `RETURNING`,
-  `FILTER (WHERE …)`, `::type` casts, JSON operators and functions (`->>`, `@>`, `jsonb_agg`,
-  `string_agg`), arrays (`ARRAY[]`, `ANY()`, `unnest`), `DISTINCT ON`, `LATERAL`, `ILIKE` (use
-  `whereLike`), `COLLATE "C"`, regex `~`, `pg_trgm` / `tsvector`, date arithmetic (`interval`,
-  `date_trunc`, `generate_series`), `gen_random_uuid()`, `SET LOCAL`, triggers, functions, sequences.
-- **Locks**: use the module's existing lock class (only its inside changes later) or `lockForUpdate()`
-  on the rows involved.
-- **When the builder cannot say it** (a CHECK, a window function): raw SQL only in `Infrastructure/`
-  or a migration, in standard SQL (`IS NULL`, `OR`, `>=`, `IN`, `CASE WHEN`), with a one-line comment
-  saying why. The code rule still comes first (see above).
-- **Something with no standard SQL form at all** (a partial or expression index, a regex CHECK, a new
-  search feature) needs the owner's OK, named in the PR description.
-- Existing raw SQL and the module schemas (see Layout) stay as they are until the conversion; do not
-  rewrite them inside other jobs. Tests keep running on PostgreSQL.
+- **Every query starts from `table()` or a model.** Outside migrations and the module `*Schema.php`
+  files, no SQL text is handed to the connection: no `select()`, `selectOne()`, `scalar()`,
+  `statement()`, `insert()`, `update()`, `delete()`, `unprepared()` or `cursor()` with a statement in
+  it. The exceptions are a lock class's advisory lock (`pg_advisory_xact_lock`), which Laravel has no
+  method for, and the few statements the guard lists with their reason.
+- **A builder method before a raw fragment**: `whereIn` (a long list in `array_chunk`s of up to
+  30,000, under PostgreSQL's 65,535 parameters, so a whole store's sizes is still one query; never a
+  bound array `= ANY(?)`), `whereNull`, `whereColumn`,
+  `whereBetween`, `whereExists`, `whereLike`, `where('column->key', …)`, `whereJsonContains`,
+  `joinSub` / `fromSub` / `joinLateral`, `union`, `upsert`, `insertOrIgnore` (its count of rows
+  written replaces `RETURNING`), `insertUsing`, `updateFrom`, `increment`, `lockForUpdate`,
+  `sharedLock`, `lock('FOR UPDATE SKIP LOCKED')`. `upsert()` and `insertOrIgnore()` never on
+  store-scoped tables: those rows are created through the model (see Stores).
+- **A raw fragment** (`selectRaw`, `whereRaw`, `orderByRaw`, `havingRaw`, `raw()`) only for an
+  expression the builder cannot write: an aggregate or `CASE`, a window function, a computed sort
+  key, an array column, `COLLATE "C"`. Values are always bindings, never part of the string.
+- **A moment is bound as text**, `->format('Y-m-d H:i:s.uP')`, so it keeps its microseconds and
+  offset; never a cast in the SQL (`?::timestamptz`).
+- **Locks**: the module's lock class (Infrastructure, never a handler) or `lockForUpdate()` on the
+  rows involved.
+- **Migrations** use the Schema builder: `enum()` for a fixed list of values, `jsonb()`,
+  `timestampTz()`, `index()` / `unique()` / `rawIndex()`. `DB::statement` only for what it cannot
+  express: a CHECK, a partial index, a trigger and its function, an extension. A new trigger,
+  function or sequence needs the owner's OK, named in the PR description. Migrations already written
+  are not rewritten to the builder: they have run on staging, and the schema they build is the same.
+- The code rule still comes first (see above): the database refusing a row is the last line of defence.
 
 ## Cache, sessions and queues: PostgreSQL only (owner, 2026-09-18)
 

@@ -68,7 +68,7 @@ final readonly class DatabaseOrderFacts implements OrderFacts
             ->where('store_id', $storeId)
             ->when($after !== null, fn ($query) => $query->where('customer_id', '>', $after))
             ->groupBy('customer_id')
-            ->havingRaw('max(placed_at) < ?::timestamptz', [Moment::of($cutoff)])
+            ->havingRaw('max(placed_at) < ?', [Moment::of($cutoff)])
             ->orderBy('customer_id')
             ->limit($limit)
             ->pluck('customer_id')

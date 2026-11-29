@@ -7,6 +7,7 @@ namespace Modules\Inventory\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Inventory\Domain\Repository\Holds;
 use Modules\Inventory\Domain\ValueObject\Hold;
 use Modules\Inventory\Domain\ValueObject\HoldLine;
@@ -123,30 +124,33 @@ final readonly class DatabaseHolds implements Holds
 
     public function summaries(array $stores, array $variantIds): array
     {
-        $storeIds = IdArray::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
-        $ids = IdArray::valid($variantIds);
+        $storeIds = IdChunks::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
+        $chunks = IdChunks::of($variantIds);
 
-        if ($storeIds === [] || $ids === []) {
+        if ($storeIds === [] || $chunks === []) {
             return [];
         }
 
         $found = [];
 
-        // Each open line that counts on stock holds what HoldLine::held() says: all of it in a hold
-        // placed wired, until its tick; otherwise what is not shipped yet.
-        foreach ($this->db->select(<<<'SQL'
-            SELECT h.store_id, l.variant_id,
-                count(DISTINCT h.order_id) AS orders,
-                coalesce(sum(CASE WHEN h.wired THEN l.quantity ELSE l.quantity - l.shipped END) FILTER (WHERE NOT l.gift), 0) AS bought,
-                coalesce(sum(CASE WHEN h.wired THEN l.quantity ELSE l.quantity - l.shipped END) FILTER (WHERE l.gift), 0) AS gift
-            FROM inventory.holds h
-            JOIN inventory.hold_lines l ON l.hold_id = h.id
-            WHERE h.store_id = ANY(?::text[]) AND l.variant_id = ANY(?::text[])
-                AND l.counts_on_stock AND l.ended = 'OPEN'
-                AND (h.wired OR l.quantity > l.shipped)
-            GROUP BY h.store_id, l.variant_id
-            SQL, [IdArray::of($storeIds), IdArray::of($ids)]) as $row) {
-            $found[(string) $row->store_id][(string) $row->variant_id] = new HoldSummary((int) $row->orders, (int) $row->bought, (int) $row->gift);
+        foreach ($chunks as $chunk) {
+            // Each open line that counts on stock holds what HoldLine::held() says: all of it in a hold
+            // placed wired, until its tick; otherwise what is not shipped yet.
+            foreach ($this->db->table('inventory.holds as h')
+                ->join('inventory.hold_lines as l', 'l.hold_id', '=', 'h.id')
+                ->whereIn('h.store_id', $storeIds)
+                ->whereIn('l.variant_id', $chunk)
+                ->where('l.counts_on_stock', true)
+                ->where('l.ended', HoldLine::OPEN)
+                ->where(static fn (Builder $held) => $held->where('h.wired', true)->orWhereColumn('l.quantity', '>', 'l.shipped'))
+                ->groupBy('h.store_id', 'l.variant_id')
+                ->select('h.store_id', 'l.variant_id')
+                ->selectRaw('count(DISTINCT h.order_id) AS orders')
+                ->selectRaw('coalesce(sum(CASE WHEN h.wired THEN l.quantity ELSE l.quantity - l.shipped END) FILTER (WHERE NOT l.gift), 0) AS bought')
+                ->selectRaw('coalesce(sum(CASE WHEN h.wired THEN l.quantity ELSE l.quantity - l.shipped END) FILTER (WHERE l.gift), 0) AS gift')
+                ->get() as $row) {
+                $found[(string) $row->store_id][(string) $row->variant_id] = new HoldSummary((int) $row->orders, (int) $row->bought, (int) $row->gift);
+            }
         }
 
         return $found;

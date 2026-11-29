@@ -7,6 +7,7 @@ namespace Modules\Feedback\Application\Review;
 use Illuminate\Database\ConnectionInterface;
 use Modules\Catalog\Public\Contracts\ListingFacts;
 use Modules\Feedback\Application\FeedbackSettings;
+use Modules\Feedback\Domain\Repository\FeedbackLocks;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Domain\ValueObject\StoreId;
 use Throwable;
@@ -23,6 +24,7 @@ final readonly class RatingsSwitch
     public function __construct(
         private PlatformApi $platform,
         private ListingFacts $listing,
+        private FeedbackLocks $locks,
         private ConnectionInterface $db,
     ) {}
 
@@ -46,7 +48,7 @@ final readonly class RatingsSwitch
     public function push(StoreId $store): void
     {
         $this->db->transaction(function () use ($store): void {
-            $this->db->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['feedback:ratings-switch:'.$store->value], false);
+            $this->locks->lockRatingsSwitchOf($store);
             $this->listing->ratingsShown($store, $this->platform->setting(FeedbackSettings::RATINGS_IN_LISTS, $store)->bool());
         }, 3);
     }

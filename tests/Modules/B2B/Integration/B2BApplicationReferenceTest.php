@@ -152,7 +152,7 @@ it('refuses to count outside a transaction, where a failed send could not give i
     // has none: it must refuse before it asks the database anything.
     $connection = Mockery::mock(ConnectionInterface::class);
     $connection->shouldReceive('transactionLevel')->andReturn(0);
-    $connection->shouldNotReceive('selectOne');
+    $connection->shouldNotReceive('table');
 
     app()->instance(ConnectionInterface::class, $connection);
 

@@ -107,7 +107,7 @@ src/Modules/{Name}/
 │   ├── Command/            One directory per use case:
 │   │                         PublishProduct/{Command,Handler}.php
 │   │                       Transactions and authorization live HERE.
-│   ├── Query/              Read models. Raw SQL / query builder → DTO out.
+│   ├── Query/              Read models. Query builder → DTO out.
 │   │                       Never hydrates Eloquent for listings. The interface
 │   │                       lives here; a cached or database implementation
 │   │                       lives in Infrastructure.

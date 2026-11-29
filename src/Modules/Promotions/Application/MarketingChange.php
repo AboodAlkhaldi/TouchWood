@@ -18,6 +18,7 @@ use Modules\Promotions\Domain\Exception\PromotionsError;
 use Modules\Promotions\Domain\Exception\SegmentNotFound;
 use Modules\Promotions\Domain\Repository\Coupons;
 use Modules\Promotions\Domain\Repository\GiftLevels;
+use Modules\Promotions\Domain\Repository\PromotionsLocks;
 use Modules\Promotions\Domain\Repository\Segments;
 use Shared\Application\Authorizer;
 use Shared\Application\PermissionScope;
@@ -46,6 +47,7 @@ final readonly class MarketingChange
         private Segments $segments,
         private GiftLevels $levels,
         private ConnectionInterface $db,
+        private PromotionsLocks $locks,
     ) {}
 
     /**
@@ -136,7 +138,7 @@ final readonly class MarketingChange
             // One staff change of a store's marketing at a time: two new coupons with one code cannot
             // both pass the check (the unique index is the backstop), nor a segment be refreshed twice, nor
             // two gift levels with one amount both pass the clash check.
-            $this->db->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['promotions:store:'.$store->id], false);
+            $this->locks->lockStore($store->id);
             [$result, $entries] = $work();
 
             foreach ($entries as $entry) {

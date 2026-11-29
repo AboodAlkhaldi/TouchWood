@@ -7,6 +7,7 @@ namespace Modules\Sales\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
 use Modules\Payments\Public\Contracts\PaymentsApi;
 use Modules\Platform\Public\Contracts\PlatformApi;
@@ -94,14 +95,12 @@ final readonly class DatabaseSalesReports implements SalesReports
         }
 
         // A payment or a refund: the two tables' ids are ULIDs, so one id is in one of them at most.
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT m.*, o.number, o.customer_id, o.is_test FROM (
-                SELECT 'PAYMENT' AS kind, id, order_id, store_id, currency_code, amount_minor, way, happened_on::text AS happened_on, voided_at FROM sales.payments WHERE id = ?
-                UNION ALL
-                SELECT 'REFUND', id, order_id, store_id, currency_code, amount_minor, way, happened_on::text, voided_at FROM sales.refunds WHERE id = ?
-            ) AS m JOIN sales.orders AS o ON o.id = m.order_id
-            LIMIT 1
-            SQL, [strtolower($moneyRecordId), strtolower($moneyRecordId)]);
+        $record = static fn (Builder $kind): Builder => $kind->where('id', strtolower($moneyRecordId))
+            ->selectRaw('id, order_id, store_id, currency_code, amount_minor, way, happened_on::text AS happened_on, voided_at');
+        $payments = $record($this->db->table('sales.payments')->selectRaw("'PAYMENT' AS kind"));
+        $row = $this->db->table($payments->unionAll($record($this->db->table('sales.refunds')->selectRaw("'REFUND' AS kind"))), 'm')
+            ->join('sales.orders AS o', 'o.id', '=', 'm.order_id')
+            ->first(['m.*', 'o.number', 'o.customer_id', 'o.is_test']);
 
         return $row instanceof stdClass ? new MoneyRecordMessageDto(
             (string) $row->id, (string) $row->kind, (string) $row->order_id, (string) $row->number, (string) $row->store_id, (string) $row->customer_id,
@@ -129,18 +128,24 @@ final readonly class DatabaseSalesReports implements SalesReports
         }
 
         [$f, $t] = [Moment::of($from), Moment::of($to)];
-        $in = static fn (string $column): string => "({$column} >= ? AND {$column} < ?)";
-        $row = $this->db->selectOne(
-            'SELECT count(*) FILTER (WHERE '.$in('placed_at').') AS placed,'
-            .' count(*) FILTER (WHERE '.$in('placed_at')." AND status NOT IN ('CANCELLED', 'REJECTED', 'UNDELIVERED')) AS counted,"
-            .' count(*) FILTER (WHERE '.$in('placed_at')." AND audience = 'PUBLIC') AS individuals,"
-            .' count(*) FILTER (WHERE '.$in('placed_at')." AND audience = 'COMPANY') AS companies,"
-            ." count(*) FILTER (WHERE status = 'CANCELLED' AND ".$in('cancelled_at').') AS cancelled,'
-            ." count(*) FILTER (WHERE status = 'REJECTED' AND ".$in('decided_at').') AS rejected,'
-            .' count(*) FILTER (WHERE '.$in('came_back_at').') AS came_back'
-            .' FROM sales.orders WHERE store_id = ? AND NOT is_test AND ('.$in('placed_at').' OR '.$in('cancelled_at').' OR '.$in('decided_at').' OR '.$in('came_back_at').')',
-            [$f, $t, $f, $t, $f, $t, $f, $t, $f, $t, $f, $t, $f, $t, $store->value, $f, $t, $f, $t, $f, $t, $f, $t],
-        );
+        $row = $this->db->table('sales.orders')
+            ->selectRaw(
+                'count(*) FILTER (WHERE (placed_at >= ? AND placed_at < ?)) AS placed,'
+                ." count(*) FILTER (WHERE (placed_at >= ? AND placed_at < ?) AND status NOT IN ('CANCELLED', 'REJECTED', 'UNDELIVERED')) AS counted,"
+                ." count(*) FILTER (WHERE (placed_at >= ? AND placed_at < ?) AND audience = 'PUBLIC') AS individuals,"
+                ." count(*) FILTER (WHERE (placed_at >= ? AND placed_at < ?) AND audience = 'COMPANY') AS companies,"
+                ." count(*) FILTER (WHERE status = 'CANCELLED' AND (cancelled_at >= ? AND cancelled_at < ?)) AS cancelled,"
+                ." count(*) FILTER (WHERE status = 'REJECTED' AND (decided_at >= ? AND decided_at < ?)) AS rejected,"
+                .' count(*) FILTER (WHERE (came_back_at >= ? AND came_back_at < ?)) AS came_back',
+                [$f, $t, $f, $t, $f, $t, $f, $t, $f, $t, $f, $t, $f, $t],
+            )
+            ->where('store_id', $store->value)->where('is_test', false)
+            ->where(static function (Builder $any) use ($f, $t): void {
+                foreach (['placed_at', 'cancelled_at', 'decided_at', 'came_back_at'] as $column) {
+                    $any->orWhere(static fn (Builder $in) => $in->where($column, '>=', $f)->where($column, '<', $t));
+                }
+            })
+            ->first();
 
         return $row instanceof stdClass
             ? new SalesCountsDto((int) $row->placed, (int) $row->counted, (int) $row->individuals, (int) $row->companies, (int) $row->cancelled, (int) $row->rejected, (int) $row->came_back)
@@ -153,7 +158,7 @@ final readonly class DatabaseSalesReports implements SalesReports
             static fn (stdClass $row): MoneyByWayDto => new MoneyByWayDto((string) $row->way, (int) $row->records, Money::of((int) $row->amount, (string) $row->currency_code)),
             $this->db->table($table)
                 ->where('store_id', $store->value)->whereNull('voided_at')
-                ->whereRaw('order_id NOT IN (SELECT id FROM sales.orders WHERE store_id = ? AND is_test)', [$store->value])
+                ->whereNotIn('order_id', $this->db->table('sales.orders')->select('id')->where('store_id', $store->value)->where('is_test', true))
                 ->where('happened_on', '>=', $fromDay->format('Y-m-d'))->where('happened_on', '<=', $toDay->format('Y-m-d'))
                 ->groupBy('way', 'currency_code')->orderBy('way')
                 ->get(['way', 'currency_code', $this->db->raw('count(*) AS records'), $this->db->raw('sum(amount_minor) AS amount')])->all(),
@@ -169,18 +174,15 @@ final readonly class DatabaseSalesReports implements SalesReports
         $days = [];
 
         // Both tables at once, grouped in SQL by day, way and currency: one query for any range.
-        foreach ($this->db->select(<<<'SQL'
-            SELECT 'payments' AS kind, happened_on::text AS day, way, currency_code, count(*) AS records, sum(amount_minor) AS amount
-            FROM sales.payments WHERE store_id = ? AND voided_at IS NULL AND happened_on BETWEEN ?::date AND ?::date
-                AND order_id NOT IN (SELECT id FROM sales.orders WHERE store_id = sales.payments.store_id AND is_test)
-            GROUP BY 2, 3, 4
-            UNION ALL
-            SELECT 'refunds', happened_on::text, way, currency_code, count(*), sum(amount_minor)
-            FROM sales.refunds WHERE store_id = ? AND voided_at IS NULL AND happened_on BETWEEN ?::date AND ?::date
-                AND order_id NOT IN (SELECT id FROM sales.orders WHERE store_id = sales.refunds.store_id AND is_test)
-            GROUP BY 2, 3, 4
-            ORDER BY 2, 1, 3
-            SQL, [$store->value, $from, $to, $store->value, $from, $to]) as $row) {
+        $moved = fn (Builder $kind, string $table): Builder => $kind
+            ->selectRaw('happened_on::text AS day, way, currency_code, count(*) AS records, sum(amount_minor) AS amount')
+            ->where('store_id', $store->value)->whereNull('voided_at')->whereBetween('happened_on', [$from, $to])
+            ->whereNotIn('order_id', $this->db->table('sales.orders')->select('id')->whereColumn('sales.orders.store_id', "{$table}.store_id")->where('is_test', true))
+            ->groupByRaw('2, 3, 4');
+        $payments = $moved($this->db->table('sales.payments')->selectRaw("'payments' AS kind"), 'sales.payments');
+        $refunds = $moved($this->db->table('sales.refunds')->selectRaw("'refunds' AS kind"), 'sales.refunds');
+
+        foreach ($payments->unionAll($refunds)->orderBy('day')->orderBy('kind')->orderBy('way')->get() as $row) {
             $day = (string) $row->day;
             $days[$day] ??= ['payments' => [], 'refunds' => []];
             $days[$day][$row->kind === 'payments' ? 'payments' : 'refunds'][] = new MoneyByWayDto(
@@ -215,7 +217,7 @@ final readonly class DatabaseSalesReports implements SalesReports
             ->whereRaw('due_minor > paid_minor - refunded_minor');
 
         if ($uploadedBy !== null) {
-            $orders->whereRaw('(SELECT min(d.uploaded_at) FROM sales.transfer_documents d WHERE d.order_id = sales.orders.id) <= ?', [Moment::of($uploadedBy)]);
+            $orders->where(static fn (Builder $first) => $first->from('sales.transfer_documents AS d')->selectRaw('min(d.uploaded_at)')->whereColumn('d.order_id', 'sales.orders.id'), '<=', Moment::of($uploadedBy));
         }
 
         $row = $orders->first([$this->db->raw('count(*) AS orders'), $this->db->raw('coalesce(sum(due_minor - (paid_minor - refunded_minor)), 0) AS owed')]);
@@ -309,38 +311,28 @@ final readonly class DatabaseSalesReports implements SalesReports
             return new ProductSalesPageDto([], null);
         }
 
-        $bindings = [$store->value, Moment::of($from), Moment::of($to), ...self::NOT_SALES];
-        $past = '';
+        $sold = $this->soldLines($store, Moment::of($from), Moment::of($to))->where('o.is_test', false)
+            ->groupBy('l.variant_id')
+            ->select('l.variant_id')
+            ->selectRaw('min(l.product_id) AS product_id, sum(l.quantity) AS units, sum(l.total_minor - l.coupon_share_minor - l.points_share_minor) AS revenue');
+        $query = $this->db->table($sold, 'sold');
         $cursor = $after === null ? [] : explode(':', strtolower($after));
 
         // A cursor is the last row's units and size; one that is not one starts at the top.
         if (count($cursor) === 2 && ctype_digit($cursor[0]) && Ulids::valid($cursor[1])) {
-            $past = 'WHERE (-units, variant_id COLLATE "C") > (?, ? COLLATE "C")';
-            array_push($bindings, -(int) $cursor[0], $cursor[1]);
+            $query->whereRaw('(-units, variant_id COLLATE "C") > (?, ? COLLATE "C")', [-(int) $cursor[0], $cursor[1]]);
         }
 
-        $bindings[] = $limit + 1;
-        $rows = $this->db->select(<<<SQL
-            WITH sold AS (
-                SELECT l.variant_id, min(l.product_id) AS product_id, sum(l.quantity) AS units,
-                       sum(l.total_minor - l.coupon_share_minor - l.points_share_minor) AS revenue
-                FROM sales.order_lines AS l JOIN sales.orders AS o ON o.id = l.order_id
-                WHERE o.store_id = ? AND NOT o.is_test AND o.placed_at >= ? AND o.placed_at < ? AND o.status NOT IN (?, ?, ?) AND NOT l.is_gift
-                GROUP BY l.variant_id
-            )
-            SELECT variant_id, product_id, units, revenue FROM sold {$past}
-            ORDER BY -units, variant_id COLLATE "C"
-            LIMIT ?
-            SQL, $bindings);
+        $rows = $query->orderByRaw('-units, variant_id COLLATE "C"')->limit($limit + 1)->get(['variant_id', 'product_id', 'units', 'revenue'])->all();
 
         $more = count($rows) > $limit;
         $rows = array_slice($rows, 0, $limit);
         $last = $rows === [] ? null : $rows[count($rows) - 1];
 
         return new ProductSalesPageDto(
-            array_values(array_map(static fn (stdClass $row): ProductSaleDto => new ProductSaleDto(
+            array_map(static fn (stdClass $row): ProductSaleDto => new ProductSaleDto(
                 (string) $row->variant_id, (string) $row->product_id, (int) $row->units, Money::of((int) $row->revenue, $currency),
-            ), $rows)),
+            ), $rows),
             $more && $last !== null ? ((int) $last->units).':'.$last->variant_id : null,
         );
     }
@@ -354,13 +346,13 @@ final readonly class DatabaseSalesReports implements SalesReports
         }
 
         // The lines `productSales` groups by size, summed.
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT COALESCE(sum(l.quantity), 0) AS units, COALESCE(sum(l.total_minor - l.coupon_share_minor - l.points_share_minor), 0) AS revenue
-            FROM sales.order_lines AS l JOIN sales.orders AS o ON o.id = l.order_id
-            WHERE o.store_id = ? AND o.placed_at >= ? AND o.placed_at < ? AND o.status NOT IN (?, ?, ?) AND NOT l.is_gift
-            SQL, [$store->value, Moment::of($from), Moment::of($to), ...self::NOT_SALES]);
+        $row = $this->soldLines($store, Moment::of($from), Moment::of($to))
+            ->selectRaw('COALESCE(sum(l.quantity), 0) AS units, COALESCE(sum(l.total_minor - l.coupon_share_minor - l.points_share_minor), 0) AS revenue')
+            ->first();
 
-        return new ProductSalesTotalsDto((int) $row->units, Money::of((int) $row->revenue, $currency));
+        return $row instanceof stdClass
+            ? new ProductSalesTotalsDto((int) $row->units, Money::of((int) $row->revenue, $currency))
+            : new ProductSalesTotalsDto(0, Money::zero($currency));
     }
 
     public function productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductNetSalesPageDto
@@ -373,38 +365,29 @@ final readonly class DatabaseSalesReports implements SalesReports
         }
 
         [$f, $t] = [Moment::of($from), Moment::of($to)];
-        $bindings = [$store->value, $f, $t, ...self::NOT_SALES, $store->value, $f, $t, ...self::REFUNDING];
-        $past = '';
+        $sold = $this->soldLines($store, $f, $t)->where('o.is_test', false)
+            ->groupBy('l.product_id')
+            ->select('l.product_id')
+            ->selectRaw('sum(l.quantity) AS units, sum(l.total_minor - l.coupon_share_minor - l.points_share_minor) AS revenue');
+        $returned = $this->db->table('sales.returns AS r')
+            ->join('sales.return_lines AS rl', 'rl.return_id', '=', 'r.id')
+            ->join('sales.order_lines AS l', 'l.id', '=', 'rl.order_line_id')
+            ->join('sales.orders AS o', 'o.id', '=', 'r.order_id')
+            ->where('r.store_id', $store->value)->where('o.is_test', false)->where('r.requested_at', '>=', $f)->where('r.requested_at', '<', $t)
+            ->whereIn('r.status', self::REFUNDING)->where('l.is_gift', false)
+            ->distinct()->select('l.product_id');
+        // Every product sold in the range, or with a piece in a return asked in it — sold earlier, given back now: each
+        // side holds a product once, so the full join lists each product once, `sold` read a single time.
+        $products = $this->db->table($sold, 's')->joinSub($returned, 'r', 'r.product_id', '=', 's.product_id', 'full')
+            ->selectRaw('coalesce(s.product_id, r.product_id) AS product_id, COALESCE(s.units, 0) AS units, COALESCE(s.revenue, 0) AS revenue');
+        $query = $this->db->table($products, 'p');
 
         // A cursor is the last row's product; one that is not one starts at the top.
         if ($after !== null && Ulids::valid(strtolower($after))) {
-            $past = 'WHERE product_id COLLATE "C" > ? COLLATE "C"';
-            $bindings[] = strtolower($after);
+            $query->whereRaw('p.product_id COLLATE "C" > ? COLLATE "C"', [strtolower($after)]);
         }
 
-        $bindings[] = $limit + 1;
-        // Every product sold in the range, or with a piece in a return asked in it — sold earlier, given back now.
-        $rows = $this->db->select(<<<SQL
-            WITH sold AS (
-                SELECT l.product_id, sum(l.quantity) AS units, sum(l.total_minor - l.coupon_share_minor - l.points_share_minor) AS revenue
-                FROM sales.order_lines AS l JOIN sales.orders AS o ON o.id = l.order_id
-                WHERE o.store_id = ? AND NOT o.is_test AND o.placed_at >= ? AND o.placed_at < ? AND o.status NOT IN (?, ?, ?) AND NOT l.is_gift
-                GROUP BY l.product_id
-            ), returned AS (
-                SELECT DISTINCT l.product_id
-                FROM sales.returns AS r
-                JOIN sales.return_lines AS rl ON rl.return_id = r.id
-                JOIN sales.order_lines AS l ON l.id = rl.order_line_id
-                JOIN sales.orders AS o ON o.id = r.order_id
-                WHERE r.store_id = ? AND NOT o.is_test AND r.requested_at >= ? AND r.requested_at < ? AND r.status IN (?, ?, ?, ?) AND NOT l.is_gift
-            ), products AS (
-                SELECT product_id FROM sold UNION SELECT product_id FROM returned
-            )
-            SELECT p.product_id, COALESCE(s.units, 0) AS units, COALESCE(s.revenue, 0) AS revenue
-            FROM (SELECT product_id FROM products {$past}) AS p LEFT JOIN sold AS s ON s.product_id = p.product_id
-            ORDER BY p.product_id COLLATE "C"
-            LIMIT ?
-            SQL, $bindings);
+        $rows = $query->orderByRaw('p.product_id COLLATE "C"')->limit($limit + 1)->get(['p.product_id', 'p.units', 'p.revenue'])->all();
 
         $more = count($rows) > $limit;
         $rows = array_slice($rows, 0, $limit);
@@ -443,12 +426,20 @@ final readonly class DatabaseSalesReports implements SalesReports
         $money = static fn (int $minor): Money => Money::of($minor, $currency);
 
         return new ProductNetSalesPageDto(
-            array_values(array_map(static fn (stdClass $row): ProductNetSaleDto => new ProductNetSaleDto(
+            array_map(static fn (stdClass $row): ProductNetSaleDto => new ProductNetSaleDto(
                 (string) $row->product_id, (int) $row->units, $money((int) $row->revenue),
                 $money($refunds[(string) $row->product_id] ?? 0), $money($waiting[(string) $row->product_id] ?? 0),
-            ), $rows)),
+            ), $rows),
             $more && $page !== [] ? $page[count($page) - 1] : null,
         );
+    }
+
+    /** The lines of the orders placed in the range that count as sales, gifts left out; test orders are left to each caller. */
+    private function soldLines(StoreId $store, string $from, string $to): Builder
+    {
+        return $this->db->table('sales.order_lines AS l')->join('sales.orders AS o', 'o.id', '=', 'l.order_id')
+            ->where('o.store_id', $store->value)->where('o.placed_at', '>=', $from)->where('o.placed_at', '<', $to)
+            ->whereNotIn('o.status', self::NOT_SALES)->where('l.is_gift', false);
     }
 
     /**

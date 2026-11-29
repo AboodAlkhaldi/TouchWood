@@ -57,21 +57,28 @@ final readonly class DatabaseShopReader implements ShopReader
     public function menu(string $storeId, ?string $baseStoreId, string $locale, ShopperKind $viewer): array
     {
         $name = self::column('name', $locale);
-        $bindings = [$storeId, $locale, $locale, $storeId, $baseStoreId];
 
         // How many products each category's page lists for this viewer, below it included (a listing row is one product
         // in a store and language): counted in the same read, so the drawer's counts cost no query (amendment 46(a)).
-        $rows = $this->db->select(
-            'WITH listed AS (SELECT unnest(category_path) AS id, count(*) AS products FROM '.self::LISTING
-            .' WHERE store_id = ? AND locale = ? AND in_category_pages AND orderable AND '.self::seenBy($viewer).' GROUP BY 1)'
-            ." SELECT c.id, c.parent_id, c.{$name} AS name, s.slug, c.image_media_id, l.products FROM catalog.categories c"
-            .' JOIN listed l ON l.id = c.id'
-            .' JOIN catalog.category_slugs s ON s.category_id = c.id AND s.locale = ? AND s.is_current'
-            .' LEFT JOIN catalog.store_category_ranks r ON r.store_id = ? AND r.category_id = c.id'
-            .' LEFT JOIN catalog.store_category_ranks b ON b.store_id = ? AND b.category_id = c.id'
-            ." WHERE c.is_active ORDER BY COALESCE(r.rank, b.rank) NULLS LAST, c.{$name}, c.id",
-            $bindings,
-        );
+        $listed = $this->db->table(self::LISTING)
+            ->selectRaw('unnest(category_path) AS id, count(*) AS products')
+            ->where('store_id', $storeId)->where('locale', $locale)->where('in_category_pages', true)->where('orderable', true)->whereRaw(self::seenBy($viewer))
+            ->groupByRaw('1');
+        $rows = $this->db->table('catalog.categories as c')
+            ->joinSub($listed, 'l', 'l.id', '=', 'c.id')
+            ->join('catalog.category_slugs as s', static function ($join) use ($locale): void {
+                $join->on('s.category_id', '=', 'c.id')->where('s.locale', $locale)->where('s.is_current', true);
+            })
+            ->leftJoin('catalog.store_category_ranks as r', static function ($join) use ($storeId): void {
+                $join->where('r.store_id', $storeId)->on('r.category_id', '=', 'c.id');
+            })
+            ->leftJoin('catalog.store_category_ranks as b', static function ($join) use ($baseStoreId): void {
+                $join->where('b.store_id', $baseStoreId)->on('b.category_id', '=', 'c.id');
+            })
+            ->where('c.is_active', true)
+            ->orderByRaw('COALESCE(r.rank, b.rank) NULLS LAST')->orderBy("c.{$name}")->orderBy('c.id')
+            ->get(['c.id', 'c.parent_id', "c.{$name} as name", 's.slug', 'c.image_media_id', 'l.products'])
+            ->all();
 
         return array_values(array_map(static fn (stdClass $row): array => [
             'id' => (string) $row->id,
@@ -117,6 +124,8 @@ final readonly class DatabaseShopReader implements ShopReader
     {
         $name = self::column('name', $locale);
         $sideOf = "CASE s.side WHEN 'retail' THEN base.sells_retail ELSE base.sells_wholesale END";
+        $brands = self::ulids($filters->brands);
+        $values = self::ulids($filters->values);
 
         // Who holds the slug; what the page lists for this viewer; the shopper's choices the page still
         // offers (a brand listed here, an active value of an active attribute held here, a side something
@@ -133,9 +142,9 @@ final readonly class DatabaseShopReader implements ShopReader
             .' listed AS (SELECT l.brand_id, l.value_ids, l.sells_retail, l.sells_wholesale FROM '.self::LISTING.' l, head'
             .' WHERE l.store_id = ? AND l.locale = ? AND l.orderable AND '.self::seenBy($viewer, 'l.')
             .' AND l.in_category_pages AND l.category_path @> ARRAY[head.id::text]),'
-            .' brands AS (SELECT DISTINCT brand_id FROM listed WHERE brand_id = ANY(?::bpchar[])),'
+            .' brands AS (SELECT DISTINCT brand_id FROM listed WHERE '.self::among('brand_id', $brands).'),'
             .' chosen AS (SELECT av.id::text AS value_id, av.attribute_id::text AS attribute_id FROM catalog.attribute_values av'
-            .' JOIN catalog.attributes a ON a.id = av.attribute_id WHERE av.id = ANY(?::bpchar[]) AND av.is_active AND a.is_active'
+            .' JOIN catalog.attributes a ON a.id = av.attribute_id WHERE '.self::among('av.id', $values).' AND av.is_active AND a.is_active'
             .' AND EXISTS (SELECT 1 FROM listed WHERE av.id::text = ANY(listed.value_ids))),'
             .' side AS (SELECT ?::text AS side WHERE (?::text = \'retail\' AND EXISTS (SELECT 1 FROM listed WHERE sells_retail))'
             .' OR (?::text = \'wholesale\' AND EXISTS (SELECT 1 FROM listed WHERE sells_wholesale))),'
@@ -166,8 +175,7 @@ final readonly class DatabaseShopReader implements ShopReader
             .' WHERE '.($viewer === ShopperKind::Individual ? 'false' : 'true')." AND {$sideOf} GROUP BY s.side, s.position"
             .' ORDER BY 1, 8, 5, 9, 2',
             [
-                self::other($locale), $locale, $slug, $storeId, $locale,
-                self::array(self::ulids($filters->brands)), self::array(self::ulids($filters->values)),
+                self::other($locale), $locale, $slug, $storeId, $locale, ...$brands, ...$values,
                 $filters->side, $filters->side, $filters->side, $storeId,
             ],
         );
@@ -212,32 +220,52 @@ final readonly class DatabaseShopReader implements ShopReader
 
     public function categoryTrail(string $locale, string $categoryId, bool $andItself = false): array
     {
-        $rows = $this->db->select(
-            'WITH RECURSIVE up (id, parent_id, depth) AS ('
-            .' SELECT c.id, c.parent_id, 0 FROM catalog.categories c WHERE c.id = ?'
-            .' UNION ALL SELECT c.id, c.parent_id, up.depth + 1 FROM catalog.categories c JOIN up ON c.id = up.parent_id)'
-            .' SELECT c.id, c.'.self::column('name', $locale).' AS name, s.slug FROM up JOIN catalog.categories c ON c.id = up.id'
-            .' JOIN catalog.category_slugs s ON s.category_id = c.id AND s.locale = ? AND s.is_current'
-            .' WHERE up.depth >= ? ORDER BY up.depth DESC',
-            [$categoryId, $locale, $andItself ? 0 : 1],
-        );
+        $categories = [];
+        $parents = [];
 
-        return array_values(array_map(static fn (stdClass $row): ShopLink => new ShopLink((string) $row->name, (string) $row->slug, (string) $row->id), $rows));
+        // The whole tree, a few hundred rows, walked up here: asked only of a page whose category left the menu.
+        foreach ($this->db->table('catalog.categories as c')
+            ->leftJoin('catalog.category_slugs as s', static function ($join) use ($locale): void {
+                $join->on('s.category_id', '=', 'c.id')->where('s.locale', $locale)->where('s.is_current', true);
+            })
+            ->get(['c.id', 'c.parent_id', 'c.'.self::column('name', $locale).' as name', 's.slug']) as $row) {
+            $categories[(string) $row->id] = $row;
+            $parents[(string) $row->id] = $row->parent_id === null ? null : (string) $row->parent_id;
+        }
+
+        $trail = CategoryAncestors::of($parents, $categoryId);
+
+        if (! $andItself) {
+            array_pop($trail);
+        }
+
+        $links = [];
+
+        foreach ($trail as $id) {
+            if ($categories[$id]->slug !== null) {
+                $links[] = new ShopLink((string) $categories[$id]->name, (string) $categories[$id]->slug, $id);
+            }
+        }
+
+        return $links;
     }
 
     public function brandHead(string $locale, string $slug): ?array
     {
-        $rows = $this->db->select(
-            'SELECT t.brand_id AS id, now.slug, other.slug AS other_slug, b.'.self::column('name', $locale).' AS name, b.is_active, b.logo_media_id,'
-            .' b.'.self::column('description', $locale).' AS description'
-            .' FROM catalog.brand_slugs t'
-            .' JOIN catalog.brand_slugs now ON now.brand_id = t.brand_id AND now.locale = t.locale AND now.is_current'
-            .' JOIN catalog.brands b ON b.id = t.brand_id'
-            .' LEFT JOIN catalog.brand_slugs other ON other.brand_id = t.brand_id AND other.locale = ? AND other.is_current'
-            .' WHERE t.locale = ? AND t.slug = ?',
-            [self::other($locale), $locale, $slug],
-        );
-        $row = $rows[0] ?? null;
+        $row = $this->db->table('catalog.brand_slugs as t')
+            ->join('catalog.brand_slugs as now', static function ($join): void {
+                $join->on('now.brand_id', '=', 't.brand_id')->on('now.locale', '=', 't.locale')->where('now.is_current', true);
+            })
+            ->join('catalog.brands as b', 'b.id', '=', 't.brand_id')
+            ->leftJoin('catalog.brand_slugs as other', static function ($join) use ($locale): void {
+                $join->on('other.brand_id', '=', 't.brand_id')->where('other.locale', self::other($locale))->where('other.is_current', true);
+            })
+            ->where('t.locale', $locale)
+            ->where('t.slug', $slug)
+            ->first([
+                't.brand_id as id', 'now.slug', 'other.slug as other_slug', 'b.'.self::column('name', $locale).' as name', 'b.is_active', 'b.logo_media_id',
+                'b.'.self::column('description', $locale).' as description',
+            ]);
 
         return $row instanceof stdClass ? [
             'id' => (string) $row->id,
@@ -263,11 +291,9 @@ final readonly class DatabaseShopReader implements ShopReader
         }
 
         if ($values !== []) {
-            $query->whereRaw(
-                'NOT EXISTS (SELECT 1 FROM catalog.attribute_values c WHERE c.id = ANY(?::bpchar[]) AND NOT EXISTS ('
-                .'SELECT 1 FROM catalog.attribute_values d WHERE d.id = ANY(?::bpchar[]) AND d.attribute_id = c.attribute_id AND d.id::text = ANY(value_ids)))',
-                [self::array($values), self::array($values)],
-            );
+            $query->whereNotExists(static fn (Builder $picked): Builder => $picked->selectRaw('1')->from('catalog.attribute_values as c')->whereIn('c.id', $values)
+                ->whereNotExists(static fn (Builder $held): Builder => $held->selectRaw('1')->from('catalog.attribute_values as d')->whereIn('d.id', $values)
+                    ->whereColumn('d.attribute_id', 'c.attribute_id')->whereRaw('d.id::text = ANY(value_ids)')));
         }
 
         if ($filters->side !== null) {
@@ -308,7 +334,7 @@ final readonly class DatabaseShopReader implements ShopReader
         }
 
         // One read however many are asked: the store's listing for this viewer narrows them, in id order.
-        $query = $this->listed($storeId, $locale, $viewer)->whereRaw('product_id = ANY(?::bpchar[])', [self::array($ids)]);
+        $query = $this->listed($storeId, $locale, $viewer)->whereIn('product_id', $ids);
 
         if ($after !== null && Ulids::valid($after)) {
             $query->where('product_id', '>', strtolower($after));
@@ -396,29 +422,33 @@ final readonly class DatabaseShopReader implements ShopReader
             return false;
         }
 
-        $what = match ($kind) {
-            'category' => 'l.in_category_pages AND l.category_path @> ARRAY[?]::text[]',
-            'brand' => 'l.brand_id = ?',
-            default => 'l.product_id = ?',
+        $id = strtolower($id);
+        $query = $this->db->table(self::LISTING.' as l')
+            ->leftJoin('catalog.store_category_audiences as a', static function ($join): void {
+                $join->on('a.store_id', '=', 'l.store_id')->on('a.category_id', '=', 'l.category_id');
+            })
+            ->where('l.store_id', $storeId)
+            ->where('l.locale', $locale);
+        $query = match ($kind) {
+            'category' => $query->where('l.in_category_pages', true)->whereRaw('l.category_path @> ARRAY[?]::text[]', [$id]),
+            'brand' => $query->where('l.brand_id', $id),
+            default => $query->where('l.product_id', $id),
         };
         // A row counts only if this viewer would see it were it in stock and priced: its category open to
         // them and, for individuals, a size on sale here sold retail. A row's own `for_individuals` and
         // `sells_retail` cannot say, as they follow what can be ordered now.
-        $retail = 'COALESCE(a.for_individuals, true) AND EXISTS (SELECT 1 FROM catalog.store_variants sv JOIN catalog.variants v ON v.id = sv.variant_id'
-            .' WHERE sv.store_id = l.store_id AND sv.product_id = l.product_id AND sv.is_active AND NOT sv.not_available_now AND NOT v.is_archived AND sv.sells_retail)';
-        $seen = match ($viewer) {
-            ShopperKind::Individual => $retail,
-            ShopperKind::Company => 'COALESCE(a.for_companies, true)',
-            ShopperKind::Guest => "(COALESCE(a.for_companies, true) OR ({$retail}))",
-        };
-        $found = $this->db->selectOne(
-            'SELECT EXISTS (SELECT 1 FROM '.self::LISTING.' l'
-            .' LEFT JOIN catalog.store_category_audiences a ON a.store_id = l.store_id AND a.category_id = l.category_id'
-            ." WHERE l.store_id = ? AND l.locale = ? AND {$what} AND {$seen}) AS found",
-            [$storeId, $locale, strtolower($id)],
-        );
+        $retail = static fn (Builder $open): Builder => $open->whereRaw('COALESCE(a.for_individuals, true)')
+            ->whereExists(static fn (Builder $sizes): Builder => $sizes->selectRaw('1')->from('catalog.store_variants as sv')->join('catalog.variants as v', 'v.id', '=', 'sv.variant_id')
+                ->whereColumn('sv.store_id', 'l.store_id')->whereColumn('sv.product_id', 'l.product_id')
+                ->where('sv.is_active', true)->where('sv.not_available_now', false)->where('v.is_archived', false)->where('sv.sells_retail', true));
 
-        return $found instanceof stdClass && (bool) $found->found;
+        $seen = match ($viewer) {
+            ShopperKind::Individual => $query->where($retail),
+            ShopperKind::Company => $query->whereRaw('COALESCE(a.for_companies, true)'),
+            ShopperKind::Guest => $query->where(static fn (Builder $either): Builder => $either->whereRaw('COALESCE(a.for_companies, true)')->orWhere($retail)),
+        };
+
+        return $seen->exists();
     }
 
     public function gallery(string $productId, string $locale): array
@@ -569,20 +599,28 @@ final readonly class DatabaseShopReader implements ShopReader
     public function choices(string $storeId, string $locale, ShopperKind $viewer, string $productId, array $onSaleVariantIds): array
     {
         $name = self::column('name', $locale);
-        $rows = $this->db->select(
-            "SELECT a.id AS attribute_id, a.{$name} AS attribute, a.is_colour, av.id AS value_id, av.{$name} AS value, av.swatch,"
-            .' bool_or(v.id = ANY(?::bpchar[])) AS on_sale'
-            .' FROM catalog.variants v JOIN catalog.variant_values vv ON vv.variant_id = v.id'
-            .' JOIN catalog.attributes a ON a.id = vv.attribute_id JOIN catalog.attribute_values av ON av.id = vv.value_id'
-            .' LEFT JOIN catalog.product_attributes pa ON pa.product_id = v.product_id AND pa.attribute_id = vv.attribute_id'
-            .' LEFT JOIN catalog.store_variants sv ON sv.store_id = ? AND sv.variant_id = v.id'
-            .' WHERE v.product_id = ? AND NOT v.is_archived'
+        $onSale = self::ulids($onSaleVariantIds);
+        $rows = $this->db->table('catalog.variants as v')
+            ->join('catalog.variant_values as vv', 'vv.variant_id', '=', 'v.id')
+            ->join('catalog.attributes as a', 'a.id', '=', 'vv.attribute_id')
+            ->join('catalog.attribute_values as av', 'av.id', '=', 'vv.value_id')
+            ->leftJoin('catalog.product_attributes as pa', static function ($join): void {
+                $join->on('pa.product_id', '=', 'v.product_id')->on('pa.attribute_id', '=', 'vv.attribute_id');
+            })
+            ->leftJoin('catalog.store_variants as sv', static function ($join) use ($storeId): void {
+                $join->where('sv.store_id', $storeId)->on('sv.variant_id', '=', 'v.id');
+            })
+            ->select(['a.id as attribute_id', "a.{$name} as attribute", 'a.is_colour', 'av.id as value_id', "av.{$name} as value", 'av.swatch'])
+            ->selectRaw('bool_or('.self::among('v.id', $onSale).') AS on_sale', $onSale)
+            ->where('v.product_id', $productId)
+            ->where('v.is_archived', false)
             // An individual is never offered a size sold wholesale only here (amendment 14(e)).
-            .($viewer === ShopperKind::Individual ? ' AND sv.sells_retail IS NOT FALSE' : '')
-            .' GROUP BY a.id, av.id, pa.position'
-            .' ORDER BY pa.position NULLS LAST, a.position, a.id, av.position, av.id',
-            [self::array(self::ulids($onSaleVariantIds)), $storeId, $productId],
-        );
+            ->when($viewer === ShopperKind::Individual, static fn (Builder $retail): Builder => $retail->where(
+                static fn (Builder $side): Builder => $side->whereNull('sv.sells_retail')->orWhere('sv.sells_retail', true),
+            ))
+            ->groupBy('a.id', 'av.id', 'pa.position')
+            ->orderByRaw('pa.position NULLS LAST')->orderBy('a.position')->orderBy('a.id')->orderBy('av.position')->orderBy('av.id')
+            ->get();
 
         $choices = [];
 
@@ -616,14 +654,17 @@ final readonly class DatabaseShopReader implements ShopReader
 
         // The words hold letters and digits only (SearchTerms), so none is a LIKE wildcard. The
         // list is short and shared; the words are matched exactly by SearchTerms afterwards.
-        $patterns = '{'.implode(',', array_map(static fn (string $word): string => '"%'.$word.'%"', $words)).'}';
-
         return array_values(array_map(
             static fn (stdClass $row): array => [(string) $row->word_a, (string) $row->word_b],
-            $this->db->select(
-                'SELECT word_a, word_b FROM catalog.word_pairs WHERE word_a LIKE ANY(?::text[]) OR word_b LIKE ANY(?::text[]) ORDER BY word_a, word_b',
-                [$patterns, $patterns],
-            ),
+            $this->db->table('catalog.word_pairs')
+                ->where(static function (Builder $any) use ($words): void {
+                    foreach ($words as $word) {
+                        $any->orWhere('word_a', 'like', '%'.$word.'%')->orWhere('word_b', 'like', '%'.$word.'%');
+                    }
+                })
+                ->orderBy('word_a')->orderBy('word_b')
+                ->get(['word_a', 'word_b'])
+                ->all(),
         ));
     }
 
@@ -632,34 +673,39 @@ final readonly class DatabaseShopReader implements ShopReader
         // The nearness text is the page's name, then the other one, a line apart (DatabaseListingRows).
         // Ranked by four keys, the last a page ended on where the next starts (P16): the tier, the
         // nearness inside the nearest tier only, the sales rank — none after every rank — and the id.
-        $bindings = [$terms->text, $terms->text, $terms->inNames(), $terms->text, $terms->inWords(), $terms->text, $storeId, $locale, $terms->anywhere(), $terms->text];
+        $found = $this->db->table(self::LISTING.' as l')
+            ->select([
+                'l.product_id', 'l.name', 'l.slug', 'l.card_photo', 'l.sales_rank', 'l.card_variant_id', 'l.retail_card_variant_id',
+                'l.ending_soon_companies', 'l.ending_soon_individuals', 'l.retail_price_minor', 'l.retail_price_before_minor', 'l.retail_from_minor',
+                'l.wholesale_from_minor', 'l.wholesale_from_before_minor', 'l.for_companies',
+                // The card's facts, as every list's card has them (shop-design.md §4).
+                'l.brand_name', 'l.unit', 'l.sizes_individuals', 'l.sizes_companies', 'l.one_size_individuals', 'l.one_size_companies', 'l.sells_wholesale',
+                'l.more_photos', 'l.listed_at',
+            ])
+            ->selectRaw(self::labelsOf($locale, 'l').' AS labels, '.self::ratingOf('l'))
+            ->selectRaw(
+                'CASE WHEN split_part(l.search_text, chr(10), 1) = ?::text OR split_part(l.search_text, chr(10), 2) = ?::text THEN 1'
+                ." WHEN l.search_document @@ to_tsquery('simple', ?) THEN 2"
+                .' WHEN ?::text <% l.search_text THEN 3'
+                ." WHEN l.search_document @@ to_tsquery('simple', ?) THEN 4"
+                .' ELSE 5 END AS tier',
+                [$terms->text, $terms->text, $terms->inNames(), $terms->text, $terms->inWords()],
+            )
+            ->selectRaw('round(word_similarity(?::text, l.search_text)::numeric * 100000)::int AS near', [$terms->text])
+            ->selectRaw('count(*) OVER () AS total')
+            ->where('l.store_id', $storeId)->where('l.locale', $locale)->where('l.orderable', true)->where('l.brand_visible_by_default', true)
+            ->whereRaw(self::seenBy($viewer, 'l.'))
+            ->whereRaw("(l.search_document @@ to_tsquery('simple', ?) OR ?::text <% l.search_text)", [$terms->anywhere(), $terms->text]);
+        $ranked = $this->db->table($this->db->table($found, 'found')
+            ->select('found.*')
+            ->selectRaw('CASE WHEN tier = 3 THEN -near ELSE 0 END AS k2, COALESCE(sales_rank::bigint, '.SearchCursor::UNRANKED.') AS k3'), 'ranked');
 
         if ($after !== null) {
             $key = [$after->tier, $after->nearness, $after->rank];
-            array_push($bindings, ...$key, ...$key, ...[$after->productId]);
+            $ranked->whereRaw('(tier, k2, k3) > (?, ?, ?) OR ((tier, k2, k3) = (?, ?, ?) AND product_id < ?)', [...$key, ...$key, $after->productId]);
         }
 
-        $rows = $this->db->select(
-            'SELECT * FROM (SELECT found.*, CASE WHEN tier = 3 THEN -near ELSE 0 END AS k2, COALESCE(sales_rank::bigint, '.SearchCursor::UNRANKED.') AS k3 FROM ('
-            .'SELECT l.product_id, l.name, l.slug, l.card_photo, l.sales_rank, l.card_variant_id, l.retail_card_variant_id,'
-            .' l.ending_soon_companies, l.ending_soon_individuals, l.retail_price_minor, l.retail_price_before_minor, l.retail_from_minor, l.wholesale_from_minor, l.wholesale_from_before_minor, l.for_companies,'
-            // The card's facts, as every list's card has them (shop-design.md §4).
-            .' l.brand_name, l.unit, l.sizes_individuals, l.sizes_companies, l.one_size_individuals, l.one_size_companies, l.sells_wholesale, l.more_photos, l.listed_at,'
-            .' '.self::labelsOf($locale, 'l').' AS labels, '.self::ratingOf('l').','
-            .' CASE WHEN split_part(l.search_text, chr(10), 1) = ?::text OR split_part(l.search_text, chr(10), 2) = ?::text THEN 1'
-            ." WHEN l.search_document @@ to_tsquery('simple', ?) THEN 2"
-            .' WHEN ?::text <% l.search_text THEN 3'
-            ." WHEN l.search_document @@ to_tsquery('simple', ?) THEN 4"
-            .' ELSE 5 END AS tier,'
-            .' round(word_similarity(?::text, l.search_text)::numeric * 100000)::int AS near,'
-            .' count(*) OVER () AS total'
-            .' FROM '.self::LISTING.' l'
-            .' WHERE l.store_id = ? AND l.locale = ? AND l.orderable AND l.brand_visible_by_default AND '.self::seenBy($viewer, 'l.')
-            ." AND (l.search_document @@ to_tsquery('simple', ?) OR ?::text <% l.search_text)) found) ranked"
-            .($after === null ? '' : ' WHERE (tier, k2, k3) > (?, ?, ?) OR ((tier, k2, k3) = (?, ?, ?) AND product_id < ?)')
-            .' ORDER BY tier, k2, k3, product_id DESC LIMIT ?',
-            [...$bindings, $limit + 1],
-        );
+        $rows = $ranked->orderBy('tier')->orderBy('k2')->orderBy('k3')->orderByDesc('product_id')->limit($limit + 1)->get()->all();
 
         $more = count($rows) > $limit;
         $rows = array_slice($rows, 0, $limit);
@@ -726,12 +772,10 @@ final readonly class DatabaseShopReader implements ShopReader
      */
     private function storeAverage(string $storeId): ?string
     {
-        $average = $this->db->selectOne(
-            'SELECT SUM(pr.rating_sum)::numeric / NULLIF(SUM(pr.rating_count), 0) AS average'
-            .' FROM (SELECT DISTINCT product_id FROM '.self::LISTING.' WHERE store_id = ?) sold'
-            .' JOIN catalog.product_ratings pr ON pr.product_id = sold.product_id',
-            [$storeId],
-        );
+        $average = $this->db->table($this->db->table(self::LISTING)->distinct()->where('store_id', $storeId)->select('product_id'), 'sold')
+            ->join('catalog.product_ratings as pr', 'pr.product_id', '=', 'sold.product_id')
+            ->selectRaw('SUM(pr.rating_sum)::numeric / NULLIF(SUM(pr.rating_count), 0) AS average')
+            ->first();
 
         return $average instanceof stdClass && $average->average !== null ? (string) $average->average : null;
     }
@@ -978,13 +1022,15 @@ final readonly class DatabaseShopReader implements ShopReader
     }
 
     /**
-     * A PostgreSQL array of ids. Ids hold no comma, brace or quote.
+     * A short list's test inside a fragment, each id its own binding; an empty list matches nothing.
      *
+     * @param  literal-string  $column
      * @param  list<string>  $ids
+     * @return literal-string
      */
-    private static function array(array $ids): string
+    private static function among(string $column, array $ids): string
     {
-        return '{'.implode(',', $ids).'}';
+        return $ids === [] ? 'false' : $column.' IN ('.implode(', ', array_fill(0, count($ids), '?')).')';
     }
 
     /** A detail's number as written: no trailing zeros after the point (numeric(12,3)). */

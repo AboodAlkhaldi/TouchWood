@@ -7,6 +7,7 @@ namespace Modules\Sync\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
 use Modules\Sync\Domain\Model\Read;
@@ -64,12 +65,7 @@ final readonly class DatabaseReads implements Reads
                 // up to 5,000; past them, one full read of the store instead (owner, 2026-10-18).
                 $waiting = $codes === null
                     ? $this->db->table(self::TABLE)->where('store_id', $store->value)->where('kind', $kind->value)->where('state', 'QUEUED')->value('id')
-                    : ($this->db->select(
-                        'UPDATE sync.reads SET codes = merged.codes FROM (SELECT r.id, (SELECT jsonb_agg(DISTINCT code ORDER BY code) FROM jsonb_array_elements_text(r.codes || ?::jsonb) AS code) AS codes'
-                        ." FROM sync.reads r WHERE r.store_id = ? AND r.kind = ? AND r.state = 'QUEUED') AS merged"
-                        .' WHERE sync.reads.id = merged.id AND jsonb_array_length(merged.codes) <= ? RETURNING sync.reads.id',
-                        [json_encode($codes, JSON_THROW_ON_ERROR), $store->value, $kind->value, self::MOST_WAITING_CODES],
-                    )[0]->id ?? null);
+                    : $this->mergeCodes($store, $kind, $codes);
 
                 if ($waiting === null && $codes !== null && $this->db->table(self::TABLE)->where('store_id', $store->value)->where('kind', $kind->value)->where('state', 'QUEUED')->exists()) {
                     return $this->queue($store, ReadKind::Now);
@@ -101,19 +97,30 @@ final readonly class DatabaseReads implements Reads
 
     public function claim(string $readId, DateTimeImmutable $deadBefore): ?Read
     {
+        // The column keeps whole seconds: the moment returned is the one stored.
+        $startedAt = CarbonImmutable::now()->startOfSecond();
+
         try {
-            $rows = $this->db->transaction(fn (): array => $this->db->select(
-                "UPDATE sync.reads SET state = 'RUNNING', started_at = ?"
-                ." WHERE id = ? AND (state = 'QUEUED' OR (state = 'RUNNING' AND started_at < ?))"
-                .' RETURNING id, store_id, kind, codes, started_at',
-                [CarbonImmutable::now(), $readId, $deadBefore],
-            ));
+            $row = $this->db->transaction(function () use ($readId, $deadBefore, $startedAt): ?stdClass {
+                $row = $this->db->table(self::TABLE)
+                    ->where('id', $readId)
+                    ->where(static fn (Builder $claimable) => $claimable->where('state', 'QUEUED')
+                        ->orWhere(static fn (Builder $dead) => $dead->where('state', 'RUNNING')->where('started_at', '<', $deadBefore)))
+                    ->lockForUpdate()
+                    ->first(['id', 'store_id', 'kind', 'codes']);
+
+                if (! $row instanceof stdClass) {
+                    return null;
+                }
+
+                $this->db->table(self::TABLE)->where('id', $readId)->update(['state' => 'RUNNING', 'started_at' => $startedAt]);
+
+                return $row;
+            });
         } catch (UniqueConstraintViolationException) {
             // Another read of the store runs: this one waits its turn (startNext).
             return null;
         }
-
-        $row = $rows[0] ?? null;
 
         if (! $row instanceof stdClass) {
             return null;
@@ -122,7 +129,7 @@ final readonly class DatabaseReads implements Reads
         /** @var list<string>|null $codes */
         $codes = $row->codes === null ? null : json_decode((string) $row->codes, true, flags: JSON_THROW_ON_ERROR);
 
-        return new Read((string) $row->id, (string) $row->store_id, ReadKind::from((string) $row->kind), $codes, CarbonImmutable::parse((string) $row->started_at)->toDateTimeImmutable());
+        return new Read((string) $row->id, (string) $row->store_id, ReadKind::from((string) $row->kind), $codes, $startedAt->toDateTimeImmutable());
     }
 
     public function stale(StoreId $store, DateTimeImmutable $runningSince, string $except): array
@@ -208,14 +215,42 @@ final readonly class DatabaseReads implements Reads
 
         // In batches, their lines and records going with each: a backlog never holds the tables at once.
         do {
-            $batch = $this->db->delete(
-                "DELETE FROM sync.reads WHERE id IN (SELECT id FROM sync.reads WHERE state IN ('DONE', 'FAILED') AND finished_at < ? LIMIT ?)",
-                [$before, 1000],
-            );
+            $batch = $this->db->table(self::TABLE)
+                ->whereIn('id', $this->db->table(self::TABLE)->select('id')->whereIn('state', ['DONE', 'FAILED'])->where('finished_at', '<', $before)->limit(1000))
+                ->delete();
             $deleted += $batch;
         } while ($batch === 1000);
 
         return $deleted;
+    }
+
+    /**
+     * The waiting read of the kind takes the new codes, under its row lock, unless they would pass
+     * MOST_WAITING_CODES; its id, or null when none waits or it is full.
+     *
+     * @param  list<string>  $codes
+     */
+    private function mergeCodes(StoreId $store, ReadKind $kind, array $codes): ?string
+    {
+        return $this->db->transaction(function () use ($store, $kind, $codes): ?string {
+            $waiting = $this->db->table(self::TABLE.' as r')
+                ->where('r.store_id', $store->value)
+                ->where('r.kind', $kind->value)
+                ->where('r.state', 'QUEUED')
+                ->select('r.id')
+                ->selectRaw('(SELECT jsonb_agg(DISTINCT code ORDER BY code) FROM jsonb_array_elements_text(r.codes || ?::jsonb) AS code) AS codes', [json_encode($codes, JSON_THROW_ON_ERROR)])
+                ->lockForUpdate()
+                ->first();
+
+            if (! $waiting instanceof stdClass || $waiting->codes === null
+                || count((array) json_decode((string) $waiting->codes, true, flags: JSON_THROW_ON_ERROR)) > self::MOST_WAITING_CODES) {
+                return null;
+            }
+
+            $this->db->table(self::TABLE)->where('id', $waiting->id)->update(['codes' => $waiting->codes]);
+
+            return (string) $waiting->id;
+        });
     }
 
     public function storeOf(string $readId): ?string

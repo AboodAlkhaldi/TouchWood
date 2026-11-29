@@ -62,25 +62,35 @@ final readonly class CachedGrantsReader implements GrantsReader
      */
     private function load(string $staffId): ?StaffGrants
     {
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT s.status, s.is_super_admin, s.session_version, a.role_id, a.access_level, r.level,
-                (SELECT coalesce(json_agg(st.store_id ORDER BY st.store_id), '[]')
-                    FROM access.role_assignment_stores st WHERE st.staff_user_id = s.id) AS stores,
-                (SELECT coalesce(json_agg(p.permission ORDER BY p.permission), '[]')
-                    FROM access.role_permissions p WHERE p.role_id = a.role_id) AS permissions,
-                (SELECT coalesce(json_agg(json_build_object(
-                        'permission', e.permission,
-                        'level', e.access_level,
-                        'stores', (SELECT coalesce(json_agg(es.store_id ORDER BY es.store_id), '[]')
-                            FROM access.role_assignment_exception_stores es
-                            WHERE es.staff_user_id = e.staff_user_id AND es.permission = e.permission)
-                    )), '[]')
-                    FROM access.role_assignment_exceptions e WHERE e.staff_user_id = s.id) AS exceptions
-            FROM access.staff_users s
-            LEFT JOIN access.role_assignments a ON a.staff_user_id = s.id
-            LEFT JOIN access.roles r ON r.id = a.role_id
-            WHERE s.id = ?
-            SQL, [$staffId]);
+        $stores = $this->db->table('access.role_assignment_stores as st')
+            ->selectRaw("coalesce(json_agg(st.store_id ORDER BY st.store_id), '[]')")
+            ->whereColumn('st.staff_user_id', 's.id');
+
+        $permissions = $this->db->table('access.role_permissions as p')
+            ->selectRaw("coalesce(json_agg(p.permission ORDER BY p.permission), '[]')")
+            ->whereColumn('p.role_id', 'a.role_id');
+
+        $exceptions = $this->db->table('access.role_assignment_exceptions as e')
+            ->selectRaw(<<<'SQL'
+                coalesce(json_agg(json_build_object(
+                    'permission', e.permission,
+                    'level', e.access_level,
+                    'stores', (SELECT coalesce(json_agg(es.store_id ORDER BY es.store_id), '[]')
+                        FROM access.role_assignment_exception_stores es
+                        WHERE es.staff_user_id = e.staff_user_id AND es.permission = e.permission)
+                )), '[]')
+                SQL)
+            ->whereColumn('e.staff_user_id', 's.id');
+
+        $row = $this->db->table('access.staff_users as s')
+            ->leftJoin('access.role_assignments as a', 'a.staff_user_id', '=', 's.id')
+            ->leftJoin('access.roles as r', 'r.id', '=', 'a.role_id')
+            ->where('s.id', $staffId)
+            ->select('s.status', 's.is_super_admin', 's.session_version', 'a.role_id', 'a.access_level', 'r.level')
+            ->selectSub($stores, 'stores')
+            ->selectSub($permissions, 'permissions')
+            ->selectSub($exceptions, 'exceptions')
+            ->first();
 
         if (! $row instanceof stdClass) {
             return null;

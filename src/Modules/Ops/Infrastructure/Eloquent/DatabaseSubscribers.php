@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Modules\Ops\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Ops\Domain\Model\Subscriber;
 use Modules\Ops\Domain\Repository\Subscribers;
 use Shared\Domain\ValueObject\StoreId;
@@ -15,7 +17,7 @@ use stdClass;
 /** `Subscribers` in SQL (ops.md §5: `ops.subscribers`). */
 final readonly class DatabaseSubscribers implements Subscribers
 {
-    private const string COLUMNS = 'id, store_id, email, locale, customer_id, token_hash, created_at, confirmed_at, brevo_email, brevo_locale';
+    private const array COLUMNS = ['id', 'store_id', 'email', 'locale', 'customer_id', 'token_hash', 'created_at', 'confirmed_at', 'brevo_email', 'brevo_locale'];
 
     public function __construct(
         private ConnectionInterface $db,
@@ -23,33 +25,33 @@ final readonly class DatabaseSubscribers implements Subscribers
 
     public function find(string $id): ?Subscriber
     {
-        return $this->one('id = ?', [strtolower($id)], lock: false);
+        return $this->one(static fn (Builder $row): Builder => $row->where('id', strtolower($id)), lock: false);
     }
 
     public function lock(string $id): ?Subscriber
     {
-        return $this->one('id = ?', [strtolower($id)], lock: true);
+        return $this->one(static fn (Builder $row): Builder => $row->where('id', strtolower($id)), lock: true);
     }
 
     public function lockByEmail(StoreId $store, #[\SensitiveParameter] string $email): ?Subscriber
     {
-        return $this->one('store_id = ? AND email = ?', [$store->value, $email], lock: true);
+        return $this->one(static fn (Builder $row): Builder => $row->where('store_id', $store->value)->where('email', $email), lock: true);
     }
 
     public function lockByTokenHash(string $tokenHash): ?Subscriber
     {
-        return $this->one('token_hash = ?', [$tokenHash], lock: true);
+        return $this->one(static fn (Builder $row): Builder => $row->where('token_hash', $tokenHash), lock: true);
     }
 
     public function lockByCustomer(string $customerId): ?Subscriber
     {
-        return $this->one('customer_id = ?', [strtolower($customerId)], lock: true);
+        return $this->one(static fn (Builder $row): Builder => $row->where('customer_id', strtolower($customerId)), lock: true);
     }
 
     public function withEmail(#[\SensitiveParameter] string $email): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS.' FROM ops.subscribers WHERE email = ? ORDER BY id', [$email]);
+        $rows = $this->db->table('ops.subscribers')->where('email', $email)->orderBy('id')->get(self::COLUMNS)->all();
 
         return array_map(self::subscriber(...), $rows);
     }
@@ -81,22 +83,28 @@ final readonly class DatabaseSubscribers implements Subscribers
     public function page(StoreId $store, ?string $afterId, int $limit): array
     {
         // Newest first, as every other Ops list (ops.md §4.1; owner, 2026-11-10). The cursor is one of the store's own
-        // rows, read in the same query: another store's, or one gone, compares as null and ends the list.
-        $after = $afterId === null ? '' : ' AND (created_at, id) < (SELECT c.created_at, c.id FROM ops.subscribers c WHERE c.id = ? AND c.store_id = ?)';
+        // rows, read in the same query: another store's, or one gone, joins nothing and ends the list.
+        $query = $this->db->table('ops.subscribers')->where('ops.subscribers.store_id', $store->value);
+
+        if ($afterId !== null) {
+            $query->crossJoinSub(
+                $this->db->table('ops.subscribers')->where('id', strtolower($afterId))->where('store_id', $store->value)->select(['created_at', 'id']),
+                'cursor',
+            )->whereRaw('(ops.subscribers.created_at, ops.subscribers.id) < (cursor.created_at, cursor.id)');
+        }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            'SELECT '.self::COLUMNS.' FROM ops.subscribers WHERE store_id = ?'.$after.' ORDER BY created_at DESC, id DESC LIMIT ?',
-            $afterId === null ? [$store->value, $limit] : [$store->value, strtolower($afterId), $store->value, $limit],
-        );
+        $rows = $query->orderByDesc('ops.subscribers.created_at')->orderByDesc('ops.subscribers.id')->limit($limit)
+            ->get(array_map(static fn (string $column): string => "ops.subscribers.{$column}", self::COLUMNS))->all();
 
         return array_map(self::subscriber(...), $rows);
     }
 
-    /** @param  list<string>  $bindings */
-    private function one(string $where, array $bindings, bool $lock): ?Subscriber
+    /** @param  Closure(Builder): Builder  $where */
+    private function one(Closure $where, bool $lock): ?Subscriber
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS." FROM ops.subscribers WHERE {$where}".($lock ? ' FOR UPDATE' : ''), $bindings);
+        $query = $this->db->table('ops.subscribers')->where($where);
+        $row = ($lock ? $query->lockForUpdate() : $query)->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::subscriber($row) : null;
     }

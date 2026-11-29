@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Content\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Catalog\Public\Contracts\CatalogUsage;
 use Modules\Catalog\Public\Dto\CatalogUseDto;
 use Modules\Catalog\Public\Enums\CatalogItem;
@@ -30,21 +31,19 @@ final readonly class ContentCatalogUsage implements CatalogUsage
             return [];
         }
 
-        $marks = implode(', ', array_fill(0, count($ids), '?'));
+        $targets = fn (string $table, string $kind, string $id, string $target): Builder => $this->db->table($table)
+            ->selectRaw('?::text AS kind', [$kind])
+            ->addSelect(["{$id} as id", "{$target} as target"])
+            ->whereIn($target, $ids);
 
         /** @var list<stdClass> $rows */
-        $rows = $item === CatalogItem::Category
-            ? $this->db->select(
-                "SELECT 'banner' AS kind, id, category_id AS target FROM content.banners WHERE category_id IN ({$marks})
-                 UNION ALL SELECT 'smart_bar', id, category_id FROM content.smart_bars WHERE category_id IN ({$marks})
-                 UNION ALL SELECT 'campaign', run_id, category_id FROM content.campaign_run_targets WHERE category_id IN ({$marks})
-                 ORDER BY 1, 2",
-                [...$ids, ...$ids, ...$ids],
-            )
-            : $this->db->select(
-                "SELECT 'campaign' AS kind, run_id AS id, brand_id AS target FROM content.campaign_run_targets WHERE brand_id IN ({$marks}) ORDER BY 2",
-                $ids,
-            );
+        $rows = ($item === CatalogItem::Category
+            ? $targets('content.banners', 'banner', 'id', 'category_id')
+                ->unionAll($targets('content.smart_bars', 'smart_bar', 'id', 'category_id'))
+                ->unionAll($targets('content.campaign_run_targets', 'campaign', 'run_id', 'category_id'))
+                ->orderBy('kind')->orderBy('id')
+            : $targets('content.campaign_run_targets', 'campaign', 'run_id', 'brand_id')->orderBy('id'))
+            ->get()->all();
 
         return array_map(static fn (stdClass $row): CatalogUseDto => new CatalogUseDto('content', (string) $row->kind, (string) $row->id, $item, (string) $row->target), $rows);
     }

@@ -108,7 +108,7 @@ final readonly class DatabasePaymentReads implements PaymentReads
         return $query
             ->select(['a.id', 'a.store_id', 'a.owner_id', 'a.owner_kind', 'a.order_id', 'a.customer_name', 'a.amount_minor', 'a.currency_code', 'a.state', 'a.mode', 'a.needs_attention', 'a.mismatch', 'a.paid_twice', 'a.currency_refused', 'a.nothing_charged', 'a.created_at'])
             // As MyFatoorah's answer named it: a success's, or the last that came.
-            ->selectRaw('(SELECT t.method FROM payments.transactions t WHERE t.attempt_id = a.id ORDER BY t.succeeded DESC, t.id DESC LIMIT 1) AS method');
+            ->selectSub($this->db->table('payments.transactions AS t')->select('t.method')->whereColumn('t.attempt_id', 'a.id')->orderByDesc('t.succeeded')->orderByDesc('t.id')->limit(1), 'method');
     }
 
     /**

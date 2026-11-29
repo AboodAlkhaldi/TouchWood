@@ -27,7 +27,7 @@ final readonly class DatabaseAutoReplies implements AutoReplies
 
             $dayAgo = Moment::of($now->modify('-'.self::HOURS_A_SENDER.' hours'));
             // The sender's own claim, once it is a day old, is no claim any more.
-            $this->db->delete('DELETE FROM ops.whatsapp_auto_replies WHERE sender_hmac = ? AND replied_at <= ?::timestamptz', [$sender->hmac, $dayAgo]);
+            $this->db->table('ops.whatsapp_auto_replies')->where('sender_hmac', $sender->hmac)->where('replied_at', '<=', $dayAgo)->delete();
 
             if ($this->db->table('ops.whatsapp_auto_replies')->where('sender_hmac', $sender->hmac)->exists()) {
                 return AutoReplyClaim::AlreadyAnswered;
@@ -47,6 +47,6 @@ final readonly class DatabaseAutoReplies implements AutoReplies
 
     public function prune(DateTimeImmutable $now): int
     {
-        return $this->db->delete('DELETE FROM ops.whatsapp_auto_replies WHERE replied_at <= ?::timestamptz', [Moment::of($now->modify('-'.self::HOURS_A_SENDER.' hours'))]);
+        return $this->db->table('ops.whatsapp_auto_replies')->where('replied_at', '<=', Moment::of($now->modify('-'.self::HOURS_A_SENDER.' hours')))->delete();
     }
 }

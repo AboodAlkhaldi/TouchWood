@@ -71,20 +71,20 @@ final class DatabaseSettings implements SettingValues
 
     public function save(string $key, ?string $storeId, mixed $value, ?string $updatedBy): int
     {
-        $row = $this->db->selectOne(
-            <<<'SQL'
-                INSERT INTO platform.settings (store_id, key, value, updated_by, updated_at)
-                VALUES (?, ?, ?::jsonb, ?, ?)
-                ON CONFLICT (store_id, key)
-                DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at
-                RETURNING id
-                SQL,
-            [$storeId, $key, json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE), $updatedBy, CarbonImmutable::now()],
-            // A write: it must never be sent to a read replica.
-            useReadPdo: false,
+        $this->db->table('platform.settings')->upsert(
+            [[
+                'store_id' => $storeId,
+                'key' => $key,
+                'value' => json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+                'updated_by' => $updatedBy,
+                'updated_at' => CarbonImmutable::now(),
+            ]],
+            ['store_id', 'key'],
+            ['value', 'updated_by', 'updated_at'],
         );
 
-        return (int) $row->id;
+        // The row the upsert wrote stays locked by it until the caller's transaction ends.
+        return (int) $this->db->table('platform.settings')->useWritePdo()->where('key', $key)->where('store_id', $storeId)->value('id');
     }
 
     public function invalidate(): void

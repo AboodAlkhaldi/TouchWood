@@ -61,7 +61,7 @@ final readonly class DatabaseListOrders implements ListOrders
         }
 
         $rows = [];
-        $bindings = [CarbonImmutable::now()];
+        $bindings = [];
 
         foreach ($positions as $id => $position) {
             $rows[] = '(?::char(26), ?::integer)';
@@ -69,11 +69,9 @@ final readonly class DatabaseListOrders implements ListOrders
         }
 
         // One statement, however long the list: never one write a row.
-        $this->db->update(
-            'UPDATE '.self::table($list).' AS t SET position = v.position, updated_at = ?'
-            .' FROM (VALUES '.implode(', ', $rows).') AS v (id, position) WHERE t.id = v.id',
-            $bindings,
-        );
+        $this->db->table(self::table($list).' as t')
+            ->joinSub(static fn (Builder $values) => $values->select(['v.id', 'v.position'])->fromRaw('(VALUES '.implode(', ', $rows).') AS v (id, position)', $bindings), 'v', 't.id', '=', 'v.id')
+            ->updateFrom(['position' => $this->db->raw('v.position'), 'updated_at' => CarbonImmutable::now()]);
     }
 
     private function rows(string $list, ?string $attributeId): Builder

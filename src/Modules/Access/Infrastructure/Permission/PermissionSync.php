@@ -276,15 +276,17 @@ final readonly class PermissionSync
     /** The same narrowing on the new name: the same level, and the same stores. */
     private function copyException(string $staffId, string $from, string $to): void
     {
-        $this->db->statement(
-            'INSERT INTO access.role_assignment_exceptions (staff_user_id, permission, access_level)
-             SELECT staff_user_id, ?, access_level FROM access.role_assignment_exceptions WHERE staff_user_id = ? AND permission = ?',
-            [$to, $staffId, $from],
+        $this->db->table('access.role_assignment_exceptions')->insertUsing(
+            ['staff_user_id', 'permission', 'access_level'],
+            $this->db->table('access.role_assignment_exceptions')
+                ->select('staff_user_id')->selectRaw('?', [$to])->addSelect('access_level')
+                ->where('staff_user_id', $staffId)->where('permission', $from),
         );
-        $this->db->statement(
-            'INSERT INTO access.role_assignment_exception_stores (staff_user_id, permission, store_id)
-             SELECT staff_user_id, ?, store_id FROM access.role_assignment_exception_stores WHERE staff_user_id = ? AND permission = ?',
-            [$to, $staffId, $from],
+        $this->db->table('access.role_assignment_exception_stores')->insertUsing(
+            ['staff_user_id', 'permission', 'store_id'],
+            $this->db->table('access.role_assignment_exception_stores')
+                ->select('staff_user_id')->selectRaw('?', [$to])->addSelect('store_id')
+                ->where('staff_user_id', $staffId)->where('permission', $from),
         );
     }
 

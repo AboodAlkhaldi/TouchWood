@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use Modules\Feedback\Application\Command\WriteReview\WriteReview;
 use Modules\Feedback\Application\Command\WriteReview\WriteReviewHandler;
 use Modules\Feedback\Application\Review\ReturnedReviews;
-use Modules\Feedback\Application\Review\ReviewLock;
+use Modules\Feedback\Infrastructure\Eloquent\DatabaseFeedbackLocks;
 use Modules\Feedback\Infrastructure\Eloquent\DatabaseReviews;
 use Modules\Sales\Public\Dto\ReturnedProductsDto;
 use Tests\Modules\Access\Support\AccessFixtures as Fx;
@@ -71,7 +71,7 @@ it('flips a review a return completed against while it was being written', funct
     $first = DB::connection();
     $second = DB::connection('reviews_race');
     // The return's listener, on its own connection.
-    $listener = new ReturnedReviews(Fb::sales(), new DatabaseReviews($second), new ReviewLock($second), $second);
+    $listener = new ReturnedReviews(Fb::sales(), new DatabaseReviews($second), new DatabaseFeedbackLocks($second), $second);
     $second->statement("SET lock_timeout = '500ms'");
 
     $first->beginTransaction();

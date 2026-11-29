@@ -13,6 +13,7 @@ use Modules\Catalog\Public\Contracts\CatalogApi;
 use Modules\Feedback\Application\Command\AskQuestion\AskQuestion;
 use Modules\Feedback\Application\Command\AskQuestion\AskQuestionHandler;
 use Modules\Feedback\Domain\Exception\TooManyWaitingQuestions;
+use Modules\Feedback\Infrastructure\Eloquent\DatabaseFeedbackLocks;
 use Modules\Feedback\Infrastructure\Eloquent\DatabaseQuestions;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Application\ActorContext;
@@ -71,7 +72,7 @@ it('lets one of two questions asked at once be the fifth, and refuses the other'
     $first = DB::connection();
     $second = DB::connection('questions_race');
     // The second question's own handler, on its own connection.
-    $other = new AskQuestionHandler(app(Authorizer::class), app(ActorContext::class), app(PlatformApi::class), app(CatalogApi::class), new DatabaseQuestions($second), $second);
+    $other = new AskQuestionHandler(app(Authorizer::class), app(ActorContext::class), app(PlatformApi::class), app(CatalogApi::class), new DatabaseQuestions($second), new DatabaseFeedbackLocks($second), $second);
     $second->statement("SET lock_timeout = '500ms'");
 
     $first->beginTransaction();

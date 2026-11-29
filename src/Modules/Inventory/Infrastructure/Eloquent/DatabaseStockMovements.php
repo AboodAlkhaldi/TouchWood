@@ -99,23 +99,28 @@ final readonly class DatabaseStockMovements implements StockMovements
 
     public function lastProviderChanges(array $stores, array $variantIds): array
     {
-        $storeIds = IdArray::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
-        $ids = IdArray::valid($variantIds);
+        $storeIds = IdChunks::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
+        $chunks = IdChunks::of($variantIds);
 
-        if ($storeIds === [] || $ids === []) {
+        if ($storeIds === [] || $chunks === []) {
             return [];
         }
 
         $found = [];
 
-        // Each size's last PROVIDER line in each store, by the ledger's index (store, size, id).
-        foreach ($this->db->select(<<<'SQL'
-            SELECT DISTINCT ON (store_id, variant_id) store_id, variant_id, created_at
-            FROM inventory.stock_movements
-            WHERE store_id = ANY(?::text[]) AND variant_id = ANY(?::text[]) AND reason = 'PROVIDER'
-            ORDER BY store_id, variant_id, id DESC
-            SQL, [IdArray::of($storeIds), IdArray::of($ids)]) as $row) {
-            $found[(string) $row->store_id][(string) $row->variant_id] = CarbonImmutable::parse((string) $row->created_at)->toDateTimeImmutable();
+        foreach ($chunks as $chunk) {
+            // Each size's last PROVIDER line in each store, by the ledger's index (store, size, id).
+            foreach ($this->db->table('inventory.stock_movements')
+                ->distinct(['store_id', 'variant_id'])
+                ->whereIn('store_id', $storeIds)
+                ->whereIn('variant_id', $chunk)
+                ->where('reason', MovementReason::Provider->value)
+                ->orderBy('store_id')
+                ->orderBy('variant_id')
+                ->orderByDesc('id')
+                ->get(['store_id', 'variant_id', 'created_at']) as $row) {
+                $found[(string) $row->store_id][(string) $row->variant_id] = CarbonImmutable::parse((string) $row->created_at)->toDateTimeImmutable();
+            }
         }
 
         return $found;

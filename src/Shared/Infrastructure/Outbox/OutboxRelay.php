@@ -102,7 +102,7 @@ final readonly class OutboxRelay
                     ->from('public.outbox_messages as e')
                     ->whereNull('e.dispatched_at')
                     ->whereColumn('e.id', '<', 'm.id')
-                    ->whereRaw("e.payload->>'orderId' = m.payload->>'orderId'"))
+                    ->whereColumn('e.payload->orderId', 'm.payload->orderId'))
                 ->orderBy('m.id')
                 ->limit(self::BATCH)
                 ->lock('FOR UPDATE OF m SKIP LOCKED')
@@ -111,7 +111,7 @@ final readonly class OutboxRelay
 
             if ($rows !== []) {
                 $db->table('public.outbox_messages')->whereIn('id', array_map(static fn (stdClass $row): int => (int) $row->id, $rows))
-                    ->update(['available_at' => $now->addSeconds(self::LEASE), 'attempts' => $db->raw('attempts + 1')]);
+                    ->increment('attempts', 1, ['available_at' => $now->addSeconds(self::LEASE)]);
             }
 
             return $rows;

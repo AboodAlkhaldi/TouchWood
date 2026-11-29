@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Modules\Feedback\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 use JsonException;
 use Modules\Feedback\Application\Shop\ShopFeedbackQueries;
 use Modules\Feedback\Application\Shop\ShopFeedbackRows;
 use Modules\Feedback\Application\Shop\ShopQuestion;
 use Modules\Feedback\Application\Shop\ShopReview;
+use Modules\Feedback\Public\Enums\QuestionStatus;
 use Modules\Feedback\Public\Enums\ReviewMark;
+use Modules\Feedback\Public\Enums\ReviewStatus;
 use Shared\Domain\ValueObject\StoreId;
 use stdClass;
 
@@ -25,45 +28,49 @@ use stdClass;
 final readonly class DatabaseShopFeedbackQueries implements ShopFeedbackQueries
 {
     public function __construct(
-        private ConnectionInterface $db,
+        private Connection $db,
     ) {}
 
     public function forProduct(string $productId, StoreId $store, ?string $customerId, ?string $reviewsAfter, ?string $questionsAfter, int $limit, ?int $star = null): ShopFeedbackRows
     {
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT
-                (SELECT r.rating_sum FROM feedback.product_ratings r WHERE r.product_id = :product) AS rating_sum,
-                (SELECT r.rating_count FROM feedback.product_ratings r WHERE r.product_id = :product2) AS rating_count,
-                (SELECT coalesce(json_object_agg(s.rating, s.reviews), '{}'::json) FROM (
-                    SELECT b.rating, count(*) AS reviews FROM feedback.reviews b
-                    WHERE b.product_id = :product7 AND b.status = 'APPROVED' GROUP BY b.rating
-                ) s) AS stars,
-                (SELECT coalesce(json_agg(page ORDER BY page.created_at DESC, page.id DESC), '[]'::json) FROM (
-                    SELECT v.id, v.customer_id, v.variant_id, v.rating, v.body, v.locale, v.mark, v.created_at
-                    FROM feedback.reviews v
-                    WHERE v.product_id = :product3 AND v.status = 'APPROVED' AND (CAST(:star AS integer) IS NULL OR v.rating = :star2)
-                      AND (CAST(:reviews_after AS text) IS NULL OR (v.created_at, v.id) < (SELECT a.created_at, a.id FROM feedback.reviews a WHERE a.id = :reviews_after2))
-                    ORDER BY v.created_at DESC, v.id DESC
-                    LIMIT :limit
-                ) page) AS reviews,
-                (SELECT coalesce(json_agg(page ORDER BY page.answered_at DESC, page.id DESC), '[]'::json) FROM (
-                    SELECT q.id, q.customer_id, q.store_id, q.body, q.locale, q.answer, q.answered_at
-                    FROM feedback.questions q
-                    WHERE q.product_id = :product4 AND q.status = 'ANSWERED'
-                      AND (CAST(:questions_after AS text) IS NULL OR (q.answered_at, q.id) < (SELECT a.answered_at, a.id FROM feedback.questions a WHERE a.id = :questions_after2 AND a.answered_at IS NOT NULL))
-                    ORDER BY q.answered_at DESC, q.id DESC
-                    LIMIT :limit2
-                ) page) AS questions,
-                EXISTS (SELECT 1 FROM feedback.wishlist_items w WHERE w.customer_id = :customer AND w.product_id = :product5 AND w.store_id = :store) AS saved,
-                EXISTS (SELECT 1 FROM feedback.reviews m WHERE m.customer_id = :customer2 AND m.product_id = :product6) AS reviewed
-            SQL, [
-            'product' => $productId, 'product2' => $productId, 'product3' => $productId, 'product4' => $productId, 'product5' => $productId, 'product6' => $productId,
-            'product7' => $productId, 'star' => $star, 'star2' => $star,
-            'reviews_after' => $reviewsAfter, 'reviews_after2' => $reviewsAfter,
-            'questions_after' => $questionsAfter, 'questions_after2' => $questionsAfter,
-            'limit' => $limit, 'limit2' => $limit,
-            'customer' => $customerId ?? '', 'customer2' => $customerId ?? '', 'store' => $store->value,
-        ]);
+        $reviews = $this->db->table('feedback.reviews as v')
+            ->select(['v.id', 'v.customer_id', 'v.variant_id', 'v.rating', 'v.body', 'v.locale', 'v.mark', 'v.created_at'])
+            ->where('v.product_id', $productId)
+            ->where('v.status', ReviewStatus::Approved->value)
+            ->when($star !== null, static fn (Builder $query) => $query->where('v.rating', $star))
+            ->when($reviewsAfter !== null, static fn (Builder $query) => $query->whereRaw('(v.created_at, v.id) < (SELECT a.created_at, a.id FROM feedback.reviews a WHERE a.id = ?)', [$reviewsAfter]))
+            ->orderByDesc('v.created_at')->orderByDesc('v.id')
+            ->limit($limit);
+
+        $questions = $this->db->table('feedback.questions as q')
+            ->select(['q.id', 'q.customer_id', 'q.store_id', 'q.body', 'q.locale', 'q.answer', 'q.answered_at'])
+            ->where('q.product_id', $productId)
+            ->where('q.status', QuestionStatus::Answered->value)
+            ->when($questionsAfter !== null, static fn (Builder $query) => $query->whereRaw(
+                '(q.answered_at, q.id) < (SELECT a.answered_at, a.id FROM feedback.questions a WHERE a.id = ? AND a.answered_at IS NOT NULL)',
+                [$questionsAfter],
+            ))
+            ->orderByDesc('q.answered_at')->orderByDesc('q.id')
+            ->limit($limit);
+
+        $stars = $this->db->table('feedback.reviews as b')
+            ->select('b.rating')
+            ->selectRaw('count(*) AS reviews')
+            ->where('b.product_id', $productId)
+            ->where('b.status', ReviewStatus::Approved->value)
+            ->groupBy('b.rating');
+
+        $row = $this->db->query()
+            ->selectSub($this->db->table('feedback.product_ratings as r')->select('r.rating_sum')->where('r.product_id', $productId), 'rating_sum')
+            ->selectSub($this->db->table('feedback.product_ratings as r')->select('r.rating_count')->where('r.product_id', $productId), 'rating_count')
+            ->selectSub($this->db->query()->fromSub($stars, 's')->selectRaw("coalesce(json_object_agg(s.rating, s.reviews), '{}'::json)"), 'stars')
+            ->selectSub($this->db->query()->fromSub($reviews, 'page')->selectRaw("coalesce(json_agg(page ORDER BY page.created_at DESC, page.id DESC), '[]'::json)"), 'reviews')
+            ->selectSub($this->db->query()->fromSub($questions, 'page')->selectRaw("coalesce(json_agg(page ORDER BY page.answered_at DESC, page.id DESC), '[]'::json)"), 'questions')
+            ->selectSub($this->db->table('feedback.wishlist_items as w')->selectRaw('true')
+                ->where('w.customer_id', $customerId ?? '')->where('w.product_id', $productId)->where('w.store_id', $store->value)->limit(1), 'saved')
+            ->selectSub($this->db->table('feedback.reviews as m')->selectRaw('true')
+                ->where('m.customer_id', $customerId ?? '')->where('m.product_id', $productId)->limit(1), 'reviewed')
+            ->first();
 
         if (! $row instanceof stdClass) {
             return new ShopFeedbackRows(0, 0, [], [], false, false, self::stars('{}'));

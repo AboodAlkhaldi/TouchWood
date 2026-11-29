@@ -7,12 +7,14 @@ namespace Modules\Inventory\Infrastructure\Eloquent;
 use Shared\Infrastructure\Persistence\Ulids;
 
 /**
- * Many ids bound as **one PostgreSQL array** (`= ANY(?::text[])`), so a screen's read over every store
- * and size is one query under the parameter limit, as Catalog's searches bind theirs. Only ULIDs pass -
- * letters and digits, nothing to quote - lower-cased as every id is kept; anything else matches no row.
+ * Many ids read in `whereIn` chunks of 30,000: a whole store's sizes in one query, under PostgreSQL's
+ * 65,535 parameters. Only ULIDs pass, lower-cased as every id is kept; anything else
+ * matches no row.
  */
-final class IdArray
+final class IdChunks
 {
+    private const int SIZE = 30000;
+
     /**
      * @param  list<string>  $ids
      * @return list<string>
@@ -26,10 +28,11 @@ final class IdArray
     }
 
     /**
-     * @param  list<string>  $ids  as `valid()` gives them
+     * @param  list<string>  $ids
+     * @return list<list<string>>
      */
-    public static function of(array $ids): string
+    public static function of(array $ids): array
     {
-        return '{'.implode(',', $ids).'}';
+        return array_chunk(self::valid($ids), self::SIZE);
     }
 }

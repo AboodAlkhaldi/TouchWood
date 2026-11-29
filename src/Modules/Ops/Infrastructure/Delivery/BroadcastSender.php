@@ -7,6 +7,7 @@ namespace Modules\Ops\Infrastructure\Delivery;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use LogicException;
 use Modules\Access\Public\Contracts\AccessApi;
@@ -85,7 +86,7 @@ final readonly class BroadcastSender
 
             if ($row->status === 'FAILED') {
                 // Retried from the failed jobs screen: sending again, from the cursor it stopped at.
-                $this->db->update("UPDATE {$this->table($broadcast)} SET status = 'SENDING' WHERE id = ?", [$row->id]);
+                $this->rows($broadcast)->where('id', $row->id)->update(['status' => 'SENDING']);
             }
 
             $store = StoreId::fromString((string) $row->store_id);
@@ -100,7 +101,7 @@ final readonly class BroadcastSender
 
             if ($ids === [] && $type === AccountType::Individual) {
                 // Every individual reached: the companies next, from the first.
-                $this->db->update("UPDATE {$this->table($broadcast)} SET cursor_type = ?, cursor_after = NULL WHERE id = ?", [AccountType::Company->value, $row->id]);
+                $this->rows($broadcast)->where('id', $row->id)->update(['cursor_type' => AccountType::Company->value, 'cursor_after' => null]);
                 $this->jobs->dispatch((new SendBroadcastBatchJob($broadcast, (string) $row->id))->beforeCommit());
 
                 return true;
@@ -109,17 +110,12 @@ final readonly class BroadcastSender
             $bells = $ids === [] ? 0 : $this->reach($broadcast, $row, $store, $ids, offers: ! $one);
             $done = $one || $ids === [];
 
-            $this->db->update(
-                "UPDATE {$this->table($broadcast)} SET bell_count = bell_count + ?, cursor_type = ?, cursor_after = ?, status = ?, finished_at = ?::timestamptz WHERE id = ?",
-                [
-                    $bells,
-                    $one ? null : $type->value,
-                    $one || $ids === [] ? $row->cursor_after : strtolower((string) end($ids)),
-                    $done ? 'SENT' : 'SENDING',
-                    $done ? Moment::of(CarbonImmutable::now()->toDateTimeImmutable()) : null,
-                    $row->id,
-                ],
-            );
+            $this->rows($broadcast)->where('id', $row->id)->increment('bell_count', $bells, [
+                'cursor_type' => $one ? null : $type->value,
+                'cursor_after' => $one || $ids === [] ? $row->cursor_after : strtolower((string) end($ids)),
+                'status' => $done ? 'SENT' : 'SENDING',
+                'finished_at' => $done ? Moment::of(CarbonImmutable::now()->toDateTimeImmutable()) : null,
+            ]);
 
             if (! $done) {
                 $this->jobs->dispatch((new SendBroadcastBatchJob($broadcast, (string) $row->id))->beforeCommit());
@@ -140,16 +136,12 @@ final readonly class BroadcastSender
         $bells = $ids === [] ? 0 : $this->reach($broadcast, $row, $store, $ids, offers: true);
         $done = $ids === [];
 
-        $this->db->update(
-            "UPDATE {$this->table($broadcast)} SET bell_count = bell_count + ?, cursor_type = 'SEGMENT', cursor_after = ?, status = ?, finished_at = ?::timestamptz WHERE id = ?",
-            [
-                $bells,
-                $done ? $row->cursor_after : strtolower((string) end($ids)),
-                $done ? 'SENT' : 'SENDING',
-                $done ? Moment::of(CarbonImmutable::now()->toDateTimeImmutable()) : null,
-                $row->id,
-            ],
-        );
+        $this->rows($broadcast)->where('id', $row->id)->increment('bell_count', $bells, [
+            'cursor_type' => 'SEGMENT',
+            'cursor_after' => $done ? $row->cursor_after : strtolower((string) end($ids)),
+            'status' => $done ? 'SENT' : 'SENDING',
+            'finished_at' => $done ? Moment::of(CarbonImmutable::now()->toDateTimeImmutable()) : null,
+        ]);
 
         if (! $done) {
             $this->jobs->dispatch((new SendBroadcastBatchJob($broadcast, (string) $row->id))->beforeCommit());
@@ -183,7 +175,7 @@ final readonly class BroadcastSender
                 $this->sent->forget($sentId);
 
                 if ($row !== null && $status === SendStatus::Failed) {
-                    $this->db->update("UPDATE {$this->table($broadcast)} SET failed_count = failed_count - 1 WHERE id = ?", [strtolower($id)]);
+                    $this->rows($broadcast)->where('id', strtolower($id))->decrement('failed_count');
                 }
             });
 
@@ -198,7 +190,7 @@ final readonly class BroadcastSender
 
         $this->db->transaction(function () use ($broadcast, $row, $sentId, $providerId, $failure): void {
             $this->sent->markSent($sentId, $providerId);
-            $this->db->update("UPDATE {$this->table($broadcast)} SET email_count = email_count + 1, failed_count = failed_count - ? WHERE id = ?", [$failure, $row->id]);
+            $this->rows($broadcast)->where('id', $row->id)->incrementEach(['email_count' => 1, 'failed_count' => -$failure]);
         });
     }
 
@@ -208,7 +200,7 @@ final readonly class BroadcastSender
      */
     public function batchFailed(Broadcast $broadcast, string $id): void
     {
-        $this->db->update("UPDATE {$this->table($broadcast)} SET status = 'FAILED' WHERE id = ? AND status = 'SENDING'", [strtolower($id)]);
+        $this->rows($broadcast)->where('id', strtolower($id))->where('status', 'SENDING')->update(['status' => 'FAILED']);
     }
 
     /** The queue gave up on one email: recorded as failed and counted - never lost silently (§7). */
@@ -222,7 +214,7 @@ final readonly class BroadcastSender
 
         $this->db->transaction(function () use ($broadcast, $row, $sentId): void {
             $this->sent->markFailed($sentId);
-            $this->db->update("UPDATE {$this->table($broadcast)} SET failed_count = failed_count + 1 WHERE id = ?", [$row->id]);
+            $this->rows($broadcast)->where('id', $row->id)->increment('failed_count');
         });
     }
 
@@ -273,21 +265,20 @@ final readonly class BroadcastSender
 
     private function row(Broadcast $broadcast, string $id, bool $lock): ?stdClass
     {
-        $columns = $broadcast === Broadcast::Notice ? 'link, NULL AS customer_id, segment_id' : 'NULL AS link, customer_id, segment_id';
-        $row = $this->db->selectOne(
-            "SELECT id, store_id, title_ar, title_en, body_ar, body_en, {$columns}, by_bell, by_email, status, cursor_type, cursor_after FROM {$this->table($broadcast)} WHERE id = ?".($lock ? ' FOR UPDATE' : ''),
-            [strtolower($id)],
-        );
+        $query = $this->rows($broadcast)->where('id', strtolower($id))
+            ->select(['id', 'store_id', 'title_ar', 'title_en', 'body_ar', 'body_en', $broadcast === Broadcast::Notice ? 'link' : 'customer_id', 'segment_id', 'by_bell', 'by_email', 'status', 'cursor_type', 'cursor_after'])
+            ->selectRaw($broadcast === Broadcast::Notice ? 'NULL AS customer_id' : 'NULL AS link');
+        $row = ($lock ? $query->lockForUpdate() : $query)->first();
 
         return $row instanceof stdClass ? $row : null;
     }
 
-    private function table(Broadcast $broadcast): string
+    private function rows(Broadcast $broadcast): Builder
     {
-        return match ($broadcast) {
+        return $this->db->table(match ($broadcast) {
             Broadcast::Notice => 'ops.notices',
             Broadcast::StaffMessage => 'ops.staff_messages',
-        };
+        });
     }
 
     private function store(stdClass $row): StoreDto

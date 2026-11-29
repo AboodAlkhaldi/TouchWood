@@ -7,6 +7,8 @@ namespace Modules\Sales\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use LogicException;
 use Modules\Sales\Domain\Model\EditedTotals;
 use Modules\Sales\Domain\Model\NewOrder;
 use Modules\Sales\Domain\Model\NewOrderLine;
@@ -174,19 +176,24 @@ final readonly class DatabaseOrders implements Orders
 
     public function flagShort(string $storeId, array $orderIds, DateTimeImmutable $at): array
     {
+        if ($this->db->transactionLevel() === 0) {
+            throw new LogicException('Orders are flagged short inside a transaction: the rows locked to flag them stay locked until it commits.');
+        }
+
         $flagged = [];
 
         // In parts: PostgreSQL takes at most 65,535 bound values in one statement.
         foreach (array_chunk(array_values(array_unique(array_map('strtolower', $orderIds))), 1000) as $ids) {
-            $rows = $this->db->select(sprintf(
-                "UPDATE sales.orders SET short_of_stock_at = ? WHERE store_id = ? AND id IN (%s) AND short_of_stock_at IS NULL
-                    AND status IN ('PENDING_APPROVAL', 'APPROVED') AND shipment_status = 'NOT_SHIPPED' RETURNING id",
-                implode(', ', array_fill(0, count($ids), '?')),
-            ), [Moment::of($at), $storeId, ...$ids]);
+            // Locked first: inside the caller's transaction nothing changes them before they are written.
+            $locked = array_values(array_map('strval', $this->db->table('sales.orders')->where('store_id', $storeId)->whereIn('id', $ids)
+                ->whereNull('short_of_stock_at')->whereIn('status', [OrderState::PENDING_APPROVAL, OrderState::APPROVED])->where('shipment_status', 'NOT_SHIPPED')
+                ->orderBy('id')->lockForUpdate()->pluck('id')->all()));
 
-            foreach ($rows as $row) {
-                $flagged[] = (string) $row->id;
+            if ($locked !== []) {
+                $this->db->table('sales.orders')->whereIn('id', $locked)->update(['short_of_stock_at' => Moment::of($at)]);
             }
+
+            array_push($flagged, ...$locked);
         }
 
         sort($flagged);
@@ -229,27 +236,31 @@ final readonly class DatabaseOrders implements Orders
 
     public function markTransfersOverdue(string $storeId, DateTimeImmutable $uploadedBy, DateTimeImmutable $at, int $most): array
     {
-        return array_values(array_map(static fn (stdClass $row): string => (string) $row->id, $this->db->select(<<<'SQL'
-            UPDATE sales.orders SET overdue_told_at = ?
-            WHERE id IN (
-                SELECT o.id FROM sales.orders o
-                WHERE o.store_id = ? AND o.way_to_pay = 'BANK_TRANSFER' AND o.overdue_told_at IS NULL AND NOT o.is_test
-                    AND o.paid_minor - o.refunded_minor < o.due_minor
-                    AND (SELECT min(d.uploaded_at) FROM sales.transfer_documents d WHERE d.order_id = o.id) <= ?
-                ORDER BY o.id LIMIT ? FOR UPDATE SKIP LOCKED
-            )
-            RETURNING id
-            SQL, [Moment::of($at), strtolower($storeId), Moment::of($uploadedBy), $most])));
+        if ($this->db->transactionLevel() === 0) {
+            throw new LogicException('Overdue transfers are claimed inside a transaction: the rows locked to claim them stay locked until it commits.');
+        }
+
+        $ids = array_values(array_map('strval', $this->db->table('sales.orders AS o')
+            ->where('o.store_id', strtolower($storeId))->where('o.way_to_pay', 'BANK_TRANSFER')->whereNull('o.overdue_told_at')->where('o.is_test', false)
+            ->whereRaw('o.paid_minor - o.refunded_minor < o.due_minor')
+            ->where(static fn (Builder $first) => $first->from('sales.transfer_documents AS d')->selectRaw('min(d.uploaded_at)')->whereColumn('d.order_id', 'o.id'), '<=', Moment::of($uploadedBy))
+            ->orderBy('o.id')->limit($most)->lock('FOR UPDATE SKIP LOCKED')->pluck('o.id')->all()));
+
+        if ($ids !== []) {
+            $this->db->table('sales.orders')->whereIn('id', $ids)->update(['overdue_told_at' => Moment::of($at)]);
+        }
+
+        return $ids;
     }
 
     public function moveMoney(string $orderId, int $paid, int $refunded): void
     {
-        $this->db->update('UPDATE sales.orders SET paid_minor = paid_minor + ?, refunded_minor = refunded_minor + ? WHERE id = ?', [$paid, $refunded, $orderId]);
+        $this->db->table('sales.orders')->where('id', $orderId)->incrementEach(['paid_minor' => $paid, 'refunded_minor' => $refunded]);
     }
 
     public function lowerDue(string $orderId, int $refund): void
     {
-        $this->db->update('UPDATE sales.orders SET due_minor = due_minor - ? WHERE id = ?', [$refund, $orderId]);
+        $this->db->table('sales.orders')->where('id', $orderId)->decrement('due_minor', $refund);
     }
 
     public function allowShipUnpaid(string $orderId, bool $allow): void

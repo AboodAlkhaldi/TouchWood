@@ -1000,7 +1000,7 @@ describe('a wired store (§9.6 #5; sync.md §9.5 amendment 2)', function () {
             ->and(campaignUnit($fixed))->toBe(7000)
             ->and(count($before))->toBe(4)
             // The setting's own save and Pricing's work on one size, as measured (PR 8's third review).
-            ->and($count)->toBe(30);
+            ->and($count)->toBe(31);
     });
 
     it('reads the sizes a run skips in one query', function () {

@@ -378,7 +378,7 @@ it('adds productSales up in one query, to the unit, never an order that does not
     DB::disableQueryLog();
 
     expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(2)
-        ->and(array_filter(array_column(DB::getQueryLog(), 'query'), static fn (string $query): bool => str_contains($query, 'sales.order_lines')))->toHaveCount(1)
+        ->and(array_filter(array_column(DB::getQueryLog(), 'query'), static fn (string $query): bool => str_contains($query, '"sales"."order_lines"')))->toHaveCount(1)
         ->and($totals->units)->toBe(3)
         ->and($totals->units)->toBe(array_sum(array_map(static fn (ProductSaleDto $one): int => $one->units, $rows)))
         ->and($totals->revenue->minorUnits)->toBe(250_00)

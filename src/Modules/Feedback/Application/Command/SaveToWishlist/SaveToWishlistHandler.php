@@ -13,6 +13,7 @@ use Modules\Feedback\Application\FeedbackPermissions;
 use Modules\Feedback\Application\RemovedMeanwhile;
 use Modules\Feedback\Domain\Exception\InvalidFeedbackAttribute;
 use Modules\Feedback\Domain\Exception\WishlistFull;
+use Modules\Feedback\Domain\Repository\FeedbackLocks;
 use Modules\Feedback\Domain\Repository\Wishlist;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Application\ActorContext;
@@ -42,6 +43,7 @@ final readonly class SaveToWishlistHandler
         private PlatformApi $platform,
         private CatalogApi $catalog,
         private Wishlist $wishlist,
+        private FeedbackLocks $locks,
         private ConnectionInterface $db,
     ) {}
 
@@ -77,7 +79,7 @@ final readonly class SaveToWishlistHandler
 
         try {
             $this->db->transaction(function () use ($customerId, $productId, $store): void {
-                $this->db->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["feedback:wishlist:{$customerId}"], false);
+                $this->locks->lockWishlistOf($customerId);
 
                 if ($this->wishlist->holds($customerId, $productId, $store)) {
                     return;

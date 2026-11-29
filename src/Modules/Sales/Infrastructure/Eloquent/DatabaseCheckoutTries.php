@@ -7,6 +7,7 @@ namespace Modules\Sales\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use LogicException;
 use Modules\Sales\Domain\Model\AcceptedTerms;
 use Modules\Sales\Domain\Model\CheckoutTry;
 use Modules\Sales\Domain\Repository\CheckoutTries;
@@ -80,7 +81,12 @@ final readonly class DatabaseCheckoutTries implements CheckoutTries
 
     public function addRefundDue(string $tryId, int $amount): void
     {
-        $this->db->update('UPDATE sales.checkout_tries SET refund_due_minor = coalesce(refund_due_minor, 0) + ?, needs_attention = true WHERE id = ?', [$amount, $tryId]);
+        if ($this->db->transactionLevel() === 0) {
+            throw new LogicException('A refund due is added inside a transaction: no other amount may land between its read and its write.');
+        }
+
+        $due = $this->db->table('sales.checkout_tries')->where('id', $tryId)->lockForUpdate()->value('refund_due_minor');
+        $this->db->table('sales.checkout_tries')->where('id', $tryId)->update(['refund_due_minor' => (int) $due + $amount, 'needs_attention' => true]);
     }
 
     public function markForAttention(string $tryId): void

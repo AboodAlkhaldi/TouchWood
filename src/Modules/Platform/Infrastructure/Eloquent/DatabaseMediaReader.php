@@ -65,7 +65,7 @@ final readonly class DatabaseMediaReader implements MediaReader
 
         if ($query->cursorCreatedAt !== null && $query->cursorId !== null) {
             // Strictly older than the last file shown, by the order media_created_idx keeps.
-            $rows->whereRaw('(created_at, id) < (?, ?)', [$query->cursorCreatedAt, $query->cursorId]);
+            $rows->whereRowValues(['created_at', 'id'], '<', [$query->cursorCreatedAt, $query->cursorId]);
         }
 
         return array_values(array_map(static fn (stdClass $row): array => [

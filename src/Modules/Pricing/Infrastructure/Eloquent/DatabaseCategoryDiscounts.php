@@ -24,6 +24,9 @@ final readonly class DatabaseCategoryDiscounts implements CategoryDiscounts
 {
     private const string TABLE = 'pricing.category_discounts';
 
+    /** Ids a query, under PostgreSQL's 65,535 parameters: a whole store's sizes in one. */
+    private const int IDS_A_QUERY = 30000;
+
     private const string EXCLUSIONS = 'pricing.category_discount_exclusions';
 
     public function __construct(
@@ -57,8 +60,10 @@ final readonly class DatabaseCategoryDiscounts implements CategoryDiscounts
 
         $found = [];
 
-        foreach ($this->discounts($this->db->table(self::TABLE)->whereRaw('id = ANY(?::text[])', ['{'.implode(',', $ids).'}'])->get()->values()->all()) as $discount) {
-            $found[$discount->id] = $discount;
+        foreach (array_chunk($ids, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->discounts($this->db->table(self::TABLE)->whereIn('id', $chunk)->get()->values()->all()) as $discount) {
+                $found[$discount->id] = $discount;
+            }
         }
 
         return $found;

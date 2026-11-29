@@ -15,6 +15,7 @@ use Modules\Promotions\Application\Gift\GiftLevelChecks;
 use Modules\Promotions\Application\MarketingChange;
 use Modules\Promotions\Domain\Exception\GiftLevelClash;
 use Modules\Promotions\Infrastructure\Eloquent\DatabaseGiftLevels;
+use Modules\Promotions\Infrastructure\Eloquent\DatabasePromotionsLocks;
 use Tests\Modules\Access\Support\AccessFixtures as Fx;
 use Tests\Modules\Catalog\Support\CatalogProducts as Px;
 
@@ -65,7 +66,7 @@ it('refuses the second of two levels with one amount saved at once', function ()
     // The second save's own handler, on its own connection.
     $levels = new DatabaseGiftLevels($second);
     $other = app()->make(CreateGiftLevelHandler::class, [
-        'change' => app()->make(MarketingChange::class, ['levels' => $levels, 'db' => $second]),
+        'change' => app()->make(MarketingChange::class, ['levels' => $levels, 'db' => $second, 'locks' => new DatabasePromotionsLocks($second)]),
         'levels' => $levels,
         'checks' => app()->make(GiftLevelChecks::class, ['levels' => $levels]),
     ]);

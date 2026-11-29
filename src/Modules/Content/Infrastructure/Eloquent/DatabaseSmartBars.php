@@ -14,7 +14,7 @@ use stdClass;
 /** `SmartBars` in SQL (content.md §5: `content.smart_bars`). */
 final readonly class DatabaseSmartBars implements SmartBars
 {
-    private const string COLUMNS = 'id, store_id, scope, category_id, run_id, message_ar, message_en, link, starts_at, ends_at';
+    private const array COLUMNS = ['id', 'store_id', 'scope', 'category_id', 'run_id', 'message_ar', 'message_en', 'link', 'starts_at', 'ends_at'];
 
     public function __construct(
         private ConnectionInterface $db,
@@ -22,14 +22,14 @@ final readonly class DatabaseSmartBars implements SmartBars
 
     public function find(string $id): ?SmartBar
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.smart_bars WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('content.smart_bars')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::bar($row) : null;
     }
 
     public function lock(string $id): ?SmartBar
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.smart_bars WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('content.smart_bars')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::bar($row) : null;
     }

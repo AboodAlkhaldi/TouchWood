@@ -14,7 +14,7 @@ use stdClass;
 /** `Popups` in SQL (content.md §5: `content.popups`). */
 final readonly class DatabasePopups implements Popups
 {
-    private const string COLUMNS = 'id, store_id, name, title_ar, title_en, text_ar, text_en, button_ar, button_en, link, delay_seconds, media_id, is_scheduled, starts_at, ends_at, version, updated_by, updated_at';
+    private const array COLUMNS = ['id', 'store_id', 'name', 'title_ar', 'title_en', 'text_ar', 'text_en', 'button_ar', 'button_en', 'link', 'delay_seconds', 'media_id', 'is_scheduled', 'starts_at', 'ends_at', 'version', 'updated_by', 'updated_at'];
 
     public function __construct(
         private ConnectionInterface $db,
@@ -22,14 +22,14 @@ final readonly class DatabasePopups implements Popups
 
     public function find(string $id): ?Popup
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.popups WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('content.popups')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::popup($row) : null;
     }
 
     public function lock(string $id): ?Popup
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.popups WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('content.popups')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::popup($row) : null;
     }
@@ -37,7 +37,9 @@ final readonly class DatabasePopups implements Popups
     public function scheduledIn(string $storeId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS.' FROM content.popups WHERE store_id = ? AND is_scheduled ORDER BY starts_at, id', [strtolower($storeId)]);
+        $rows = $this->db->table('content.popups')->where('store_id', strtolower($storeId))->where('is_scheduled', true)
+            ->orderBy('starts_at')->orderBy('id')
+            ->get(self::COLUMNS)->all();
 
         return array_map(self::popup(...), $rows);
     }

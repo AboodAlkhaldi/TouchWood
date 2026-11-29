@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Content\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Model\Bar;
 use Modules\Content\Domain\Model\Footer;
 use Modules\Content\Domain\Repository\FrameItems;
@@ -25,7 +26,7 @@ final readonly class DatabaseFrameItems implements FrameItems
     {
         $storeId = strtolower($storeId);
         $this->holdStore($storeId, $lock);
-        $row = $this->db->selectOne('SELECT * FROM content.bars WHERE store_id = ?'.($lock ? ' FOR UPDATE' : ''), [$storeId]);
+        $row = $this->db->table('content.bars')->where('store_id', $storeId)->when($lock, static fn (Builder $row) => $row->lockForUpdate())->first();
 
         if (! $row instanceof stdClass) {
             return Bar::none($storeId);
@@ -64,7 +65,7 @@ final readonly class DatabaseFrameItems implements FrameItems
     {
         $storeId = strtolower($storeId);
         $this->holdStore($storeId, $lock);
-        $row = $this->db->selectOne('SELECT * FROM content.footers WHERE store_id = ?'.($lock ? ' FOR UPDATE' : ''), [$storeId]);
+        $row = $this->db->table('content.footers')->where('store_id', $storeId)->when($lock, static fn (Builder $row) => $row->lockForUpdate())->first();
 
         if (! $row instanceof stdClass) {
             return Footer::none($storeId);

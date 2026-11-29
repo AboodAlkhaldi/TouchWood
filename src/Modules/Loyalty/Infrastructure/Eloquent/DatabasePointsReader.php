@@ -94,7 +94,7 @@ final readonly class DatabasePointsReader implements PointsReader
             ->select(['loyalty.accounts.id', 'loyalty.accounts.customer_id'])
             ->selectRaw('coalesce(live.points, 0) as live_points')
             // The newest entry, read through the history's own index, one account at a time.
-            ->selectRaw('(select max(e.occurred_at) from loyalty.entries e where e.account_id = loyalty.accounts.id) as last_at');
+            ->selectSub($this->db->table('loyalty.entries AS e')->selectRaw('max(e.occurred_at)')->whereColumn('e.account_id', 'loyalty.accounts.id'), 'last_at');
 
         if ($customerIds !== null) {
             $query->whereIn('loyalty.accounts.customer_id', array_map(strtolower(...), $customerIds));
@@ -171,7 +171,7 @@ final readonly class DatabasePointsReader implements PointsReader
     private function page(Builder $query, ?DateTimeImmutable $beforeAt, ?int $beforeId, int $limit): array
     {
         if ($beforeAt !== null && $beforeId !== null) {
-            $query->whereRaw('(loyalty.entries.occurred_at, loyalty.entries.id) < (?::timestamptz, ?)', [Moment::of($beforeAt), $beforeId]);
+            $query->whereRaw('(loyalty.entries.occurred_at, loyalty.entries.id) < (?, ?)', [Moment::of($beforeAt), $beforeId]);
         }
 
         /** @var list<stdClass> */
@@ -187,7 +187,8 @@ final readonly class DatabasePointsReader implements PointsReader
             ->where('e.id', $entryId)
             ->select(['e.id', 'e.store_id', 'a.customer_id', 'e.kind', 'e.points', 'e.reason', 'o.order_number', 'l.expires_at'])
             // The live lots only, as `balance` counts it: one past its date the nightly sweep has not reached yet is gone.
-            ->selectRaw('(SELECT coalesce(sum(live.points_left), 0) FROM loyalty.lots AS live WHERE live.account_id = a.id AND live.points_left > 0 AND live.expires_at > ?) AS balance', [Moment::of(CarbonImmutable::now())])
+            ->selectSub($this->db->table('loyalty.lots AS live')->selectRaw('coalesce(sum(live.points_left), 0)')->whereColumn('live.account_id', 'a.id')
+                ->where('live.points_left', '>', 0)->where('live.expires_at', '>', Moment::of(CarbonImmutable::now())), 'balance')
             ->first();
 
         return $row instanceof stdClass ? [

@@ -6,6 +6,7 @@ namespace Modules\Inventory\Infrastructure\Eloquent;
 
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Inventory\Domain\Repository\LowCounts;
 use Shared\Domain\ValueObject\StoreId;
 
@@ -22,12 +23,12 @@ final readonly class DatabaseLowCounts implements LowCounts
 
     public function save(StoreId $store, int $low, DateTimeImmutable $countedAt): void
     {
-        $this->db->statement(
-            'INSERT INTO inventory.low_counts (store_id, low, counted_at) VALUES (?, ?, ?)'
-            .' ON CONFLICT (store_id) DO UPDATE SET low = EXCLUDED.low, counted_at = EXCLUDED.counted_at'
-            .' WHERE inventory.low_counts.counted_at IS NULL OR inventory.low_counts.counted_at <= EXCLUDED.counted_at',
-            [$store->value, $low, $countedAt],
-        );
+        $this->db->table(self::TABLE)->insertOrIgnore(['store_id' => $store->value, 'low' => $low, 'counted_at' => $countedAt]);
+
+        $this->db->table(self::TABLE)
+            ->where('store_id', $store->value)
+            ->where(static fn (Builder $older) => $older->whereNull('counted_at')->orWhere('counted_at', '<=', $countedAt))
+            ->update(['low' => $low, 'counted_at' => $countedAt]);
     }
 
     public function claimRecount(StoreId $store): bool

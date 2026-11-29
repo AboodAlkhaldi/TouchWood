@@ -15,6 +15,7 @@ use Modules\Feedback\Application\Command\SaveToWishlist\SaveToWishlist;
 use Modules\Feedback\Application\Command\SaveToWishlist\SaveToWishlistHandler;
 use Modules\Feedback\Domain\Exception\WishlistFull;
 use Modules\Feedback\Domain\Repository\Wishlist;
+use Modules\Feedback\Infrastructure\Eloquent\DatabaseFeedbackLocks;
 use Modules\Feedback\Infrastructure\Eloquent\DatabaseWishlist;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Application\ActorContext;
@@ -107,7 +108,7 @@ it('lets one of two products saved at once be the 500th, and refuses the other',
     ['product' => $three] = Fb::sold();
     $sara = Fx::customer();
     Fx::actAsCustomer($sara);
-    $handler = static fn (ConnectionInterface $db): SaveToWishlistHandler => new SaveToWishlistHandler(app(Authorizer::class), app(ActorContext::class), app(PlatformApi::class), app(CatalogApi::class), wishlistRaceList($db), $db);
+    $handler = static fn (ConnectionInterface $db): SaveToWishlistHandler => new SaveToWishlistHandler(app(Authorizer::class), app(ActorContext::class), app(PlatformApi::class), app(CatalogApi::class), wishlistRaceList($db), new DatabaseFeedbackLocks($db), $db);
     $save = static fn (SaveToWishlistHandler $handler, string $product) => $handler->handle(new SaveToWishlist(Fx::storeId('sa'), $product));
 
     $first = DB::connection();
