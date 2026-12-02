@@ -38,7 +38,7 @@ function roundTwoSignIn(): mixed
 }
 
 /** The alpha of a computed colour, 1 when it has none. */
-const ROUND_TWO_ALPHA = "((c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[\\s,/]+/).filter(Boolean).map(Number); return p.length > 3 ? p[3] : 1; })";
+const ROUND_TWO_ALPHA = '((c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[\\s,/]+/).filter(Boolean).map(Number); return p.length > 3 ? p[3] : 1; })';
 
 it('fills the sidebar\'s current page and gives the panel\'s fields a darker edge', function () {
     $page = roundTwoSignIn();
