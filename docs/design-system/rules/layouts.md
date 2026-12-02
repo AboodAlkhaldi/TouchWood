@@ -38,7 +38,7 @@
 ## Tables
 
 - A 44px head with `gray-1000` 12px semibold text (`TableHead`); 12px rows (`text-label-12`). A list's head has no fill; record and report tables use `table-head` (`[&_th]:bg-table-head` on `TableHeader`).
-- Cells `px-3 py-2.5`. A row that opens its record shows a `gray-alpha-100` hover and carries one real link stretched over the row; other rows have no hover.
+- Cells `px-3 py-2.5`. A row that opens its record carries one real link stretched over the row and `data-opens` on the row, which gives it the `gray-alpha-200` hover (`TableRow`); other rows have no hover.
 - A column is as wide as its header on one line, or its widest value. Numbers `tabular-nums`, money at `ltr:text-end`, moments through `Time`, an empty value a muted —.
 - A `#` column has equal padding on both sides; rows count `index + 1`, never zero-padded.
 - A cell never cuts its text (no `truncate`, `line-clamp` or ellipsis): text wraps, badges, `<Money>` and moments stay on one line. A file name uses `MiddleTruncate`.

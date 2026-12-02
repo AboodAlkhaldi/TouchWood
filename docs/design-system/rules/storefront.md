@@ -51,7 +51,7 @@
 
 Every list: category, brand, search, home, Goes With, You May Also Like.
 
-- On a computer the card is `rounded-xl` with a 1px `border-border` (hover `gray-alpha-500`) on `bg-card`; the square photo reaches its edges, the whole product shown (`object-contain`) on a grey well; the next photos (up to four) show while the pointer is over it, with small bars at the photo's foot. Phones keep one photo.
+- On a computer the card is `rounded-xl` with a 1px `border-border` (hover: `navy-500` border, `shadow-border-medium`, 2 px up; shop-design.md §17) on `bg-card`; the square photo reaches its edges, the whole product shown (`object-contain`) on a grey well; the next photos (up to four) show while the pointer is over it, with small bars at the photo's foot. Phones keep one photo.
 - Top to bottom: the brand (small grey), the name (two lines kept), the price in navy with its unit («ر.س / للحبة»), the wholesale line (always its row), the stars and count, the button.
 - The button: one orderable size is **Add to Cart**, navy; several are **Choose Options**, outline, opening the product page; in the staff view, the product page.
 - A sale: the price in `text-red-900`, the old price struck through in muted text, then «وفّر» and the saving in `text-green-900`; the −% on the photo.
