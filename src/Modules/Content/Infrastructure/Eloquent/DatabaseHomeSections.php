@@ -6,6 +6,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Model\HomeLogo;
 use Modules\Content\Domain\Model\HomeSection;
 use Modules\Content\Domain\Model\HomeSectionType;
@@ -15,7 +16,7 @@ use stdClass;
 /** `HomeSections` in SQL (content.md §5: `content.home_sections`, `content.home_section_media`). */
 final readonly class DatabaseHomeSections implements HomeSections
 {
-    private const string COLUMNS = 'id, store_id, type, position, is_visible, settings, version, updated_by, updated_at';
+    private const array COLUMNS = ['id', 'store_id', 'type', 'position', 'is_visible', 'settings', 'version', 'updated_by', 'updated_at'];
 
     public function __construct(
         private ConnectionInterface $db,
@@ -23,14 +24,14 @@ final readonly class DatabaseHomeSections implements HomeSections
 
     public function find(string $id): ?HomeSection
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.home_sections WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('content.home_sections')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::section($row) : null;
     }
 
     public function lock(string $id): ?HomeSection
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.home_sections WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('content.home_sections')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::section($row) : null;
     }
@@ -38,7 +39,10 @@ final readonly class DatabaseHomeSections implements HomeSections
     public function ofStore(string $storeId, bool $lock = false): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS.' FROM content.home_sections WHERE store_id = ? ORDER BY position, id'.($lock ? ' FOR UPDATE' : ''), [strtolower($storeId)]);
+        $rows = $this->db->table('content.home_sections')->where('store_id', strtolower($storeId))
+            ->orderBy('position')->orderBy('id')
+            ->when($lock, static fn (Builder $rows) => $rows->lockForUpdate())
+            ->get(self::COLUMNS)->all();
 
         return array_map(self::section(...), $rows);
     }
@@ -74,7 +78,9 @@ final readonly class DatabaseHomeSections implements HomeSections
     public function logos(string $sectionId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select("SELECT media_id, name_ar, name_en, link FROM content.home_section_media WHERE section_id = ? AND slot = 'LOGO' ORDER BY position", [strtolower($sectionId)]);
+        $rows = $this->db->table('content.home_section_media')->where('section_id', strtolower($sectionId))->where('slot', 'LOGO')
+            ->orderBy('position')
+            ->get(['media_id', 'name_ar', 'name_en', 'link'])->all();
 
         return array_map(static fn (stdClass $row): HomeLogo => new HomeLogo((string) $row->media_id, (string) $row->name_ar, Rows::text($row->name_en), Rows::text($row->link)), $rows);
     }

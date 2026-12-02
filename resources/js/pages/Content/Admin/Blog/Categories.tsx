@@ -51,9 +51,9 @@ export default function Categories({ stores, storeCode, categories, postsCount, 
                 <StoreFilter stores={stores.map((each) => ({ code: each.code, name: each.name, isActive: each.isOn }))} value={storeCode} className="max-w-xs" />
                 <BlogTabs tab="categories" storeCode={storeCode} posts={postsCount} categories={categories.length} />
                 {categories.length === 0 ? (
-                    <Empty className="material-base" data-test="categories-empty">
+                    <Empty data-test="categories-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_blog.categories.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_blog.categories.empty')}</EmptyTitle>
                             <EmptyDescription>{t('content::admin_blog.categories.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -71,8 +71,8 @@ export default function Categories({ stores, storeCode, categories, postsCount, 
                             label: name(category.nameAr, category.nameEn),
                             content: (
                                 <span className="grid min-w-0">
-                                    <span className="truncate text-copy-14 text-ink">{name(category.nameAr, category.nameEn)}</span>
-                                    <span className="text-copy-13 text-ink-muted">{t('content::admin_blog.categories.posts', { count: category.posts })}</span>
+                                    <span className="truncate text-copy-14 text-foreground">{name(category.nameAr, category.nameEn)}</span>
+                                    <span className="text-copy-13 text-muted-foreground">{t('content::admin_blog.categories.posts', { count: category.posts })}</span>
                                 </span>
                             ),
                             extra: (

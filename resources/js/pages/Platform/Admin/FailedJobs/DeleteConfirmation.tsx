@@ -59,15 +59,15 @@ export function DeleteConfirmation({ id, onClose, returnTo }: Props) {
 
     return (
         <AlertDialog open={open} onOpenChange={(next) => (next || deleting ? undefined : onClose())}>
-            <AlertDialogContent onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+            <AlertDialogContent onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                 <div className="grid gap-4 p-6">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-heading-20 text-ink">{t('platform::admin_failed_jobs.delete_title')}</AlertDialogTitle>
-                        <AlertDialogDescription className="text-copy-14 text-ink-muted">{t('platform::admin_failed_jobs.confirm_delete')}</AlertDialogDescription>
+                        <AlertDialogTitle className="text-foreground">{t('platform::admin_failed_jobs.delete_title')}</AlertDialogTitle>
+                        <AlertDialogDescription className="text-copy-14 text-muted-foreground">{t('platform::admin_failed_jobs.confirm_delete')}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <DialogError open={open} />
                 </div>
-                <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                     <AlertDialogCancel disabled={deleting} data-test="modal-cancel">
                         {t('ui.cancel')}
                     </AlertDialogCancel>

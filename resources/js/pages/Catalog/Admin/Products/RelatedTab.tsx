@@ -83,9 +83,9 @@ function RelatedList({ kind, rows, reason, busy, onSave, onAdd }: { kind: Kind; 
     // Its name, its codes as codes are shown everywhere, and Archived when it is: the shop leaves it out.
     const shown = (row: RelatedData) => (
         <span className="flex flex-wrap items-center gap-2">
-            <span className="text-copy-14 text-ink">{nameIn(locale, row.nameAr, row.nameEn)}</span>
+            <span className="text-copy-14 text-foreground">{nameIn(locale, row.nameAr, row.nameEn)}</span>
             {row.codes.length > 0 ? (
-                <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                     {row.codes.join(' · ')}
                 </span>
             ) : null}
@@ -94,11 +94,11 @@ function RelatedList({ kind, rows, reason, busy, onSave, onAdd }: { kind: Kind; 
     );
 
     return (
-        <Card className="material-base border-0" data-test={`related-${kind}`}>
+        <Card data-test={`related-${kind}`}>
             <CardHeader className="flex flex-wrap items-start justify-between gap-3">
                 <div className="grid gap-1">
-                    <CardTitle className="text-heading-16 text-ink">{t(`catalog::admin_products.related.${kind}`)}</CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t(`catalog::admin_products.related.${kind}_body`)}</CardDescription>
+                    <CardTitle className="text-heading-16 text-foreground">{t(`catalog::admin_products.related.${kind}`)}</CardTitle>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t(`catalog::admin_products.related.${kind}_body`)}</CardDescription>
                 </div>
                 <ActionButton
                     type="button"
@@ -112,7 +112,7 @@ function RelatedList({ kind, rows, reason, busy, onSave, onAdd }: { kind: Kind; 
             </CardHeader>
             <CardContent>
                 {rows.length === 0 ? (
-                    <p className="text-copy-14 text-ink-muted">{t('catalog::admin_products.related.empty')}</p>
+                    <p className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.related.empty')}</p>
                 ) : reason === undefined ? (
                     <SortableList
                         testPrefix={`related-${kind}`}
@@ -207,19 +207,19 @@ function FindDialog({
             <div className="grid gap-3">
                 <SearchField id="find-related" label={t('catalog::admin_products.related.find')} placeholder={t('catalog::admin_products.related.find_placeholder')} value={query} onValueChange={setQuery} data-test="find-related" />
                 {loading ? (
-                    <p className="flex items-center gap-2 text-copy-14 text-ink-muted">
+                    <p className="flex items-center gap-2 text-copy-14 text-muted-foreground">
                         <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />
                         {t('ui.loading')}
                     </p>
                 ) : answered && found.length === 0 ? (
-                    <p className="text-copy-14 text-ink-muted">{t('catalog::admin_products.related.find_none')}</p>
+                    <p className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.related.find_none')}</p>
                 ) : (
                     <ul className="grid gap-2" data-test="found">
                         {found.map((row) => (
-                            <li key={row.id} className="material-small flex items-center gap-3 px-3 py-2">
+                            <li key={row.id} className="bg-card rounded-xl shadow-border-small flex items-center gap-3 px-3 py-2">
                                 <span className="grid">
-                                    <span className="text-label-14 text-ink">{nameIn(locale, row.nameAr, row.nameEn)}</span>
-                                    <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                                    <span className="text-label-14 text-foreground">{nameIn(locale, row.nameAr, row.nameEn)}</span>
+                                    <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                         {row.codes.join(' · ')}
                                     </span>
                                 </span>

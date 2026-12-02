@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\B2B\Infrastructure\Eloquent;
 
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Modules\B2B\Application\Query\ShopLine\CompanyStanding;
 use Modules\B2B\Application\Query\ShopLine\CompanyStandings;
 use Modules\B2B\Public\Enums\CompanyStatus;
@@ -17,7 +17,7 @@ use Shared\Infrastructure\Persistence\Ulids;
 final readonly class DatabaseCompanyStandings implements CompanyStandings
 {
     public function __construct(
-        private ConnectionInterface $db,
+        private Connection $db,
     ) {}
 
     public function of(string $customerId, string $storeId): CompanyStanding
@@ -28,19 +28,23 @@ final readonly class DatabaseCompanyStandings implements CompanyStandings
 
         $id = strtolower($customerId);
         $store = strtolower($storeId);
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT
-                (SELECT status FROM b2b.companies WHERE customer_id = ? AND home_store_id = ?) AS status,
-                (SELECT status_reason FROM b2b.companies WHERE customer_id = ? AND home_store_id = ?) AS status_reason,
-                EXISTS (SELECT 1 FROM b2b.applications WHERE customer_id = ? AND store_id = ? AND state = 'DRAFT') AS draft_open,
-                EXISTS (SELECT 1 FROM b2b.companies WHERE customer_id = ? AND home_store_id <> ?) AS elsewhere
-            SQL, [$id, $store, $id, $store, $id, $store, $id, $store]);
+        $here = fn () => $this->db->table('b2b.companies')->where('customer_id', $id)->where('home_store_id', $store);
+
+        $row = $this->db->query()
+            ->selectSub($here()->select('status'), 'status')
+            ->selectSub($here()->select('status_reason'), 'status_reason')
+            ->selectRaw("EXISTS (SELECT 1 FROM b2b.applications WHERE customer_id = ? AND store_id = ? AND state = 'DRAFT') AS draft_open", [$id, $store])
+            ->selectRaw('EXISTS (SELECT 1 FROM b2b.companies WHERE customer_id = ? AND home_store_id <> ?) AS elsewhere', [$id, $store])
+            ->first();
+
+        $status = $row->status ?? null;
+        $reason = $row->status_reason ?? null;
 
         return new CompanyStanding(
-            $row->status === null ? null : CompanyStatus::from((string) $row->status),
-            $row->status_reason === null ? null : (string) $row->status_reason,
-            (bool) $row->draft_open,
-            (bool) $row->elsewhere,
+            $status === null ? null : CompanyStatus::from((string) $status),
+            $reason === null ? null : (string) $reason,
+            (bool) ($row->draft_open ?? false),
+            (bool) ($row->elsewhere ?? false),
         );
     }
 }

@@ -1,10 +1,6 @@
 import * as React from "react"
 import { cn } from "cn"
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MoreHorizontalIcon,
-} from "lucide-react"
+import { IconChevronLeft, IconChevronRight, IconDots } from '@tabler/icons-react';
 
 import { buttonVariants, type Button } from "@/components/ui/button"
 
@@ -27,7 +23,7 @@ function PaginationContent({
   return (
     <ul
       data-slot="pagination-content"
-      className={cn("flex flex-row items-center gap-1", className)}
+      className={cn("flex items-center gap-1", className)}
       {...props}
     />
   )
@@ -58,6 +54,7 @@ function PaginationLink({
           variant: isActive ? "outline" : "ghost",
           size,
         }),
+        "min-w-0",
         className
       )}
       {...props}
@@ -73,10 +70,10 @@ function PaginationPrevious({
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
-      className={cn("gap-1 px-2.5 sm:ps-2.5", className)}
+      className={cn("ps-2!", className)}
       {...props}
     >
-      <ChevronLeftIcon />
+      <IconChevronLeft data-icon="inline-start" className="rtl:rotate-180" />
       <span className="hidden sm:block">Previous</span>
     </PaginationLink>
   )
@@ -90,11 +87,11 @@ function PaginationNext({
     <PaginationLink
       aria-label="Go to next page"
       size="default"
-      className={cn("gap-1 px-2.5 sm:pe-2.5", className)}
+      className={cn("pe-2!", className)}
       {...props}
     >
       <span className="hidden sm:block">Next</span>
-      <ChevronRightIcon />
+      <IconChevronRight data-icon="inline-end" className="rtl:rotate-180" />
     </PaginationLink>
   )
 }
@@ -107,10 +104,10 @@ function PaginationEllipsis({
     <span
       aria-hidden
       data-slot="pagination-ellipsis"
-      className={cn("flex size-9 items-center justify-center", className)}
+      className={cn("flex size-9 items-center justify-center [&_svg:not([class*='size-'])]:size-4", className)}
       {...props}
     >
-      <MoreHorizontalIcon className="size-4" />
+      <IconDots />
       <span className="sr-only">More pages</span>
     </span>
   )

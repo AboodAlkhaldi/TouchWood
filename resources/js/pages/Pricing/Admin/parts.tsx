@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { IconArrowRight } from '@tabler/icons-react';
 import { Money } from '@/components/Money';
 import { Note } from '@/components/Note';
 import { StoreFilter } from '@/components/StoreFilter';
@@ -69,7 +69,7 @@ export function Off({ percentBasisPoints, money }: { percentBasisPoints: number 
 
     if (percentBasisPoints !== null) {
         return (
-            <bdi dir="ltr" className="tw-figure">
+            <bdi dir="ltr" className="tabular-nums">
                 {`−${percentOf(locale, percentBasisPoints)}%`}
             </bdi>
         );
@@ -109,7 +109,7 @@ export function ToArrow() {
 
     return (
         <>
-            <ArrowRight aria-hidden="true" className="inline size-3.5 rtl:rotate-180" />
+            <IconArrowRight aria-hidden="true" className="inline size-3.5 rtl:rotate-180" />
             <span className="sr-only">{t('pricing::admin.to')}</span>
         </>
     );
@@ -139,7 +139,7 @@ export function StateBadge({ state }: { state: string }) {
 
 /** A row's photo, 40 px; a quiet square without one. */
 export function RowPhoto({ src }: { src: string | null }) {
-    return src !== null ? <img src={src} alt="" className="size-10 rounded-md border border-line object-cover" /> : <span className="block size-10 rounded-md bg-surface-sunken" aria-hidden="true" />;
+    return src !== null ? <img src={src} alt="" className="size-10 rounded-md border border-border object-cover" /> : <span className="block size-10 rounded-md bg-gray-100" aria-hidden="true" />;
 }
 
 /**
@@ -164,9 +164,9 @@ export function StoreFrame({ frame, wiredBody }: { frame: PricingFrameData; wire
                 <StoreFilter stores={frame.stores} value={frame.storeCode} drop={STORE_OWN} className="max-w-xs" />
                 {frame.off ? <StoreOffBadge className="mb-2" /> : null}
             </div>
-            <p className="text-copy-13 text-ink-muted" data-test="ceiling">
+            <p className="text-copy-13 text-muted-foreground" data-test="ceiling">
                 {frame.maySetCeiling ? (
-                    <Link href={`/admin/settings?store=${frame.storeCode}`} className="underline underline-offset-4 hover:text-ink">
+                    <Link href={`/admin/settings?store=${frame.storeCode}`} className="underline underline-offset-4 hover:text-foreground">
                         {ceiling}
                     </Link>
                 ) : (
@@ -188,7 +188,7 @@ export function Showing({ shown, total }: { shown: number; total: number }) {
     const locale = useLocale();
 
     return (
-        <p className="tw-figure text-copy-13 text-ink-muted" aria-live="polite" data-test="showing">
+        <p className="tabular-nums text-copy-13 text-muted-foreground" aria-live="polite" data-test="showing">
             {t('pricing::admin.showing', { shown: figure(locale, shown), total: figure(locale, total) })}
         </p>
     );

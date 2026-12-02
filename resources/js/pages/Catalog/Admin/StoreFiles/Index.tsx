@@ -56,10 +56,10 @@ export default function Index({ files, page, more, storeCode, storeName, stores,
                 <StoreFilter stores={stores} value={storeCode} className="max-w-xs" />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="store-files-empty">
+                    <Empty data-test="store-files-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_store_files.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_store_files.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_store_files.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_store_files.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" onClick={(event) => upload(event.currentTarget)}>
@@ -69,10 +69,10 @@ export default function Index({ files, page, more, storeCode, storeName, stores,
                     </Empty>
                 ) : (
                     <div className="grid gap-3">
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_store_files.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('catalog::admin_store_files.column.file')}</TableHead>
                                         <TableHead>{t('catalog::admin_store_files.column.uploaded')}</TableHead>
@@ -84,15 +84,15 @@ export default function Index({ files, page, more, storeCode, storeName, stores,
                                     {list.rows.map((file) => (
                                         <TableRow key={file.id} className="relative" data-test={`store-file-${file.id}`}>
                                             <TableCell>
-                                                <Link href={`/admin/store-files/${file.id}`} className="text-label-14 text-ink after:absolute after:inset-0 focus-visible:after:ring-[3px]">
+                                                <Link href={`/admin/store-files/${file.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                                                     <bdi>{file.fileName}</bdi>
                                                 </Link>
                                             </TableCell>
                                             <TableCell>
                                                 <Time value={file.uploadedAt} />
                                             </TableCell>
-                                            <TableCell className="tw-figure text-end">{figure(locale, file.items)}</TableCell>
-                                            <TableCell className="tw-figure text-end">{figure(locale, file.open)}</TableCell>
+                                            <TableCell className="tabular-nums text-end">{figure(locale, file.items)}</TableCell>
+                                            <TableCell className="tabular-nums text-end">{figure(locale, file.open)}</TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
@@ -110,7 +110,7 @@ export default function Index({ files, page, more, storeCode, storeName, stores,
                                         {`${t('catalog::admin_store_files.column.uploaded')}: `}
                                         <Time value={file.uploadedAt} focusable={false} />
                                     </span>,
-                                    <span key="i" className="tw-figure">{`${t('catalog::admin_store_files.column.items')}: ${figure(locale, file.items)} · ${t('catalog::admin_store_files.column.open')}: ${figure(locale, file.open)}`}</span>,
+                                    <span key="i" className="tabular-nums">{`${t('catalog::admin_store_files.column.items')}: ${figure(locale, file.items)} · ${t('catalog::admin_store_files.column.open')}: ${figure(locale, file.open)}`}</span>,
                                 ],
                             }))}
                         />
@@ -182,16 +182,16 @@ function UploadDialog({
                 <GuideLink />
                 {shown.length > 0 ? (
                     <div className="grid gap-2" data-test="file-problems">
-                        <p className="text-label-14 text-ink">{t('catalog::admin_store_files.problems_title')}</p>
+                        <p className="text-label-14 text-foreground">{t('catalog::admin_store_files.problems_title')}</p>
                         {/* The format's own words, English as the format is (Catalog README, S6). */}
-                        <ol className="grid list-decimal gap-1 ps-5 text-copy-13 text-ink" dir="ltr">
+                        <ol className="grid list-decimal gap-1 ps-5 text-copy-13 text-foreground" dir="ltr">
                             {shown.map((problem, index) => (
                                 <li key={`${index}-${problem.at}`}>
                                     <span className="font-mono">{problem.at}</span>: {problem.problem}
                                 </li>
                             ))}
                         </ol>
-                        {(problemsTotal ?? 0) > PROBLEMS_SHOWN ? <p className="text-copy-13 text-ink-muted">{t('catalog::admin_store_files.problems_more')}</p> : null}
+                        {(problemsTotal ?? 0) > PROBLEMS_SHOWN ? <p className="text-copy-13 text-muted-foreground">{t('catalog::admin_store_files.problems_more')}</p> : null}
                     </div>
                 ) : null}
             </div>

@@ -81,7 +81,7 @@ export default function EmailLink({ title, text, action, done, failed, shopAddre
         <EmailLinkLayout title={title} text={text}>
             {state.kind === 'done' ? (
                 <div className="grid gap-4">
-                    <p ref={said} tabIndex={-1} role="status" className="text-copy-14 text-ink outline-none" data-test="email-link-done">
+                    <p ref={said} tabIndex={-1} role="status" className="text-copy-14 text-foreground outline-none" data-test="email-link-done">
                         {done}
                     </p>
                     {shopAddress && shopLabel ? (
@@ -93,7 +93,7 @@ export default function EmailLink({ title, text, action, done, failed, shopAddre
                     ) : null}
                 </div>
             ) : state.kind === 'refused' ? (
-                <p ref={said} tabIndex={-1} role="alert" className="text-copy-14 text-bad outline-none" data-test="email-link-refused">
+                <p ref={said} tabIndex={-1} role="alert" className="text-copy-14 text-red-900 outline-none" data-test="email-link-refused">
                     {state.text}
                 </p>
             ) : (
@@ -102,7 +102,7 @@ export default function EmailLink({ title, text, action, done, failed, shopAddre
                         {action}
                     </ActionButton>
                     {state.kind === 'failed' ? (
-                        <p role="alert" className="text-copy-14 text-bad" data-test="email-link-failed">
+                        <p role="alert" className="text-copy-14 text-red-900" data-test="email-link-failed">
                             {failed}
                         </p>
                     ) : null}

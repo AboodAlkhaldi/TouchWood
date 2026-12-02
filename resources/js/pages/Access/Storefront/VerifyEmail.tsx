@@ -45,8 +45,8 @@ export default function VerifyEmail({ email, linkHours }: Props) {
                             2026-09-24). bdi keeps it whole wherever it sits, and the line around
                             it keeps the page's direction, so on an Arabic page it starts on the
                             right like the sentences under it. */}
-                        <div className="grid gap-3 text-copy-14 text-ink-muted">
-                            <p className="text-label-14 font-medium text-ink">
+                        <div className="grid gap-3 text-copy-14 text-muted-foreground">
+                            <p className="text-label-14 font-medium text-foreground">
                                 <bdi dir="ltr">{email}</bdi>
                             </p>
                             <p>{t('access::auth.verify_link_hours', { count: linkHours })}</p>

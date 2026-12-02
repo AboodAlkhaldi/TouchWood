@@ -14,7 +14,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { figure } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -88,7 +87,7 @@ export default function Index(page: ProductsPage) {
                 <FormError />
                 <StoreFilter stores={stores} value={storeCode} all className="max-w-xs" />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <form
                         aria-labelledby="filters-title"
                         onSubmit={(event) => {
@@ -98,7 +97,7 @@ export default function Index(page: ProductsPage) {
                     >
                         <CardHeader className="px-5 pt-4 pb-3">
                             <CardTitle>
-                                <h2 id="filters-title" className="text-heading-14 text-ink">
+                                <h2 id="filters-title" className="text-heading-14 text-foreground">
                                     {t('catalog::admin_products.filters.title')}
                                 </h2>
                             </CardTitle>
@@ -113,14 +112,14 @@ export default function Index(page: ProductsPage) {
                                 onChange={(event) => setForm({ ...form, q: event.target.value })}
                                 data-test="product-search"
                             />
-                            <SelectField id="product-stage" label={t('catalog::admin_products.filters.stage')} value={form.stage} onChange={(event) => setForm({ ...form, stage: event.target.value })} data-test="product-stage">
-                                <NativeSelectOption value="">{t('catalog::admin_products.filters.any')}</NativeSelectOption>
-                                {STAGES.map((stage) => (
-                                    <NativeSelectOption key={stage} value={stage}>
-                                        {t(`catalog::admin.stage.${stage}`)}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                            <SelectField
+                                id="product-stage"
+                                label={t('catalog::admin_products.filters.stage')}
+                                options={[{ value: '', label: t('catalog::admin_products.filters.any') }, ...STAGES.map((stage) => ({ value: stage, label: t(`catalog::admin.stage.${stage}`) }))]}
+                                value={form.stage}
+                                onValueChange={(stage) => setForm({ ...form, stage })}
+                                data-test="product-stage"
+                            />
                             <SearchCombobox
                                 id="product-category"
                                 label={t('catalog::admin_products.filters.category')}
@@ -129,23 +128,22 @@ export default function Index(page: ProductsPage) {
                                 onChange={(category) => setForm({ ...form, category })}
                                 words={{ search: t('catalog::admin_products.field.category_search'), none: (query) => t('catalog::admin_products.field.category_none', { query }) }}
                             />
-                            <SelectField id="product-brand" label={t('catalog::admin_products.filters.brand')} value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })}>
-                                <NativeSelectOption value="">{t('catalog::admin_products.filters.any')}</NativeSelectOption>
-                                {brands.map((brand) => (
-                                    <NativeSelectOption key={brand.id} value={brand.id}>
-                                        {off(nameIn(locale, brand.nameAr, brand.nameEn), brand.active)}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                            <SelectField
+                                id="product-brand"
+                                label={t('catalog::admin_products.filters.brand')}
+                                options={[{ value: '', label: t('catalog::admin_products.filters.any') }, ...brands.map((brand) => ({ value: brand.id, label: off(nameIn(locale, brand.nameAr, brand.nameEn), brand.active) }))]}
+                                value={form.brand}
+                                onValueChange={(brand) => setForm({ ...form, brand })}
+                            />
                             {storeCode !== null ? (
-                                <SelectField id="product-state" label={t('catalog::admin_products.filters.state')} value={form.state} onChange={(event) => setForm({ ...form, state: event.target.value })} data-test="product-state">
-                                    <NativeSelectOption value="">{t('catalog::admin_products.filters.any')}</NativeSelectOption>
-                                    {STATES.map((state) => (
-                                        <NativeSelectOption key={state} value={state}>
-                                            {t(`catalog::admin_products.state_filter.${state}`)}
-                                        </NativeSelectOption>
-                                    ))}
-                                </SelectField>
+                                <SelectField
+                                    id="product-state"
+                                    label={t('catalog::admin_products.filters.state')}
+                                    options={[{ value: '', label: t('catalog::admin_products.filters.any') }, ...STATES.map((state) => ({ value: state, label: t(`catalog::admin_products.state_filter.${state}`) }))]}
+                                    value={form.state}
+                                    onValueChange={(state) => setForm({ ...form, state })}
+                                    data-test="product-state"
+                                />
                             ) : null}
                         </CardContent>
                         <div className="flex flex-wrap gap-2 px-5 pb-4">
@@ -170,17 +168,17 @@ export default function Index(page: ProductsPage) {
                 </Card>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="products-empty">
+                    <Empty data-test="products-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(filtered ? 'catalog::admin_products.empty.filtered_title' : 'catalog::admin_products.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(filtered ? 'catalog::admin_products.empty.filtered_body' : 'catalog::admin_products.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(filtered ? 'catalog::admin_products.empty.filtered_title' : 'catalog::admin_products.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(filtered ? 'catalog::admin_products.empty.filtered_body' : 'catalog::admin_products.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
-                    <div className="material-base hidden overflow-x-auto sm:block">
+                    <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                         <Table>
                             <TableCaption className="sr-only">{t('catalog::admin_products.title')}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-14">
                                         <span className="sr-only">{t('catalog::admin_products.column.photo')}</span>
@@ -218,11 +216,11 @@ export default function Index(page: ProductsPage) {
                             badge: <StageBadge stage={row.stage} />,
                             href: `/admin/products/${row.id}`,
                             lines: [
-                                <bdi key="c" dir="ltr" className="tw-figure font-mono">
+                                <bdi key="c" dir="ltr" className="tabular-nums font-mono">
                                     {row.codes.join(' · ')}
                                 </bdi>,
                                 <span key="b">{`${nameIn(locale, row.brandNameAr, row.brandNameEn)} · ${row.categoryNameAr === null ? '—' : nameIn(locale, row.categoryNameAr, row.categoryNameEn)}`}</span>,
-                                <span key="v" className="tw-figure">{`${t('catalog::admin_products.column.variants')}: ${figure(locale, row.variants)}`}</span>,
+                                <span key="v" className="tabular-nums">{`${t('catalog::admin_products.column.variants')}: ${figure(locale, row.variants)}`}</span>,
                             ],
                         }))}
                     />
@@ -243,22 +241,22 @@ function Row({ row, storeChosen }: { row: ProductRowData; storeChosen: boolean }
     const other = locale === 'ar' ? row.nameEn : row.nameAr;
 
     return (
-        <TableRow className="relative hover:bg-surface-sunken" data-test={`product-${row.id}`}>
-            <TableCell>{row.photo !== null ? <img src={row.photo} alt="" className="size-10 rounded-md border border-line object-cover" /> : <span className="block size-10 rounded-md bg-surface-sunken" aria-hidden="true" />}</TableCell>
+        <TableRow className="relative hover:bg-gray-alpha-100" data-test={`product-${row.id}`}>
+            <TableCell>{row.photo !== null ? <img src={row.photo} alt="" className="size-10 rounded-md border border-border object-cover" /> : <span className="block size-10 rounded-md bg-gray-100" aria-hidden="true" />}</TableCell>
             <TableCell>
                 <span className="grid">
                     {/* The whole row opens the product: the name's link stretches over it. */}
-                    <Link href={`/admin/products/${row.id}`} className="text-label-14 text-ink after:absolute after:inset-0 focus-visible:after:ring-[3px]">
+                    <Link href={`/admin/products/${row.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                         {name}
                     </Link>
                     {other ? (
-                        <span className="text-label-12 text-ink-muted" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
+                        <span className="text-label-12 text-muted-foreground" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
                             {other}
                         </span>
                     ) : null}
                 </span>
             </TableCell>
-            <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+            <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                 {row.codes.join(' · ')}
             </TableCell>
             <TableCell>{nameIn(locale, row.brandNameAr, row.brandNameEn)}</TableCell>
@@ -292,12 +290,12 @@ function Row({ row, storeChosen }: { row: ProductRowData; storeChosen: boolean }
                             </span>
                         )}
                     </TableCell>
-                    <TableCell className="tw-figure whitespace-nowrap" data-test="product-cant-order">
+                    <TableCell className="tabular-nums whitespace-nowrap" data-test="product-cant-order">
                         {row.cantOrder ?? '—'}
                     </TableCell>
                 </>
             ) : null}
-            <TableCell className="tw-figure text-end">{figure(locale, row.variants)}</TableCell>
+            <TableCell className="tabular-nums text-end">{figure(locale, row.variants)}</TableCell>
         </TableRow>
     );
 }
@@ -352,13 +350,13 @@ function AddProductDialog({ brands, open, onOpenChange, returnFocusTo }: { brand
                     check={checks.box('product-name-en', form.errors.name_en)}
                     onChange={(event) => form.setData('name_en', event.target.value)}
                 />
-                <SelectField id="product-brand-new" label={t('catalog::admin_products.field.brand')} value={form.data.brand_id} onChange={(event) => form.setData('brand_id', event.target.value)}>
-                    {brands.map((brand) => (
-                        <NativeSelectOption key={brand.id} value={brand.id}>
-                            {nameIn(locale, brand.nameAr, brand.nameEn)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                <SelectField
+                    id="product-brand-new"
+                    label={t('catalog::admin_products.field.brand')}
+                    options={brands.map((brand) => ({ value: brand.id, label: nameIn(locale, brand.nameAr, brand.nameEn) }))}
+                    value={form.data.brand_id}
+                    onValueChange={(value) => form.setData('brand_id', value)}
+                />
             </div>
         </PanelDialog>
     );

@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { IconDeviceDesktop, IconMoon, IconSun } from '@tabler/icons-react';
 import { DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from 'cn';
@@ -18,10 +18,10 @@ import type { ThemeChoice } from '@/types/page';
 |   - an aria-label per option, composed from the theme's own name, and one for the whole control.
 */
 
-const OPTIONS: { value: ThemeChoice; icon: typeof Sun }[] = [
-    { value: 'system', icon: Monitor },
-    { value: 'light', icon: Sun },
-    { value: 'dark', icon: Moon },
+const OPTIONS: { value: ThemeChoice; icon: typeof IconSun }[] = [
+    { value: 'system', icon: IconDeviceDesktop },
+    { value: 'light', icon: IconSun },
+    { value: 'dark', icon: IconMoon },
 ];
 
 type Props = {
@@ -64,7 +64,7 @@ export function ThemeSwitcher({ value, onChange, size = 'default', className }: 
                         // theme; a fill alone was 1.10:1 (the review, 2026-10-03). The keyboard's
                         // place has its own mark, an outline clear of the ring, so the chosen one
                         // still shows it has focus (the re-check of the review).
-                        'rounded-full! px-0 text-muted-foreground data-[state=on]:text-foreground data-[state=on]:ring-1 data-[state=on]:ring-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                        'rounded-full! px-0! text-muted-foreground data-[state=on]:text-foreground data-[state=on]:ring-1 data-[state=on]:ring-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                         size === 'small' ? 'size-6 min-w-6 [&_svg]:size-3.5' : 'size-8 min-w-8 [&_svg]:size-4',
                     )}
                 >
@@ -111,7 +111,7 @@ export function ThemeMenuSwitcher({ value, onChange }: { value: ThemeChoice; onC
                         // chosen one is ringed in the page's ink; the one under the keyboard or the
                         // pointer only tinted, so the two never look alike (the review, 2026-10-03).
                         // Choosing closes the menu, as every menu item does (Geist's Menu).
-                        className="size-6 justify-center rounded-full p-0 text-muted-foreground data-[state=checked]:text-foreground data-[state=checked]:ring-1 data-[state=checked]:ring-foreground [&>span:first-child]:hidden [&_svg]:size-3.5"
+                        className="size-6 min-h-0 justify-center rounded-full p-0 text-muted-foreground data-[state=checked]:text-foreground data-[state=checked]:ring-1 data-[state=checked]:ring-foreground [&>span:first-child]:hidden [&_svg]:size-3.5"
                     >
                         <Icon aria-hidden="true" />
                     </DropdownMenuRadioItem>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { defaultFilter } from 'cmdk';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { IconCheck, IconSelector } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,9 +47,9 @@ export function RoleChoice({ roles, value, edited, onPick }: Props) {
     const t = useTranslator();
 
     return (
-        <FieldSet className="material-base gap-3 p-5" aria-describedby="role-hint" data-test="role-choice">
-            <FieldLegend className="mb-0 text-heading-16 text-ink">{t('access::staff.pick_role')}</FieldLegend>
-            <FieldDescription id="role-hint" className="text-copy-13 text-ink-muted">
+        <FieldSet className="bg-card rounded-xl shadow-border gap-3 p-5" aria-describedby="role-hint" data-test="role-choice">
+            <FieldLegend className="mb-0 text-heading-16 text-foreground">{t('access::staff.pick_role')}</FieldLegend>
+            <FieldDescription id="role-hint" className="text-copy-13 text-muted-foreground">
                 {t('access::staff.pick_role_hint')}
             </FieldDescription>
 
@@ -89,20 +89,20 @@ function Card({ value, title, line, figure = false, badge = null }: { value: str
         // The whole tile shows the keyboard's place, not only its dot (Geist's Choicebox).
         <FieldLabel
             htmlFor={id}
-            className="has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-brand-soft/40 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
+            className="has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-navy-100/40 has-[:focus-visible]:focus-ring"
         >
             <Field orientation="horizontal">
                 <FieldContent>
-                    <FieldTitle id={`${id}-title`} className="text-label-14 text-ink">
+                    <FieldTitle id={`${id}-title`} className="text-label-14 text-foreground">
                         {title}
                         {badge === null ? null : <Badge className={tone('amber-subtle')}>{badge}</Badge>}
                     </FieldTitle>
                     {/* A count is a figure (frontend.md §1.8); the own role's line is a sentence. */}
-                    <FieldDescription id={`${id}-line`} className={figure ? 'tw-figure text-copy-13 text-ink-muted' : 'text-copy-13 text-ink-muted'}>
+                    <FieldDescription id={`${id}-line`} className={figure ? 'tabular-nums text-copy-13 text-muted-foreground' : 'text-copy-13 text-muted-foreground'}>
                         {line}
                     </FieldDescription>
                 </FieldContent>
-                <RadioGroupItem value={value} id={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-line`} className="border-ink-subtle" data-test={id} />
+                <RadioGroupItem value={value} id={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-line`} className="border-gray-700" data-test={id} />
             </Field>
         </FieldLabel>
     );
@@ -130,21 +130,21 @@ function SavedRolePicker({ roles, value, edited, onPick }: Props) {
                         aria-expanded={open}
                         // The field's name and then the role chosen: the label alone would hide it.
                         aria-labelledby="saved-role-label saved-role-value"
-                        className="w-full justify-between font-normal"
+                        className="w-full justify-between font-medium"
                         data-test="saved-role"
                     >
                         {chosen === null ? (
-                            <span id="saved-role-value" className="text-ink-muted">
+                            <span id="saved-role-value" className="text-muted-foreground">
                                 {t('access::staff.choose_saved_role')}
                             </span>
                         ) : (
                             <span id="saved-role-value" className="flex min-w-0 items-center gap-2">
                                 <span className="truncate">{chosen.name}</span>
-                                <span className="tw-figure text-copy-13 text-ink-muted">{t('access::staff.actions_count', { count: chosen.permissionCount })}</span>
+                                <span className="tabular-nums text-copy-13 text-muted-foreground">{t('access::staff.actions_count', { count: chosen.permissionCount })}</span>
                                 {edited ? <Badge className={tone('amber-subtle')}>{t('access::staff.edited')}</Badge> : null}
                             </span>
                         )}
-                        <ChevronsUpDown aria-hidden="true" className="opacity-50" />
+                        <IconSelector aria-hidden="true" className="opacity-50" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
@@ -166,8 +166,8 @@ function SavedRolePicker({ roles, value, edited, onPick }: Props) {
                                         data-test={`role-option-${role.id}`}
                                     >
                                         <span className="truncate">{role.name}</span>
-                                        <span className="tw-figure ms-auto text-copy-13 text-ink-muted">{t('access::staff.actions_count', { count: role.permissionCount })}</span>
-                                        <Check aria-hidden="true" className={cn(value === role.id ? 'opacity-100' : 'opacity-0')} />
+                                        <span className="tabular-nums ms-auto text-copy-13 text-muted-foreground">{t('access::staff.actions_count', { count: role.permissionCount })}</span>
+                                        <IconCheck aria-hidden="true" className={cn(value === role.id ? 'opacity-100' : 'opacity-0')} />
                                     </CommandItem>
                                 ))}
                             </CommandGroup>

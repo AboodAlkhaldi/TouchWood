@@ -48,19 +48,19 @@ export default function Index({ segments, nextAt, nextId, mayManage, storeCode, 
                 </div>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="segments-empty">
+                    <Empty data-test="segments-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('promotions::admin_segments.list.empty_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_segments.list.empty_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('promotions::admin_segments.list.empty_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_segments.list.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         {mayManage ? <EmptyContent>{newButton(`empty-new-segment`)}</EmptyContent> : null}
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('promotions::admin_segments.list.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('promotions::admin_segments.columns.name')}</TableHead>
                                         <TableHead>{t('promotions::admin_segments.columns.type')}</TableHead>
@@ -72,24 +72,24 @@ export default function Index({ segments, nextAt, nextId, mayManage, storeCode, 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((segment) => (
-                                        <TableRow key={segment.id} data-test={`segment-${segment.id}`} className="relative hover:bg-surface-sunken">
+                                        <TableRow key={segment.id} data-test={`segment-${segment.id}`} className="relative hover:bg-gray-alpha-100">
                                             <TableCell className="min-w-40">
                                                 <Link
                                                     href={`${LIST}/${segment.id}`}
-                                                    className="text-label-14 text-ink after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+                                                    className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:focus-ring"
                                                 >
                                                     {segment.name}
                                                 </Link>
                                             </TableCell>
-                                            <TableCell className="text-ink-muted">{t(`promotions::admin_segments.type.${segment.type}`)}</TableCell>
-                                            <TableCell className="text-ink-muted">{t(`promotions::admin_segments.audience.${segment.audience}`)}</TableCell>
+                                            <TableCell className="text-muted-foreground">{t(`promotions::admin_segments.type.${segment.type}`)}</TableCell>
+                                            <TableCell className="text-muted-foreground">{t(`promotions::admin_segments.audience.${segment.audience}`)}</TableCell>
                                             <TableCell>{rule(segment) ?? <Unknown />}</TableCell>
                                             <TableCell className="text-end">
-                                                <bdi dir="ltr" className="tw-figure">
+                                                <bdi dir="ltr" className="tabular-nums">
                                                     {figure(locale, segment.memberCount)}
                                                 </bdi>
                                             </TableCell>
-                                            <TableCell className="text-copy-13 whitespace-nowrap text-ink-muted">
+                                            <TableCell className="text-copy-13 whitespace-nowrap text-muted-foreground">
                                                 {segment.refreshedAt === null ? (
                                                     <Unknown />
                                                 ) : (
@@ -113,7 +113,7 @@ export default function Index({ segments, nextAt, nextId, mayManage, storeCode, 
                                 lines: [
                                     <span key="t">{`${t(`promotions::admin_segments.type.${segment.type}`)} · ${t(`promotions::admin_segments.audience.${segment.audience}`)}`}</span>,
                                     <span key="r">{rule(segment) ?? <Unknown />}</span>,
-                                    <span key="m" className="tw-figure">{`${t('promotions::admin_segments.columns.members')}: ${figure(locale, segment.memberCount)}`}</span>,
+                                    <span key="m" className="tabular-nums">{`${t('promotions::admin_segments.columns.members')}: ${figure(locale, segment.memberCount)}`}</span>,
                                 ],
                             }))}
                         />

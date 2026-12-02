@@ -58,7 +58,7 @@ final readonly class DatabaseMarketingQueries implements MarketingQueries
         }
 
         if ($beforeAt !== null && $beforeId !== null) {
-            $query->whereRaw('(created_at, id) < (?, ?)', [Moment::of($beforeAt), strtolower($beforeId)]);
+            $query->whereRowValues(['created_at', 'id'], '<', [Moment::of($beforeAt), strtolower($beforeId)]);
         }
 
         return array_values(array_map(
@@ -112,7 +112,7 @@ final readonly class DatabaseMarketingQueries implements MarketingQueries
         $query = $this->db->table('promotions.coupon_uses')->where('coupon_id', $couponId);
 
         if ($beforeAt !== null && $beforeId !== null) {
-            $query->whereRaw('(used_at, id) < (?, ?)', [Moment::of($beforeAt), $beforeId]);
+            $query->whereRowValues(['used_at', 'id'], '<', [Moment::of($beforeAt), $beforeId]);
         }
 
         return array_values(array_map(static fn (stdClass $row): array => [
@@ -134,7 +134,7 @@ final readonly class DatabaseMarketingQueries implements MarketingQueries
                 ->whereColumn('u.coupon_id', 'a.coupon_id')->whereColumn('u.customer_id', 'a.customer_id'), 'uses');
 
         if ($beforeAt !== null && $beforeCustomerId !== null) {
-            $query->whereRaw('(a.assigned_at, a.customer_id) < (?, ?)', [Moment::of($beforeAt), strtolower($beforeCustomerId)]);
+            $query->whereRowValues(['a.assigned_at', 'a.customer_id'], '<', [Moment::of($beforeAt), strtolower($beforeCustomerId)]);
         }
 
         return array_values(array_map(static fn (stdClass $row): array => [
@@ -155,7 +155,7 @@ final readonly class DatabaseMarketingQueries implements MarketingQueries
             ->selectSub(fn (Builder $members) => $members->from('promotions.segment_members as m')->selectRaw('count(*)')->whereColumn('m.segment_id', 's.id'), 'member_count');
 
         if ($beforeAt !== null && $beforeId !== null) {
-            $query->whereRaw('(s.created_at, s.id) < (?, ?)', [Moment::of($beforeAt), strtolower($beforeId)]);
+            $query->whereRowValues(['s.created_at', 's.id'], '<', [Moment::of($beforeAt), strtolower($beforeId)]);
         }
 
         return array_values(array_map(self::toSegmentRow(...), $query->orderByDesc('s.created_at')->orderByDesc('s.id')->limit($limit)->get()->all()));

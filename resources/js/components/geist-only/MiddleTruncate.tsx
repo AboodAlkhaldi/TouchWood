@@ -116,7 +116,7 @@ export function MiddleTruncate({ value, className }: { value: string; className?
             ref={box}
             onCopy={copyWhole}
             tabIndex={shown !== value ? 0 : undefined}
-            className={cn('block min-w-0 overflow-hidden whitespace-nowrap rounded-[var(--tw-radius-sm)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50', className)}
+            className={cn('block min-w-0 overflow-hidden whitespace-nowrap rounded-md outline-none focus-visible:focus-ring', className)}
         >
             <span aria-hidden="true">{shown}</span>
             <span className="sr-only">{value}</span>

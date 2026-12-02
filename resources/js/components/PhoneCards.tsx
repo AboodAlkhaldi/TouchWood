@@ -38,7 +38,7 @@ export function PhoneCards({ cards, test }: { cards: PhoneCard[]; test: string }
                     key={card.id}
                     role="listitem"
                     variant="outline"
-                    className="material-base relative flex-nowrap has-[[data-open]:focus-visible]:border-ring has-[[data-open]:focus-visible]:ring-[3px] has-[[data-open]:focus-visible]:ring-ring/50"
+                    className="bg-card rounded-xl shadow-border relative flex-nowrap has-[[data-open]:focus-visible]:border-ring has-[[data-open]:focus-visible]:focus-ring"
                     data-test={`${test}-card-${card.id}`}
                 >
                     <ItemContent className="min-w-0 flex-1">

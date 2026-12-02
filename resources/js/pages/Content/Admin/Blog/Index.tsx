@@ -29,16 +29,10 @@ export default function Index(page: DocumentsPageData) {
                         className="max-w-xs"
                         label={t('content::admin_blog.filter')}
                         value={page.category ?? ''}
-                        onChange={(event) => router.get('/admin/content/blog', { store: page.storeCode, ...(event.target.value === '' ? {} : { category: event.target.value }) }, { preserveScroll: true })}
+                        onValueChange={(value) => router.get('/admin/content/blog', { store: page.storeCode, ...(value === '' ? {} : { category: value }) }, { preserveScroll: true })}
+                        options={[{ value: '', label: t('content::admin_blog.all_categories') }, ...page.categories.map((category) => ({ value: String(category.id), label: name(category.nameAr, category.nameEn) }))]}
                         data-test="category-filter"
-                    >
-                        <option value="">{t('content::admin_blog.all_categories')}</option>
-                        {page.categories.map((category) => (
-                            <option key={category.id} value={category.id}>
-                                {name(category.nameAr, category.nameEn)}
-                            </option>
-                        ))}
-                    </SelectField>
+                    />
                 )
             }
         />

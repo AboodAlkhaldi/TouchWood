@@ -10,7 +10,7 @@ import { tone, type Tone } from '@/lib/tones';
 
 const LOOKS: Record<string, Tone> = {
     DRAFT: 'gray-subtle',
-    SCHEDULED: 'blue-subtle',
+    SCHEDULED: 'yellow',
     LIVE: 'green-subtle',
     PUBLISHED: 'green-subtle',
     ENDED: 'gray-subtle',

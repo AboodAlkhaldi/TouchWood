@@ -12,19 +12,19 @@ export function AccountProduct({ product, store }: { product: ProductCardData; s
     return (
         <span className="flex min-w-0 items-center gap-3">
             {product.photo === null ? (
-                <span className="size-12 shrink-0 rounded-md bg-surface-sunken" aria-hidden="true" />
+                <span className="size-12 shrink-0 rounded-md bg-gray-100" aria-hidden="true" />
             ) : (
                 <img src={product.photo} alt="" className="size-12 shrink-0 rounded-md object-cover" />
             )}
             <span className="grid min-w-0 gap-0.5">
                 {product.href === null ? (
-                    <span className="truncate text-label-14 text-ink">{product.name}</span>
+                    <span className="truncate text-label-14 text-foreground">{product.name}</span>
                 ) : (
-                    <a href={product.href} className="truncate text-label-14 text-ink underline-offset-2 hover:underline">
+                    <a href={product.href} className="truncate text-label-14 text-foreground underline-offset-2 hover:underline">
                         {product.name}
                     </a>
                 )}
-                {store === undefined ? null : <span className="text-copy-13 text-ink-muted">{t('feedback::shop.my.in_store', { store })}</span>}
+                {store === undefined ? null : <span className="text-copy-13 text-muted-foreground">{t('feedback::shop.my.in_store', { store })}</span>}
             </span>
         </span>
     );

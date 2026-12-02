@@ -170,7 +170,6 @@ return [
     'discard_title' => 'حذف المسودة',
     'discard_open' => 'حذف المسودة…',
     'saving_wait' => 'انتظر حتى تُحفظ تغييراتك.',
-    'send_incomplete' => 'أكمل كل ما زال ناقصًا قبل الإرسال.',
     'address_none_title' => 'لا عناوين محفوظة',
     'address_saved_list' => 'العناوين المحفوظة',
     'address_search' => 'ابحث في العناوين',

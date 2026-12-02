@@ -316,7 +316,7 @@ describe('the recount', function () {
         expect($inside)->not->toBeEmpty()
             ->and($inside[0]['sql'])->toContain('pg_advisory_xact_lock')
             ->and($inside[0]['bindings'])->toBe(["inventory:low_set:{$store}"])
-            ->and($inside[1]['sql'])->toContain('FROM inventory.low_sets')
+            ->and($inside[1]['sql'])->toContain('from "inventory"."low_sets"')
             ->and($readsBefore)->toBe([])
             ->and(array_filter($inside, static fn (array $query): bool => str_contains($query['sql'], '"inventory"."stock"')))->not->toBeEmpty()
             // Never the stock's own lock: no change of stock waits for a recount.

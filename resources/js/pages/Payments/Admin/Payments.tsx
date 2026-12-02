@@ -1,12 +1,12 @@
 import { Link, router } from '@inertiajs/react';
 import { LoadMoreButton } from '@/components/LoadMoreButton';
 import { Money } from '@/components/Money';
+import { StaticSelect } from '@/components/StaticSelect';
 import { StoreFilter } from '@/components/StoreFilter';
 import { Time } from '@/components/Time';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { figure } from '@/lib/digits';
@@ -25,7 +25,7 @@ import type { SharedProps } from '@/types/page';
 
 export const A = 'payments::admin_payments';
 
-const TONES: Record<string, Tone> = { SUCCEEDED: 'green-subtle', FAILED: 'red-subtle', REFUSED: 'red-subtle', UNKNOWN: 'amber-subtle', OPEN: 'blue-subtle', CHARGING: 'blue-subtle' };
+const TONES: Record<string, Tone> = { SUCCEEDED: 'blue', FAILED: 'red', REFUSED: 'red', UNKNOWN: 'amber', OPEN: 'yellow', CHARGING: 'amber' };
 
 export function AttemptState({ state }: { state: string }) {
     const t = useTranslator();
@@ -49,26 +49,33 @@ export default function Payments(page: PaymentsListPage) {
             <div className="grid min-w-0 gap-4">
                 <div className="flex flex-wrap items-end gap-3">
                     <StoreFilter stores={page.stores} value={page.storeCode} all className="max-w-xs" />
-                    <NativeSelect aria-label={t(`${A}.filter_state`)} value={page.state ?? ''} onChange={(event) => filter('state', event.target.value)} data-test="filter-state">
-                        <NativeSelectOption value="">{t(`${A}.all_states`)}</NativeSelectOption>
-                        {page.states.map((state) => (
-                            <NativeSelectOption key={state} value={state}>
-                                {t(`${A}.state_name.${state}`)}
-                            </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
-                    <NativeSelect aria-label={t(`${A}.filter_mode`)} value={page.mode ?? ''} onChange={(event) => filter('mode', event.target.value)} data-test="filter-mode">
-                        <NativeSelectOption value="">{t(`${A}.all_modes`)}</NativeSelectOption>
-                        <NativeSelectOption value="LIVE">{t(`${A}.mode.LIVE`)}</NativeSelectOption>
-                        <NativeSelectOption value="TEST">{t(`${A}.mode.TEST`)}</NativeSelectOption>
-                    </NativeSelect>
+                    <StaticSelect
+                        aria-label={t(`${A}.filter_state`)}
+                        value={page.state ?? ''}
+                        options={[{ value: '', label: t(`${A}.all_states`) }, ...page.states.map((state) => ({ value: state, label: t(`${A}.state_name.${state}`) }))]}
+                        onValueChange={(value) => filter('state', value)}
+                        className="w-auto"
+                        data-test="filter-state"
+                    />
+                    <StaticSelect
+                        aria-label={t(`${A}.filter_mode`)}
+                        value={page.mode ?? ''}
+                        options={[
+                            { value: '', label: t(`${A}.all_modes`) },
+                            { value: 'LIVE', label: t(`${A}.mode.LIVE`) },
+                            { value: 'TEST', label: t(`${A}.mode.TEST`) },
+                        ]}
+                        onValueChange={(value) => filter('mode', value)}
+                        className="w-auto"
+                        data-test="filter-mode"
+                    />
                 </div>
 
                 {page.needingAttention.length === 0 ? null : (
                     <Card className="min-w-0 gap-3 py-4" data-test="needing-attention">
                         <CardHeader className="px-4">
                             <CardTitle className="text-heading-16">
-                                {t(`${A}.needing_attention`)} <span className="tw-figure text-copy-14 text-ink-muted">({figure(locale, page.needingAttentionCount)})</span>
+                                {t(`${A}.needing_attention`)} <span className="tabular-nums text-copy-14 text-muted-foreground">({figure(locale, page.needingAttentionCount)})</span>
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="px-4">
@@ -85,7 +92,7 @@ export default function Payments(page: PaymentsListPage) {
                         {list.rows.length === 0 ? (
                             <Empty>
                                 <EmptyHeader>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${A}.none`)}</EmptyDescription>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${A}.none`)}</EmptyDescription>
                                 </EmptyHeader>
                             </Empty>
                         ) : (
@@ -103,9 +110,9 @@ function OrderLink({ row }: { row: PaymentRowData }) {
     const t = useTranslator();
 
     return row.orderNumber === null ? (
-        <span className="text-ink-muted">{t(`${A}.no_order`)}</span>
+        <span className="text-muted-foreground">{t(`${A}.no_order`)}</span>
     ) : (
-        <Link href={`/admin/orders/${row.orderId}`} className="tw-figure text-ink underline underline-offset-4" dir="ltr">
+        <Link href={`/admin/orders/${row.orderId}`} className="tabular-nums text-foreground underline underline-offset-4" dir="ltr">
             {row.orderNumber}
         </Link>
     );
@@ -119,20 +126,20 @@ function Rows({ rows, reasons = false }: { rows: PaymentRowData[]; reasons?: boo
             {/* A phone: one card per row. */}
             <ul className="grid gap-2 md:hidden">
                 {rows.map((row) => (
-                    <li key={row.id} className="grid gap-1 border-t border-line pt-2 text-copy-14 first:border-t-0 first:pt-0" data-test="payment-row">
+                    <li key={row.id} className="grid gap-1 border-t border-border pt-2 text-copy-14 first:border-t-0 first:pt-0" data-test="payment-row">
                         <span className="flex flex-wrap items-center justify-between gap-2">
-                            <Link href={`/admin/payments/${row.id}`} className="text-label-14 text-ink underline underline-offset-4" data-test="attempt-link">
+                            <Link href={`/admin/payments/${row.id}`} className="text-label-14 text-foreground underline underline-offset-4" data-test="attempt-link">
                                 <Money value={row.amount} />
                             </Link>
                             <AttemptState state={row.state} />
                         </span>
-                        <span className="flex flex-wrap items-center gap-2 text-copy-13 text-ink-muted">
+                        <span className="flex flex-wrap items-center gap-2 text-copy-13 text-muted-foreground">
                             <OrderLink row={row} />
                             {row.customerName === null ? null : <bdi>{row.customerName}</bdi>}
                             {row.method === null ? null : <span>{row.method}</span>}
                             <Time value={row.createdAt} focusable={false} />
                         </span>
-                        {reasons ? row.reasons.map((reason) => <span key={reason} className="text-copy-13 text-ink" data-test="payment-reason">{t(`${A}.reason.${reason}`)}</span>) : null}
+                        {reasons ? row.reasons.map((reason) => <span key={reason} className="text-copy-13 text-foreground" data-test="payment-reason">{t(`${A}.reason.${reason}`)}</span>) : null}
                     </li>
                 ))}
             </ul>
@@ -151,7 +158,7 @@ function Rows({ rows, reasons = false }: { rows: PaymentRowData[]; reasons?: boo
                     {rows.map((row) => (
                         <TableRow key={row.id} data-test="payment-row">
                             <TableCell>
-                                <Link href={`/admin/payments/${row.id}`} className="text-ink underline underline-offset-4" data-test="attempt-link">
+                                <Link href={`/admin/payments/${row.id}`} className="text-foreground underline underline-offset-4" data-test="attempt-link">
                                     <Time value={row.createdAt} focusable={false} />
                                 </Link>
                             </TableCell>
@@ -166,7 +173,7 @@ function Rows({ rows, reasons = false }: { rows: PaymentRowData[]; reasons?: boo
                             <TableCell>
                                 <span className="grid gap-1">
                                     <AttemptState state={row.state} />
-                                    {reasons ? row.reasons.map((reason) => <span key={reason} className="text-copy-13 text-ink" data-test="payment-reason">{t(`${A}.reason.${reason}`)}</span>) : null}
+                                    {reasons ? row.reasons.map((reason) => <span key={reason} className="text-copy-13 text-foreground" data-test="payment-reason">{t(`${A}.reason.${reason}`)}</span>) : null}
                                 </span>
                             </TableCell>
                         </TableRow>

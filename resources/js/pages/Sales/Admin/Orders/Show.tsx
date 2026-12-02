@@ -20,7 +20,7 @@ import { figure, intlLocale } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
 import { tone } from '@/lib/tones';
 import type { MoneyRecordData, OrderPage, OrderTermsData } from '@/types/generated/Modules/Sales/Presentation/Http/Resource';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { usePage } from '@inertiajs/react';
 import type { SharedProps } from '@/types/page';
 import { CustomerName } from './Index';
@@ -86,7 +86,7 @@ export default function Show(order: OrderPage) {
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button type="button" variant="outline" size="icon" aria-label={t(`${W}.show.actions`)} data-test="order-actions">
-                    <MoreHorizontal aria-hidden="true" />
+                    <IconDots aria-hidden="true" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-60">
@@ -146,7 +146,7 @@ export default function Show(order: OrderPage) {
                 <div className="flex flex-wrap items-center gap-2">
                     <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} fee={feePending ? t(`${W}.show.fee_pending`) : null} />
                     {order.store.isActive ? null : <Badge className={tone('gray')}>{t(`${W}.off`)}</Badge>}
-                    <span className="text-copy-13 text-ink-muted">{order.store.name}</span>
+                    <span className="text-copy-13 text-muted-foreground">{order.store.name}</span>
                 </div>
 
                 {order.shortOfStockAt !== null ? (
@@ -216,7 +216,7 @@ function MenuAction({ label, reason, onSelect, test, destructive = false }: { la
         >
             <span className="grid gap-0.5">
                 <span className={reason !== null ? 'opacity-60' : undefined}>{label}</span>
-                {reason !== null ? <span className="text-copy-13 text-ink-muted">{reason}</span> : null}
+                {reason !== null ? <span className="text-copy-13 text-muted-foreground">{reason}</span> : null}
             </span>
         </DropdownMenuItem>
     );
@@ -226,7 +226,7 @@ function Section({ title, test, children, action }: { title: string; test: strin
     return (
         <Card className="min-w-0 gap-3 py-4" data-test={test}>
             <CardHeader className="flex flex-row items-center justify-between gap-2 px-5">
-                <CardTitle className="text-heading-16 text-ink">{title}</CardTitle>
+                <CardTitle className="text-heading-16 text-foreground">{title}</CardTitle>
                 {action}
             </CardHeader>
             <CardContent className="px-5">{children}</CardContent>
@@ -254,7 +254,7 @@ function Lines({ order }: { order: OrderPage }) {
                         {order.lines.map((line) => (
                             <TableRow key={line.id} data-test="line">
                                 <TableCell className="grid gap-0.5">
-                                    <span className="text-label-14 text-ink">
+                                    <span className="text-label-14 text-foreground">
                                         {line.gift ? (
                                             <Badge className={`${tone('green-subtle')} me-2`} data-test="gift">
                                                 {t(`${W}.show.gift`)}
@@ -262,7 +262,7 @@ function Lines({ order }: { order: OrderPage }) {
                                         ) : null}
                                         {line.name}
                                     </span>
-                                    <span className="text-copy-13 text-ink-muted">
+                                    <span className="text-copy-13 text-muted-foreground">
                                         {line.values}
                                         {line.values === '' ? '' : ' · '}
                                         {t(`${W}.mode.${line.mode}`)}
@@ -271,11 +271,11 @@ function Lines({ order }: { order: OrderPage }) {
                                 <TableCell className="text-copy-13">
                                     <bdi dir="ltr">{line.code}</bdi>
                                 </TableCell>
-                                <TableCell className="tw-figure text-end">{figure('en', line.quantity)}</TableCell>
+                                <TableCell className="tabular-nums text-end">{figure('en', line.quantity)}</TableCell>
                                 <TableCell className="text-end">
-                                    {line.listUnit.minor > line.unit.minor ? <Money value={line.listUnit} className="me-2 text-ink-muted line-through" /> : null}
+                                    {line.listUnit.minor > line.unit.minor ? <Money value={line.listUnit} className="me-2 text-muted-foreground line-through" /> : null}
                                     <Money value={line.unit} />
-                                    <span className="ms-1 text-copy-13 text-ink-muted" data-test="line-sale-unit">
+                                    <span className="ms-1 text-copy-13 text-muted-foreground" data-test="line-sale-unit">
                                         · {t(`${W}.unit.${line.saleUnit}`)}
                                     </span>
                                 </TableCell>
@@ -298,8 +298,8 @@ function Row({ label, value, strong = false, always = false, minus = false }: { 
     }
 
     return (
-        <div className={`flex items-baseline justify-between gap-3 ${strong ? 'text-label-16 text-ink' : 'text-copy-14 text-ink'}`}>
-            <dt className={strong ? undefined : 'text-ink-muted'}>{label}</dt>
+        <div className={`flex items-baseline justify-between gap-3 ${strong ? 'text-label-16 text-foreground' : 'text-copy-14 text-foreground'}`}>
+            <dt className={strong ? undefined : 'text-muted-foreground'}>{label}</dt>
             <dd>
                 {minus ? <span aria-hidden="true">− </span> : null}
                 <Money value={value} />
@@ -318,8 +318,8 @@ function Totals({ order }: { order: OrderPage }) {
                 <Row label={t(`${W}.show.coupon`, { code: order.couponCode ?? '' })} value={order.couponDiscount} minus />
                 <Row label={t(`${W}.show.points`, { points: figure('en', order.pointsUsed) })} value={order.pointsDiscount} minus />
                 {order.shippingFeePending ? (
-                    <div className="flex items-baseline justify-between gap-3 text-copy-14 text-ink" data-test="shipping-pending">
-                        <dt className="text-ink-muted">{t(`${W}.show.shipping`)}</dt>
+                    <div className="flex items-baseline justify-between gap-3 text-copy-14 text-foreground" data-test="shipping-pending">
+                        <dt className="text-muted-foreground">{t(`${W}.show.shipping`)}</dt>
                         <dd>{t(`${W}.show.shipping_pending`)}</dd>
                     </div>
                 ) : (
@@ -328,7 +328,7 @@ function Totals({ order }: { order: OrderPage }) {
                 <Row label={t(`${W}.show.vat`)} value={order.vat} always />
                 <Row label={order.shippingFeePending ? t(`${W}.show.total_before`) : t(`${W}.show.total`)} value={order.total} strong always />
             </dl>
-            <p className="mt-3 text-copy-13 text-ink-muted">
+            <p className="mt-3 text-copy-13 text-muted-foreground">
                 {t(`${W}.show.way_to_pay`)}: {t(`${W}.way.${order.wayToPay}`)}
             </p>
             {order.terms === null ? null : <AcceptedTerms order={order} terms={order.terms} />}
@@ -348,7 +348,7 @@ function AcceptedTerms({ order, terms }: { order: OrderPage; terms: OrderTermsDa
     }
 
     return (
-        <div className="mt-1 grid gap-0.5 text-copy-13 text-ink-muted">
+        <div className="mt-1 grid gap-0.5 text-copy-13 text-muted-foreground">
             {lines.map(([words, url, test]) =>
                 url === null ? (
                     <p key={test} data-test={test}>
@@ -424,12 +424,12 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
                 <Row label={t(`${W}.show.refund_due`)} value={order.refundDue} strong />
             </dl>
             {order.money.length === 0 ? (
-                <p className="mt-3 text-copy-13 text-ink-muted">{t(`${W}.show.no_records`)}</p>
+                <p className="mt-3 text-copy-13 text-muted-foreground">{t(`${W}.show.no_records`)}</p>
             ) : (
                 <ul className="mt-3 grid gap-2" aria-label={t(`${W}.show.records`)} data-test="money-records">
                     {order.money.map((record) => (
-                        <li key={`${record.kind}-${record.id}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-copy-14" data-test="money-record">
-                            <span className={record.voidedAt === null ? 'grid gap-0.5' : 'grid gap-0.5 text-ink-muted line-through'}>
+                        <li key={`${record.kind}-${record.id}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-copy-14" data-test="money-record">
+                            <span className={record.voidedAt === null ? 'grid gap-0.5' : 'grid gap-0.5 text-muted-foreground line-through'}>
                                 <span>
                                     {t(`${W}.show.${record.kind === 'REFUND' ? 'refund_record' : 'payment_record'}`)} · <Money value={record.amount} /> · {t(`${W}.money_way.${record.way}`)}
                                     {record.reference === null ? null : (
@@ -439,7 +439,7 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
                                         </>
                                     )}
                                 </span>
-                                <span className="text-copy-13 text-ink-muted">
+                                <span className="text-copy-13 text-muted-foreground">
                                     <bdi dir="ltr">{record.happenedOn}</bdi> · <bdi>{record.recordedBy ?? t(`${W}.system`)}</bdi>
                                     {record.note === null ? null : (
                                         <>
@@ -478,12 +478,12 @@ function OnlinePayments({ order }: { order: OrderPage }) {
         <Section title={t(`${W}.show.online_payments`)} test="online-payments">
             <ul className="grid gap-2">
                 {(order.attempts ?? []).map((attempt) => (
-                    <li key={attempt.id} className="border-t border-line pt-2 first:border-t-0 first:pt-0">
-                        <Link href={`/admin/payments/${attempt.id}`} className="flex flex-wrap items-center justify-between gap-2 text-copy-14 text-ink hover:underline" data-test="online-payment">
+                    <li key={attempt.id} className="border-t border-border pt-2 first:border-t-0 first:pt-0">
+                        <Link href={`/admin/payments/${attempt.id}`} className="flex flex-wrap items-center justify-between gap-2 text-copy-14 text-foreground hover:underline" data-test="online-payment">
                             <span className="flex flex-wrap items-center gap-2">
                                 <Badge className={tone(attempt.state === 'SUCCEEDED' ? 'green-subtle' : attempt.state === 'FAILED' || attempt.state === 'REFUSED' ? 'red-subtle' : 'gray-subtle')}>{t(`${W}.show.attempt_state.${attempt.state}`)}</Badge>
                                 {attempt.needsAttention ? <Badge className={tone('amber-subtle')}>{t(`${W}.show.needs_attention`)}</Badge> : null}
-                                {attempt.method === null ? null : <span className="text-copy-13 text-ink-muted">{attempt.method}</span>}
+                                {attempt.method === null ? null : <span className="text-copy-13 text-muted-foreground">{attempt.method}</span>}
                             </span>
                             <span className="flex items-center gap-2">
                                 <Money value={attempt.amount} />
@@ -505,18 +505,18 @@ function Contact({ order }: { order: OrderPage }) {
         <Section title={t(`${W}.show.customer`)} test="contact">
             <div className="grid gap-3 text-copy-14">
                 <p className="grid gap-0.5">
-                    <span className="text-label-14 text-ink">
+                    <span className="text-label-14 text-foreground">
                         <CustomerName customer={order.customer} />
                     </span>
-                    <span className="text-copy-13 text-ink-muted">
+                    <span className="text-copy-13 text-muted-foreground">
                         {t(`${W}.show.audience`)}: {t(`${W}.audience.${order.audience}`)}
                     </span>
                 </p>
                 <div className="grid gap-1">
-                    <span className="text-copy-13 text-ink-muted">{t(`${W}.show.contact`)}</span>
+                    <span className="text-copy-13 text-muted-foreground">{t(`${W}.show.contact`)}</span>
                     <span>{order.contactName}</span>
                     <span className="flex flex-wrap items-center gap-2">
-                        <bdi dir="ltr" className="tw-figure" data-test="phone">
+                        <bdi dir="ltr" className="tabular-nums" data-test="phone">
                             {order.contactPhone}
                         </bdi>
                         <CopyButton text={order.contactPhone} label={t(`${W}.show.copy`)} />
@@ -533,7 +533,7 @@ function Contact({ order }: { order: OrderPage }) {
                     )}
                 </div>
                 <div className="grid gap-1">
-                    <span className="text-copy-13 text-ink-muted">{t(`${W}.show.address`)}</span>
+                    <span className="text-copy-13 text-muted-foreground">{t(`${W}.show.address`)}</span>
                     <span>{order.recipientName}</span>
                     <AddressLines text={order.address} />
                 </div>
@@ -556,7 +556,7 @@ function Shipment({ order }: { order: OrderPage }) {
             order.box.byHand ? (
                 <span key="box" className="grid justify-items-end gap-0.5 text-end" data-test="box">
                     {t(`${W}.show.by_hand`)}
-                    {order.box.reason === null ? null : <span className="text-copy-13 text-ink-muted">{t(`${W}.show.box_reason.${order.box.reason}`)}</span>}
+                    {order.box.reason === null ? null : <span className="text-copy-13 text-muted-foreground">{t(`${W}.show.box_reason.${order.box.reason}`)}</span>}
                 </span>
             ) : (
                 <bdi key="box" data-test="box">
@@ -572,21 +572,21 @@ function Shipment({ order }: { order: OrderPage }) {
 
     return (
         <Section title={t(`${W}.show.shipment`)} test="shipment">
-            {order.shipment === 'NOT_SHIPPED' || rows.length === 0 ? <p className="mb-2 text-copy-14 text-ink-muted">{t(`${W}.shipment.NOT_SHIPPED`)}</p> : null}
+            {order.shipment === 'NOT_SHIPPED' || rows.length === 0 ? <p className="mb-2 text-copy-14 text-muted-foreground">{t(`${W}.shipment.NOT_SHIPPED`)}</p> : null}
             <dl className="grid gap-1.5 text-copy-14">
                 {rows.map(([label, value]) => (
                     <div key={label} className="flex items-baseline justify-between gap-3">
-                        <dt className="shrink-0 text-ink-muted">{label}</dt>
+                        <dt className="shrink-0 text-muted-foreground">{label}</dt>
                         <dd className="min-w-0 text-end [overflow-wrap:anywhere]">{value}</dd>
                     </div>
                 ))}
             </dl>
             {order.trackingLink === null ? null : (
-                <a href={order.trackingLink} target="_blank" rel="noopener noreferrer" className="mt-2 block w-fit text-copy-14 text-ink underline underline-offset-4" data-test="open-tracking">
+                <a href={order.trackingLink} target="_blank" rel="noopener noreferrer" className="mt-2 block w-fit text-copy-14 text-foreground underline underline-offset-4" data-test="open-tracking">
                     {t(`${W}.show.open_tracking`)}
                 </a>
             )}
-            {order.mayShipUnpaid ? <p className="mt-2 text-copy-13 text-ink-muted">{t(`${W}.show.unpaid_ship`)}</p> : null}
+            {order.mayShipUnpaid ? <p className="mt-2 text-copy-13 text-muted-foreground">{t(`${W}.show.unpaid_ship`)}</p> : null}
         </Section>
     );
 }
@@ -606,7 +606,7 @@ function Ticks({ order }: { order: OrderPage }) {
 
     return (
         <Section title={t(`${W}.show.ticks`)} test="ticks">
-            {open && chosen.length === 0 && ticked.size < lines.length ? <p className="mb-2 text-copy-13 text-ink-muted">{t(`${W}.show.ticks_hint`)}</p> : null}
+            {open && chosen.length === 0 && ticked.size < lines.length ? <p className="mb-2 text-copy-13 text-muted-foreground">{t(`${W}.show.ticks_hint`)}</p> : null}
             <ul className="grid gap-2 text-copy-14">
                 {lines.map(({ variantId, line }) => {
                     const tick = ticked.get(variantId);
@@ -623,11 +623,11 @@ function Ticks({ order }: { order: OrderPage }) {
                                 data-test={id}
                             />
                             <label htmlFor={id} className="grid min-w-0 gap-0.5">
-                                <span className="text-ink">
+                                <span className="text-foreground">
                                     {line?.name ?? variantId}
                                     {line?.gift ? ` · ${t(`${W}.show.gift`)}` : ''}
                                 </span>
-                                <span className="text-copy-13 text-ink-muted">
+                                <span className="text-copy-13 text-muted-foreground">
                                     <bdi dir="ltr">{line?.code ?? ''}</bdi>
                                     {tick === undefined ? null : (
                                         <>
@@ -671,10 +671,10 @@ function Files({ order }: { order: OrderPage }) {
             <ul className="grid gap-1 text-copy-14">
                 {order.transferDocuments.map((file) => (
                     <li key={file.mediaId} className="flex items-center justify-between gap-2">
-                        <a href={`/admin/orders/files/${file.mediaId}`} target="_blank" rel="noreferrer" className="text-ink underline underline-offset-4" data-test="file">
+                        <a href={`/admin/orders/files/${file.mediaId}`} target="_blank" rel="noreferrer" className="text-foreground underline underline-offset-4" data-test="file">
                             {t(`${W}.show.file`, { position: figure('en', file.position) })}
                         </a>
-                        <span className="text-copy-13 text-ink-muted">
+                        <span className="text-copy-13 text-muted-foreground">
                             <Time value={file.uploadedAt} />
                         </span>
                     </li>
@@ -698,8 +698,8 @@ function Returns({ order }: { order: OrderPage }) {
                         </span>
                         {each.refundDue === null ? null : <Money value={each.refundDue} />}
                         {each.staffReason === null ? null : (
-                            <span className="basis-full text-copy-13 text-ink-muted" data-test="return-staff-reason">
-                                {t(`${W}.return_refused_because`)} <bdi className="text-ink">{each.staffReason}</bdi>
+                            <span className="basis-full text-copy-13 text-muted-foreground" data-test="return-staff-reason">
+                                {t(`${W}.return_refused_because`)} <bdi className="text-foreground">{each.staffReason}</bdi>
                             </span>
                         )}
                     </li>
@@ -718,7 +718,7 @@ function Edits({ order }: { order: OrderPage }) {
                 {order.edits.map((edit) => (
                     <li key={edit.id} className="grid gap-0.5">
                         <span dir="auto">{edit.reason}</span>
-                        <span className="text-copy-13 text-ink-muted">
+                        <span className="text-copy-13 text-muted-foreground">
                             {edit.by ?? t(`${W}.system`)} · <Time value={edit.at} />
                         </span>
                     </li>
@@ -746,7 +746,7 @@ function History({ order }: { order: OrderPage }) {
                                 </>
                             )}
                         </span>
-                        <span className="text-copy-13 text-ink-muted">
+                        <span className="text-copy-13 text-muted-foreground">
                             <Time value={row.at} />
                         </span>
                     </li>

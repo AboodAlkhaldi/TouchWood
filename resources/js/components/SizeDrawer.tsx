@@ -1,6 +1,6 @@
 import { type ReactNode, type RefObject, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { XIcon } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
@@ -10,7 +10,7 @@ import { useReturnFocus } from '@/lib/use-return-focus';
 /*
 | A size's details in a side panel (pricing.md §4.3.1, Q3 - "View Prices", a size's stock and history):
 | shadcn's Sheet as it is, from the end side - the right in English, the left in Arabic - 480 px wide,
-| the full width under 640 px, on Geist's `material-menu`. Its own close button is ours, with words
+| the full width under 640 px, on Geist's `bg-popover rounded-lg shadow-menu`. Its own close button is ours, with words
 | (`showCloseButton={false}`, frontend.md §1.11 edit 5), and focus goes back to what opened it.
 |
 | **Kept in the address** (`?size=`, `useAddressDrawer`): a refresh, a shared link or the browser's Back
@@ -49,17 +49,17 @@ export function SizeDrawer({ open, onClose, title, description, loading, childre
                         event.preventDefault();
                     }
                 }}
-                // The end side in both directions: shadcn's "right" sits at the end, and in Arabic slides in from the left.
-                className="material-menu w-full gap-0 border-0 p-0 sm:max-w-[480px] rtl:data-[state=closed]:slide-out-to-left rtl:data-[state=open]:slide-in-from-left"
+                size="sm"
+                className="gap-0 p-0"
                 data-test="size-drawer"
             >
-                <SheetHeader className="flex-row items-start justify-between gap-3 border-b border-line p-4">
+                <SheetHeader className="flex-row items-start justify-between gap-3 border-b border-border p-4">
                     <div className="grid min-w-0 gap-1">
-                        <SheetTitle className="text-heading-20 text-ink">{title}</SheetTitle>
-                        <SheetDescription className="text-copy-14 text-ink-muted">{description}</SheetDescription>
+                        <SheetTitle className="text-foreground">{title}</SheetTitle>
+                        <SheetDescription className="text-copy-14 text-muted-foreground">{description}</SheetDescription>
                     </div>
                     <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label={t('ui.close')} data-test="size-drawer-close">
-                        <XIcon aria-hidden="true" />
+                        <IconX aria-hidden="true" />
                     </Button>
                 </SheetHeader>
                 <div className="grid flex-1 content-start gap-6 overflow-y-auto p-4">
@@ -68,7 +68,7 @@ export function SizeDrawer({ open, onClose, title, description, loading, childre
                         {loading ? t('ui.loading') : ''}
                     </p>
                     {loading ? (
-                        <div className="flex items-center gap-2 text-copy-14 text-ink-muted" aria-hidden="true" data-test="size-drawer-loading">
+                        <div className="flex items-center gap-2 text-copy-14 text-muted-foreground" aria-hidden="true" data-test="size-drawer-loading">
                             <Spinner aria-hidden="true" />
                             <span>{t('ui.loading')}</span>
                         </div>

@@ -212,7 +212,7 @@ it('takes an order with no carrier from checkout through the fee, Ship with a li
     DB::table('sales.orders')->where('id', $row?->id)->update(['may_ship_unpaid' => true]);
     $panel->navigate("/admin/orders/{$row?->id}", BROWSER_PAGE_LOAD)->click('[data-test="ship"]');
     expect(browserUntil($panel, "!!document.querySelector('#carrier')"))->toBeTrue();
-    $panel->select('#carrier', 'OTHER')->type('#other_carrier', 'Aramex')->type('#tracking_number', '77')->type('#tracking_link', 'https://track.example.test/77')->click('[data-test="confirm-ship"]');
+    chooseOption($panel, '#carrier', 'OTHER')->type('#other_carrier', 'Aramex')->type('#tracking_number', '77')->type('#tracking_link', 'https://track.example.test/77')->click('[data-test="confirm-ship"]');
     expect(browserUntil($panel, "document.body.innerText.includes('Order shipped.')"))->toBeTrue();
 
     // Changing the number empties the stored link: a typed link would otherwise always win (§1.5).
@@ -245,7 +245,8 @@ it('edits an order to another place: the carriers serving it with today\'s fee, 
 
     $page = salesShippingPanel();
     $page->resize(375, 812);
-    $page->navigate("/admin/orders/{$order}/edit", BROWSER_PAGE_LOAD)->select('#edit-address', $moved)->click('[data-test="preview-edit"]');
+    $page->navigate("/admin/orders/{$order}/edit", BROWSER_PAGE_LOAD);
+    chooseOption($page, '#edit-address', (string) $moved)->click('[data-test="preview-edit"]');
     expect(browserUntil($page, "!!document.querySelector('[data-test=\"new-place\"]')"))->toBeTrue()
         ->and(salesShippingWide($page))->toBe('', 'the edit page scrolls sideways');
 
@@ -279,7 +280,8 @@ it('keeps a fee staff typed through a move with no carrier to pick, at a phone\'
 
     $page = salesShippingPanel();
     $page->resize(375, 812);
-    $page->navigate("/admin/orders/{$order}/edit", BROWSER_PAGE_LOAD)->select('#edit-address', $moved)->click('[data-test="preview-edit"]');
+    $page->navigate("/admin/orders/{$order}/edit", BROWSER_PAGE_LOAD);
+    chooseOption($page, '#edit-address', (string) $moved)->click('[data-test="preview-edit"]');
     expect(browserUntil($page, "!!document.querySelector('[data-test=\"new-place\"]')"))->toBeTrue();
 
     $page->click('[data-test="fee-KEEP"]')->assertMissing('#keep-carrier');

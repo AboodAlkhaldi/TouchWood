@@ -7,7 +7,6 @@ import { PanelDialog } from '@/components/PanelDialog';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { intlLocale } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
 import { tone, type Tone } from '@/lib/tones';
@@ -23,9 +22,9 @@ import type { OrderCarrierData, OrderLineData } from '@/types/generated/Modules/
 
 export const W = 'sales::admin_orders';
 
-const STATUS: Record<string, Tone> = { PENDING_APPROVAL: 'amber-subtle', APPROVED: 'blue-subtle', COMPLETED: 'green-subtle', REJECTED: 'gray-subtle', CANCELLED: 'gray-subtle', UNDELIVERED: 'red-subtle' };
-const SHIPMENT: Record<string, Tone> = { NOT_SHIPPED: 'gray-subtle', SHIPPED: 'blue-subtle', DELIVERED: 'green-subtle', CAME_BACK: 'red-subtle' };
-const PAYMENT: Record<string, Tone> = { NOTHING_DUE: 'gray-subtle', UNPAID: 'red-subtle', PARTLY_PAID: 'amber-subtle', PAID: 'green-subtle', REFUND_DUE: 'amber-subtle', REFUNDED: 'gray-subtle' };
+const STATUS: Record<string, Tone> = { PENDING_APPROVAL: 'yellow', APPROVED: 'cyan', COMPLETED: 'blue', REJECTED: 'red', CANCELLED: 'black', UNDELIVERED: 'red' };
+const SHIPMENT: Record<string, Tone> = { NOT_SHIPPED: 'gray', SHIPPED: 'amber', DELIVERED: 'blue', CAME_BACK: 'red' };
+const PAYMENT: Record<string, Tone> = { NOTHING_DUE: 'gray', UNPAID: 'yellow', PARTLY_PAID: 'amber', PAID: 'blue', REFUND_DUE: 'amber', REFUNDED: 'gray' };
 
 /** The order's, payment's and shipment's states, each a badge in its own words. */
 export function StateBadges({ status, payment, shipment, short = false, fee, overdue = false }: { status: string; payment: string; shipment: string; short?: boolean; /** The fee to be set, in the page's words. */ fee?: string | null; /** A transfer unpaid 72 hours after its receipt (sales.md §9.9 #4). */ overdue?: boolean }) {
@@ -213,7 +212,7 @@ export function CameBackDialog({ open, onOpenChange, url, lines }: Open & { url:
                               inputMode="numeric"
                               min={0}
                               max={size.pieces}
-                              inputClassName="tw-figure"
+                              inputClassName="tabular-nums"
                               label={`${size.gift ? `${t(`${W}.show.gift`)}: ` : ''}${size.name}${size.values === '' ? '' : ` · ${size.values}`} — ${t(`${W}.dialog.back_to_stock`)}`}
                               value={String(counts[key] ?? 0)}
                               onChange={(event) => setCounts({ ...counts, [key]: Math.max(0, Math.min(size.pieces, Number(event.target.value) || 0)) })}
@@ -289,25 +288,26 @@ export function MoneyDialog({ open, onOpenChange, url, kind, amount, zone, expon
         >
             <div className="grid gap-4">
                 {refund ? (
-                    <TextField id="amount" dir="ltr" inputMode="decimal" inputClassName="tw-figure" label={t(`${W}.dialog.amount`)} value={typed} check={checks.box('amount')} onChange={(event) => setTyped(event.target.value)} data-test="amount" />
+                    <TextField id="amount" dir="ltr" inputMode="decimal" inputClassName="tabular-nums" label={t(`${W}.dialog.amount`)} value={typed} check={checks.box('amount')} onChange={(event) => setTyped(event.target.value)} data-test="amount" />
                 ) : (
-                    <p className="flex items-baseline justify-between gap-3 text-copy-14 text-ink" data-test="amount-owed">
-                        <span className="text-ink-muted">{t(`${W}.dialog.amount`)}</span>
+                    <p className="flex items-baseline justify-between gap-3 text-copy-14 text-foreground" data-test="amount-owed">
+                        <span className="text-muted-foreground">{t(`${W}.dialog.amount`)}</span>
                         <Money value={amount} className="text-heading-20" />
                     </p>
                 )}
                 {!refund && feePending ? (
-                    <p className="text-copy-13 text-ink-muted" data-test="payment-fee-note">
+                    <p className="text-copy-13 text-muted-foreground" data-test="payment-fee-note">
                         {t(`${W}.dialog.fee_payment`)}
                     </p>
                 ) : null}
-                <SelectField id="way" label={t(`${W}.dialog.way`)} value={way} onChange={(event) => setWay(event.target.value as (typeof WAYS)[number])} data-test="way">
-                    {WAYS.map((each) => (
-                        <NativeSelectOption key={each} value={each}>
-                            {t(`${W}.money_way.${each}`)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                <SelectField
+                    id="way"
+                    label={t(`${W}.dialog.way`)}
+                    value={way}
+                    options={WAYS.map((each) => ({ value: each, label: t(`${W}.money_way.${each}`) }))}
+                    onValueChange={(value) => setWay(value as (typeof WAYS)[number])}
+                    data-test="way"
+                />
                 <TextField id="reference" dir="ltr" label={t(`${W}.dialog.reference`)} value={reference} check={checks.box('reference')} onChange={(event) => setReference(event.target.value)} data-test="reference" />
                 <TextareaField id="note" rows={2} label={way === 'OTHER' ? t(`${W}.dialog.note_other`) : t(`${W}.dialog.note`)} value={note} check={checks.box('note')} onChange={(event) => setNote(event.target.value)} data-test="note" />
                 <TextField id="happened_on" type="date" max={today(zone)} label={refund ? t(`${W}.dialog.refunded_on`) : t(`${W}.dialog.happened_on`)} value={day} check={checks.box('happened_on')} onChange={(event) => setDay(event.target.value)} data-test="happened-on" />

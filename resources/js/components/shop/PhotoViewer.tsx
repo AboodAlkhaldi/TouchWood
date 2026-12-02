@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight, IconX } from '@tabler/icons-react';
 import { ShopPhoto, type PhotoSizes } from '@/components/shop/ShopPhoto';
 import { VideoTile, type ShopVideo } from '@/components/shop/VideoTile';
 import { Button } from '@/components/ui/button';
@@ -64,7 +64,7 @@ export function PhotoViewer({ items, index, onIndex, title, play = false }: Prop
                 <div className="flex justify-end">
                     <DialogClose asChild>
                         <Button type="button" variant="ghost" size="icon" aria-label={t('ui.close')} data-test="viewer-close">
-                            <X aria-hidden="true" />
+                            <IconX aria-hidden="true" />
                         </Button>
                     </DialogClose>
                 </div>
@@ -76,13 +76,13 @@ export function PhotoViewer({ items, index, onIndex, title, play = false }: Prop
                 {last > 0 && index !== null ? (
                     <div className="flex items-center justify-between gap-3">
                         <Button type="button" variant="outline" size="icon" aria-label={t('content::shop.project.viewer_previous')} onClick={() => go(-1)} data-test="viewer-previous">
-                            <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
+                            <IconChevronLeft aria-hidden="true" className="rtl:rotate-180" />
                         </Button>
-                        <span className="tw-figure text-label-13 text-ink-muted" data-test="viewer-count">
+                        <span className="tabular-nums text-label-13 text-muted-foreground" data-test="viewer-count">
                             {t('content::shop.project.viewer_count', { number: index + 1, total: items.length })}
                         </span>
                         <Button type="button" variant="outline" size="icon" aria-label={t('content::shop.project.viewer_next')} onClick={() => go(1)} data-test="viewer-next">
-                            <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
+                            <IconChevronRight aria-hidden="true" className="rtl:rotate-180" />
                         </Button>
                     </div>
                 ) : null}

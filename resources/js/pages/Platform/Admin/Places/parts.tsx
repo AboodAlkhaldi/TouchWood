@@ -39,12 +39,12 @@ export function RetiredBadge() {
 export function Names({ name, other, children }: { name: string; other: string; children?: ReactNode }) {
     return (
         <span className="grid min-w-0 gap-0.5">
-            <span className="flex flex-wrap items-center gap-2 text-label-14 text-ink">
+            <span className="flex flex-wrap items-center gap-2 text-label-14 text-foreground">
                 <bdi className="truncate">{name}</bdi>
                 {children}
             </span>
             {other !== '' && other !== name ? (
-                <bdi className="truncate text-copy-13 text-ink-muted">{other}</bdi>
+                <bdi className="truncate text-copy-13 text-muted-foreground">{other}</bdi>
             ) : null}
         </span>
     );
@@ -72,7 +72,7 @@ export function NarrowBar({ id, text, setText, retired, setRetired, anyRetired }
             <SearchField id={`${id}-filter`} label={t(`${P}.filter`)} placeholder={t(`${P}.filter`)} value={text} onValueChange={setText} className="max-w-xs" data-test="filter" />
             {anyRetired ? (
                 <Field orientation="horizontal" className="w-fit">
-                    <Switch id={`${id}-retired`} checked={retired} onCheckedChange={setRetired} className="data-[state=unchecked]:bg-ink-subtle" data-test="show-retired" />
+                    <Switch id={`${id}-retired`} checked={retired} onCheckedChange={setRetired} className="data-[state=unchecked]:bg-gray-700" data-test="show-retired" />
                     <FieldLabel htmlFor={`${id}-retired`} className="text-copy-14">
                         {t(`${P}.show_retired`)}
                     </FieldLabel>
@@ -98,7 +98,7 @@ export function ShipsFrom({ store }: { store: PlaceStoreRow | null }) {
     const t = useTranslator();
 
     if (store === null) {
-        return <span className="text-ink-muted">{t(`${P}.no_store`)}</span>;
+        return <span className="text-muted-foreground">{t(`${P}.no_store`)}</span>;
     }
 
     return (
@@ -113,7 +113,7 @@ export function NoneShown({ text, test }: { text: string; test: string }) {
     const t = useTranslator();
 
     return (
-        <p className="text-copy-14 text-ink-muted" data-test={test}>
+        <p className="text-copy-14 text-muted-foreground" data-test={test}>
             {text.trim() === '' ? t(`${P}.all_retired`) : t(`${P}.none_found`, { text: text.trim() })}
         </p>
     );

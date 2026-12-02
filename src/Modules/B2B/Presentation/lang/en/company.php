@@ -182,7 +182,6 @@ return [
     'discard_title' => 'Discard Draft',
     'discard_open' => 'Discard Draft…',
     'saving_wait' => 'Wait until your changes are saved.',
-    'send_incomplete' => 'Complete everything still missing before you send.',
     'address_none_title' => 'No Saved Addresses',
     'address_saved_list' => 'Saved Addresses',
     'address_search' => 'Search addresses',

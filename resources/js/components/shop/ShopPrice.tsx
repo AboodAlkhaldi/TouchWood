@@ -23,16 +23,16 @@ export function ShopPrice({ now, before = null, className }: { now: MoneyData; b
 
     return (
         <span className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)} data-test="price">
-            <Money value={now} className="font-semibold text-ink" />
+            <Money value={now} className="font-semibold text-foreground" />
             {before !== null && before.minor > now.minor ? (
-                <s className="text-copy-13 text-ink-muted" data-test="price-before">
+                <s className="text-copy-13 text-muted-foreground" data-test="price-before">
                     <span className="sr-only">{t('catalog::shop.price.was')} </span>
                     <Money value={before} />
                 </s>
             ) : null}
             {off > 0 ? (
                 <Badge className={tone('red')} data-test="price-off">
-                    <bdi dir="ltr" className="tw-figure">
+                    <bdi dir="ltr" className="tabular-nums">
                         {t('catalog::shop.price.off', { percent: off })}
                     </bdi>
                 </Badge>
@@ -57,14 +57,14 @@ export function CardPrice({ price }: { price: ShopCardPriceData | null }) {
         <span className="grid gap-0.5 text-copy-14" data-test="card-price">
             {price.from !== null ? (
                 <span className="flex flex-wrap items-center gap-x-1.5" data-test="price-from">
-                    <span className="text-ink-muted">{t('catalog::shop.price.from')}</span>
-                    <Money value={price.from} className="font-semibold text-ink" />
+                    <span className="text-muted-foreground">{t('catalog::shop.price.from')}</span>
+                    <Money value={price.from} className="font-semibold text-foreground" />
                 </span>
             ) : price.now !== null ? (
                 <ShopPrice now={price.now} before={price.before} />
             ) : null}
             {price.wholesaleFrom !== null ? (
-                <span className="flex flex-wrap items-center gap-x-1.5 text-copy-13 text-ink-muted" data-test="wholesale-from">
+                <span className="flex flex-wrap items-center gap-x-1.5 text-copy-13 text-muted-foreground" data-test="wholesale-from">
                     <span>{t('catalog::shop.price.wholesale_from')}</span>
                     {price.wholesaleFromBefore !== null ? <ShopPrice now={price.wholesaleFrom} before={price.wholesaleFromBefore} /> : <Money value={price.wholesaleFrom} />}
                 </span>

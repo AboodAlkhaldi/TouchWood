@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { CircleCheck } from 'lucide-react';
+import { IconCircleCheck } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { FormError } from '@/components/FormError';
 import { Money } from '@/components/Money';
@@ -36,26 +36,26 @@ export default function Placed(page: PlacedPage) {
             <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-4">
                 <FormError />
                 {/* The design's green band (shop-design.md §15.1): the tick, the title and the review line, the number at 20 px. */}
-                <section className="grid gap-4 rounded-xl border border-good/30 bg-good-soft p-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-6" data-test="order-placed">
-                    <span className="grid size-12 place-items-center rounded-full bg-good text-ink-on-brand" aria-hidden="true">
-                        <CircleCheck className="size-7" />
+                <section className="grid gap-4 rounded-xl border border-green-400 bg-green-100 p-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-6" data-test="order-placed">
+                    <span className="grid size-12 place-items-center rounded-full bg-green-700 text-white" aria-hidden="true">
+                        <IconCircleCheck className="size-7" />
                     </span>
                     <div className="grid gap-1">
-                        <h1 className="text-heading-24 text-ink">{t(`${W}.placed.title`)}</h1>
-                        <p className="text-copy-14 text-ink">{page.paid ? t(`${W}.placed.paid_next`) : t(`${W}.placed.next`)}</p>
+                        <h1 className="text-heading-24 text-foreground">{t(`${W}.placed.title`)}</h1>
+                        <p className="text-copy-14 text-foreground">{page.paid ? t(`${W}.placed.paid_next`) : t(`${W}.placed.next`)}</p>
                     </div>
                     <div className="grid gap-0.5 sm:justify-items-end sm:text-end">
-                        <span className="text-label-12 text-ink-muted">{t(`${W}.placed.number`, { number: '' }).trim()}</span>
-                        <bdi dir="ltr" className="tw-figure text-[20px] leading-tight font-semibold text-brand" data-test="placed-number">
+                        <span className="text-label-12 text-muted-foreground">{t(`${W}.placed.number`, { number: '' }).trim()}</span>
+                        <bdi dir="ltr" className="tabular-nums text-label-20 font-semibold text-primary" data-test="placed-number">
                             {page.number}
                         </bdi>
                     </div>
                 </section>
-                <Card className="material-base gap-3 border-0 py-5">
+                <Card className="gap-3 py-5">
                     <CardContent className="grid justify-items-center gap-3 px-6 text-center">
-                        <p className="text-label-16 text-ink">
+                        <p className="text-label-16 text-foreground">
                             <Money value={page.total} />
-                            {page.shippingPending ? <span className="text-copy-14 text-ink-muted"> {t(`${W}.placed.before_shipping`)}</span> : null}
+                            {page.shippingPending ? <span className="text-copy-14 text-muted-foreground"> {t(`${W}.placed.before_shipping`)}</span> : null}
                         </p>
                         {page.paid ? (
                             <Badge variant="outline" data-test="placed-paid">
@@ -63,22 +63,22 @@ export default function Placed(page: PlacedPage) {
                             </Badge>
                         ) : null}
                         {page.shippingPending ? (
-                            <p className="text-copy-14 text-ink-muted" data-test="placed-fee-note">
+                            <p className="text-copy-14 text-muted-foreground" data-test="placed-fee-note">
                                 {t(`${W}.placed.fee_note`)}
                             </p>
                         ) : null}
-                        <Link href={link('storefront.sales.order', { number: page.number })} className="text-copy-14 text-ink underline underline-offset-4" data-test="view-order">
+                        <Link href={link('storefront.sales.order', { number: page.number })} className="text-copy-14 text-foreground underline underline-offset-4" data-test="view-order">
                             {t(`${W}.placed.view`)}
                         </Link>
                     </CardContent>
                 </Card>
 
                 {page.wayToPay === 'BANK_TRANSFER' ? (
-                    <Card className="material-base gap-3 border-0 py-4" data-test="transfer-receipt">
+                    <Card className="gap-3 py-4" data-test="transfer-receipt">
                         <CardContent className="grid gap-3 px-4">
                             {page.bank === null ? null : <Bank bank={page.bank} />}
-                            <p className="text-copy-14 text-ink">{t(`${W}.placed.upload`)}</p>
-                            <p className="text-copy-13 text-ink-muted">{plural(t, locale, `${W}.placed.receipts`, page.receipts)}</p>
+                            <p className="text-copy-14 text-foreground">{t(`${W}.placed.upload`)}</p>
+                            <p className="text-copy-13 text-muted-foreground">{plural(t, locale, `${W}.placed.receipts`, page.receipts)}</p>
                             {page.mayUpload ? (
                                 <form
                                     className="grid gap-2"

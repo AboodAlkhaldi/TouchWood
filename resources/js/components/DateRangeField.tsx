@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { CalendarIcon } from 'lucide-react';
+import { IconCalendar } from '@tabler/icons-react';
 import type { DateRange } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
@@ -135,12 +135,12 @@ export function DateRangeField({ id, label, from: askedFrom, until: askedUntil, 
                         // The field's name and then the range chosen: the label alone would hide it.
                         aria-labelledby={`${id}-label ${id}-value`}
                         aria-describedby={`${id}-helper`}
-                        className="w-full justify-start font-normal"
+                        className="w-full justify-start font-medium"
                         data-test={id}
                     >
-                        <CalendarIcon aria-hidden="true" className="opacity-60" />
+                        <IconCalendar aria-hidden="true" className="opacity-60" />
                         {/* Figures only once there are dates: "Any Date" is words. */}
-                        <span id={`${id}-value`} className={from === '' && until === '' ? 'truncate' : 'tw-figure truncate'}>
+                        <span id={`${id}-value`} className={from === '' && until === '' ? 'truncate' : 'tabular-nums truncate'}>
                             {text}
                         </span>
                     </Button>
@@ -162,8 +162,8 @@ export function DateRangeField({ id, label, from: askedFrom, until: askedUntil, 
                     </div>
                     <Suspense
                         fallback={
-                            <div className="grid min-h-72 place-items-center sm:min-w-[34rem]">
-                                <Spinner className="text-ink-muted" aria-label={t('ui.loading')} />
+                            <div className="grid min-h-72 place-items-center sm:min-w-136">
+                                <Spinner className="text-muted-foreground" aria-label={t('ui.loading')} />
                             </div>
                         }
                     >
@@ -178,7 +178,7 @@ export function DateRangeField({ id, label, from: askedFrom, until: askedUntil, 
                     </Suspense>
                 </PopoverContent>
             </Popover>
-            <FieldDescription id={`${id}-helper`} className="text-copy-13 text-ink-muted">
+            <FieldDescription id={`${id}-helper`} className="text-copy-13 text-muted-foreground">
                 {words.helper}
             </FieldDescription>
         </Field>

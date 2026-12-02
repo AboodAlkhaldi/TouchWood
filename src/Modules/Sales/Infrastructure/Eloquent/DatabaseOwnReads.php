@@ -21,7 +21,7 @@ final readonly class DatabaseOwnReads implements OwnReads
         $query = $this->db->table('sales.orders AS o')->where('o.customer_id', $customerId)
             ->orderByDesc('o.placed_at')->orderByDesc('o.id')->limit($limit)
             ->select(['o.id', 'o.number', 'o.is_test', 'o.store_id', 'o.placed_at', 'o.status', 'o.shipment_status', 'o.currency_code', 'o.order_total_minor', 'o.due_minor', 'o.paid_minor', 'o.refunded_minor', 'o.shipping_fee_pending'])
-            ->selectRaw('(SELECT coalesce(sum(l.quantity), 0) FROM sales.order_lines l WHERE l.order_id = o.id AND NOT l.is_gift) AS pieces');
+            ->selectSub($this->db->table('sales.order_lines AS l')->selectRaw('coalesce(sum(l.quantity), 0)')->whereColumn('l.order_id', 'o.id')->where('l.is_gift', false), 'pieces');
 
         if ($afterNumber !== null) {
             $after = $this->db->table('sales.orders')->where('customer_id', $customerId)->where('number', $afterNumber)->first(['placed_at', 'id']);

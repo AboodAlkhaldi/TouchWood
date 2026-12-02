@@ -15,6 +15,8 @@ final readonly class DatabaseAssignments implements Assignments
 {
     private const int CHUNK = 1000;
 
+    private const string TABLE = 'promotions.coupon_assignments';
+
     public function __construct(
         private ConnectionInterface $db,
     ) {}
@@ -23,19 +25,22 @@ final readonly class DatabaseAssignments implements Assignments
     {
         $added = [];
 
-        // A thousand at a time, as one bound array each; the rows a customer had already are left as they
-        // are, and only the new ones come back. The array literal is safe written so because every id is a
-        // segment member's (`Segments::memberIds`): a ULID, never a comma, quote or brace.
+        // A thousand at a time; the rows a customer had already are left as they are, and only the new
+        // ones come back: the rows that carry this assignment's id.
         foreach (array_chunk(array_values(array_unique($customerIds)), self::CHUNK) as $chunk) {
-            $rows = $this->db->select(
-                'INSERT INTO promotions.coupon_assignments (coupon_id, store_id, customer_id, segment_id, assigned_at, assignment_id)'
-                .' SELECT ?, ?, customer_id, ?, ?, ? FROM unnest(?::text[]) AS customer_id'
-                .' ON CONFLICT DO NOTHING RETURNING customer_id',
-                [$coupon->id, $coupon->storeId, $segmentId, Moment::of($at), $assignmentId, '{'.implode(',', $chunk).'}'],
-            );
+            $this->db->table(self::TABLE)->insertOrIgnore(array_map(static fn (string $customerId): array => [
+                'coupon_id' => $coupon->id,
+                'store_id' => $coupon->storeId,
+                'customer_id' => $customerId,
+                'segment_id' => $segmentId,
+                'assigned_at' => Moment::of($at),
+                'assignment_id' => $assignmentId,
+            ], $chunk));
 
-            foreach ($rows as $row) {
-                $added[] = (string) $row->customer_id;
+            $inserted = $this->db->table(self::TABLE)->where('assignment_id', $assignmentId)->whereIn('customer_id', $chunk)->pluck('customer_id')->map(strval(...))->all();
+
+            foreach (array_intersect($chunk, $inserted) as $customerId) {
+                $added[] = $customerId;
             }
         }
 
@@ -44,12 +49,12 @@ final readonly class DatabaseAssignments implements Assignments
 
     public function any(Coupon $coupon): bool
     {
-        return $this->db->table('promotions.coupon_assignments')->where('coupon_id', $coupon->id)->where('store_id', $coupon->storeId)->exists();
+        return $this->db->table(self::TABLE)->where('coupon_id', $coupon->id)->where('store_id', $coupon->storeId)->exists();
     }
 
     public function remove(Coupon $coupon, string $customerId): bool
     {
-        return $this->db->table('promotions.coupon_assignments')
+        return $this->db->table(self::TABLE)
             ->where('coupon_id', $coupon->id)
             ->where('store_id', $coupon->storeId)
             ->where('customer_id', $customerId)

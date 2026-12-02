@@ -60,7 +60,7 @@ export function CodeInput({ id, label, length, value, onChange, helper, error, a
                     >
                         <InputOTPGroup>
                             {Array.from({ length }, (_, index) => (
-                                <InputOTPSlot key={index} index={index} aria-invalid={invalid || undefined} className="tw-figure size-10 text-label-20 sm:size-12" />
+                                <InputOTPSlot key={index} index={index} aria-invalid={invalid || undefined} className="tabular-nums size-10 text-label-20 sm:size-12" />
                             ))}
                         </InputOTPGroup>
                     </InputOTP>

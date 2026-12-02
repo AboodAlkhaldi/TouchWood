@@ -174,8 +174,8 @@ it('adds a variant from its dialog, with a value of the product\'s variant attri
     $page->navigate("/admin/products/{$product}?tab=variants", BROWSER_PAGE_LOAD);
 
     $page->click('[data-test="add-variant"]')
-        ->type('#variant-code', $code)
-        ->select("#variant-value-{$width}", $value)
+        ->type('#variant-code', $code);
+    chooseOption($page, "#variant-value-{$width}", $value)
         ->click('[data-test="confirm-variant"]');
 
     $added = catalogProductBrowserSoon($page, fn () => DB::table('catalog.variants')->where('product_id', $product)->value('code'), fn ($found): bool => $found !== null);
@@ -193,8 +193,8 @@ it('turns Has Variants on, and adds a variant with a value made from its dialog'
     $page = catalogProductBrowser([P::PRODUCT_VIEW, P::PRODUCT_UPDATE]);
     $page->navigate("/admin/products/{$product}?tab=variants", BROWSER_PAGE_LOAD);
 
-    $page->click('[data-test="has-variants-switch"]')
-        ->select('#attribute-choice', $width)
+    $page->click('[data-test="has-variants-switch"]');
+    chooseOption($page, '#attribute-choice', $width)
         ->click('[data-test="confirm-attribute"]');
 
     $held = catalogProductBrowserSoon($page, fn () => DB::table('catalog.product_attributes')->where('product_id', $product)->pluck('attribute_id')->all(), fn ($found): bool => $found !== []);
@@ -210,7 +210,7 @@ it('turns Has Variants on, and adds a variant with a value made from its dialog'
         ->click('[data-test="confirm-new-value"]');
 
     // The value made is chosen in the variant's dialog, still open.
-    expect(browserUntil($page, "(document.querySelector('#variant-value-{$width}')?.value ?? '') !== ''"))->toBeTrue();
+    expect(browserUntil($page, "(document.querySelector('#variant-value-{$width}')?.dataset.value ?? '') !== ''"))->toBeTrue();
 
     $page->click('[data-test="confirm-variant"]');
 
@@ -329,29 +329,39 @@ it('says inside Remove… why an attribute stays, and turns Has Variants off onc
 });
 
 /*
-| Every box checks itself as it is typed (frontend.md §1.7; catalog.md amendment 16(f)): a letter in
-| a variant's code is said under it at once, and so is an eleventh digit (ProductCode: 1 to 10
-| digits); Add Variant stays out of reach until the code is right.
+| A box says nothing until Save is pressed (frontend.md §1.7; catalog.md amendment 16(f)): a letter in
+| a variant's code stays silent with Add Variant in reach; the press sends nothing, says the rule and
+| focuses the box, which then follows what is typed - an eleventh digit is said too (ProductCode: 1 to
+| 10 digits) - until the code is right and Add Variant adds it.
 */
-it('says a letter typed in a variant\'s code at once, and keeps Add Variant out of reach until the code is right', function () {
+it('says a letter typed in a variant\'s code only when Add Variant is pressed, and adds nothing until the code is right', function () {
     $n = catalogProductBrowserFresh();
     $product = catalogProductBrowserDraft($n);
     $page = catalogProductBrowser([P::PRODUCT_VIEW, P::PRODUCT_UPDATE]);
     $page->navigate("/admin/products/{$product}?tab=variants", BROWSER_PAGE_LOAD);
+    $variants = DB::table('catalog.variants')->where('product_id', $product)->count();
 
     $page->click('[data-test="add-variant"]')
         ->typeSlowly('#variant-code', '12a', 20);
+    $page->wait(0.3);
 
-    expect(browserUntil($page, 'document.getElementById("variant-code-error")?.textContent === "Code takes the digits 0 to 9 only."'))->toBeTrue()
-        ->and($page->script('document.getElementById("variant-code").getAttribute("aria-invalid")'))->toBe('true')
-        ->and($page->script('document.querySelector(\'[data-test="confirm-variant"]\').getAttribute("aria-disabled")'))->toBe('true');
+    expect($page->script('document.getElementById("variant-code-error")'))->toBeNull()
+        ->and($page->script('document.getElementById("variant-code").getAttribute("aria-invalid")'))->toBeNull()
+        ->and($page->script('document.querySelector(\'[data-test="confirm-variant"]\').getAttribute("aria-disabled")'))->toBeNull();
+
+    $page->click('[data-test="confirm-variant"]');
+
+    expect(browserUntil($page, 'document.getElementById("variant-code-error")?.textContent === "Code takes the digits 0 to 9 only." && document.activeElement?.id === "variant-code"'))->toBeTrue()
+        ->and($page->script('document.getElementById("variant-code").getAttribute("aria-invalid")'))->toBe('true');
+    $page->wait(0.5);
+    expect(DB::table('catalog.variants')->where('product_id', $product)->count())->toBe($variants);
 
     $page->type('#variant-code', '12345678901');
     expect(browserUntil($page, 'document.getElementById("variant-code-error")?.textContent === "Code is at most 10 digits."'))->toBeTrue();
 
     $code = substr($n, -9);
     $page->type('#variant-code', $code);
-    expect(browserUntil($page, 'document.getElementById("variant-code-error") === null && document.querySelector(\'[data-test="confirm-variant"]\').getAttribute("aria-disabled") === null'))->toBeTrue();
+    expect(browserUntil($page, 'document.getElementById("variant-code-error") === null'))->toBeTrue();
 
     $page->click('[data-test="confirm-variant"]');
 
@@ -399,7 +409,7 @@ it('reads right to left in Arabic, at a phone\'s width, with nothing wider than 
     $page->assertNoJavaScriptErrors();
 });
 
-it('gives the Photos tab its videos: a link said wrong as it is typed, each added, titled, dragged and removed, saved at once, in both languages and on a phone (S4.4)', function () {
+it('gives the Photos tab its videos: a link said wrong when Add Video is pressed, each added, titled, dragged and removed, saved at once, in both languages and on a phone (S4.4)', function () {
     foreach (['en' => 'Paste a YouTube link.', 'ar' => 'الصق رابطًا من يوتيوب.'] as $locale => $paste) {
         $product = catalogProductBrowserDraft(catalogProductBrowserFresh());
         $kept = fn (): array => DB::table('catalog.product_videos')->where('product_id', $product)->orderBy('position')->get(['video_id', 'title_en'])->map(fn ($row): array => [$row->video_id, $row->title_en])->all();
@@ -407,10 +417,15 @@ it('gives the Photos tab its videos: a link said wrong as it is typed, each adde
         $page->navigate("/admin/products/{$product}?tab=photos", BROWSER_PAGE_LOAD);
         expect(browserUntil($page, "document.querySelector('#video-link') !== null"))->toBeTrue("{$locale}: no link box");
 
+        // A wrong link says nothing as it is typed; Add Video adds nothing, says it and focuses the box.
         $page->type('#video-link', 'https://www.youtube.com/@touchwood');
-        expect(browserSoon($page, "document.querySelector('#video-link').getAttribute('aria-invalid') === 'true' && document.body.textContent.includes('{$paste}')"))->toBeTrue("{$locale}: the link was not said wrong as it was typed")
+        $page->wait(0.3);
+        expect($page->script("document.querySelector('#video-link').getAttribute('aria-invalid') === null && ! (document.getElementById('video-link-error')?.textContent ?? '').includes('{$paste}')"))->toBeTrue("{$locale}: the link was said wrong before Add Video was pressed");
+        $page->click('[data-test="video-add"]');
+        expect(browserSoon($page, "document.querySelector('#video-link').getAttribute('aria-invalid') === 'true' && (document.getElementById('video-link-error')?.textContent ?? '').includes('{$paste}') && document.activeElement?.id === 'video-link'"))->toBeTrue("{$locale}: the link was not said wrong when Add Video was pressed")
             ->and($kept())->toBe([]);
         $page->clear('#video-link')->type('#video-link', 'https://youtu.be/dQw4w9WgXcQ');
+        expect(browserSoon($page, "document.querySelector('#video-link').getAttribute('aria-invalid') === null && ! (document.getElementById('video-link-error')?.textContent ?? '').includes('{$paste}')"))->toBeTrue("{$locale}: the fixed link was still said wrong");
         $page->click('[data-test="video-add"]');
         expect(catalogProductBrowserSoon($page, $kept, fn (array $found): bool => count($found) === 1))->toBe([['dQw4w9WgXcQ', null]]);
         // Add Video is busy while the list is saved, and takes no press then: the next is pressed once it is free.

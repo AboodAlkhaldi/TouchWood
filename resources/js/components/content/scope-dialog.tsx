@@ -70,7 +70,7 @@ export function ScopeDialog({
                     {[{ id: 'all', name: t('content::admin_campaigns.scope.all') }, ...stores].map((store) => (
                         <div key={store.id} className="flex items-center gap-2">
                             <RadioGroupItem id={`${test}-scope-${store.id}`} value={store.id} data-test={`${test}-scope-${store.id}`} />
-                            <Label htmlFor={`${test}-scope-${store.id}`} className="font-normal">
+                            <Label htmlFor={`${test}-scope-${store.id}`} className="font-medium">
                                 {store.name}
                             </Label>
                         </div>

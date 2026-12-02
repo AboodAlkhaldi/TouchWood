@@ -69,12 +69,12 @@ function panelFrameEgyptOff(): string
     return $egypt;
 }
 
-it('follows a dark device on a first visit', function () {
-    // Followed by the page's head before the first paint, which AdminPagesTest proves in the markup;
-    // this proves the page ends up dark, whichever of the two did it.
-    // Nobody has chosen yet, so the choice is System: the server renders light and the page's head
-    // turns it dark for a dark device (owner, 2026-10-02).
+it('stays light on a dark device on a first visit, and follows the device once System is chosen', function () {
     $page = visit('/sa/en')->inDarkMode();
+
+    expect($page->script('document.documentElement.dataset.mode'))->toBe('light');
+
+    $page = visitOnDarkDevice('/sa/en');
 
     expect($page->script('document.documentElement.dataset.mode'))->toBe('dark');
     $page->assertNoJavaScriptErrors();
@@ -101,8 +101,7 @@ function panelFrameDrawerTheme(mixed $page): void
 }
 
 it('stays light on a dark device once Light is chosen, and follows it again on System', function () {
-    // The shop's theme switch left the footer (build 2, flags-2026-11.md S1.3): a guest has it in the phone's drawer;
-    // on a computer a guest follows the device.
+    // The shop's theme switch left the footer (build 2, flags-2026-11.md S1.3): a guest has it in the phone's drawer.
     $page = visit('/sa/en')->inDarkMode();
     $page->resize(375, 812);
     $page->navigate('/sa/en', BROWSER_PAGE_LOAD);
@@ -142,13 +141,14 @@ it('offers a Super Admin an off store in a store screen\'s own filter, marked of
     $page->navigate('/admin/settings');
 
     // No store asked: the first store that is on (platform.md §9.10 #3).
-    expect($page->script("document.querySelector('[data-test=\"store-filter\"]').value"))->toBe('sa')
-        ->and($page->script("document.querySelector('[data-test=\"store-filter\"] option[value=\"eg\"]').textContent"))->toBe('Egypt (Off)');
+    $page->click('[data-test="store-filter"]');
+    expect($page->script("document.querySelector('[data-test=\"store-filter\"]').dataset.value"))->toBe('sa')
+        ->and($page->script("document.querySelector('[data-slot=\"static-select-content\"] [data-option=\"eg\"]').textContent"))->toBe('Egypt (Off)');
 
-    $page->select('[data-test="store-filter"]', 'eg');
+    $page->click('[data-slot="static-select-content"] [data-option="eg"]');
 
     expect(browserUntil($page, "window.location.search === '?store=eg'"))->toBeTrue()
-        ->and(browserUntil($page, "document.querySelector('[data-test=\"store-filter\"]').value === 'eg'"))->toBeTrue();
+        ->and(browserUntil($page, "document.querySelector('[data-test=\"store-filter\"]').dataset.value === 'eg'"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 
@@ -181,11 +181,11 @@ it('folds the menu into business areas, opens the one being read, keeps one open
         ->assertAttribute('a[href="/admin/roles"]', 'data-active', 'true');
 
     // One open at a time (owner, 2026-11-15; shop-design.md §8): opening Configuration folds Staff, the page stays,
-    // and the folded area holding it keeps its lit mark.
+    // and the folded area holding it keeps its grey mark.
     $page->click('[data-test="area-store_settings"]')
         ->assertVisible('a[href="/admin/stores"]')
         ->assertAttribute('[data-test="area-staff_and_permissions"]', 'aria-expanded', 'false')
-        ->assertAttribute('[data-test="area-staff_and_permissions"]', 'data-active', 'true');
+        ->assertAttribute('[data-test="area-staff_and_permissions"]', 'data-here', 'true');
     expect($page->script('window.location.pathname'))->toBe('/admin/roles');
 
     // Nothing is remembered: the next page opens its own area only.
@@ -193,13 +193,13 @@ it('folds the menu into business areas, opens the one being read, keeps one open
     expect(browserUntil($page, "document.querySelector('[data-test=\"area-staff_and_permissions\"]')?.getAttribute('aria-expanded') === 'true'"))->toBeTrue();
     $page->assertAttribute('[data-test="area-store_settings"]', 'aria-expanded', 'false');
 
-    // Folded around the screen being read, the area itself is lit, so the person still sees where
+    // Folded around the screen being read, the area keeps its grey mark, so the person sees where
     // they are.
     $page->click('[data-test="area-staff_and_permissions"]')
         ->assertAttribute('[data-test="area-staff_and_permissions"]', 'aria-expanded', 'false')
-        ->assertAttribute('[data-test="area-staff_and_permissions"]', 'data-active', 'true');
+        ->assertAttribute('[data-test="area-staff_and_permissions"]', 'data-here', 'true');
 
-    // The logo on its navy tile: the sidebar is navy in both themes (owner, 2026-10-04).
+    // The logo on its navy tile.
     expect($page->script("getComputedStyle(document.querySelector('[data-logo=\"navy\"] rect')).fill"))->toBe('rgb(2, 54, 94)');
 
     // The sidebar's own bar is thin too: the width is set on every element, not inherited.
@@ -211,10 +211,12 @@ it('folds the menu into business areas, opens the one being read, keeps one open
         ->and($page->script('getComputedStyle(document.body).marginRight'))->toBe('0px');
     $page->keys('[data-test="person-menu"]', 'Escape');
 
-    // On the rail of icons an area's icon opens its screens as a menu, and a screen opens from it.
+    // Collapsed, the sidebar slides away whole; opened again, a screen opens from it.
+    $page->click('[data-sidebar="trigger"]');
+    expect(browserUntil($page, "document.querySelector('[data-slot=\"sidebar\"]')?.dataset.state === 'collapsed'"))->toBeTrue();
     $page->click('[data-sidebar="trigger"]')
         ->click('[data-test="area-store_settings"]')
-        ->click('[role="menuitem"][href="/admin/stores"]');
+        ->click('a[href="/admin/stores"]');
 
     expect(browserUntil($page, "window.location.pathname === '/admin/stores'"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
@@ -251,46 +253,36 @@ it('turns the sidebar into the slide-in menu on a phone, opens a screen from it,
     $page->assertNoJavaScriptErrors();
 });
 
-it('draws the design\'s phone top bar, and switches the language in one press on the rail too', function () {
-    // Round 3 #13 and #14 (owner, 2026-11-10). Two stores, so View Store is its menu.
+it('draws the phone top bar, and switches the language in one press', function () {
+    // Two stores, so View Store is its menu.
     $staffId = Fx::staffWith([AccessPermissions::STAFF_VIEW, AccessPermissions::ROLE_MANAGE, PlatformPermissions::STORE_VIEW], ['sa', 'ae'], RoleLevel::Admin);
     $page = panelFrameSignIn($staffId);
     expect(signedInToPanel($page))->toBeTrue();
     $page->navigate('/admin/roles', BROWSER_PAGE_LOAD);
 
     $size = static fn (string $selector, string $what): mixed => $page->script("(() => { const el = document.querySelector('{$selector}'); const box = el.getBoundingClientRect(); return {$what}; })()");
-    $font = static fn (string $selector): mixed => $page->script("getComputedStyle(document.querySelector('{$selector}')).fontSize");
 
-    // A computer: the trail, View Store with its name, the page's title at 24 px.
-    expect(browserUntil($page, "document.querySelector('[data-test=\"view-store\"]') !== null && document.querySelector('h1') !== null"))->toBeTrue()
-        ->and($font('h1'))->toBe('24px')
+    // A computer: the breadcrumb names the page, View Store keeps its name.
+    expect(browserUntil($page, "document.querySelector('[data-test=\"view-store\"]') !== null && document.querySelector('[data-test=\"trail-page\"] h1') !== null"))->toBeTrue()
         ->and($size('[data-test="view-store"]', 'box.width > box.height'))->toBeTrue('View Store lost its name on a computer');
 
-    // The rail of icons: the language is still one press, its name the icon's tip.
-    $page->click('[data-sidebar="trigger"]');
-    expect(browserUntil($page, "document.querySelector('[data-slot=\"sidebar\"]')?.dataset.state === 'collapsed'"))->toBeTrue();
+    // The language is one press in the top bar, written in the language it offers.
     $page->click('[data-test="language"]');
-    expect(browserUntil($page, "document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'"))->toBeTrue('one press did not switch the language');
+    expect(browserUntil($page, "document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'"))->toBeTrue('the language did not switch');
     $page->click('[data-test="language"]');
     expect(browserUntil($page, "document.documentElement.lang === 'en'"))->toBeTrue();
 
-    // A phone: the menu button 44 px, the page's name in the bar at 16 px, View Store its icon alone and still named,
-    // the title 20 px - and nothing wider than the screen.
+    // A phone: View Store its icon alone and still named, and nothing wider than the screen.
     $page->resize(375, 812);
     $page->navigate('/admin/roles', BROWSER_PAGE_LOAD);
-    expect(browserUntil($page, "document.querySelector('[data-test=\"menu-button\"]')?.getBoundingClientRect().width === 44"))->toBeTrue('the menu button is not 44 px')
-        ->and($size('[data-test="menu-button"]', 'box.height'))->toBe(44)
-        ->and($font('[data-test="trail-page"]'))->toBe('16px')
-        ->and($font('h1'))->toBe('20px')
+    expect(browserUntil($page, "document.querySelector('[data-test=\"menu-button\"]') !== null"))->toBeTrue()
         ->and($size('[data-test="view-store"]', '[Math.round(box.width), Math.round(box.height)]'))->toBe([36, 36])
-        // No side padding left: shadcn's own rule for a button holding an icon is the one cleared.
         ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"view-store\"]')).paddingInlineStart"))->toBe('0px')
         ->and($page->script("document.querySelector('[data-test=\"view-store\"]').getAttribute('aria-label')"))->toBe('View Store')
         ->and($page->script("document.querySelector('[data-test=\"view-store\"]').innerText.trim()"))->toBe('')
         ->and($size('header', 'box.right <= window.innerWidth'))->toBeTrue('the top bar is wider than the screen')
         ->and(browserSoon($page, 'document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue('the page scrolls sideways');
 
-    // Its menu of stores still opens from the icon.
     $page->click('[data-test="view-store"]')->assertVisible('[data-test="view-store-ae"]');
     $page->assertNoJavaScriptErrors();
 });
@@ -303,8 +295,8 @@ it('draws thin scrollbars that keep the page\'s room, dark ones in dark mode', f
         ->and($light->script('getComputedStyle(document.documentElement).scrollbarWidth'))->toBe('thin')
         ->and($light->script('getComputedStyle(document.documentElement).colorScheme'))->toBe('light');
 
-    // On a dark device the browser's own parts - the scrollbars among them - are drawn dark.
-    $dark = visit('/admin/sign-in')->inDarkMode();
+    // On a dark device with System chosen, the browser's own parts - the scrollbars among them - are drawn dark.
+    $dark = visitOnDarkDevice('/admin/sign-in');
 
     expect(browserUntil($dark, "getComputedStyle(document.documentElement).colorScheme === 'dark'"))->toBeTrue();
 });

@@ -1,14 +1,30 @@
 import { cn } from "cn"
-import { Loader2Icon } from "lucide-react"
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+const BARS = Array.from({ length: 12 }, (_, index) => ({
+  transform: `rotate(${index * 30}deg) translate(146%)`,
+  animationDelay: `${(index - 12) / 10}s`,
+}))
+
+function Spinner({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <Loader2Icon
+    <span
+      data-slot="spinner"
       role="status"
       aria-label="Loading"
-      className={cn("size-4 animate-spin", className)}
+      dir="ltr"
+      className={cn("relative inline-block size-4 shrink-0", className)}
       {...props}
-    />
+    >
+      <span className="absolute top-1/2 start-1/2 size-full">
+        {BARS.map((style, index) => (
+          <span
+            key={index}
+            className="absolute top-[-3.9%] start-[-10%] h-[8%] w-[24%] animate-spinner-bar rounded-full bg-current"
+            style={style}
+          />
+        ))}
+      </span>
+    </span>
   )
 }
 

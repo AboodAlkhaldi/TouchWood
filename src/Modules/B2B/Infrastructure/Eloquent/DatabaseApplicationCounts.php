@@ -28,14 +28,14 @@ final readonly class DatabaseApplicationCounts implements ApplicationCounts
         $start = $from->format(self::MOMENT);
         $end = $to->format(self::MOMENT);
 
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT
-                count(*) FILTER (WHERE submitted_at >= ?::timestamptz AND submitted_at < ?::timestamptz) AS submitted,
-                count(*) FILTER (WHERE state = 'APPROVED' AND decided_at >= ?::timestamptz AND decided_at < ?::timestamptz) AS approved
-            FROM b2b.applications
-            WHERE store_id = ?
-            SQL, [$start, $end, $start, $end, $store->value]);
+        $row = $this->db->table('b2b.applications')
+            ->where('store_id', $store->value)
+            ->selectRaw(<<<'SQL'
+                count(*) FILTER (WHERE submitted_at >= ? AND submitted_at < ?) AS submitted,
+                count(*) FILTER (WHERE state = 'APPROVED' AND decided_at >= ? AND decided_at < ?) AS approved
+                SQL, [$start, $end, $start, $end])
+            ->first();
 
-        return new ApplicationCountsDto((int) $row->submitted, (int) $row->approved);
+        return new ApplicationCountsDto((int) ($row->submitted ?? 0), (int) ($row->approved ?? 0));
     }
 }

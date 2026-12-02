@@ -105,7 +105,7 @@ it('draws the frame at a computer\'s width and on a phone, both languages and bo
 
     foreach (['/ae/en', '/ae/ar'] as $address) {
         foreach (['light', 'dark'] as $mode) {
-            $phone = $mode === 'dark' ? visit($address)->inDarkMode() : visit($address);
+            $phone = $mode === 'dark' ? visitOnDarkDevice($address) : visit($address);
             $phone->resize(375, 812);
             $phone->navigate($address, BROWSER_PAGE_LOAD);
 
@@ -159,8 +159,8 @@ it('opens the drawer of option C3: categories, then account and settings with th
     $page->assertNoJavaScriptErrors();
 });
 
-it('puts the country on a phone\'s header: a chip beside the heart whose list the phone draws, a choice going to that store\'s home', function () {
-    // The owner's option A (2026-11-27): the country select styled as a pill, the phone's own picker its sheet.
+it('puts the country on a phone\'s header: a chip beside the heart that opens the list of countries, a choice going to that store\'s home', function () {
+    // The owner's option A (2026-11-27): the country select styled as a pill.
     $other = (string) DB::table('platform.stores')->where('is_active', true)->where('code', '!=', 'ae')->orderBy('code')->value('code');
     $count = DB::table('platform.stores')->where('is_active', true)->count();
     $page = visit('/ae/ar');
@@ -169,11 +169,12 @@ it('puts the country on a phone\'s header: a chip beside the heart whose list th
 
     expect(browserSoon($page, "(() => { const c = document.querySelector('[data-test=\"country-chip\"]'); return c !== null && c.getBoundingClientRect().height > 0; })()"))->toBeTrue('no country chip on a phone')
         ->and((bool) $page->script("document.querySelector('[data-test=\"header-row\"]').contains(document.querySelector('[data-test=\"country-chip\"]'))"))->toBeTrue()
-        ->and($page->script("document.querySelector('[data-test=\"country-chip\"]').value"))->toBe('ae')
-        ->and($page->script("document.querySelector('[data-test=\"country-chip\"]').options.length"))->toBe($count);
+        ->and($page->script("document.querySelector('[data-test=\"country-chip\"]').dataset.value"))->toBe('ae');
     shopFrameBrowserFits($page);
 
-    $page->select('[data-test="country-chip"]', $other);
+    $page->click('[data-test="country-chip"]');
+    expect(browserUntil($page, "document.querySelectorAll('[data-slot=\"static-select-content\"] [data-option]').length === {$count}"))->toBeTrue("the chip's list does not hold the {$count} countries");
+    $page->click('[data-slot="static-select-content"] [data-option="'.$other.'"]');
     expect(browserUntil($page, "location.pathname === '/{$other}/ar'"))->toBeTrue('the choice did not go to that store\'s home');
 
     // Signed in, with the bell beside the heart: the chip and the logo share the row, neither under the other, in both

@@ -153,7 +153,7 @@ export function Time({ value, mode = 'relative', focusable = true, inSentence = 
 
     if (mode === 'absolute') {
         return (
-            <time {...rest} dateTime={value} className={cn('tw-figure', className)}>
+            <time {...rest} dateTime={value} className={cn('tabular-nums', className)}>
                 {full}
             </time>
         );
@@ -171,14 +171,14 @@ export function Time({ value, mode = 'relative', focusable = true, inSentence = 
                     tabIndex={focusable ? 0 : undefined}
                     aria-describedby={described}
                     suppressHydrationWarning
-                    className={cn('tw-figure cursor-default underline decoration-dotted decoration-line-strong underline-offset-4', className)}
+                    className={cn('tabular-nums cursor-default underline decoration-dotted decoration-gray-alpha-500 underline-offset-4', className)}
                 >
                     {short}
                 </time>
             </HoverCardTrigger>
-            <HoverCardContent className="material-menu w-auto border-0 px-3 py-2 text-copy-13" data-test="time-card">
-                <p className="tw-figure text-ink">{full}</p>
-                {utc === null ? null : <p className="tw-figure text-ink-muted">{utc}</p>}
+            <HoverCardContent className="bg-popover rounded-lg shadow-menu w-auto border-0 px-3 py-2 text-copy-13" data-test="time-card">
+                <p className="tabular-nums text-foreground">{full}</p>
+                {utc === null ? null : <p className="tabular-nums text-muted-foreground">{utc}</p>}
             </HoverCardContent>
             <span id={described} hidden>
                 {utc === null ? full : `${full} · ${utc}`}

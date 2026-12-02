@@ -334,7 +334,7 @@ src/Modules/{Name}/
 │   └── Exception/       module-owned hierarchy, one base class
 ├── Application/
 │   ├── Command/         one directory per use case: PublishProduct/{Command,Handler}.php
-│   ├── Query/           read models — raw SQL / query builder → DTO out
+│   ├── Query/           read models — query builder → DTO out
 │   ├── Listener/        reacts to other modules' Public\Events
 │   └── {Name}ApiImpl.php
 ├── Infrastructure/

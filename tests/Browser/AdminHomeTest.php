@@ -64,12 +64,12 @@ it('opens a Super Admin\'s home on All Stores with the cards, switches to one st
         ->assertSeeIn('[data-test="card-b2b.approvals"]', 'Waiting the Longest')
         ->assertSeeIn('[data-test="card-platform.system"]', 'Stores On')
         ->assertNoJavaScriptErrors();
-    expect($page->script("document.querySelector('[data-test=\"store-filter\"]').value"))->toBe('')
-        ->and($page->script("document.querySelector('[data-test=\"store-filter\"] option[value=\"\"]').textContent"))->toBe('All Stores');
+    expect($page->script("document.querySelector('[data-test=\"store-filter\"]').dataset.value"))->toBe('')
+        ->and($page->script("document.querySelector('[data-test=\"store-filter\"]').textContent"))->toBe('All Stores');
 
     // One store (the owner, 2026-10-06): the address says which, and stores on and off - an
     // all-stores figure - goes.
-    $page->select('[data-test="store-filter"]', 'sa');
+    chooseOption($page, '[data-test="store-filter"]', 'sa');
     expect(browserUntil($page, "new URLSearchParams(location.search).get('store') === 'sa'"))->toBeTrue();
     $page->assertDontSeeIn('[data-test="card-platform.system"]', 'Stores On')
         ->assertNoJavaScriptErrors();

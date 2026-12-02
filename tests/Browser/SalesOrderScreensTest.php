@@ -104,13 +104,13 @@ it('approves an order, records its whole payment, ships it and marks it delivere
 });
 
 it('opens an order from anywhere on its row, and counts each underlined tab, at a computer\'s width and a phone\'s', function () {
-    // Round 3 #11 and #12 (owner, 2026-11-10): underlined tabs with counts; the whole row opens an order.
+    // Round 3 #11 and #12 (owner, 2026-11-10): tabs with counts; the whole row opens an order.
     $order = salesOrderScreensOrder();
     $number = (string) DB::table('sales.orders')->where('id', $order)->value('number');
     $page = salesOrderScreensPanel();
 
     $page->navigate('/admin/orders?tab=ALL&q='.urlencode($number), BROWSER_PAGE_LOAD)->assertPresent("[data-test=\"order-{$number}\"]");
-    expect($page->script("document.querySelector('[data-test=\"order-tabs\"]').dataset.variant"))->toBe('line')
+    expect($page->script("document.querySelector('[data-test=\"order-tabs\"]').dataset.variant"))->toBe('default')
         ->and($page->script("document.querySelector('[data-test=\"count-ALL\"]').textContent"))->toBe('1')
         // Geist's label-12, smaller than the tab's name beside it.
         ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"count-ALL\"]')).fontSize"))->toBe('12px');

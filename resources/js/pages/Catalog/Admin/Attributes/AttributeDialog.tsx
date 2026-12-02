@@ -3,7 +3,6 @@ import { type InertiaFormProps, router } from '@inertiajs/react';
 import { SelectField, TextField } from '@/components/Fields';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { figure } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -78,18 +77,13 @@ export function AttributeFields({ form, checks, attribute, off = false }: { form
                     id="attribute-kind"
                     label={t('catalog::admin_attributes.field.kind')}
                     helper={kindReason ?? t(`catalog::admin_attributes.kind_helper.${form.data.kind}`)}
+                    options={KINDS.map((kind) => ({ value: kind, label: t(`catalog::admin_attributes.kind.${kind}`) }))}
                     value={form.data.kind}
                     error={form.errors.kind}
                     disabled={off || kindReason !== null}
-                    onChange={(event) => form.setData((data) => ({ ...data, kind: event.target.value, is_colour: event.target.value === 'INFORMATIONAL' ? false : data.is_colour }))}
+                    onValueChange={(kind) => form.setData((data) => ({ ...data, kind, is_colour: kind === 'INFORMATIONAL' ? false : data.is_colour }))}
                     data-test="attribute-kind"
-                >
-                    {KINDS.map((kind) => (
-                        <NativeSelectOption key={kind} value={kind}>
-                            {t(`catalog::admin_attributes.kind.${kind}`)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                />
                 <div className="grid gap-4 sm:grid-cols-2">
                     <TextField id="attribute-unit-ar" dir="rtl" disabled={off} label={t('catalog::admin_attributes.field.unit_ar')} value={form.data.unit_ar} check={checks.box('attribute-unit-ar', form.errors.unit_ar)} onChange={(event) => form.setData('unit_ar', event.target.value)} />
                     <TextField id="attribute-unit-en" dir="ltr" disabled={off} label={t('catalog::admin_attributes.field.unit_en')} helper={t('catalog::admin_attributes.field.unit_helper')} value={form.data.unit_en} check={checks.box('attribute-unit-en', form.errors.unit_en)} onChange={(event) => form.setData('unit_en', event.target.value)} />
@@ -97,10 +91,10 @@ export function AttributeFields({ form, checks, attribute, off = false }: { form
                 {form.data.kind === 'INFORMATIONAL' ? null : (
                     <Field orientation="horizontal">
                         <FieldContent>
-                            <FieldLabel htmlFor="attribute-colour" className="text-label-14 text-ink">
+                            <FieldLabel htmlFor="attribute-colour" className="text-label-14 text-foreground">
                                 {t('catalog::admin_attributes.field.colour')}
                             </FieldLabel>
-                            <FieldDescription id="attribute-colour-helper" className="text-copy-13 text-ink-muted">
+                            <FieldDescription id="attribute-colour-helper" className="text-copy-13 text-muted-foreground">
                                 {lockedReason ?? t('catalog::admin_attributes.field.colour_helper')}
                             </FieldDescription>
                         </FieldContent>
@@ -110,7 +104,7 @@ export function AttributeFields({ form, checks, attribute, off = false }: { form
                             disabled={off || lockedReason !== null}
                             onCheckedChange={(on) => form.setData('is_colour', on)}
                             aria-describedby="attribute-colour-helper"
-                            className="data-[state=unchecked]:bg-ink-subtle"
+                            className="data-[state=unchecked]:bg-gray-700"
                             data-test="attribute-colour"
                         />
                     </Field>
@@ -171,7 +165,7 @@ export function AttributeMenu({
                 >
                     <span className="grid gap-0.5">
                         <span className={deleteReason !== null ? 'opacity-60' : undefined}>{t('catalog::admin_attributes.delete')}</span>
-                        {deleteReason !== null ? <span className="text-copy-13 text-ink-muted">{deleteReason}</span> : null}
+                        {deleteReason !== null ? <span className="text-copy-13 text-muted-foreground">{deleteReason}</span> : null}
                     </span>
                 </DropdownMenuItem>
             </DropdownMenuContent>

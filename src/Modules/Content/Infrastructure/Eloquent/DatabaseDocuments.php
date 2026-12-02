@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Content\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Model\Document;
 use Modules\Content\Domain\Model\DocumentKind;
 use Modules\Content\Domain\Model\DocumentText;
@@ -170,7 +171,7 @@ final readonly class DatabaseDocuments implements Documents
     {
         $tables = DocumentTables::of($kind);
         $id = strtolower($id);
-        $row = $this->db->selectOne("SELECT * FROM {$tables->items} WHERE id = ?".($lock ? ' FOR UPDATE' : ''), [$id]);
+        $row = $this->db->table($tables->items)->where('id', $id)->when($lock, static fn (Builder $item) => $item->lockForUpdate())->first();
 
         if (! $row instanceof stdClass) {
             return null;
@@ -178,14 +179,14 @@ final readonly class DatabaseDocuments implements Documents
 
         $images = [];
 
-        foreach ($this->db->select("SELECT locale, ref, media_id, alt FROM {$tables->images} WHERE {$tables->owner} = ? ORDER BY locale, ref", [$id]) as $image) {
+        foreach ($this->db->table($tables->images)->where($tables->owner, $id)->orderBy('locale')->orderBy('ref')->get(['locale', 'ref', 'media_id', 'alt']) as $image) {
             /** @var stdClass $image */
             $images[(string) $image->locale][(int) $image->ref] = ['media' => (string) $image->media_id, 'alt' => (string) $image->alt];
         }
 
         $texts = [];
 
-        foreach ($this->db->select("SELECT * FROM {$tables->texts} WHERE {$tables->owner} = ? ORDER BY locale", [$id]) as $text) {
+        foreach ($this->db->table($tables->texts)->where($tables->owner, $id)->orderBy('locale')->get() as $text) {
             /** @var stdClass $text */
             $locale = (string) $text->locale;
             $texts[$locale] = new DocumentText(
@@ -204,7 +205,7 @@ final readonly class DatabaseDocuments implements Documents
 
         $products = $tables->products === null ? [] : array_map(
             static fn (stdClass $product): string => (string) $product->product_id,
-            $this->db->select("SELECT product_id FROM {$tables->products} WHERE {$tables->owner} = ? ORDER BY position", [$id]),
+            $this->db->table($tables->products)->where($tables->owner, $id)->orderBy('position')->get(['product_id'])->all(),
         );
         $photos = [];
         $videos = [];

@@ -6,6 +6,8 @@ namespace Modules\Content\Infrastructure\Eloquent;
 
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Content\Application\Query\Shop\ShopDocuments;
 use Modules\Content\Domain\Model\DocumentKind;
 use stdClass;
@@ -26,20 +28,22 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
         $tables = DocumentTables::of($kind);
         $locale = self::locale($locale);
         $other = $locale === 'ar' ? 'en' : 'ar';
-        $extra = match ($kind) {
-            DocumentKind::Page => '',
-            DocumentKind::Post => ", t.summary, t.cover_alt, i.cover_media_id, c.name_{$locale} AS category_name, c.slug_{$locale} AS category_slug",
-            DocumentKind::Project => ', t.city, t.client_name, i.client_logo_media, i.client_link',
-        };
-        $join = $kind === DocumentKind::Post ? ' LEFT JOIN content.blog_categories c ON c.id = i.category_id' : '';
+        $query = $this->db->table("{$tables->items} as i")
+            ->join("{$tables->texts} as t", static fn (JoinClause $text) => $text->on("t.{$tables->owner}", '=', 'i.id')->where('t.locale', $locale))
+            ->leftJoin("{$tables->texts} as o", static fn (JoinClause $text) => $text->on("o.{$tables->owner}", '=', 'i.id')->where('o.locale', $other))
+            ->where('i.store_id', strtolower($storeId))->where('t.slug', $slug)->where('i.status', 'PUBLISHED')
+            ->select(['i.id', 'i.published_at', "i.share_media_{$locale} as share", 't.title', 't.slug', 't.body', 't.seo_title', 't.seo_description', 'o.slug as other_slug']);
 
-        $row = $this->db->selectOne(
-            "SELECT i.id, i.published_at, i.share_media_{$locale} AS share, t.title, t.slug, t.body, t.seo_title, t.seo_description, o.slug AS other_slug{$extra}
-             FROM {$tables->items} i JOIN {$tables->texts} t ON t.{$tables->owner} = i.id AND t.locale = ?
-             LEFT JOIN {$tables->texts} o ON o.{$tables->owner} = i.id AND o.locale = ?{$join}
-             WHERE i.store_id = ? AND t.slug = ? AND i.status = 'PUBLISHED'",
-            [$locale, $other, strtolower($storeId), $slug],
-        );
+        if ($kind === DocumentKind::Post) {
+            $query->leftJoin('content.blog_categories as c', 'c.id', '=', 'i.category_id')
+                ->addSelect(['t.summary', 't.cover_alt', 'i.cover_media_id', "c.name_{$locale} as category_name", "c.slug_{$locale} as category_slug"]);
+        }
+
+        if ($kind === DocumentKind::Project) {
+            $query->addSelect(['t.city', 't.client_name', 'i.client_logo_media', 'i.client_link']);
+        }
+
+        $row = $query->first();
 
         if (! $row instanceof stdClass) {
             return null;
@@ -47,27 +51,24 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
 
         $id = (string) $row->id;
         // The body's files in this language, the products and the photos, in one read.
-        $parts = ["SELECT 'image' AS what, ref, media_id::text AS id, alt, 0 AS position FROM {$tables->images} WHERE {$tables->owner} = ? AND locale = ?"];
-        $bindings = [$id, $locale];
+        $parts = $this->db->table($tables->images)->selectRaw("'image' AS what, ref, media_id::text AS id, alt, 0 AS position")
+            ->where($tables->owner, $id)->where('locale', $locale);
 
         if ($tables->products !== null) {
-            $parts[] = "SELECT 'product', NULL, product_id::text, NULL, position FROM {$tables->products} WHERE {$tables->owner} = ?";
-            $bindings[] = $id;
+            $parts->unionAll($this->db->table($tables->products)->selectRaw("'product', NULL, product_id::text, NULL, position")->where($tables->owner, $id));
         }
 
         if ($tables->photos !== null) {
-            $parts[] = "SELECT 'photo', NULL, media_id::text, NULL, position FROM {$tables->photos} WHERE {$tables->owner} = ?";
-            $bindings[] = $id;
+            $parts->unionAll($this->db->table($tables->photos)->selectRaw("'photo', NULL, media_id::text, NULL, position")->where($tables->owner, $id));
         }
 
         // A project's videos (flags-2026-11.md S4.4) in the same read: each one's id and its title in this language.
         if ($kind === DocumentKind::Project) {
-            $parts[] = "SELECT 'video', NULL, video_id, title_{$locale}, position FROM content.project_videos WHERE project_id = ?";
-            $bindings[] = $id;
+            $parts->unionAll($this->db->table('content.project_videos')->selectRaw("'video', NULL, video_id, title_{$locale}, position")->where('project_id', $id));
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT * FROM ('.implode(' UNION ALL ', $parts).') parts ORDER BY what, position, ref', $bindings);
+        $rows = $this->db->table($parts, 'parts')->orderBy('what')->orderBy('position')->orderBy('ref')->get()->all();
         $of = static fn (string $what): array => array_values(array_filter($rows, static fn (stdClass $part): bool => $part->what === $what));
 
         return [
@@ -101,16 +102,13 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
         $locale = self::locale($locale);
         $other = $locale === 'ar' ? 'en' : 'ar';
         // A policy serves a list of stores: it answers in this one only while it serves it (flags-2026-11.md S3.1).
-        $row = $this->db->selectOne(
-            "SELECT p.id, p.kind, p.text_version, p.share_media_{$locale} AS share, t.title, t.slug, t.body, t.seo_title, t.seo_description, o.slug AS other_slug, v.published_at AS updated
-             FROM content.policies p
-             JOIN content.policy_stores s ON s.policy_id = p.id AND s.store_id = ?
-             JOIN content.policy_translations t ON t.policy_id = p.id AND t.locale = ?
-             LEFT JOIN content.policy_translations o ON o.policy_id = p.id AND o.locale = ?
-             LEFT JOIN content.policy_versions v ON v.policy_id = p.id AND v.number = p.text_version
-             WHERE t.slug = ? AND p.status = 'PUBLISHED'",
-            [strtolower($storeId), $locale, $other, $slug],
-        );
+        $row = $this->db->table('content.policies as p')
+            ->join('content.policy_stores as s', static fn (JoinClause $store) => $store->on('s.policy_id', '=', 'p.id')->where('s.store_id', strtolower($storeId)))
+            ->join('content.policy_translations as t', static fn (JoinClause $text) => $text->on('t.policy_id', '=', 'p.id')->where('t.locale', $locale))
+            ->leftJoin('content.policy_translations as o', static fn (JoinClause $text) => $text->on('o.policy_id', '=', 'p.id')->where('o.locale', $other))
+            ->leftJoin('content.policy_versions as v', static fn (JoinClause $version) => $version->on('v.policy_id', '=', 'p.id')->on('v.number', '=', 'p.text_version'))
+            ->where('t.slug', $slug)->where('p.status', 'PUBLISHED')
+            ->first(['p.id', 'p.kind', 'p.text_version', "p.share_media_{$locale} as share", 't.title', 't.slug', 't.body', 't.seo_title', 't.seo_description', 'o.slug as other_slug', 'v.published_at as updated']);
 
         if (! $row instanceof stdClass) {
             return null;
@@ -118,7 +116,8 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
 
         $id = strtolower((string) $row->id);
         /** @var list<stdClass> $files */
-        $files = $images ? $this->db->select('SELECT ref, media_id::text AS id, alt FROM content.policy_images WHERE policy_id = ? AND locale = ? ORDER BY ref', [$id, $locale]) : [];
+        $files = $images ? $this->db->table('content.policy_images')->selectRaw('ref, media_id::text AS id, alt')
+            ->where('policy_id', $id)->where('locale', $locale)->orderBy('ref')->get()->all() : [];
 
         return [
             'id' => $id,
@@ -141,13 +140,15 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
         $locale = self::locale($locale);
         // The kept text and its body's files in this language, in one read.
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT v.title_{$locale} AS title, v.body_{$locale} AS body, v.published_at, i.ref, i.media_id::text AS media, i.alt
-             FROM content.policy_versions v
-             LEFT JOIN content.policy_version_images i ON i.policy_id = v.policy_id AND i.number = v.number AND i.locale = ?
-             WHERE v.policy_id = ? AND v.number = ? ORDER BY i.ref",
-            [$locale, strtolower($policyId), $number],
-        );
+        $rows = $this->db->table('content.policy_versions as v')
+            ->leftJoin('content.policy_version_images as i', static fn (JoinClause $image) => $image
+                ->on('i.policy_id', '=', 'v.policy_id')->on('i.number', '=', 'v.number')->where('i.locale', $locale))
+            ->where('v.policy_id', strtolower($policyId))->where('v.number', $number)
+            ->select(["v.title_{$locale} as title", "v.body_{$locale} as body", 'v.published_at', 'i.ref'])
+            ->selectRaw('i.media_id::text AS media')
+            ->addSelect('i.alt')
+            ->orderBy('i.ref')
+            ->get()->all();
 
         if ($rows === []) {
             return null;
@@ -248,13 +249,11 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
 
     public function currentPolicySlug(string $storeId, string $policyId, string $locale): ?string
     {
-        $slug = $this->db->selectOne(
-            "SELECT t.slug FROM content.policies p
-             JOIN content.policy_stores s ON s.policy_id = p.id AND s.store_id = ?
-             JOIN content.policy_translations t ON t.policy_id = p.id AND t.locale = ?
-             WHERE p.id = ? AND p.status = 'PUBLISHED'",
-            [strtolower($storeId), self::locale($locale), strtolower($policyId)],
-        );
+        $slug = $this->db->table('content.policies as p')
+            ->join('content.policy_stores as s', static fn (JoinClause $store) => $store->on('s.policy_id', '=', 'p.id')->where('s.store_id', strtolower($storeId)))
+            ->join('content.policy_translations as t', static fn (JoinClause $text) => $text->on('t.policy_id', '=', 'p.id')->where('t.locale', self::locale($locale)))
+            ->where('p.id', strtolower($policyId))->where('p.status', 'PUBLISHED')
+            ->first(['t.slug']);
 
         return $slug instanceof stdClass ? (string) $slug->slug : null;
     }
@@ -263,10 +262,10 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
     {
         $tables = DocumentTables::of($kind);
 
-        $slug = $this->db->selectOne(
-            "SELECT t.slug FROM {$tables->items} i JOIN {$tables->texts} t ON t.{$tables->owner} = i.id AND t.locale = ? WHERE i.id = ? AND i.status = 'PUBLISHED'",
-            [self::locale($locale), strtolower($itemId)],
-        );
+        $slug = $this->db->table("{$tables->items} as i")
+            ->join("{$tables->texts} as t", static fn (JoinClause $text) => $text->on("t.{$tables->owner}", '=', 'i.id')->where('t.locale', self::locale($locale)))
+            ->where('i.id', strtolower($itemId))->where('i.status', 'PUBLISHED')
+            ->first(['t.slug']);
 
         return $slug instanceof stdClass ? (string) $slug->slug : null;
     }
@@ -274,29 +273,23 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
     public function posts(string $storeId, string $locale, ?string $categoryId, ?array $after, int $limit): array
     {
         $locale = self::locale($locale);
-        $bindings = [$locale, strtolower($storeId)];
-        $where = '';
+
+        $query = $this->db->table('content.blog_posts as p')
+            ->join('content.blog_post_translations as t', static fn (JoinClause $text) => $text->on('t.post_id', '=', 'p.id')->where('t.locale', $locale))
+            ->leftJoin('content.blog_categories as c', 'c.id', '=', 'p.category_id')
+            ->where('p.store_id', strtolower($storeId))->where('p.status', 'PUBLISHED');
 
         if ($categoryId !== null) {
-            $where .= ' AND p.category_id = ?';
-            $bindings[] = strtolower($categoryId);
+            $query->where('p.category_id', strtolower($categoryId));
         }
 
         if ($after !== null) {
-            $where .= ' AND (p.published_at, p.id) < (?::timestamptz, ?)';
-            array_push($bindings, $after[0], strtolower($after[1]));
+            $query->whereRowValues(['p.published_at', 'p.id'], '<', [$after[0], strtolower($after[1])]);
         }
 
-        $bindings[] = $limit;
-
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT p.id, p.published_at, p.cover_media_id, t.title, t.slug, t.summary, t.cover_alt, c.name_{$locale} AS category
-             FROM content.blog_posts p JOIN content.blog_post_translations t ON t.post_id = p.id AND t.locale = ?
-             LEFT JOIN content.blog_categories c ON c.id = p.category_id
-             WHERE p.store_id = ? AND p.status = 'PUBLISHED'{$where} ORDER BY p.published_at DESC, p.id DESC LIMIT ?",
-            $bindings,
-        );
+        $rows = $query->orderByDesc('p.published_at')->orderByDesc('p.id')->limit($limit)
+            ->get(['p.id', 'p.published_at', 'p.cover_media_id', 't.title', 't.slug', 't.summary', 't.cover_alt', "c.name_{$locale} as category"])->all();
 
         return array_map(static fn (stdClass $row): array => [
             'id' => strtolower((string) $row->id),
@@ -312,24 +305,20 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
 
     public function projects(string $storeId, string $locale, ?array $after, int $limit): array
     {
-        $bindings = [self::locale($locale), strtolower($storeId)];
-        $where = '';
+        $query = $this->db->table('content.projects as p')
+            ->join('content.project_translations as t', static fn (JoinClause $text) => $text->on('t.project_id', '=', 'p.id')->where('t.locale', self::locale($locale)))
+            ->where('p.store_id', strtolower($storeId))->where('p.status', 'PUBLISHED');
 
         if ($after !== null) {
-            $where = ' AND (p.published_at, p.id) < (?::timestamptz, ?)';
-            array_push($bindings, $after[0], strtolower($after[1]));
+            $query->whereRowValues(['p.published_at', 'p.id'], '<', [$after[0], strtolower($after[1])]);
         }
 
-        $bindings[] = $limit;
-
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT p.id, p.published_at, t.title, t.slug, t.city, t.client_name,
-                    (SELECT ph.media_id FROM content.project_photos ph WHERE ph.project_id = p.id ORDER BY ph.position LIMIT 1) AS photo
-             FROM content.projects p JOIN content.project_translations t ON t.project_id = p.id AND t.locale = ?
-             WHERE p.store_id = ? AND p.status = 'PUBLISHED'{$where} ORDER BY p.published_at DESC, p.id DESC LIMIT ?",
-            $bindings,
-        );
+        $rows = $query->select(['p.id', 'p.published_at', 't.title', 't.slug', 't.city', 't.client_name'])
+            ->selectSub($this->db->table('content.project_photos as ph')->select('ph.media_id')->whereColumn('ph.project_id', 'p.id')->orderBy('ph.position')->limit(1), 'photo')
+            ->orderByDesc('p.published_at')->orderByDesc('p.id')
+            ->limit($limit)
+            ->get()->all();
 
         return array_map(static fn (stdClass $row): array => [
             'id' => strtolower((string) $row->id),
@@ -345,12 +334,11 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
     public function blogCategories(string $storeId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT c.id, c.name_ar, c.name_en, c.slug_ar, c.slug_en FROM content.blog_categories c
-             WHERE c.store_id = ? AND EXISTS (SELECT 1 FROM content.blog_posts p WHERE p.category_id = c.id AND p.status = 'PUBLISHED')
-             ORDER BY c.position, c.id",
-            [strtolower($storeId)],
-        );
+        $rows = $this->db->table('content.blog_categories as c')
+            ->where('c.store_id', strtolower($storeId))
+            ->whereExists(fn (Builder $posts) => $posts->from('content.blog_posts as p')->whereColumn('p.category_id', 'c.id')->where('p.status', 'PUBLISHED'))
+            ->orderBy('c.position')->orderBy('c.id')
+            ->get(['c.id', 'c.name_ar', 'c.name_en', 'c.slug_ar', 'c.slug_en'])->all();
 
         return array_map(static fn (stdClass $row): array => [
             'id' => strtolower((string) $row->id),
@@ -371,14 +359,13 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
         $locale = self::locale($locale);
         $other = $locale === 'ar' ? 'en' : 'ar';
 
-        $row = $this->db->selectOne(
-            "SELECT r.id, r.state, r.ends_at, r.slug_{$locale} AS slug, r.slug_{$other} AS other_slug, c.name_{$locale} AS name, c.name_ar,
-                    r.slug_{$locale} IS DISTINCT FROM ? AS in_other
-             FROM content.campaign_runs r JOIN content.campaigns c ON c.id = r.campaign_id
-             WHERE r.store_id = ? AND (r.slug_{$locale} = ? OR r.slug_{$other} = ?)
-             ORDER BY (r.slug_{$locale} = ?) DESC LIMIT 1",
-            [$slug, strtolower($storeId), $slug, $slug, $slug],
-        );
+        $row = $this->db->table('content.campaign_runs as r')->join('content.campaigns as c', 'c.id', '=', 'r.campaign_id')
+            ->select(['r.id', 'r.state', 'r.ends_at', "r.slug_{$locale} as slug", "r.slug_{$other} as other_slug", "c.name_{$locale} as name", 'c.name_ar'])
+            ->selectRaw("r.slug_{$locale} IS DISTINCT FROM ? AS in_other", [$slug])
+            ->where('r.store_id', strtolower($storeId))
+            ->where(static fn (Builder $either) => $either->where("r.slug_{$locale}", $slug)->orWhere("r.slug_{$other}", $slug))
+            ->orderByRaw("(r.slug_{$locale} = ?) DESC", [$slug])
+            ->first();
 
         if (! $row instanceof stdClass) {
             return null;

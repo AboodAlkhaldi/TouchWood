@@ -7,6 +7,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use InvalidArgumentException;
 use Modules\Content\Domain\Exception\NoticeTaken;
@@ -21,9 +22,9 @@ use stdClass;
 /** `Campaigns` in SQL (content.md §5: `content.campaigns`, `content.campaign_runs`, `content.campaign_run_targets`). */
 final readonly class DatabaseCampaigns implements Campaigns
 {
-    private const string COLUMNS = 'id, name_ar, name_en, starts_at_local, ends_at_local, theme_id, version, updated_by, updated_at';
+    private const array COLUMNS = ['id', 'name_ar', 'name_en', 'starts_at_local', 'ends_at_local', 'theme_id', 'version', 'updated_by', 'updated_at'];
 
-    private const string RUN_COLUMNS = 'id, campaign_id, store_id, state, starts_at, ends_at, price_choices, notice_id, went_live_at, ended_at, cancelled_at, warned_72_at, warned_24_at, slug_ar, slug_en';
+    private const array RUN_COLUMNS = ['id', 'campaign_id', 'store_id', 'state', 'starts_at', 'ends_at', 'price_choices', 'notice_id', 'went_live_at', 'ended_at', 'cancelled_at', 'warned_72_at', 'warned_24_at', 'slug_ar', 'slug_en'];
 
     public function __construct(
         private ConnectionInterface $db,
@@ -31,14 +32,14 @@ final readonly class DatabaseCampaigns implements Campaigns
 
     public function find(string $id): ?Campaign
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.campaigns WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('content.campaigns')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::campaign($row) : null;
     }
 
     public function lock(string $id): ?Campaign
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.campaigns WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('content.campaigns')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::campaign($row) : null;
     }
@@ -70,7 +71,7 @@ final readonly class DatabaseCampaigns implements Campaigns
     public function runsOf(string $campaignId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::RUN_COLUMNS.' FROM content.campaign_runs WHERE campaign_id = ? ORDER BY store_id', [strtolower($campaignId)]);
+        $rows = $this->db->table('content.campaign_runs')->where('campaign_id', strtolower($campaignId))->orderBy('store_id')->get(self::RUN_COLUMNS)->all();
 
         return array_map(self::run(...), $rows);
     }
@@ -78,21 +79,21 @@ final readonly class DatabaseCampaigns implements Campaigns
     public function lockRuns(string $campaignId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::RUN_COLUMNS.' FROM content.campaign_runs WHERE campaign_id = ? ORDER BY store_id FOR UPDATE', [strtolower($campaignId)]);
+        $rows = $this->db->table('content.campaign_runs')->where('campaign_id', strtolower($campaignId))->orderBy('store_id')->lockForUpdate()->get(self::RUN_COLUMNS)->all();
 
         return array_map(self::run(...), $rows);
     }
 
     public function findRun(string $runId): ?CampaignRun
     {
-        $row = $this->db->selectOne('SELECT '.self::RUN_COLUMNS.' FROM content.campaign_runs WHERE id = ?', [strtolower($runId)]);
+        $row = $this->db->table('content.campaign_runs')->where('id', strtolower($runId))->first(self::RUN_COLUMNS);
 
         return $row instanceof stdClass ? self::run($row) : null;
     }
 
     public function lockRun(string $runId): ?CampaignRun
     {
-        $row = $this->db->selectOne('SELECT '.self::RUN_COLUMNS.' FROM content.campaign_runs WHERE id = ? FOR UPDATE', [strtolower($runId)]);
+        $row = $this->db->table('content.campaign_runs')->where('id', strtolower($runId))->lockForUpdate()->first(self::RUN_COLUMNS);
 
         return $row instanceof stdClass ? self::run($row) : null;
     }
@@ -132,10 +133,9 @@ final readonly class DatabaseCampaigns implements Campaigns
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            'SELECT r.id, r.store_id, r.state, c.name_ar, c.name_en FROM content.campaign_runs r JOIN content.campaigns c ON c.id = r.campaign_id WHERE r.id IN ('.implode(', ', array_fill(0, count($ids), '?')).')',
-            $ids,
-        );
+        $rows = $this->db->table('content.campaign_runs as r')->join('content.campaigns as c', 'c.id', '=', 'r.campaign_id')
+            ->whereIn('r.id', $ids)
+            ->get(['r.id', 'r.store_id', 'r.state', 'c.name_ar', 'c.name_en'])->all();
         $named = [];
 
         foreach ($rows as $row) {
@@ -147,7 +147,7 @@ final readonly class DatabaseCampaigns implements Campaigns
 
     public function noticeHolder(string $noticeId): ?string
     {
-        $id = $this->db->scalar("SELECT id FROM content.campaign_runs WHERE notice_id = ? AND state IN ('DRAFT', 'SCHEDULED')", [strtolower($noticeId)]);
+        $id = $this->db->table('content.campaign_runs')->where('notice_id', strtolower($noticeId))->whereIn('state', ['DRAFT', 'SCHEDULED'])->value('id');
 
         return $id === null ? null : (string) $id;
     }
@@ -169,21 +169,22 @@ final readonly class DatabaseCampaigns implements Campaigns
     public function due(DateTimeImmutable $now, array $onStores, int $limit): array
     {
         $at = Rows::at($now);
-        $stores = $onStores === [] ? 'NULL' : implode(', ', array_fill(0, count($onStores), '?'));
+        $in24 = Rows::at(CarbonImmutable::instance($now)->addHours(24));
+        $in72 = Rows::at(CarbonImmutable::instance($now)->addHours(72));
         $on = array_map(strtolower(...), $onStores);
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            'SELECT '.self::RUN_COLUMNS." FROM content.campaign_runs
-             WHERE (state IN ('SCHEDULED', 'LIVE') AND ends_at <= ?::timestamptz)
-                OR (store_id IN ({$stores}) AND (
-                    (state = 'SCHEDULED' AND starts_at <= ?::timestamptz)
-                    OR (state = 'LIVE' AND warned_24_at IS NULL AND ends_at - starts_at >= interval '24 hours' AND ends_at - interval '24 hours' <= ?::timestamptz)
-                    OR (state = 'LIVE' AND warned_72_at IS NULL AND ends_at - starts_at >= interval '72 hours' AND ends_at - interval '72 hours' <= ?::timestamptz AND ends_at - ?::timestamptz > interval '24 hours')
-                ))
-             ORDER BY starts_at, id LIMIT ?",
-            [$at, ...$on, $at, $at, $at, $at, max(1, $limit)],
-        );
+        $rows = $this->db->table('content.campaign_runs')
+            ->where(static fn (Builder $ended) => $ended->whereIn('state', ['SCHEDULED', 'LIVE'])->where('ends_at', '<=', $at))
+            ->orWhere(static fn (Builder $here) => $here->whereIn('store_id', $on)->where(static fn (Builder $due) => $due
+                ->where(static fn (Builder $starts) => $starts->where('state', 'SCHEDULED')->where('starts_at', '<=', $at))
+                ->orWhere(static fn (Builder $warn24) => $warn24->where('state', 'LIVE')->whereNull('warned_24_at')
+                    ->whereRaw("ends_at - starts_at >= interval '24 hours'")->where('ends_at', '<=', $in24))
+                ->orWhere(static fn (Builder $warn72) => $warn72->where('state', 'LIVE')->whereNull('warned_72_at')
+                    ->whereRaw("ends_at - starts_at >= interval '72 hours'")->where('ends_at', '<=', $in72)->where('ends_at', '>', $in24))))
+            ->orderBy('starts_at')->orderBy('id')
+            ->limit(max(1, $limit))
+            ->get(self::RUN_COLUMNS)->all();
 
         return array_map(self::run(...), $rows);
     }
@@ -192,22 +193,18 @@ final readonly class DatabaseCampaigns implements Campaigns
     {
         $at = Rows::at($now);
 
-        return $this->db->update(
-            "UPDATE content.campaign_runs SET state = 'LIVE', went_live_at = ?::timestamptz, updated_at = ?::timestamptz
-             WHERE id = ? AND state = 'SCHEDULED' AND starts_at <= ?::timestamptz AND ends_at > ?::timestamptz",
-            [$at, $at, strtolower($runId), $at, $at],
-        ) === 1;
+        return $this->db->table('content.campaign_runs')
+            ->where('id', strtolower($runId))->where('state', 'SCHEDULED')->where('starts_at', '<=', $at)->where('ends_at', '>', $at)
+            ->update(['state' => 'LIVE', 'went_live_at' => $at, 'updated_at' => $at]) === 1;
     }
 
     public function endOnTime(string $runId, DateTimeImmutable $now): bool
     {
         $at = Rows::at($now);
 
-        return $this->db->update(
-            "UPDATE content.campaign_runs SET state = 'ENDED', ended_at = ends_at, updated_at = ?::timestamptz
-             WHERE id = ? AND state IN ('SCHEDULED', 'LIVE') AND ends_at <= ?::timestamptz",
-            [$at, strtolower($runId), $at],
-        ) === 1;
+        return $this->db->table('content.campaign_runs')
+            ->where('id', strtolower($runId))->whereIn('state', ['SCHEDULED', 'LIVE'])->where('ends_at', '<=', $at)
+            ->update(['state' => 'ENDED', 'ended_at' => $this->db->raw('ends_at'), 'updated_at' => $at]) === 1;
     }
 
     public function stampWarning(string $runId, int $hours, DateTimeImmutable $now): bool
@@ -219,10 +216,9 @@ final readonly class DatabaseCampaigns implements Campaigns
         };
         $at = Rows::at($now);
 
-        return $this->db->update(
-            "UPDATE content.campaign_runs SET {$column} = ?::timestamptz, updated_at = ?::timestamptz WHERE id = ? AND state = 'LIVE' AND {$column} IS NULL",
-            [$at, $at, strtolower($runId)],
-        ) === 1;
+        return $this->db->table('content.campaign_runs')
+            ->where('id', strtolower($runId))->where('state', 'LIVE')->whereNull($column)
+            ->update([$column => $at, 'updated_at' => $at]) === 1;
     }
 
     /**

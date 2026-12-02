@@ -7,6 +7,7 @@ namespace Modules\Ops\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use LogicException;
 use Modules\Ops\Domain\Model\BroadcastStatus;
 use Modules\Ops\Domain\Model\Notice;
 use Modules\Ops\Domain\Repository\Notices;
@@ -17,7 +18,10 @@ use stdClass;
 /** `Notices` in SQL (ops.md §5: `ops.notices`). */
 final readonly class DatabaseNotices implements Notices
 {
-    private const string COLUMNS = 'id, store_id, title_ar, title_en, body_ar, body_en, link, by_bell, by_email, status, send_at, created_by, created_at, updated_at, started_at, bell_count, email_count, failed_count, segment_id, finished_at';
+    private const array COLUMNS = ['id', 'store_id', 'title_ar', 'title_en', 'body_ar', 'body_en', 'link', 'by_bell', 'by_email', 'status', 'send_at', 'created_by', 'created_at', 'updated_at', 'started_at', 'bell_count', 'email_count', 'failed_count', 'segment_id', 'finished_at'];
+
+    /** Ids a query, far under PostgreSQL's 65,535 parameters. */
+    private const int IDS_A_QUERY = 1000;
 
     public function __construct(
         private ConnectionInterface $db,
@@ -36,14 +40,14 @@ final readonly class DatabaseNotices implements Notices
 
     public function find(string $id): ?Notice
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM ops.notices WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('ops.notices')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::notice($row) : null;
     }
 
     public function lock(string $id): ?Notice
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM ops.notices WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('ops.notices')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::notice($row) : null;
     }
@@ -55,39 +59,40 @@ final readonly class DatabaseNotices implements Notices
 
     public function page(StoreId $store, ?string $afterId, int $limit): array
     {
-        $bindings = [$store->value];
-        $after = '';
+        $query = $this->db->table('ops.notices')->where('store_id', $store->value);
 
         if ($afterId !== null) {
             // The cursor is one of the store's own notices; anything else ends the list.
-            $cursor = $this->db->selectOne('SELECT created_at, id FROM ops.notices WHERE id = ? AND store_id = ?', [strtolower($afterId), $store->value]);
+            $cursor = $this->db->table('ops.notices')->where('id', strtolower($afterId))->where('store_id', $store->value)->first(['created_at', 'id']);
 
             if (! $cursor instanceof stdClass) {
                 return [];
             }
 
-            $after = ' AND (created_at, id) < (?::timestamptz, ?)';
-            $bindings = [...$bindings, (string) $cursor->created_at, (string) $cursor->id];
+            $query->whereRowValues(['created_at', 'id'], '<', [(string) $cursor->created_at, (string) $cursor->id]);
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS." FROM ops.notices WHERE store_id = ?{$after} ORDER BY created_at DESC, id DESC LIMIT ?", [...$bindings, $limit]);
+        $rows = $query->orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get(self::COLUMNS)->all();
 
         return array_map(self::notice(...), $rows);
     }
 
     public function drafts(StoreId $store, ?string $afterId, int $limit): array
     {
-        $bindings = [$store->value];
-        $after = '';
+        $query = $this->db->table('ops.notices')->where('ops.notices.store_id', $store->value)->where('ops.notices.status', 'DRAFT');
 
         if ($afterId !== null) {
-            $after = " AND (created_at, id) < (SELECT created_at, id FROM ops.notices WHERE id = ? AND store_id = ? AND status = 'DRAFT')";
-            $bindings = [...$bindings, strtolower($afterId), $store->value];
+            // The cursor read in the same query: no such draft, no rows.
+            $query->crossJoinSub(
+                $this->db->table('ops.notices')->where('id', strtolower($afterId))->where('store_id', $store->value)->where('status', 'DRAFT')->select(['created_at', 'id']),
+                'cursor',
+            )->whereRaw('(ops.notices.created_at, ops.notices.id) < (cursor.created_at, cursor.id)');
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS." FROM ops.notices WHERE store_id = ? AND status = 'DRAFT'{$after} ORDER BY created_at DESC, id DESC LIMIT ?", [...$bindings, max(1, min($limit, 100))]);
+        $rows = $query->orderByDesc('ops.notices.created_at')->orderByDesc('ops.notices.id')->limit(max(1, min($limit, 100)))
+            ->get(array_map(static fn (string $column): string => "ops.notices.{$column}", self::COLUMNS))->all();
 
         return array_map(self::notice(...), $rows);
     }
@@ -101,20 +106,25 @@ final readonly class DatabaseNotices implements Notices
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS.' FROM ops.notices WHERE store_id = ? AND id IN ('.implode(', ', array_fill(0, count($ids), '?')).')', [$store->value, ...$ids]);
+        $rows = $this->db->table('ops.notices')->where('store_id', $store->value)->whereIn('id', $ids)->get(self::COLUMNS)->all();
 
         return array_map(self::notice(...), $rows);
     }
 
     public function startDue(DateTimeImmutable $now): array
     {
-        /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "UPDATE ops.notices SET status = 'SENDING', started_at = ?::timestamptz WHERE status = 'SCHEDULED' AND send_at <= ?::timestamptz RETURNING id",
-            [Moment::of($now), Moment::of($now)],
-        );
+        if ($this->db->transactionLevel() === 0) {
+            throw new LogicException('Due notices are started inside a transaction: a second run must wait on their locks, then find them started.');
+        }
 
-        return array_map(static fn (stdClass $row): string => (string) $row->id, $rows);
+        $at = Moment::of($now);
+        $ids = array_values(array_map(strval(...), $this->db->table('ops.notices')->where('status', 'SCHEDULED')->where('send_at', '<=', $at)->lockForUpdate()->pluck('id')->all()));
+
+        foreach (array_chunk($ids, self::IDS_A_QUERY) as $chunk) {
+            $this->db->table('ops.notices')->whereIn('id', $chunk)->update(['status' => 'SENDING', 'started_at' => $at]);
+        }
+
+        return $ids;
     }
 
     /** @return array<string, mixed> */

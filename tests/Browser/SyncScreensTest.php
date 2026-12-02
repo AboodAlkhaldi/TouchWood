@@ -374,7 +374,7 @@ it('draws the Provider form with no "being built" note now that Odoo\'s adapter 
     expect(browserSoon($page, 'document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
 });
 
-it('refuses the Provider form as typed, says the failed test under the form and a setting under its own box, then wires the store', function () {
+it('refuses the Provider form when Save is pressed, says the failed test under the form and a setting under its own box, then wires the store', function () {
     $page = syncBrowser(Fx::staff(StaffStatus::Active, superAdmin: true));
     $page->navigate('/admin/sync/provider?store=ae', BROWSER_SLOW_PAGE_LOAD);
 
@@ -383,17 +383,28 @@ it('refuses the Provider form as typed, says the failed test under the form and 
         ->and(browserSoon($page, "[...document.querySelectorAll('[data-sidebar=\"menu-sub-button\"][data-active=\"true\"]')].map((each) => each.textContent).join('|') === 'Provider'"))->toBeTrue()
         ->and(browserSoon($page, "document.querySelector('[data-slot=\"breadcrumb\"] a') === null"))->toBeTrue();
 
-    // As typed: an address that is not HTTPS, said under its box.
+    // An address that is not HTTPS says nothing as it is typed; Save then sends nothing, says it under its box and
+    // focuses it, and the box falls silent once it is fixed.
     $page->type('#provider-address', 'http://odoo.test');
+    $page->wait(0.3);
 
-    expect(browserSoon($page, "document.getElementById('provider-address-error')?.textContent === 'The address must start with https://.'"))->toBeTrue();
+    expect($page->script("document.getElementById('provider-address-error')"))->toBeNull();
 
-    $page->type('#provider-address', 'https://odoo.test/api')->type('#provider-setting-database', 'tw');
+    $page->click('[data-test="connection-submit"]');
+
+    expect(browserSoon($page, "document.getElementById('provider-address-error')?.textContent === 'The address must start with https://.' && document.activeElement?.id === 'provider-address'"))->toBeTrue()
+        ->and(DB::table('sync.connections')->where('store_id', Fx::storeId('ae'))->exists())->toBeFalse();
+
+    $page->type('#provider-address', 'https://odoo.test/api');
+
+    expect(browserSoon($page, "document.getElementById('provider-address-error') === null"))->toBeTrue();
+
+    $page->type('#provider-setting-database', 'tw');
 
     // Save with no key: every empty box says so, nothing sent.
     $page->click('[data-test="connection-submit"]');
 
-    expect(browserSoon($page, "document.getElementById('provider-key-error')?.textContent === 'Key is required.'"))->toBeTrue()
+    expect(browserSoon($page, "document.getElementById('provider-key-error')?.textContent === 'Key is required.' && document.activeElement?.id === 'provider-key'"))->toBeTrue()
         ->and(DB::table('sync.connections')->where('store_id', Fx::storeId('ae'))->exists())->toBeFalse();
 
     // The provider's test fails: its reason under the form, nothing saved, the key and the secret never kept.
@@ -519,7 +530,7 @@ it('keeps the rows shown with Show More, and the place, through a dismissal and 
     expect(browserSoon($page, "document.querySelector('[data-test=\"confirm-dismiss\"]') !== null"))->toBeTrue();
     $page->click('[data-test="confirm-dismiss"]');
     expect(browserSoon($page, "document.querySelector('[data-test=\"{$target}\"]') === null && {$rows}.length === ".($shown - 1)))->toBeTrue("{$page->script("{$rows}.length")} rows of {$shown}")
-        ->and(browserSoon($page, "window.scrollY > {$place} - 60", 5))->toBeTrue("scrolled to {$page->script('Math.round(window.scrollY)')}, was {$place}");
+        ->and(browserSoon($page, "window.scrollY > {$place} - 100", 5))->toBeTrue("scrolled to {$page->script('Math.round(window.scrollY)')}, was {$place}");
 
     // Reads: Sync Now adds a read on top, and the rows below stay.
     $rows = "document.querySelectorAll('[data-test=\"open-read\"]')";

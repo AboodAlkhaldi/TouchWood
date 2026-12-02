@@ -8,6 +8,7 @@ import { PhoneCards } from '@/components/PhoneCards';
 import { MoreButton } from '@/components/RowMenu';
 import { StoreFilter } from '@/components/StoreFilter';
 import { Time } from '@/components/Time';
+import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -44,17 +45,17 @@ export default function Subscribers({ subscribers, next, stores, storeCode }: Su
                 <StoreFilter stores={stores.map((store) => ({ code: store.code, name: store.name, isActive: store.isOn }))} value={storeCode} className="max-w-xs" />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="subscribers-empty">
+                    <Empty data-test="subscribers-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('ops::admin_subscribers.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('ops::admin_subscribers.empty')}</EmptyTitle>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
-                        <div ref={table} tabIndex={-1} className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div ref={table} tabIndex={-1} className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('ops::admin_subscribers.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('ops::admin_subscribers.columns.email')}</TableHead>
                                         <TableHead>{t('ops::admin_subscribers.columns.language')}</TableHead>
@@ -70,20 +71,20 @@ export default function Subscribers({ subscribers, next, stores, storeCode }: Su
                                 <TableBody>
                                     {list.rows.map((subscriber) => (
                                         <TableRow key={subscriber.id} data-test={`subscriber-${subscriber.id}`}>
-                                            <TableCell className="text-ink" data-test="email">
+                                            <TableCell className="text-foreground" data-test="email">
                                                 <Email email={subscriber.email} test="hidden-email" />
                                             </TableCell>
-                                            <TableCell className="text-ink-muted">{t(`ops::admin_subscribers.language.${subscriber.locale}`)}</TableCell>
-                                            <TableCell className="text-ink-muted" data-test="kind">
+                                            <TableCell className="text-muted-foreground">{t(`ops::admin_subscribers.language.${subscriber.locale}`)}</TableCell>
+                                            <TableCell className="text-muted-foreground" data-test="kind">
                                                 {t(`ops::admin_subscribers.kind.${subscriber.kind}`)}
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted" data-test="state">
+                                            <TableCell className="whitespace-nowrap text-muted-foreground" data-test="state">
                                                 {subscriber.confirmed ? t('ops::admin_subscribers.state.confirmed') : t('ops::admin_subscribers.state.waiting')}
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">
                                                 <Time value={subscriber.createdAt} />
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{subscriber.confirmedAt === null ? <span className="text-ink-subtle">—</span> : <Time value={subscriber.confirmedAt} />}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{subscriber.confirmedAt === null ? <span className="text-gray-700">—</span> : <Time value={subscriber.confirmedAt} />}</TableCell>
                                             <TableCell className="text-end">
                                                 {subscriber.kind === 'GUEST' ? (
                                                     <RowActions
@@ -186,9 +187,9 @@ function Email({ email, test }: { email: string | null; test: string }) {
         // A Popover, not a tooltip: a tap opens it on a phone, Enter or Space by keyboard, Escape closes it.
         <Popover>
             <PopoverTrigger asChild>
-                <button type="button" className="rounded-sm text-ink-muted underline decoration-dotted" data-test={test}>
+                <Button type="button" variant="dashed" size="xs" className="text-muted-foreground" data-test={test}>
                     {t('ops::admin_subscribers.hidden')}
-                </button>
+                </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto max-w-64 p-2 text-copy-13" align="start" data-test="hidden-why">
                 {t('ops::admin_subscribers.hidden_why')}

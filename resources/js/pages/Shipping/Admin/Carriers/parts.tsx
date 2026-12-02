@@ -36,7 +36,7 @@ export function useOtherName(): (carrier: CarrierData) => string {
 /** Its logo's thumbnail, else its initials in a circle (Q15) - shadcn's Avatar and its fallback. */
 export function CarrierLogo({ carrier, name, size = 'size-8' }: { carrier: CarrierData; name: string; size?: string }) {
     return (
-        <Avatar className={`${size} rounded-md border border-line`} data-test={`carrier-logo-${carrier.id}`}>
+        <Avatar className={`${size} rounded-md`} data-test={`carrier-logo-${carrier.id}`}>
             {carrier.logo !== null ? <AvatarImage src={carrier.logo} alt="" className="object-contain" /> : null}
             {/* The name is said beside it: the initials are not read out first. */}
             <AvatarFallback aria-hidden="true" className="rounded-md text-label-12">
@@ -90,7 +90,7 @@ export function CarrierSwitch({ carrier, name, storeCode, test }: { carrier: Car
                 disabled={busy}
                 onCheckedChange={(on) => (on ? send(true) : setAsking(true))}
                 aria-label={t(`${C}.switch.label`, { name })}
-                className="data-[state=unchecked]:bg-ink-subtle"
+                className="data-[state=unchecked]:bg-gray-700"
                 data-test={test ?? `carrier-switch-${carrier.id}`}
             />
             <PanelDialog

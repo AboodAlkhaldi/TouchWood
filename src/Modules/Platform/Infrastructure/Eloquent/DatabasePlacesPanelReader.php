@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Platform\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Platform\Application\Query\PlacesPanelReader;
 
 /**
@@ -18,17 +19,26 @@ final readonly class DatabasePlacesPanelReader implements PlacesPanelReader
 
     public function countries(): array
     {
-        $rows = $this->db->select(<<<'SQL'
-            SELECT country.country_code, country.retired,
-                (SELECT count(*) FROM platform.places region
-                    WHERE region.country_code = country.country_code AND region.kind = 'REGION' AND NOT region.retired) AS regions,
-                (SELECT count(*) FROM platform.places city
-                    JOIN platform.places region ON region.id = city.parent_id
-                    WHERE city.country_code = country.country_code AND city.kind = 'CITY'
-                        AND NOT city.retired AND NOT region.retired) AS cities
-            FROM platform.address_countries country
-            ORDER BY country.country_code
-            SQL);
+        $regions = $this->db->table('platform.places as region')
+            ->selectRaw('count(*)')
+            ->whereColumn('region.country_code', 'country.country_code')
+            ->where('region.kind', 'REGION')
+            ->where('region.retired', false);
+
+        $cities = $this->db->table('platform.places as city')
+            ->join('platform.places as region', 'region.id', '=', 'city.parent_id')
+            ->selectRaw('count(*)')
+            ->whereColumn('city.country_code', 'country.country_code')
+            ->where('city.kind', 'CITY')
+            ->where('city.retired', false)
+            ->where('region.retired', false);
+
+        $rows = $this->db->table('platform.address_countries as country')
+            ->select('country.country_code', 'country.retired')
+            ->selectSub($regions, 'regions')
+            ->selectSub($cities, 'cities')
+            ->orderBy('country.country_code')
+            ->get();
 
         $countries = [];
 
@@ -46,8 +56,9 @@ final readonly class DatabasePlacesPanelReader implements PlacesPanelReader
 
     public function level(string $countryCode, ?string $parentId): array
     {
-        $rows = $this->db->select(<<<'SQL'
-            SELECT place.id, place.kind, place.name, place.retired,
+        $rows = $this->db->table('platform.places as place')
+            ->select('place.id', 'place.kind', 'place.name', 'place.retired')
+            ->selectRaw(<<<'SQL'
                 CASE place.kind WHEN 'REGION' THEN
                     (SELECT count(*) FROM platform.places city WHERE city.parent_id = place.id AND NOT city.retired)
                 ELSE 0 END AS cities,
@@ -60,12 +71,16 @@ final readonly class DatabasePlacesPanelReader implements PlacesPanelReader
                         (SELECT count(*) FROM platform.places district WHERE district.parent_id = place.id AND NOT district.retired)
                     ELSE 0
                 END AS districts
-            FROM platform.places place
-            WHERE place.country_code = ? AND
-            SQL
+                SQL)
+            ->where('place.country_code', $countryCode)
             // Two statements, not one with a CASE: each then uses parent_id's index.
-            .($parentId === null ? ' place.parent_id IS NULL' : ' place.parent_id = ?')
-            .' ORDER BY place.id', $parentId === null ? [$countryCode] : [$countryCode, $parentId]);
+            ->when(
+                $parentId === null,
+                static fn (Builder $top) => $top->whereNull('place.parent_id'),
+                static fn (Builder $under) => $under->where('place.parent_id', $parentId),
+            )
+            ->orderBy('place.id')
+            ->get();
 
         $places = [];
 

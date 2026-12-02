@@ -24,28 +24,25 @@ final readonly class DatabaseInboxQueries implements InboxQueries
 
     public function page(InboxOwner $owner, string $locale, ?string $afterId, int $limit): array
     {
-        [$mine, $bindings] = DatabaseInbox::owned($owner);
+        $mine = DatabaseInbox::owned($owner);
         // The language's own columns, never a name built from the request.
         [$title, $line] = $locale === 'ar' ? ['title_ar', 'line_ar'] : ['title_en', 'line_en'];
-        $after = '';
+        $query = $this->db->table('ops.inbox_entries')->where($mine);
 
         if ($afterId !== null) {
             // The cursor is one of the owner's own entries; anything else ends the list.
-            $cursor = $this->db->selectOne("SELECT created_at, id FROM ops.inbox_entries WHERE id = ? AND {$mine}", [$afterId, ...$bindings]);
+            $cursor = $this->db->table('ops.inbox_entries')->where('id', $afterId)->where($mine)->first(['created_at', 'id']);
 
             if (! $cursor instanceof stdClass) {
                 return [];
             }
 
-            $after = ' AND (created_at, id) < (?::timestamptz, ?)';
-            $bindings = [...$bindings, (string) $cursor->created_at, (string) $cursor->id];
+            $query->whereRowValues(['created_at', 'id'], '<', [(string) $cursor->created_at, (string) $cursor->id]);
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT id, kind, store_id, {$title} AS title, {$line} AS line, link, read_at, created_at FROM ops.inbox_entries WHERE {$mine}{$after} ORDER BY created_at DESC, id DESC LIMIT ?",
-            [...$bindings, $limit],
-        );
+        $rows = $query->orderByDesc('created_at')->orderByDesc('id')->limit($limit)
+            ->get(['id', 'kind', 'store_id', "{$title} as title", "{$line} as line", 'link', 'read_at', 'created_at'])->all();
 
         return array_map(static fn (stdClass $row): InboxRow => new InboxRow(
             (string) $row->id,
@@ -61,8 +58,6 @@ final readonly class DatabaseInboxQueries implements InboxQueries
 
     public function unread(InboxOwner $owner): int
     {
-        [$mine, $bindings] = DatabaseInbox::owned($owner);
-
-        return (int) ($this->db->selectOne("SELECT count(*) AS unread FROM ops.inbox_entries WHERE {$mine} AND read_at IS NULL", $bindings)->unread ?? 0);
+        return $this->db->table('ops.inbox_entries')->where(DatabaseInbox::owned($owner))->whereNull('read_at')->count();
     }
 }

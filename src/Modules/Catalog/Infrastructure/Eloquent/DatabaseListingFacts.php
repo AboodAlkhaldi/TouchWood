@@ -6,6 +6,7 @@ namespace Modules\Catalog\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Catalog\Application\Listing\ListingRows;
 use Modules\Catalog\Domain\Repository\ListLocks;
 use Modules\Catalog\Public\Contracts\ListingFacts;
@@ -84,13 +85,15 @@ final readonly class DatabaseListingFacts implements ListingFacts
             }
 
             // The listing's rows of the store take their rank now; a row rewritten later takes it from the table.
-            $this->db->update(
-                'UPDATE catalog.listing AS l SET sales_rank = r.rank FROM (SELECT l2.store_id, l2.locale, l2.product_id, sr.rank'
-                .' FROM catalog.listing AS l2 LEFT JOIN catalog.sales_ranks AS sr ON sr.store_id = l2.store_id AND sr.product_id = l2.product_id'
-                .' WHERE l2.store_id = ?) AS r'
-                .' WHERE l.store_id = r.store_id AND l.locale = r.locale AND l.product_id = r.product_id AND l.sales_rank IS DISTINCT FROM r.rank',
-                [$store->value],
-            );
+            $ranks = $this->db->table('catalog.listing as l2')
+                ->leftJoin('catalog.sales_ranks as sr', static fn (JoinClause $join) => $join->on('sr.store_id', '=', 'l2.store_id')->on('sr.product_id', '=', 'l2.product_id'))
+                ->where('l2.store_id', $store->value)
+                ->select(['l2.store_id', 'l2.locale', 'l2.product_id', 'sr.rank']);
+
+            $this->db->table('catalog.listing as l')
+                ->joinSub($ranks, 'r', static fn (JoinClause $join) => $join->on('l.store_id', '=', 'r.store_id')->on('l.locale', '=', 'r.locale')->on('l.product_id', '=', 'r.product_id'))
+                ->whereColumn('l.sales_rank', 'is distinct from', 'r.rank')
+                ->updateFrom(['sales_rank' => $this->db->raw('r.rank')]);
         });
     }
 

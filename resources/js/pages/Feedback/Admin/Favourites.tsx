@@ -37,17 +37,17 @@ export default function Favourites(page: SupportListPage) {
                 </div>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="favourites-empty">
+                    <Empty data-test="favourites-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${W}.favourites.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${W}.favourites.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t(`${W}.favourites.title`)}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t(`${W}.favourites.product`)}</TableHead>
                                         <TableHead className="text-end">{t(`${W}.favourites.saved_by`)}</TableHead>
@@ -60,7 +60,7 @@ export default function Favourites(page: SupportListPage) {
                                                 <ProductCell product={row.product} />
                                             </TableCell>
                                             <TableCell className="text-end">
-                                                <bdi dir="ltr" className="tw-figure">
+                                                <bdi dir="ltr" className="tabular-nums">
                                                     {figure(locale, row.savedBy)}
                                                 </bdi>
                                             </TableCell>
@@ -83,7 +83,7 @@ export default function Favourites(page: SupportListPage) {
                                         </a>
                                     ),
                                 lines: [
-                                    <span key="saved" className="tw-figure">{`${t(`${W}.favourites.saved_by`)}: ${figure(locale, row.savedBy)}`}</span>,
+                                    <span key="saved" className="tabular-nums">{`${t(`${W}.favourites.saved_by`)}: ${figure(locale, row.savedBy)}`}</span>,
                                     ...(row.product.removed ? [<span key="state">{t(`${W}.item.removed`)}</span>] : row.product.archived ? [<span key="state">{t(`${W}.item.archived`)}</span>] : !row.product.sold ? [<span key="state">{t(`${W}.item.not_sold`)}</span>] : []),
                                 ],
                             }))}

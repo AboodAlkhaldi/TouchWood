@@ -225,18 +225,29 @@ final readonly class OpsSecurityMessages implements SecurityMessages
     /**
      * One code, through the provider of the number's country (ops.md §9.8 point 1). Access refuses a number of a
      * country not on the list before it calls (amendment 90); one that reaches here anyway fails, and is recorded.
-     * With WhatsApp not set up, or Meta refusing the setup, it is CodesUnavailable (W3).
+     * Whatever stopped it - WhatsApp not set up, Meta refusing the setup or away, one number refused, a provider not
+     * built - the person reads one sentence, CodesUnavailable's (W3; ops.md §9.11, owner 2026-12-02): the failure is
+     * recorded and alerted first, and kept as the cause for the log.
      *
-     * @throws ProviderFailed
      * @throws CodesUnavailable
      */
     private function code(#[\SensitiveParameter] string $phone, string $locale, CodePurpose $purpose, #[\SensitiveParameter] string $code): void
     {
-        $this->record(MessageChannel::Whatsapp, null, null, $this->requestStore(), function () use ($phone, $locale, $purpose, $code): ?string {
-            $country = $this->countries->countryOf($phone) ?? throw new ProviderFailed('No country on the Code Countries list serves this number.');
+        try {
+            $this->record(MessageChannel::Whatsapp, null, null, $this->requestStore(), function () use ($phone, $locale, $purpose, $code): ?string {
+                $country = $this->countries->countryOf($phone) ?? throw new ProviderFailed('No country on the Code Countries list serves this number.');
 
-            return $this->sms->named($country->provider())->sendCode($phone, $locale, $purpose, $code);
-        });
+                return $this->sms->named($country->provider())->sendCode($phone, $locale, $purpose, $code);
+            });
+        } catch (CodesUnavailable $unavailable) {
+            throw $unavailable;
+        } catch (Throwable $failed) {
+            // Logged here: a DomainError is never reported, and this cause was the log's while it reached the person
+            // raw. A provider's message names its status, never the number or the code.
+            report($failed);
+
+            throw new CodesUnavailable($failed);
+        }
     }
 
     /**

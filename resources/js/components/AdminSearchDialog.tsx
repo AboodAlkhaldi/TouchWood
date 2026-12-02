@@ -33,7 +33,7 @@ export function AdminSearchDialog({ open, onOpenChange }: Props) {
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="overflow-hidden p-0" showCloseButton={false} onCloseAutoFocus={returnFocus}>
+            <DialogContent instant className="top-[12svh] translate-y-0 overflow-hidden rounded-xl p-0" showCloseButton={false} onCloseAutoFocus={returnFocus}>
                 <DialogHeader className="sr-only">
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{t('admin.search.button')}</DialogDescription>

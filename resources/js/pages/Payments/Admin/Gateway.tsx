@@ -70,9 +70,9 @@ export default function Gateway(page: GatewayPage) {
 
 function Section({ title, test, children }: { title: string; test: string; children: React.ReactNode }) {
     return (
-        <Card className="material-base" data-test={test}>
+        <Card data-test={test}>
             <CardHeader>
-                <CardTitle className="text-heading-16 text-ink">{title}</CardTitle>
+                <CardTitle className="text-heading-16 text-foreground">{title}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3">{children}</CardContent>
         </Card>
@@ -93,7 +93,7 @@ function StateCard({ page, onConfirm }: { page: GatewayPage; onConfirm: (kind: C
     return (
         <Section title={t(`${G}.state.title`)} test="gateway-state">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="flex items-center gap-2 text-copy-14 text-ink">
+                <span className="flex items-center gap-2 text-copy-14 text-foreground">
                     {t(`${G}.state.online`)}
                     <Badge className={tone(stopped ? 'red-subtle' : page.active ? 'green-subtle' : 'gray-subtle')} data-test="gateway-active">
                         {stopped ? t(`${G}.state.stopped`) : page.active ? t(`${G}.state.on`) : t(`${G}.state.off`)}
@@ -103,8 +103,8 @@ function StateCard({ page, onConfirm }: { page: GatewayPage; onConfirm: (kind: C
                     {page.active ? t(`${G}.state.turn_off`) : t(`${G}.state.turn_on`)}
                 </ActionButton>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                <span className="flex items-center gap-2 text-copy-14 text-ink">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                <span className="flex items-center gap-2 text-copy-14 text-foreground">
                     {t(`${G}.state.mode`)}
                     {page.mode === null ? null : (
                         <Badge className={tone(page.mode === 'LIVE' ? 'blue-subtle' : 'amber-subtle')} data-test="gateway-mode">
@@ -131,25 +131,25 @@ function KeyCard({ mode, inUse, value, onChange }: { mode: Mode; inUse: boolean;
     return (
         <Section title={t(`${G}.keys.title`, { mode: name })} test={test}>
             {value === null ? (
-                <p className="text-copy-14 text-ink-muted">{t(`${G}.keys.none`)}</p>
+                <p className="text-copy-14 text-muted-foreground">{t(`${G}.keys.none`)}</p>
             ) : (
                 <dl className="grid gap-1.5 text-copy-14">
                     <div className="flex items-baseline justify-between gap-3">
-                        <dt className="text-ink-muted">{t(`${G}.keys.last6`)}</dt>
+                        <dt className="text-muted-foreground">{t(`${G}.keys.last6`)}</dt>
                         <dd>
-                            <bdi dir="ltr" className="tw-figure" data-test={`${test}-last6`}>
+                            <bdi dir="ltr" className="tabular-nums" data-test={`${test}-last6`}>
                                 {value.last6}
                             </bdi>
                         </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-3">
-                        <dt className="text-ink-muted">{t(`${G}.keys.set_at`)}</dt>
+                        <dt className="text-muted-foreground">{t(`${G}.keys.set_at`)}</dt>
                         <dd>
                             <Time value={value.setAt} />
                         </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-3">
-                        <dt className="text-ink-muted">{t(`${G}.keys.expires`)}</dt>
+                        <dt className="text-muted-foreground">{t(`${G}.keys.expires`)}</dt>
                         <dd className="text-end">
                             {expiry} · {left}
                         </dd>
@@ -181,11 +181,11 @@ function NoticeCard({ page }: { page: GatewayPage }) {
 
     return (
         <Section title={t(`${G}.notice.title`)} test="gateway-notice">
-            <p className="text-copy-14 text-ink-muted">{t(`${G}.notice.body`)}</p>
+            <p className="text-copy-14 text-muted-foreground">{t(`${G}.notice.body`)}</p>
             <dl className="grid gap-2 text-copy-14">
                 {rows.map(([mode, address]) => (
                     <div key={mode} className="grid gap-0.5">
-                        <dt className="text-ink-muted">{t(`${G}.mode.${mode}`)}</dt>
+                        <dt className="text-muted-foreground">{t(`${G}.mode.${mode}`)}</dt>
                         <dd className="flex min-w-0 items-center gap-1">
                             <bdi dir="ltr" className="min-w-0 [overflow-wrap:anywhere]" data-test={`notice-${mode}`}>
                                 {address}
@@ -209,8 +209,8 @@ function ApplePayCard({ page }: { page: GatewayPage }) {
 
     return (
         <Section title={t(`${G}.apple.title`)} test="gateway-apple">
-            <p className="text-copy-14 text-ink-muted">{t(`${G}.apple.body`)}</p>
-            <p className="text-copy-14 text-ink">
+            <p className="text-copy-14 text-muted-foreground">{t(`${G}.apple.body`)}</p>
+            <p className="text-copy-14 text-foreground">
                 {t(`${G}.apple.domain`)}:{' '}
                 <bdi dir="ltr" className="[overflow-wrap:anywhere]" data-test="apple-domain">
                     {page.currentDomain}
@@ -219,7 +219,7 @@ function ApplePayCard({ page }: { page: GatewayPage }) {
             <div className="grid gap-2">
                 {rows.map(([mode, registered, key]) => (
                     <div key={mode} className="flex flex-wrap items-center justify-between gap-3" data-test={`apple-${mode}`}>
-                        <span className="flex items-center gap-2 text-copy-14 text-ink">
+                        <span className="flex items-center gap-2 text-copy-14 text-foreground">
                             {t(`${G}.mode.${mode}`)}
                             <Badge className={tone(registered ? 'green-subtle' : 'gray-subtle')}>{registered ? t(`${G}.apple.registered`) : t(`${G}.apple.not_registered`)}</Badge>
                         </span>
@@ -311,12 +311,12 @@ function TimersCard({ page }: { page: GatewayPage }) {
         next(0);
     };
     const box = (id: string, label: string, value: string, set: (value: string) => void) => (
-        <TextField id={id} dir="ltr" inputMode="numeric" inputClassName="tw-figure" label={`${label} (${minutes})`} value={value} check={checks.box(id)} onChange={(event) => set(toLatinDigits(event.target.value))} data-test={id} />
+        <TextField id={id} dir="ltr" inputMode="numeric" inputClassName="tabular-nums" label={`${label} (${minutes})`} value={value} check={checks.box(id)} onChange={(event) => set(toLatinDigits(event.target.value))} data-test={id} />
     );
 
     return (
         <Section title={t(`${G}.timers.title`)} test="gateway-timers">
-            <p className="text-copy-14 text-ink-muted">{t(`${G}.timers.body`)}</p>
+            <p className="text-copy-14 text-muted-foreground">{t(`${G}.timers.body`)}</p>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3">
                 {box('timer-window', t(`${G}.timers.window`), window, setWindow)}
                 {box('timer-wait', t(`${G}.timers.wait`), wait, setWait)}
@@ -326,7 +326,7 @@ function TimersCard({ page }: { page: GatewayPage }) {
                 {t(`${G}.timers.save`)}
             </ActionButton>
             {saved ? (
-                <p role="status" className="text-copy-13 text-ink-muted" data-test="timers-saved">
+                <p role="status" className="text-copy-13 text-muted-foreground" data-test="timers-saved">
                     {t(`${G}.timers.saved`)}
                 </p>
             ) : null}

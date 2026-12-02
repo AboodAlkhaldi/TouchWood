@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { type Banner, BannerSlide } from '@/components/content/BannerSlide';
+import { Button } from '@/components/ui/button';
 import { Carousel, type CarouselApi, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { figure } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -72,7 +73,7 @@ export default function HomeBanners({ banners, store, locale }: { banners: Banne
         return () => window.clearInterval(turn);
     }, [api, many, held]);
 
-    const arrow = 'absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-ink shadow-sm hover:bg-surface sm:grid';
+    const arrow = 'absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-card text-foreground shadow-border-small hover:bg-gray-100 sm:grid';
     const of = (index: number) => t('content::shop.home.banner_of', { number: figure(locale, index + 1), count: figure(locale, banners.length) });
 
     return (
@@ -107,21 +108,23 @@ export default function HomeBanners({ banners, store, locale }: { banners: Banne
             </Carousel>
             {many ? (
                 <>
-                    <button type="button" className={`${arrow} start-14`} onClick={() => api?.scrollPrev()} aria-label={t('content::shop.home.banner_previous')} data-test="banner-previous">
-                        <ChevronLeft aria-hidden className="size-5 rtl:rotate-180" />
-                    </button>
-                    <button type="button" className={`${arrow} end-14`} onClick={() => api?.scrollNext()} aria-label={t('content::shop.home.banner_next')} data-test="banner-next">
-                        <ChevronRight aria-hidden className="size-5 rtl:rotate-180" />
-                    </button>
+                    <Button type="button" variant="ghost" size="icon-xs" className={`${arrow} start-14`} onClick={() => api?.scrollPrev()} aria-label={t('content::shop.home.banner_previous')} data-test="banner-previous">
+                        <IconChevronLeft aria-hidden className="size-5 rtl:rotate-180" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon-xs" className={`${arrow} end-14`} onClick={() => api?.scrollNext()} aria-label={t('content::shop.home.banner_next')} data-test="banner-next">
+                        <IconChevronRight aria-hidden className="size-5 rtl:rotate-180" />
+                    </Button>
                     <div className="mt-3 flex justify-center gap-1.5" data-test="banner-dots">
                         {banners.map((banner, index) => (
-                            <button
+                            <Button
                                 key={banner.id}
                                 type="button"
+                                variant="ghost"
+                                size="xs"
                                 onClick={() => api?.scrollTo(index)}
                                 aria-label={of(index)}
                                 aria-current={index === shown ? 'true' : undefined}
-                                className={`h-1.5 rounded-full transition-all ${index === shown ? 'w-6 bg-brand' : 'w-1.5 bg-line-strong'}`}
+                                className={`h-1.5 rounded-full px-0 transition-all ${index === shown ? 'w-6 bg-primary hover:bg-primary' : 'w-1.5 bg-gray-alpha-500 hover:bg-gray-alpha-500'}`}
                             />
                         ))}
                     </div>

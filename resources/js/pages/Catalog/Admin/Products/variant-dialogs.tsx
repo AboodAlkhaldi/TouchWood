@@ -6,7 +6,6 @@ import { PanelDialog } from '@/components/PanelDialog';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
 import { type Box, type BoxCheck, useChecks } from '@/lib/use-checks';
@@ -68,18 +67,12 @@ export function AddAttributeDialog({
                 <SelectField
                     id="attribute-choice"
                     label={t('catalog::admin_products.variants.attribute')}
+                    options={[{ value: '', label: t('catalog::admin.choose') }, ...offered.map((attribute) => ({ value: attribute.id, label: nameIn(locale, attribute.nameAr, attribute.nameEn) }))]}
                     value={form.data.attribute_id}
                     error={errors.attribute_id}
-                    onChange={(event) => form.setData({ attribute_id: event.target.value, values: {} })}
+                    onValueChange={(value) => form.setData({ attribute_id: value, values: {} })}
                     data-test="attribute-choice"
-                >
-                    <NativeSelectOption value="">{t('catalog::admin.choose')}</NativeSelectOption>
-                    {offered.map((attribute) => (
-                        <NativeSelectOption key={attribute.id} value={attribute.id}>
-                            {nameIn(locale, attribute.nameAr, attribute.nameEn)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                />
 
                 {chosen !== null ? (
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -182,16 +175,18 @@ export function ValueField({
 
     return (
         <div className="grid gap-1.5">
-            <SelectField id={id} label={label} value={value} check={check} onChange={(event) => onChange(event.target.value)} data-test={id}>
-                <NativeSelectOption value="">{t('catalog::admin.choose')}</NativeSelectOption>
-                {attribute.values
-                    .filter((choice) => choice.active || choice.id === value)
-                    .map((choice) => (
-                        <NativeSelectOption key={choice.id} value={choice.id}>
-                            {nameIn(locale, choice.nameAr, choice.nameEn)}
-                        </NativeSelectOption>
-                    ))}
-            </SelectField>
+            <SelectField
+                id={id}
+                label={label}
+                options={[
+                    { value: '', label: t('catalog::admin.choose') },
+                    ...attribute.values.filter((choice) => choice.active || choice.id === value).map((choice) => ({ value: choice.id, label: nameIn(locale, choice.nameAr, choice.nameEn) })),
+                ]}
+                value={value}
+                check={check}
+                onValueChange={onChange}
+                data-test={id}
+            />
             {/* An attribute switched off takes no new value (ListItemInactive): none is offered. */}
             {attribute.active ? (
                 <Button type="button" variant="link" size="sm" className="justify-self-start px-0" onClick={() => setAdding(true)} data-test={`${id}-new`}>
@@ -276,7 +271,7 @@ function NewValueDialog({ page, attribute, onMade, onOpenChange }: { page: Produ
                             <Input
                                 id="new-value-swatch"
                                 dir="ltr"
-                                className="tw-figure max-w-32"
+                                className="tabular-nums max-w-32"
                                 value={form.data.swatch}
                                 {...checked<HTMLInputElement>(swatch, {})}
                                 aria-invalid={swatch.message ? true : undefined}
@@ -418,7 +413,7 @@ export function VariantDialog({
             id={`variant-${field}`}
             dir="ltr"
             inputMode="numeric"
-            inputClassName="tw-figure"
+            inputClassName="tabular-nums"
             label={label}
             value={form.data[field]}
             check={checks.box(`variant-${field}`, errors[field])}
@@ -446,7 +441,7 @@ export function VariantDialog({
                     id="variant-code"
                     dir="ltr"
                     inputMode="numeric"
-                    inputClassName="tw-figure font-mono"
+                    inputClassName="tabular-nums font-mono"
                     className="max-w-56"
                     disabled={codeLocked}
                     label={t('catalog::admin_products.variants.code')}
@@ -459,7 +454,7 @@ export function VariantDialog({
 
                 {setAttributes.length > 0 ? (
                     <FieldSet>
-                        <FieldLegend className="text-label-14 text-ink">{t('catalog::admin_products.variants.values')}</FieldLegend>
+                        <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin_products.variants.values')}</FieldLegend>
                         <div className="grid gap-4 sm:grid-cols-2">
                             {setAttributes.map((attribute) => (
                                 <ValueField
@@ -481,7 +476,7 @@ export function VariantDialog({
 
                 {detailAttributes.length > 0 ? (
                     <FieldSet>
-                        <FieldLegend className="text-label-14 text-ink">{t('catalog::admin_products.variants.details')}</FieldLegend>
+                        <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin_products.variants.details')}</FieldLegend>
                         <div className="grid gap-4 sm:grid-cols-2">
                             {detailAttributes.map((attribute) => {
                                 const name = nameIn(locale, attribute.nameAr, attribute.nameEn);
@@ -495,7 +490,7 @@ export function VariantDialog({
                                         id={`variant-detail-${attribute.id}`}
                                         dir="ltr"
                                         inputMode="decimal"
-                                        inputClassName="tw-figure"
+                                        inputClassName="tabular-nums"
                                         label={`${t('catalog::admin_products.variants.number', { name })} (${locale === 'ar' ? attribute.unitAr : attribute.unitEn})`}
                                         value={detail.number}
                                         check={checks.box(`variant-detail-${attribute.id}`)}
@@ -514,14 +509,14 @@ export function VariantDialog({
                 ) : null}
 
                 <FieldSet>
-                    <FieldLegend className="text-label-14 text-ink">{t('catalog::admin_products.variants.measures')}</FieldLegend>
+                    <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin_products.variants.measures')}</FieldLegend>
                     <div className="grid gap-4 sm:grid-cols-4">
                         {number('weight_grams', t('catalog::admin_products.variants.weight'))}
                         {number('length_mm', t('catalog::admin_products.variants.length'))}
                         {number('width_mm', t('catalog::admin_products.variants.width'))}
                         {number('height_mm', t('catalog::admin_products.variants.height'))}
                     </div>
-                    <p className="text-copy-13 text-ink-muted">{t('catalog::admin_products.variants.measure_helper')}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.variants.measure_helper')}</p>
                 </FieldSet>
             </div>
         </PanelDialog>
@@ -559,7 +554,7 @@ export function CodeDialog({ productId, variant, open, onOpenChange, returnFocus
                 id="correct-code"
                 dir="ltr"
                 inputMode="numeric"
-                inputClassName="tw-figure font-mono"
+                inputClassName="tabular-nums font-mono"
                 label={t('catalog::admin_products.variants.code')}
                 helper={t('catalog::admin_products.variants.code_helper')}
                 value={form.data.code}

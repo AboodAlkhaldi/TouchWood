@@ -75,7 +75,7 @@ export default function SignInApp({ trustHours }: Props) {
                             autoCapitalize="none"
                             spellCheck={false}
                             dir="ltr"
-                            inputClassName="tw-figure"
+                            inputClassName="tabular-nums"
                             autoFocus
                             value={form.data.code}
                             onChange={(event) => {
@@ -104,9 +104,9 @@ export default function SignInApp({ trustHours }: Props) {
                             id="trust_browser"
                             checked={form.data.trust_browser}
                             onCheckedChange={(checked) => form.setData('trust_browser', checked === true)}
-                            className="border-ink-subtle"
+                            className="border-gray-700"
                         />
-                        <FieldLabel htmlFor="trust_browser" className="text-label-14 font-normal text-ink">
+                        <FieldLabel htmlFor="trust_browser" className="text-label-14 font-medium text-foreground">
                             {t('access::auth.trust_browser', { hours: figure(locale, trustHours) })}
                         </FieldLabel>
                     </Field>

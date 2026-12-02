@@ -19,6 +19,7 @@ use Modules\Access\Public\Enums\StaffStatus;
 use Modules\Ops\Application\Messages\ProviderFailed;
 use Modules\Ops\Application\Query\ViewInbox\ViewInbox;
 use Modules\Ops\Application\Query\ViewInbox\ViewInboxHandler;
+use Modules\Ops\Domain\Exception\CodesUnavailable;
 use Modules\Ops\Domain\Model\InboxEntry;
 use Modules\Ops\Domain\Repository\Inbox;
 use Modules\Ops\Domain\ValueObject\InboxOwner;
@@ -79,12 +80,12 @@ function securityAlertFail(): void
         ->toThrow(ProviderFailed::class, 'Brevo');
 }
 
-/** One security SMS that fails, as the person's request sees it. */
+/** One security SMS that fails, as the person's request sees it: codes cannot go (ops.md §9.11). */
 function securityAlertFailSms(): void
 {
     securityAlertSms()->failing();
 
-    expect(fn () => app(SecurityMessages::class)->staffSignInCode('+966501234567', 'en', '482913'))->toThrow(ProviderFailed::class);
+    expect(fn () => app(SecurityMessages::class)->staffSignInCode('+966501234567', 'en', '482913'))->toThrow(CodesUnavailable::class);
 }
 
 /**

@@ -98,7 +98,7 @@ describe('placing an order holds (§8 #1)', function () {
         }
 
         // One conditional update a size: no row changed means not enough.
-        $updates = array_filter($queries->getArrayCopy(), static fn (array $query): bool => str_contains($query['sql'], 'SET held = held +'));
+        $updates = array_filter($queries->getArrayCopy(), static fn (array $query): bool => str_contains($query['sql'], 'set "held" = "held" +'));
 
         expect($short)->toBe(['variants' => $b, 'available' => '1'])
             ->and($updates)->toHaveCount(2)

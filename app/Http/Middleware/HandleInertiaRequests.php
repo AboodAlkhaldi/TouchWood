@@ -119,13 +119,13 @@ final class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * What the person chose: light, dark, or System - which is also what nobody choosing means.
+     * What the person chose: light, dark, or System. Nobody choosing means light.
      */
     private function themeChoice(Request $request): string
     {
         $chosen = $request->cookie(self::THEME_COOKIE);
 
-        return $chosen === 'light' || $chosen === 'dark' ? $chosen : 'system';
+        return in_array($chosen, ['light', 'dark', 'system'], true) ? $chosen : 'light';
     }
 
     /**

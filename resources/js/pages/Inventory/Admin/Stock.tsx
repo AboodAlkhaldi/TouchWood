@@ -1,6 +1,6 @@
 import { cloneElement, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { IconArrowRight } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { FormError } from '@/components/FormError';
@@ -133,7 +133,7 @@ export default function Stock(page: StockPage & DrawerProps) {
                 <FormError />
                 <StoreFrame frame={frame} />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-wrap items-end gap-4 px-5 py-4">
                         <SearchField id="stock-search" label={t('inventory::admin_stock.search')} placeholder={t('inventory::admin_stock.search_placeholder')} value={query} onValueChange={setQuery} className="max-w-sm" data-test="stock-search" />
                         <ToggleGroup
@@ -172,7 +172,7 @@ export default function Stock(page: StockPage & DrawerProps) {
                 </p>
                 {selected.length > 0 ? (
                     <div className="flex flex-wrap items-center gap-3" data-test="selection">
-                        <span className="tw-figure text-label-14 text-ink" aria-hidden="true">
+                        <span className="tabular-nums text-label-14 text-foreground" aria-hidden="true">
                             {plural(t, locale, 'inventory::admin_stock.selected', selected.length)}
                         </span>
                         <Button
@@ -201,20 +201,20 @@ export default function Stock(page: StockPage & DrawerProps) {
                 ) : null}
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="stock-empty">
+                    <Empty data-test="stock-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(filtered ? 'inventory::admin_stock.empty.filtered_title' : 'inventory::admin_stock.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(filtered ? 'inventory::admin_stock.empty.filtered_body' : 'inventory::admin_stock.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(filtered ? 'inventory::admin_stock.empty.filtered_title' : 'inventory::admin_stock.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(filtered ? 'inventory::admin_stock.empty.filtered_body' : 'inventory::admin_stock.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         {!filtered && add !== undefined ? <EmptyContent>{cloneElement(add, { 'data-test': 'add-size-empty' })}</EmptyContent> : null}
                     </Empty>
                 ) : (
                     <>
                         <Showing shown={list.rows.length} total={total} />
-                        <div className="material-base overflow-x-auto">
+                        <div className="bg-card rounded-xl shadow-border overflow-x-auto">
                             <Table>
                                 <TableCaption className="sr-only">{t('inventory::admin_stock.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <Checkbox
@@ -271,13 +271,13 @@ export default function Stock(page: StockPage & DrawerProps) {
                                                                 opener.current = event.currentTarget as HTMLElement;
                                                                 drawer.open(id);
                                                             }}
-                                                            className="text-label-14 text-ink hover:underline"
+                                                            className="text-label-14 text-foreground hover:underline"
                                                             data-test={`open-size-${id}`}
                                                         >
                                                             {nameIn(locale, row.size.productNameAr, row.size.productNameEn)}
                                                         </Link>
                                                         {otherName(locale, row.size.productNameAr, row.size.productNameEn) ? (
-                                                            <span className="text-label-12 text-ink-muted" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
+                                                            <span className="text-label-12 text-muted-foreground" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
                                                                 {otherName(locale, row.size.productNameAr, row.size.productNameEn)}
                                                             </span>
                                                         ) : null}
@@ -291,12 +291,12 @@ export default function Stock(page: StockPage & DrawerProps) {
                                                         {row.lastPieces === true ? <Mark tone="blue-subtle">{t('inventory::admin_stock.badge.last_pieces')}</Mark> : null}
                                                     </span>
                                                     {row.size.archived ? (
-                                                        <span id={`archived-${id}`} className="mt-1 block max-w-56 text-copy-13 text-ink-muted">
+                                                        <span id={`archived-${id}`} className="mt-1 block max-w-56 text-copy-13 text-muted-foreground">
                                                             {frame.reasons.archived}
                                                         </span>
                                                     ) : null}
                                                 </TableCell>
-                                                <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                                                <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                                     {row.size.code}
                                                 </TableCell>
                                                 <TableCell className="align-top" data-test="in-stock">
@@ -316,14 +316,14 @@ export default function Stock(page: StockPage & DrawerProps) {
                                                         <InStock figures={row.figures} wired={frame.wired} />
                                                     )}
                                                 </TableCell>
-                                                <TableCell className="tw-figure align-top">{figure(locale, row.figures.held)}</TableCell>
+                                                <TableCell className="tabular-nums align-top">{figure(locale, row.figures.held)}</TableCell>
                                                 <TableCell className="align-top" data-test="available">
                                                     <span className="flex flex-wrap items-center gap-2">
-                                                        <span className="tw-figure">{figure(locale, row.figures.available)}</span>
+                                                        <span className="tabular-nums">{figure(locale, row.figures.available)}</span>
                                                         <StockBadge figures={row.figures} />
                                                     </span>
                                                 </TableCell>
-                                                <TableCell className="tw-figure align-top">{threshold(t, locale, row.figures)}</TableCell>
+                                                <TableCell className="tabular-nums align-top">{threshold(t, locale, row.figures)}</TableCell>
                                                 {frame.wired ? (
                                                     <TableCell className="align-top">
                                                         <Switch
@@ -452,7 +452,7 @@ function LastPiecesItem({ store, product, on }: { store: string; product: string
         <DropdownMenuItem onSelect={() => router.post('/admin/stock/last-pieces', { store, product, on: !on }, { preserveScroll: true })} data-test="last-pieces">
             <span className="grid gap-0.5">
                 <span>{on ? t('inventory::admin_stock.menu.hide_last') : t('inventory::admin_stock.menu.show_last')}</span>
-                <span className="text-copy-13 text-ink-muted">{t('inventory::admin_stock.menu.last_helper')}</span>
+                <span className="text-copy-13 text-muted-foreground">{t('inventory::admin_stock.menu.last_helper')}</span>
             </span>
         </DropdownMenuItem>
     );
@@ -468,28 +468,28 @@ function DrawerBody({ view, history, frame, onAdjust, onThreshold }: { view: Siz
     return (
         <div className="grid gap-6" data-test="drawer-body">
             <section className="grid gap-2" aria-labelledby="drawer-figures">
-                <h3 id="drawer-figures" className="text-heading-14 text-ink">
+                <h3 id="drawer-figures" className="text-heading-14 text-foreground">
                     {t('inventory::admin_stock.drawer.figures')}
                 </h3>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-copy-14">
-                    <dt className="text-ink-muted">{t('inventory::admin_stock.column.in_stock')}</dt>
+                    <dt className="text-muted-foreground">{t('inventory::admin_stock.column.in_stock')}</dt>
                     <dd>
                         <InStock figures={figures} wired={frame.wired} />
                     </dd>
-                    <dt className="text-ink-muted">{t('inventory::admin_stock.column.held')}</dt>
-                    <dd className="tw-figure">{figure(locale, figures.held)}</dd>
-                    <dt className="text-ink-muted">{t('inventory::admin_stock.column.available')}</dt>
+                    <dt className="text-muted-foreground">{t('inventory::admin_stock.column.held')}</dt>
+                    <dd className="tabular-nums">{figure(locale, figures.held)}</dd>
+                    <dt className="text-muted-foreground">{t('inventory::admin_stock.column.available')}</dt>
                     <dd>
                         <span className="flex flex-wrap items-center gap-2">
-                            <span className="tw-figure">{figure(locale, figures.available)}</span>
+                            <span className="tabular-nums">{figure(locale, figures.available)}</span>
                             <StockBadge figures={figures} />
                         </span>
                     </dd>
-                    <dt className="text-ink-muted">{t('inventory::admin_stock.column.threshold')}</dt>
-                    <dd className="tw-figure">{threshold(t, locale, figures)}</dd>
+                    <dt className="text-muted-foreground">{t('inventory::admin_stock.column.threshold')}</dt>
+                    <dd className="tabular-nums">{threshold(t, locale, figures)}</dd>
                     {view.lastPieces !== null ? (
                         <>
-                            <dt className="text-ink-muted">{t('inventory::admin_stock.drawer.last_pieces')}</dt>
+                            <dt className="text-muted-foreground">{t('inventory::admin_stock.drawer.last_pieces')}</dt>
                             <dd>{view.lastPieces ? t('inventory::admin_stock.drawer.shown') : t('inventory::admin_stock.drawer.hidden')}</dd>
                         </>
                     ) : null}
@@ -512,10 +512,10 @@ function DrawerBody({ view, history, frame, onAdjust, onThreshold }: { view: Siz
             </section>
 
             <section className="grid gap-2" aria-labelledby="drawer-holds">
-                <h3 id="drawer-holds" className="text-heading-14 text-ink">
+                <h3 id="drawer-holds" className="text-heading-14 text-foreground">
                     {t('inventory::admin_stock.drawer.holds')}
                 </h3>
-                <p className="tw-figure text-copy-14 text-ink" data-test="drawer-holds">
+                <p className="tabular-nums text-copy-14 text-foreground" data-test="drawer-holds">
                     {holds.orders === 0
                         ? t('inventory::admin_stock.drawer.no_holds')
                         : plural(t, locale, 'inventory::admin_stock.drawer.holds_line', holds.orders, {
@@ -576,10 +576,10 @@ function History({ store, size, first }: { store: string; size: string; first: H
 
     return (
         <section className="grid gap-3" aria-labelledby="drawer-history">
-            <h3 id="drawer-history" className="text-heading-14 text-ink">
+            <h3 id="drawer-history" className="text-heading-14 text-foreground">
                 {t('inventory::admin_stock.drawer.history')}
             </h3>
-            {first === null ? null : lines.length === 0 ? <p className="text-copy-14 text-ink-muted">{t('inventory::admin_stock.drawer.no_history')}</p> : null}
+            {first === null ? null : lines.length === 0 ? <p className="text-copy-14 text-muted-foreground">{t('inventory::admin_stock.drawer.no_history')}</p> : null}
             <ol className="grid gap-3" data-test="drawer-history">
                 {lines.map((line, index) => (
                     <HistoryItem key={`${line.at}-${index}`} line={line} />
@@ -607,21 +607,21 @@ function HistoryItem({ line }: { line: HistoryLineData }) {
     return (
         <li className="grid gap-0.5 text-copy-14" data-test="history-line">
             <span className="flex flex-wrap items-center gap-2">
-                <span className="text-ink">{t(`inventory::admin_stock.reason.${line.reason}`)}</span>
-                <bdi dir="ltr" className="tw-figure text-ink">
+                <span className="text-foreground">{t(`inventory::admin_stock.reason.${line.reason}`)}</span>
+                <bdi dir="ltr" className="tabular-nums text-foreground">
                     {change}
                 </bdi>
-                <span className="tw-figure inline-flex items-center gap-1 text-copy-13 text-ink-muted">
+                <span className="tabular-nums inline-flex items-center gap-1 text-copy-13 text-muted-foreground">
                     {figure(locale, line.before)}
-                    <ArrowRight aria-hidden="true" className="size-3.5 rtl:rotate-180" />
+                    <IconArrowRight aria-hidden="true" className="size-3.5 rtl:rotate-180" />
                     <span className="sr-only">{t('inventory::admin_stock.to')}</span>
                     {figure(locale, line.after)}
                 </span>
             </span>
-            <span className="text-label-12 text-ink-muted">
+            <span className="text-label-12 text-muted-foreground">
                 {who} · <Time value={line.at} inSentence />
             </span>
-            {line.note !== null ? <span className="text-copy-13 text-ink">{line.note}</span> : null}
+            {line.note !== null ? <span className="text-copy-13 text-foreground">{line.note}</span> : null}
         </li>
     );
 }

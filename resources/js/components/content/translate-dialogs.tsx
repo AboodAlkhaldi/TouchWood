@@ -54,7 +54,7 @@ export function ReadTickDialog({ label, onSend, onClose }: { label: string; onSe
         >
             <Field orientation="horizontal">
                 <Checkbox id="read-tick" checked={ticked} onCheckedChange={(on) => setTicked(on === true)} data-test="read-tick" />
-                <FieldLabel htmlFor="read-tick" className="font-normal">
+                <FieldLabel htmlFor="read-tick" className="font-medium">
                     {t('content::admin_shared.translate.read_tick')}
                 </FieldLabel>
             </Field>

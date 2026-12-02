@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormDataConvertible } from '@inertiajs/core';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Plus, Trash2 } from 'lucide-react';
+import { IconPlus, IconTrash } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { PairFields } from '@/components/content/parts';
 import { markFields, TranslateAllButton, useReadTick, useTranslation, type Pair } from '@/components/content/translate';
@@ -11,7 +11,6 @@ import { Note } from '@/components/Note';
 import { useLeaveGuard } from '@/components/SaveBar';
 import { Button } from '@/components/ui/button';
 import { FieldDescription, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -228,25 +227,26 @@ export function SectionForm({ store, section, logos: savedLogos, icons, translat
 
                 {type === 'PROMISES' ? (
                     <FieldSet className="gap-4" data-test="promises">
-                        <FieldLegend variant="label" className="text-label-14 text-ink">
+                        <FieldLegend variant="label" className="text-label-14 text-foreground">
                             {f('promises')}
                         </FieldLegend>
                         <FieldDescription>{f('promises_helper')}</FieldDescription>
-                        {errors.promises || errors.promise_icon ? <p className="text-copy-14 text-bad">{errors.promises ?? errors.promise_icon}</p> : null}
+                        {errors.promises || errors.promise_icon ? <p className="text-copy-14 text-red-900">{errors.promises ?? errors.promise_icon}</p> : null}
                         {promises.map((promise, index) => (
-                            <div key={index} className="material-base grid gap-4 p-4" data-test={`promise-${index}`}>
-                                <SelectField id={`promise${index}icon`} className="max-w-xs" label={f('icon')} value={String(promise.icon ?? icons[0])} onChange={(event) => change(['promises', index, 'icon'], event.target.value)}>
-                                    {icons.map((icon) => (
-                                        <NativeSelectOption key={icon} value={icon}>
-                                            {t(`content::admin_home.icon.${icon}`)}
-                                        </NativeSelectOption>
-                                    ))}
-                                </SelectField>
+                            <div key={index} className="bg-card rounded-xl shadow-border grid gap-4 p-4" data-test={`promise-${index}`}>
+                                <SelectField
+                                    id={`promise${index}icon`}
+                                    className="max-w-xs"
+                                    label={f('icon')}
+                                    value={String(promise.icon ?? icons[0])}
+                                    onValueChange={(value) => change(['promises', index, 'icon'], value)}
+                                    options={icons.map((icon) => ({ value: icon, label: t(`content::admin_home.icon.${icon}`) }))}
+                                />
                                 {pairOf(specs[index * 2] as Spec)}
                                 {pairOf(specs[index * 2 + 1] as Spec)}
                                 <div>
                                     <Button type="button" variant="ghost" size="sm" onClick={() => change(['promises'], promises.filter((_, i) => i !== index))}>
-                                        <Trash2 aria-hidden />
+                                        <IconTrash aria-hidden />
                                         {f('remove')}
                                     </Button>
                                 </div>
@@ -255,7 +255,7 @@ export function SectionForm({ store, section, logos: savedLogos, icons, translat
                         {promises.length < 5 ? (
                             <div>
                                 <Button type="button" variant="outline" size="sm" onClick={() => change(['promises'], [...promises, { icon: icons[0], title: { ar: '', en: '' }, line: { ar: '', en: '' } }])} data-test="add-promise">
-                                    <Plus aria-hidden />
+                                    <IconPlus aria-hidden />
                                     {f('add_promise')}
                                 </Button>
                             </div>
@@ -265,8 +265,8 @@ export function SectionForm({ store, section, logos: savedLogos, icons, translat
 
                 {type === 'AUDIENCE'
                     ? (['individuals', 'companies'] as const).map((block, index) => (
-                          <FieldSet key={block} className="material-base gap-4 p-4" data-test={`block-${block}`}>
-                              <FieldLegend variant="label" className="text-label-14 text-ink">
+                          <FieldSet key={block} className="bg-card rounded-xl shadow-border gap-4 p-4" data-test={`block-${block}`}>
+                              <FieldLegend variant="label" className="text-label-14 text-foreground">
                                   {f(block)}
                               </FieldLegend>
                               {pairOf(specs[index * 3] as Spec)}

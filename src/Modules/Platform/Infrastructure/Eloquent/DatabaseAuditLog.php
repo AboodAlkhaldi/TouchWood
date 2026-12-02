@@ -7,7 +7,7 @@ namespace Modules\Platform\Infrastructure\Eloquent;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Context;
 use InvalidArgumentException;
@@ -46,7 +46,7 @@ final readonly class DatabaseAuditLog implements AuditLog
     private const string SUBJECT_TYPE = '/\A[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+\z/';
 
     public function __construct(
-        private ConnectionInterface $db,
+        private Connection $db,
         private ActorContext $actors,
         private Container $container,
         private JobActorState $jobs,
@@ -192,7 +192,7 @@ final readonly class DatabaseAuditLog implements AuditLog
 
     private function transactionStartedAt(): DateTimeImmutable
     {
-        $row = $this->db->selectOne("select to_char(now() at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') as started_at");
+        $row = $this->db->query()->selectRaw("to_char(now() at time zone 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') as started_at")->first();
 
         if (! is_object($row) || ! is_string($row->started_at ?? null)) {
             throw new LogicException('PostgreSQL did not return the transaction time.');

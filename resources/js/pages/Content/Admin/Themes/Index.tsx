@@ -35,15 +35,15 @@ export default function Index({ themes, next }: ThemesPageData) {
     const newTheme = `${LIST}/new`;
     const title = (row: ThemeRowData) => name(row.nameAr, row.nameEn ?? row.nameAr);
     const moment = (row: ThemeRowData, local: string) => (
-        <span className="tw-figure whitespace-nowrap">
+        <span className="tabular-nums whitespace-nowrap">
             <bdi dir="ltr">{local}</bdi>
-            {row.zone === null ? null : <span className="block text-copy-13 text-ink-muted">{zoneName(row.zone, locale)}</span>}
+            {row.zone === null ? null : <span className="block text-copy-13 text-muted-foreground">{zoneName(row.zone, locale)}</span>}
         </span>
     );
     const stores = (row: ThemeRowData) => (
         <span className="flex flex-wrap gap-1" data-test="theme-stores">
             {row.stores.map((store) => (
-                <span key={store.storeId} className="inline-flex items-center gap-1 text-copy-13 text-ink-muted">
+                <span key={store.storeId} className="inline-flex items-center gap-1 text-copy-13 text-muted-foreground">
                     <bdi dir="ltr" className="font-mono uppercase">
                         {store.code}
                     </bdi>
@@ -52,7 +52,7 @@ export default function Index({ themes, next }: ThemesPageData) {
             ))}
         </span>
     );
-    const parts = (row: ThemeRowData) => <span className="tw-figure">{t('content::admin_themes.parts_count', { count: figure(locale, row.parts) })}</span>;
+    const parts = (row: ThemeRowData) => <span className="tabular-nums">{t('content::admin_themes.parts_count', { count: figure(locale, row.parts) })}</span>;
 
     return (
         <AdminLayout
@@ -69,9 +69,9 @@ export default function Index({ themes, next }: ThemesPageData) {
             <div className="grid min-w-0 grid-cols-1 gap-4">
                 <FormError />
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="themes-empty">
+                    <Empty data-test="themes-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_themes.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_themes.empty')}</EmptyTitle>
                             <EmptyDescription>{t('content::admin_themes.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -82,10 +82,10 @@ export default function Index({ themes, next }: ThemesPageData) {
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('content::admin_themes.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('content::admin_themes.columns.name')}</TableHead>
                                         <TableHead>{t('content::admin_themes.columns.stores')}</TableHead>
@@ -97,16 +97,16 @@ export default function Index({ themes, next }: ThemesPageData) {
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.id} className="cursor-pointer" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`theme-${row.id}`}>
-                                            <TableCell className="max-w-72 truncate text-label-14 text-ink">
+                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`theme-${row.id}`}>
+                                            <TableCell className="max-w-72 truncate text-label-14 text-foreground">
                                                 <Link href={`${LIST}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                                                     {title(row)}
                                                 </Link>
                                             </TableCell>
                                             <TableCell>{stores(row)}</TableCell>
-                                            <TableCell className="text-ink-muted">{moment(row, row.startsLocal)}</TableCell>
-                                            <TableCell className="text-ink-muted">{moment(row, row.endsLocal)}</TableCell>
-                                            <TableCell className="text-ink-muted">{parts(row)}</TableCell>
+                                            <TableCell className="text-muted-foreground">{moment(row, row.startsLocal)}</TableCell>
+                                            <TableCell className="text-muted-foreground">{moment(row, row.endsLocal)}</TableCell>
+                                            <TableCell className="text-muted-foreground">{parts(row)}</TableCell>
                                             <TableCell>
                                                 <StateBadge state={row.state} />
                                             </TableCell>
@@ -122,7 +122,7 @@ export default function Index({ themes, next }: ThemesPageData) {
                                 title: title(row),
                                 badge: <StateBadge state={row.state} />,
                                 lines: [
-                                    <bdi key="dates" dir="ltr" className="tw-figure">{`${row.startsLocal} – ${row.endsLocal}`}</bdi>,
+                                    <bdi key="dates" dir="ltr" className="tabular-nums">{`${row.startsLocal} – ${row.endsLocal}`}</bdi>,
                                     <span key="parts">{parts(row)}</span>,
                                     <span key="stores">{stores(row)}</span>,
                                 ],

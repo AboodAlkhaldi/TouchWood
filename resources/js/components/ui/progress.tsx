@@ -12,16 +12,17 @@ function Progress({
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
+      value={value}
       className={cn(
-        "relative h-2 w-full overflow-hidden rounded-full bg-primary/20",
+        "relative flex h-1.5 w-full items-center overflow-x-hidden rounded-full bg-muted",
         className
       )}
       {...props}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className="h-full w-full flex-1 bg-primary transition-all"
-        style={{ transform: `translateX(-${100 - (value || 0)}%)` }}
+        className="size-full flex-1 translate-x-(--progress-shift) bg-primary transition-all [--progress-shift:calc(var(--progress-rest)*-1)] rtl:[--progress-shift:var(--progress-rest)]"
+        style={{ "--progress-rest": `${100 - (value ?? 0)}%` } as React.CSSProperties}
       />
     </ProgressPrimitive.Root>
   )

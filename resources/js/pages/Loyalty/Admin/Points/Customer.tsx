@@ -80,9 +80,9 @@ export default function Customer({
                 <ProgrammeOffNote on={programmeOn} />
                 <StoreFilter stores={stores} value={storeCode} className="max-w-xs" />
 
-                <Card className="material-base gap-4 border-0 py-6" data-test="balance-card">
+                <Card className="gap-4 py-6" data-test="balance-card">
                     <CardHeader className="px-6">
-                        <CardTitle className="inline-flex items-center gap-1.5 text-heading-16 text-ink">
+                        <CardTitle className="inline-flex items-center gap-1.5 text-heading-16 text-foreground">
                             <h2>{storeName}</h2>
                             {storeIsActive ? null : <StoreOffBadge />}
                         </CardTitle>
@@ -102,10 +102,10 @@ export default function Customer({
                                     title: t('loyalty::admin_points.card.points'),
                                     content: (
                                         <span className="grid gap-0.5">
-                                            <Points value={points} className="text-heading-24 text-ink" />
+                                            <Points value={points} className="text-heading-24 text-foreground" />
                                             {/* Held for an online payment in progress (§9.6): part of the balance, only when some are. */}
                                             {held > 0 ? (
-                                                <span className="text-copy-13 text-ink-muted" data-test="held">
+                                                <span className="text-copy-13 text-muted-foreground" data-test="held">
                                                     {t('loyalty::admin_points.card.held', { points: figure(locale, held) })}
                                                 </span>
                                             ) : null}
@@ -127,10 +127,10 @@ export default function Customer({
                 </Card>
 
                 {nothingHere ? (
-                    <Empty className="material-base" data-test="customer-empty">
+                    <Empty data-test="customer-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('loyalty::admin_points.empty.customer_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('loyalty::admin_points.empty.customer_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('loyalty::admin_points.empty.customer_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('loyalty::admin_points.empty.customer_body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -138,7 +138,7 @@ export default function Customer({
                         <LotsTable lots={lots} caption={t('loyalty::admin_points.live')} pointsLabel={t('loyalty::admin_points.columns.points')} expiresLabel={t('loyalty::admin_points.columns.expires')} />
 
                         <section className="grid gap-3" data-test="history">
-                            <h2 className="text-heading-16 text-ink">{t('loyalty::admin_points.history')}</h2>
+                            <h2 className="text-heading-16 text-foreground">{t('loyalty::admin_points.history')}</h2>
                             <StaffHistory rows={list.rows} />
                             {nextAt !== null && nextId !== null ? (
                                 <LoadMoreButton loading={list.loading} onClick={() => list.more(address, { store: storeCode, before_at: nextAt, before_id: nextId }, ['history', 'nextAt', 'nextId'])} />

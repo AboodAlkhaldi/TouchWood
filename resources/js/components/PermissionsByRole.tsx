@@ -9,7 +9,7 @@ import {
     useTable,
     type ColumnDef,
 } from '@tanstack/react-table';
-import { Check, Columns3, Minus } from 'lucide-react';
+import { IconCheck, IconColumns3, IconMinus } from '@tabler/icons-react';
 import { SearchField } from '@/components/SearchField';
 import { Button } from '@/components/ui/button';
 import {
@@ -111,7 +111,7 @@ export function PermissionsByRole({ roles, groups, permissions, permissionsByRol
                 header: t('access::roles.action'),
                 filterFn: 'includesString',
                 enableHiding: false,
-                cell: ({ row }) => <span className="text-ink">{row.original.label}</span>,
+                cell: ({ row }) => <span className="text-foreground">{row.original.label}</span>,
             },
             ...roles.map(
                 (role): ColumnDef<Features, AreaRow> => ({
@@ -123,12 +123,12 @@ export function PermissionsByRole({ roles, groups, permissions, permissionsByRol
                         // floating in a cell (owner, 2026-09-24): a wall of marks reads as a pattern
                         // when each one has a shape, and as noise when they do not.
                         row.original.reach[role.id] === true ? (
-                            <span className="grid size-6 place-items-center rounded-sm bg-good-soft text-good">
-                                <Check className="size-4" aria-label={t('access::roles.reaches')} />
+                            <span className="grid size-6 place-items-center rounded-sm bg-green-100 text-green-900">
+                                <IconCheck className="size-4" aria-label={t('access::roles.reaches')} />
                             </span>
                         ) : (
-                            <span className="grid size-6 place-items-center text-ink-subtle">
-                                <Minus className="size-4" aria-label={t('access::roles.does_not_reach')} />
+                            <span className="grid size-6 place-items-center text-gray-700">
+                                <IconMinus className="size-4" aria-label={t('access::roles.does_not_reach')} />
                             </span>
                         ),
                 }),
@@ -167,8 +167,8 @@ export function PermissionsByRole({ roles, groups, permissions, permissionsByRol
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="outline" data-test="columns">
-                            <Columns3 aria-hidden="true" />
-                            <span className="tw-figure">{t('access::roles.columns', { shown, total: hideable.length })}</span>
+                            <IconColumns3 aria-hidden="true" />
+                            <span className="tabular-nums">{t('access::roles.columns', { shown, total: hideable.length })}</span>
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="max-h-80 overflow-y-auto">
@@ -195,7 +195,7 @@ export function PermissionsByRole({ roles, groups, permissions, permissionsByRol
             </p>
 
             {rows.length === 0 ? (
-                <Empty className="material-base">
+                <Empty>
                     <EmptyHeader>
                         <EmptyTitle>{t('access::roles.no_areas_title')}</EmptyTitle>
                         <EmptyDescription>{t('access::roles.no_areas', { query: filter })}</EmptyDescription>
@@ -214,14 +214,14 @@ export function PermissionsByRole({ roles, groups, permissions, permissionsByRol
                     </EmptyContent>
                 </Empty>
             ) : (
-                <div className="material-base overflow-hidden">
+                <div className="bg-card rounded-xl shadow-border overflow-hidden">
                     <Table>
-                        <TableHeader className="bg-surface-sunken">
+                        <TableHeader>
                             {table.getHeaderGroups().map((headerGroup) => (
                                 <TableRow key={headerGroup.id}>
-                                    <TableHead className="text-label-13 text-ink-muted">{t('access::roles.area')}</TableHead>
+                                    <TableHead className="text-label-13 text-muted-foreground">{t('access::roles.area')}</TableHead>
                                     {headerGroup.headers.map((header) => (
-                                        <TableHead key={header.id} className="text-label-13 text-ink-muted">
+                                        <TableHead key={header.id} className="text-label-13 text-muted-foreground">
                                             {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                                         </TableHead>
                                     ))}
@@ -234,17 +234,17 @@ export function PermissionsByRole({ roles, groups, permissions, permissionsByRol
                             belongs to its own rows only. Each action is its row's header, so a cell is
                             read as "this action, this role" (the review of batch A). */}
                         {areasOf(rows).map((area) => (
-                            <TableBody key={area.key} className="border-t-2 border-line">
+                            <TableBody key={area.key} className="border-t-2 border-border">
                                 {area.rows.map((row, index) => (
                                     <TableRow key={row.id}>
                                         {index === 0 ? (
-                                            <TableHead scope="rowgroup" rowSpan={area.rows.length} className="align-top py-2 text-label-13 font-medium text-ink">
+                                            <TableHead scope="rowgroup" rowSpan={area.rows.length} className="align-top py-2 text-label-13 font-medium text-foreground">
                                                 {area.label}
                                             </TableHead>
                                         ) : null}
                                         {row.getVisibleCells().map((cell) =>
                                             cell.column.id === 'action' ? (
-                                                <TableHead key={cell.id} scope="row" className="whitespace-nowrap font-normal text-ink">
+                                                <TableHead key={cell.id} scope="row" className="whitespace-nowrap font-medium text-foreground">
                                                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                                 </TableHead>
                                             ) : (

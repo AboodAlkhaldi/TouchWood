@@ -67,7 +67,7 @@ export function GuideLink() {
     const t = useTranslator();
 
     return (
-        <a href="/admin/import-guide" target="_blank" rel="noopener" className="justify-self-start text-label-14 text-ink underline underline-offset-4" data-test="import-guide">
+        <a href="/admin/import-guide" target="_blank" rel="noopener" className="justify-self-start text-label-14 text-foreground underline underline-offset-4" data-test="import-guide">
             {t('catalog::admin_imports.guide')}
         </a>
     );
@@ -79,15 +79,15 @@ export function ProblemList({ problems, total }: { problems: ImportProblemData[]
 
     return (
         <div className="grid gap-2" data-test="file-problems">
-            <p className="text-label-14 text-ink">{t('catalog::admin_store_files.problems_title')}</p>
-            <ol className="grid list-decimal gap-1 ps-5 text-copy-13 text-ink" dir="ltr">
+            <p className="text-label-14 text-foreground">{t('catalog::admin_store_files.problems_title')}</p>
+            <ol className="grid list-decimal gap-1 ps-5 text-copy-13 text-foreground" dir="ltr">
                 {problems.map((problem, index) => (
                     <li key={`${index}-${problem.at}`}>
                         <span className="font-mono">{problem.at}</span>: {problem.problem}
                     </li>
                 ))}
             </ol>
-            {(total ?? 0) > PROBLEMS_SHOWN ? <p className="text-copy-13 text-ink-muted">{t('catalog::admin_store_files.problems_more')}</p> : null}
+            {(total ?? 0) > PROBLEMS_SHOWN ? <p className="text-copy-13 text-muted-foreground">{t('catalog::admin_store_files.problems_more')}</p> : null}
         </div>
     );
 }
@@ -129,7 +129,7 @@ export function PhoneSelectAll({ selection, offered, disabled }: { selection: Re
     const t = useTranslator();
 
     return (
-        <Label className="flex w-fit items-center gap-2 text-label-14 text-ink sm:hidden">
+        <Label className="flex w-fit items-center gap-2 text-label-14 text-foreground sm:hidden">
             <Checkbox checked={selection.every} disabled={disabled || offered === 0} onCheckedChange={(on) => selection.all(on === true)} data-test="select-all-card" />
             {t('catalog::admin_imports.select_all')}
         </Label>

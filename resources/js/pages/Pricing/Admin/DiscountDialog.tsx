@@ -1,6 +1,6 @@
 import { useState, type RefObject } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { DateTimeField } from '@/components/DateTimeField';
 import { Note } from '@/components/Note';
@@ -170,9 +170,9 @@ export function DiscountDialog({ mode, store, discount = null, open, onOpenChang
             <div className="grid gap-5">
                 {fixed && discount !== null ? (
                     <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-copy-14">
-                        <dt className="text-ink-muted">{t('pricing::admin_discounts.column.category')}</dt>
+                        <dt className="text-muted-foreground">{t('pricing::admin_discounts.column.category')}</dt>
                         <dd>{discount.categoryPath.join(' › ')}</dd>
-                        <dt className="text-ink-muted">{t('pricing::admin_discounts.column.lines')}</dt>
+                        <dt className="text-muted-foreground">{t('pricing::admin_discounts.column.lines')}</dt>
                         <dd>{t(`pricing::admin.lines.${discount.lines}`)}</dd>
                     </dl>
                 ) : (
@@ -224,7 +224,7 @@ export function DiscountDialog({ mode, store, discount = null, open, onOpenChang
                                         dir="ltr"
                                         inputMode="decimal"
                                         autoComplete="off"
-                                        className="tw-figure"
+                                        className="tabular-nums"
                                         value={amount}
                                         aria-invalid={shown('amount') || errors.percent ? true : undefined}
                                         aria-describedby={shown('amount') || errors.percent || deep ? 'discount-amount-error' : undefined}
@@ -238,7 +238,7 @@ export function DiscountDialog({ mode, store, discount = null, open, onOpenChang
                                 {(shown('amount') ?? errors.percent) ? (
                                     <FieldError id="discount-amount-error">{shown('amount') ?? errors.percent}</FieldError>
                                 ) : deep ? (
-                                    <p id="discount-amount-error" className="text-copy-13 text-warn" data-test="discount-over-ceiling">
+                                    <p id="discount-amount-error" className="text-copy-13 text-orange-900" data-test="discount-over-ceiling">
                                         {t('pricing::admin_discounts.check.over_ceiling', { ceiling: store.ceilingPercent })}
                                     </p>
                                 ) : null}
@@ -255,7 +255,7 @@ export function DiscountDialog({ mode, store, discount = null, open, onOpenChang
                             {LINES.map((each) => (
                                 <Field key={each} orientation="horizontal" className="w-auto">
                                     <RadioGroupItem value={each} id={`discount-lines-${each}`} data-test={`discount-lines-${each}`} />
-                                    <FieldLabel htmlFor={`discount-lines-${each}`} className="font-normal">
+                                    <FieldLabel htmlFor={`discount-lines-${each}`} className="font-medium">
                                         {t(`pricing::admin.lines.${each}`)}
                                     </FieldLabel>
                                 </Field>
@@ -316,7 +316,7 @@ export function DiscountDialog({ mode, store, discount = null, open, onOpenChang
                                                 aria-label={t('pricing::admin_discounts.field.left_out_remove', { name: each.name })}
                                                 onClick={() => setLeftOut((before) => before.filter((other) => other.id !== each.id))}
                                             >
-                                                <X aria-hidden="true" />
+                                                <IconX aria-hidden="true" />
                                             </Button>
                                         </Badge>
                                     </li>
@@ -337,7 +337,7 @@ export function DiscountDialog({ mode, store, discount = null, open, onOpenChang
                         more={(after) => (params === null ? Promise.resolve(null) : readJson<DiscountPreviewData>('/admin/category-discounts/preview', { ...params, after }))}
                     />
                 ) : !fixed ? (
-                    <p className="text-copy-13 text-ink-muted">{t('pricing::admin_discounts.preview.choose')}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('pricing::admin_discounts.preview.choose')}</p>
                 ) : null}
             </div>
         </PanelDialog>

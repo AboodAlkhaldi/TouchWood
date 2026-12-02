@@ -58,10 +58,10 @@ export default function Index({ attributes, mayChange }: AttributesPage) {
             <div className="grid gap-4">
                 <FormError />
                 {attributes.length === 0 ? (
-                    <Empty className="material-base" data-test="attributes-empty">
+                    <Empty data-test="attributes-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_attributes.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_attributes.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_attributes.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_attributes.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" onClick={add} disabledReason={reason}>
@@ -71,10 +71,10 @@ export default function Index({ attributes, mayChange }: AttributesPage) {
                     </Empty>
                 ) : (
                     <SortableGroups groups={{ attributes: order }} labelOf={(id) => nameIn(locale, byId.get(id)?.nameAr ?? null, byId.get(id)?.nameEn ?? null)} onMove={(_, ids) => move(ids)}>
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_attributes.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <span className="sr-only">{t('catalog::admin.order.column')}</span>
@@ -123,7 +123,7 @@ export default function Index({ attributes, mayChange }: AttributesPage) {
                                     href: `/admin/attributes/${attribute.id}`,
                                     badge: <StateBadge active={attribute.active} />,
                                     lines: [
-                                        <span key="k" className="tw-figure">
+                                        <span key="k" className="tabular-nums">
                                             {t(`catalog::admin_attributes.kind.${attribute.kind}`)}
                                             {attribute.kind === 'INFORMATIONAL' ? '' : ` · ${t('catalog::admin_attributes.column.values')}: ${figure(locale, attribute.values)}`}
                                         </span>,
@@ -192,7 +192,7 @@ function Row({
             ref={row.ref}
             style={row.style}
             data-dragging={row.dragging || undefined}
-            className="relative z-0 hover:bg-surface-sunken data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+            className="relative z-0 hover:bg-gray-alpha-100 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
             data-test={`attribute-${attribute.id}`}
         >
             {/* Above the name's link, which stretches over the row, as the ⋯ button is. */}
@@ -202,10 +202,10 @@ function Row({
             <TableCell>
                 {/* The whole row opens the attribute: the name's link stretches over it. */}
                 <span className="grid">
-                    <Link href={`/admin/attributes/${attribute.id}`} className="text-label-14 text-ink after:absolute after:inset-0 focus-visible:after:ring-[3px]">
+                    <Link href={`/admin/attributes/${attribute.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                         {name}
                     </Link>
-                    <span className="text-label-12 text-ink-muted" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
+                    <span className="text-label-12 text-muted-foreground" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
                         {other}
                     </span>
                 </span>
@@ -213,7 +213,7 @@ function Row({
             <TableCell>{t(`catalog::admin_attributes.kind.${attribute.kind}`)}</TableCell>
             <TableCell>{(locale === 'ar' ? attribute.unitAr : attribute.unitEn) ?? '—'}</TableCell>
             <TableCell>{attribute.isColour ? t('catalog::admin_attributes.colour_yes') : '—'}</TableCell>
-            <TableCell className="tw-figure text-end">{attribute.kind === 'INFORMATIONAL' ? '—' : figure(locale, attribute.values)}</TableCell>
+            <TableCell className="tabular-nums text-end">{attribute.kind === 'INFORMATIONAL' ? '—' : figure(locale, attribute.values)}</TableCell>
             <TableCell>
                 <StateBadge active={attribute.active} />
             </TableCell>

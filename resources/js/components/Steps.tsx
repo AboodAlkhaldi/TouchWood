@@ -1,4 +1,4 @@
-import { Circle, CircleCheck, CircleDot } from 'lucide-react';
+import { IconCircle, IconCircleCheck, IconCircleDot } from '@tabler/icons-react';
 import { cn } from '@/lib/cn';
 
 /*
@@ -29,19 +29,19 @@ export function Steps({ names, current, label, doneLabel, upcomingLabel }: Props
             {names.map((name, index) => {
                 const step = index + 1;
                 const state = step < current ? 'done' : step === current ? 'current' : 'upcoming';
-                const Icon = state === 'done' ? CircleCheck : state === 'current' ? CircleDot : Circle;
+                const Icon = state === 'done' ? IconCircleCheck : state === 'current' ? IconCircleDot : IconCircle;
 
                 return (
                     <li key={name} className="flex items-center gap-3" data-test={`step-${step}`} data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
                         <span className="flex items-center gap-2">
-                            <Icon aria-hidden="true" className={cn('size-5 shrink-0', state === 'upcoming' ? 'text-ink-subtle' : 'text-brand')} />
-                            <span className={cn('text-label-14', state === 'current' ? 'font-medium text-ink' : state === 'done' ? 'text-ink' : 'text-ink-subtle')}>
+                            <Icon aria-hidden="true" className={cn('size-5 shrink-0', state === 'upcoming' ? 'text-gray-700' : 'text-primary')} />
+                            <span className={cn('text-label-14', state === 'current' ? 'font-medium text-foreground' : state === 'done' ? 'text-foreground' : 'text-gray-700')}>
                                 {name}
                                 {state === 'current' ? null : <span className="sr-only">{` (${state === 'done' ? doneLabel : upcomingLabel})`}</span>}
                             </span>
                         </span>
                         {step === names.length ? null : (
-                            <span aria-hidden="true" className={cn('h-px w-8 sm:w-12', state === 'done' ? 'bg-brand' : 'bg-line')} />
+                            <span aria-hidden="true" className={cn('h-px w-8 sm:w-12', state === 'done' ? 'bg-primary' : 'bg-border')} />
                         )}
                     </li>
                 );

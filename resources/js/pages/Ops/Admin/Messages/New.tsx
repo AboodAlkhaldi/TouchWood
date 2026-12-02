@@ -6,7 +6,6 @@ import { FormError } from '@/components/FormError';
 import { CustomerPicker, HowItGoes, MessageBoxes, messageBoxes, SegmentPicker, SendToManyDialog, showRefusal, storeOption } from '@/components/ops/written-form';
 import { useLeaveGuard } from '@/components/SaveBar';
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { useTranslator } from '@/lib/t';
@@ -101,26 +100,20 @@ export default function New({ toOne, toMany, storeCode }: MessageFormPageData) {
                         label={t('ops::admin_written.fields.store')}
                         className="max-w-xs"
                         value={form.data.store}
-                        onChange={(event) => {
-                            const next = event.target.value;
+                        onValueChange={(next) => {
                             // Changing the store clears the customer and the segment: they are that store's.
                             setCustomer(null);
                             setSegment(null);
                             setPicking((before) => before + 1);
                             form.setData((data) => ({ ...data, store: next, customer: '', segment: '', audience: allowedIn(next).includes(data.audience) ? data.audience : (allowedIn(next)[0] ?? data.audience) }));
                         }}
+                        options={stores.map((other) => ({ value: other.code, label: storeOption(other, t) }))}
                         data-test="store"
-                    >
-                        {stores.map((other) => (
-                            <NativeSelectOption key={other.code} value={other.code}>
-                                {storeOption(other, t)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                    />
                 ) : null}
 
                 <FieldSet className="gap-3" data-test="who">
-                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                         {t('ops::admin_written.fields.who')}
                     </FieldLegend>
                     {allowed.length > 1 ? (
@@ -134,14 +127,14 @@ export default function New({ toOne, toMany, storeCode }: MessageFormPageData) {
                             {allowed.map((audience) => (
                                 <Field key={audience} orientation="horizontal">
                                     <RadioGroupItem id={`who-${audience}`} value={audience} data-test={`who-${audience}`} />
-                                    <FieldLabel htmlFor={`who-${audience}`} className="font-normal">
+                                    <FieldLabel htmlFor={`who-${audience}`} className="font-medium">
                                         {words[audience]}
                                     </FieldLabel>
                                 </Field>
                             ))}
                         </RadioGroup>
                     ) : (
-                        <p className="text-copy-14 text-ink" data-test="who-line">
+                        <p className="text-copy-14 text-foreground" data-test="who-line">
                             {words[form.data.audience]}
                         </p>
                     )}

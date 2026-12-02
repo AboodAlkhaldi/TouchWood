@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import { ActionButton } from '@/components/ActionButton';
 import { TextField, TextareaField } from '@/components/Fields';
 import { PanelDialog } from '@/components/PanelDialog';
+import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { figure, toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -144,7 +145,7 @@ export function ChangePointsDialog({
                     helper={
                         <>
                             {t('loyalty::admin_points.dialog.reason_hint')}{' '}
-                            <bdi dir="ltr" className="tw-figure">{`${figure(locale, [...form.data.reason.trim()].length)} / ${figure(locale, REASON_MAX)}`}</bdi>
+                            <bdi dir="ltr" className="tabular-nums">{`${figure(locale, [...form.data.reason.trim()].length)} / ${figure(locale, REASON_MAX)}`}</bdi>
                         </>
                     }
                     check={checks.box('reason', form.errors.reason)}
@@ -154,7 +155,7 @@ export function ChangePointsDialog({
                     onChange={(event) => form.setData('reason', event.target.value)}
                 />
 
-                <p className="text-copy-14 text-ink-muted" aria-live="polite" data-test="balance-line">
+                <p className="text-copy-14 text-muted-foreground" aria-live="polite" data-test="balance-line">
                     {t('loyalty::admin_points.dialog.balance_line', {
                         before: figure(locale, balance),
                         after: after === null || after < 0 ? '—' : figure(locale, after),
@@ -162,7 +163,7 @@ export function ChangePointsDialog({
                 </p>
 
                 {/* Enter in a box sends, as the main button would. */}
-                <button type="submit" className="hidden" tabIndex={-1} aria-hidden="true" />
+                <Button type="submit" className="hidden" tabIndex={-1} aria-hidden="true" />
             </form>
         </PanelDialog>
     );

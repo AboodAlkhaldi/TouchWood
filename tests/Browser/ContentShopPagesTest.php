@@ -154,7 +154,7 @@ it('draws every Content page at 375 x 812 in both languages, nothing sideways, e
 
     // The project's caption is under the photo, which has no overlay and no gradient (S4.2): the title at 16 px, then the city
     // and the client in the muted ink, readable on the page's ground in both modes.
-    $dark = visit('/eg/en')->inDarkMode();
+    $dark = visitOnDarkDevice('/eg/en');
     $dark->resize(375, 812);
     expect(browserSoon($dark, "document.querySelector('[data-test=\"home-project-caption\"]') !== null"))->toBeTrue();
     foreach (['light' => $page, 'dark' => $dark] as $mode => $shown) {

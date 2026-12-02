@@ -6,6 +6,7 @@ namespace Modules\Catalog\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use Modules\Catalog\Application\Import\FileItem;
 use Modules\Catalog\Application\Import\FileProduct;
@@ -161,16 +162,18 @@ final readonly class DatabaseImports implements Imports
 
     public function summaries(string $kind, ?string $storeId, int $page, int $perPage): array
     {
-        $count = $kind === ImportHeader::PRODUCTS
-            ? '(SELECT count(*) FROM '.self::PRODUCTS.' AS p WHERE p.import_id = i.id)'
-            : '(SELECT count(*) FROM '.self::ITEMS.' AS t WHERE t.import_id = i.id)';
-        $open = $kind === ImportHeader::STORE_FILL
-            ? '(SELECT count(*) FROM '.self::ITEMS." AS t WHERE t.import_id = i.id AND t.state = '".StoreFillItem::OPEN."')"
-            : 'NULL';
+        $count = $this->db->table(($kind === ImportHeader::PRODUCTS ? self::PRODUCTS : self::ITEMS).' as t')->selectRaw('count(*)')->whereColumn('t.import_id', 'i.id');
         $query = $this->db->table(self::IMPORTS.' as i')->where('i.kind', $kind)->when($storeId !== null, fn ($query) => $query->where('i.store_id', $storeId));
         $total = $query->count();
         $rows = $query->orderByDesc('i.created_at')->orderByDesc('i.id')->forPage($page, $perPage)
-            ->get(['i.id', 'i.file_name', 'i.state', 'i.uploaded_by', 'i.created_at', $this->db->raw("{$count} AS count"), $this->db->raw("{$open} AS open")]);
+            ->select(['i.id', 'i.file_name', 'i.state', 'i.uploaded_by', 'i.created_at'])
+            ->selectSub($count, 'count')
+            ->when(
+                $kind === ImportHeader::STORE_FILL,
+                fn (Builder $query) => $query->selectSub((clone $count)->where('t.state', StoreFillItem::OPEN), 'open'),
+                static fn (Builder $query) => $query->selectRaw('NULL AS open'),
+            )
+            ->get();
 
         return [array_values($rows->map(static fn (stdClass $row): ImportSummary => new ImportSummary(
             (string) $row->id,
@@ -254,7 +257,9 @@ final readonly class DatabaseImports implements Imports
                 $bindings[] = json_encode($product->effective()->toArray(), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
             }
 
-            $this->db->update('UPDATE '.self::PRODUCTS." AS p SET edited = v.edited FROM (VALUES {$values}) AS v(id, edited) WHERE p.id = v.id", $bindings);
+            $this->db->table(self::PRODUCTS.' as p')
+                ->joinSub(static fn (Builder $edits) => $edits->select(['v.id', 'v.edited'])->fromRaw("(VALUES {$values}) AS v (id, edited)", $bindings), 'v', 'p.id', '=', 'v.id')
+                ->updateFrom(['edited' => $this->db->raw('v.edited')]);
         }
     }
 
@@ -377,10 +382,9 @@ final readonly class DatabaseImports implements Imports
     {
         $holders = [];
 
-        // Codes are digits only (§1.2), so the array literal needs no quoting.
         foreach (array_chunk(array_values(array_unique($codes)), 5000) as $chunk) {
             $rows = $this->db->table(self::CODES)
-                ->whereRaw('code = ANY(?::text[])', ['{'.implode(',', $chunk).'}'])
+                ->whereIn('code', $chunk)
                 ->get(['code', 'product_id']);
 
             foreach ($rows as $row) {

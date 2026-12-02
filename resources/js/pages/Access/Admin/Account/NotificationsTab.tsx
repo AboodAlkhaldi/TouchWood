@@ -43,15 +43,15 @@ export function NotificationsTab({ account }: Props) {
     }
 
     return (
-        <Card className="material-base gap-3 border-0 py-5">
+        <Card className="gap-3 py-5">
             <CardHeader className="px-6">
-                <CardTitle className="text-heading-20 text-ink">
+                <CardTitle className="text-foreground">
                     <h2>{t('access::account.tab.notifications')}</h2>
                 </CardTitle>
-                <CardDescription className="text-copy-14 text-ink-muted">{t('access::account.notifications_hint')}</CardDescription>
+                <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.notifications_hint')}</CardDescription>
             </CardHeader>
 
-            <CardContent className="grid divide-y divide-line px-6">
+            <CardContent className="grid divide-y divide-border px-6">
                 {account.notifications.map((setting) => {
                     const busy = saving === setting.topic ? t('access::account.saving_reason') : undefined;
 
@@ -59,7 +59,7 @@ export function NotificationsTab({ account }: Props) {
                         // The topic over its two switches: a fieldset's legend is never a flex
                         // item, so the row cannot put them side by side (the batch B review).
                         <FieldSet key={setting.topic} className="gap-3 py-4">
-                            <FieldLegend variant="label" className="mb-0 text-label-14 text-ink">
+                            <FieldLegend variant="label" className="mb-0 text-label-14 text-foreground">
                                 {t(`access::account.topic.${setting.topic}`)}
                             </FieldLegend>
 
@@ -112,7 +112,7 @@ function TopicSwitch({ id, label, checked, busy, test, onChange }: { id: string;
                             aria-disabled={busy === undefined ? undefined : true}
                             aria-describedby={busy === undefined ? undefined : `${id}-reason`}
                             onCheckedChange={(next) => (busy === undefined ? onChange(next) : undefined)}
-                            className="data-[state=unchecked]:bg-ink-subtle aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                            className="data-[state=unchecked]:bg-gray-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                             data-test={test}
                         />
                     </span>
@@ -124,7 +124,7 @@ function TopicSwitch({ id, label, checked, busy, test, onChange }: { id: string;
                     {busy}
                 </span>
             )}
-            <FieldLabel htmlFor={id} className="text-label-14 font-normal text-ink">
+            <FieldLabel htmlFor={id} className="text-label-14 font-medium text-foreground">
                 {label}
             </FieldLabel>
         </Field>

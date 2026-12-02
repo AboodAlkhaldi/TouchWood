@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useState } from 'react';
 import { useForm, type InertiaFormProps } from '@inertiajs/react';
-import { Plus, X } from 'lucide-react';
+import { IconPlus, IconX } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { DestructiveActionDialog } from '@/components/DestructiveActionDialog';
 import { Messages, SelectField, TextareaField, TextField, checked, describedBy } from '@/components/Fields';
@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { useTranslator } from '@/lib/t';
 import { useChecks } from '@/lib/use-checks';
 import type { StaffFileData, StaffTypeChoiceData } from '@/types/generated/Modules/B2B/Presentation/Http/Resource';
@@ -227,10 +226,10 @@ export function RejectModal({
             />
 
             <FieldSet aria-describedby={flagsDescribed} className="gap-3">
-                <FieldLegend variant="label" className="mb-0 text-label-14 text-ink">
+                <FieldLegend variant="label" className="mb-0 text-label-14 text-foreground">
                     {t('b2b::admin_companies.reject.flags')}
                 </FieldLegend>
-                <FieldDescription id="reject-flags-helper" className="text-copy-13 text-ink-muted">
+                <FieldDescription id="reject-flags-helper" className="text-copy-13 text-muted-foreground">
                     {t('b2b::admin_companies.reject.flags_helper')}
                 </FieldDescription>
                 <FieldGroup className="gap-2">
@@ -240,10 +239,10 @@ export function RejectModal({
                                 id={`flag-${field}`}
                                 checked={form.data.flags.includes(field)}
                                 onCheckedChange={(on) => toggle('flags', field, on === true)}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                                 data-test={`flag-${field}`}
                             />
-                            <FieldLabel htmlFor={`flag-${field}`} className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor={`flag-${field}`} className="text-label-14 font-medium text-foreground">
                                 {label}
                             </FieldLabel>
                         </Field>
@@ -254,10 +253,10 @@ export function RejectModal({
                                 id={`flag-document-${paper.documentTypeId}`}
                                 checked={form.data.documents.includes(paper.documentTypeId)}
                                 onCheckedChange={(on) => toggle('documents', paper.documentTypeId, on === true)}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                                 data-test={`flag-document-${paper.documentTypeId}`}
                             />
-                            <FieldLabel htmlFor={`flag-document-${paper.documentTypeId}`} className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor={`flag-document-${paper.documentTypeId}`} className="text-label-14 font-medium text-foreground">
                                 {nameIn(locale, paper.documentTypeNameAr, paper.documentTypeNameEn) || t('b2b::admin_companies.application.paper')}
                             </FieldLabel>
                         </Field>
@@ -267,10 +266,10 @@ export function RejectModal({
             </FieldSet>
 
             <FieldSet aria-describedby={requestsDescribed} className="gap-3">
-                <FieldLegend variant="label" className="mb-0 text-label-14 text-ink">
+                <FieldLegend variant="label" className="mb-0 text-label-14 text-foreground">
                     {t('b2b::admin_companies.reject.requests')}
                 </FieldLegend>
-                <FieldDescription id="reject-requests-helper" className="text-copy-13 text-ink-muted">
+                <FieldDescription id="reject-requests-helper" className="text-copy-13 text-muted-foreground">
                     {t('b2b::admin_companies.reject.requests_helper')}
                 </FieldDescription>
                 {form.data.requests.map((request, index) => {
@@ -280,10 +279,16 @@ export function RejectModal({
 
                     return (
                         <div key={index} className="grid gap-3 sm:grid-cols-[8rem_minmax(0,1fr)]" data-test={`request-${index}`}>
-                            <SelectField id={`request-kind-${index}`} label={t('b2b::admin_companies.reject.request_kind')} value={request.kind} onChange={(event) => setRequest(index, { kind: event.target.value })}>
-                                <NativeSelectOption value="TEXT">{t('b2b::admin_companies.application.kind.TEXT')}</NativeSelectOption>
-                                <NativeSelectOption value="FILE">{t('b2b::admin_companies.application.kind.FILE')}</NativeSelectOption>
-                            </SelectField>
+                            <SelectField
+                                id={`request-kind-${index}`}
+                                label={t('b2b::admin_companies.reject.request_kind')}
+                                value={request.kind}
+                                options={[
+                                    { value: 'TEXT', label: t('b2b::admin_companies.application.kind.TEXT') },
+                                    { value: 'FILE', label: t('b2b::admin_companies.application.kind.FILE') },
+                                ]}
+                                onValueChange={(kind) => setRequest(index, { kind })}
+                            />
                             {/* The row's own remove, inside its label's field (shadcn's form-array). */}
                             <Field>
                                 <FieldLabel htmlFor={id}>{t('b2b::admin_companies.reject.request_label')}</FieldLabel>
@@ -310,7 +315,7 @@ export function RejectModal({
                                             onClick={() => form.setData('requests', form.data.requests.filter((_, at) => at !== index))}
                                             data-test={`remove-request-${index}`}
                                         >
-                                            <X aria-hidden="true" />
+                                            <IconX aria-hidden="true" />
                                         </InputGroupButton>
                                     </InputGroupAddon>
                                 </InputGroup>
@@ -328,7 +333,7 @@ export function RejectModal({
                         onClick={() => form.setData('requests', [...form.data.requests, { kind: 'TEXT', label: '' }])}
                         data-test="add-request"
                     >
-                        <Plus aria-hidden="true" />
+                        <IconPlus aria-hidden="true" />
                         {t('b2b::admin_companies.reject.add_request')}
                     </Button>
                 </div>
@@ -572,19 +577,22 @@ export function CorrectTypeModal({
                 </ActionButton>
             }
         >
-            <SelectField id="correct-type" label={t('b2b::admin_companies.correct.type')} value={choice} error={typeError} onChange={(event) => setChoice(event.target.value)} data-test="correct-type-choice">
-                <NativeSelectOption value="" disabled>
-                    {t('b2b::admin_companies.correct.choose')}
-                </NativeSelectOption>
-                {choices.map((each) => (
-                    <NativeSelectOption key={each.id} value={each.id}>
-                        {each.active
-                            ? nameIn(locale, each.nameAr, each.nameEn)
-                            : t('b2b::admin_companies.correct.deactivated', { name: nameIn(locale, each.nameAr, each.nameEn) })}
-                    </NativeSelectOption>
-                ))}
-                {mayChooseOther ? <NativeSelectOption value={OTHER}>{t('b2b::admin_companies.correct.other')}</NativeSelectOption> : null}
-            </SelectField>
+            <SelectField
+                id="correct-type"
+                label={t('b2b::admin_companies.correct.type')}
+                value={choice}
+                error={typeError}
+                options={[
+                    { value: '', label: t('b2b::admin_companies.correct.choose'), disabled: true },
+                    ...choices.map((each) => ({
+                        value: each.id,
+                        label: each.active ? nameIn(locale, each.nameAr, each.nameEn) : t('b2b::admin_companies.correct.deactivated', { name: nameIn(locale, each.nameAr, each.nameEn) }),
+                    })),
+                    ...(mayChooseOther ? [{ value: OTHER, label: t('b2b::admin_companies.correct.other') }] : []),
+                ]}
+                onValueChange={setChoice}
+                data-test="correct-type-choice"
+            />
 
             {choice === OTHER ? (
                 <TextField

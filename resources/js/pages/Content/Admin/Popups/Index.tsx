@@ -61,9 +61,9 @@ export default function Index({ stores, storeCode, popups, next }: PopupsPageDat
                 <StoreFilter stores={stores.map((store) => ({ code: store.code, name: store.name, isActive: store.isOn }))} value={storeCode} className="max-w-xs" />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="popups-empty">
+                    <Empty data-test="popups-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_popups.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_popups.empty')}</EmptyTitle>
                             <EmptyDescription>{t('content::admin_popups.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -74,10 +74,10 @@ export default function Index({ stores, storeCode, popups, next }: PopupsPageDat
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('content::admin_popups.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('content::admin_popups.columns.name')}</TableHead>
                                         <TableHead>{t('content::admin_popups.columns.state')}</TableHead>
@@ -90,8 +90,8 @@ export default function Index({ stores, storeCode, popups, next }: PopupsPageDat
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.id} className="cursor-pointer" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`popup-${row.id}`}>
-                                            <TableCell className="max-w-80 truncate text-label-14 text-ink">
+                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`popup-${row.id}`}>
+                                            <TableCell className="max-w-80 truncate text-label-14 text-foreground">
                                                 <Link href={`${LIST}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                                                     {row.name}
                                                 </Link>
@@ -99,8 +99,8 @@ export default function Index({ stores, storeCode, popups, next }: PopupsPageDat
                                             <TableCell>
                                                 <StateBadge state={row.state} />
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{starts(row)}</TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{ends(row)}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{starts(row)}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{ends(row)}</TableCell>
                                             <TableCell className="text-end" onClick={(event) => event.stopPropagation()}>
                                                 {menu(row)}
                                             </TableCell>

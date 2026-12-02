@@ -18,7 +18,7 @@ export function RichText({ document, className }: { document: Record<string, unk
     }
 
     return (
-        <div className={['grid gap-3 text-copy-16 text-ink', className].filter(Boolean).join(' ')}>
+        <div className={['grid gap-3 text-copy-16 text-foreground', className].filter(Boolean).join(' ')}>
             {blocks.map((block, index) =>
                 block.type === 'list' ? (
                     <ul key={index} className="list-disc ps-5">

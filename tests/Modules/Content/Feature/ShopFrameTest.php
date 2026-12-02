@@ -214,7 +214,7 @@ describe('Content\'s part of the frame (§1.5)', function () {
         $live = shopFramePage('/sa/en');
 
         // Warm, no table of Content's is read: the cache's version and its copy, once for the part, the shell and a list.
-        expect(array_values(array_filter($warm, static fn (string $sql): bool => str_contains($sql, 'content.'))))->toBe([])
+        expect(array_values(array_filter($warm, static fn (string $sql): bool => preg_match('/"?content"?\./', $sql) === 1)))->toBe([])
             ->and($live['theme']['campaign'])->toBe('ramadan')
             ->and($live['frame']['content']['theme']['badge'])->toBe('Offer')
             ->and($live['frame']['content']['theme']['cart'])->toBe(['text' => 'Free delivery in Ramadan', 'link' => null])

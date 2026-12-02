@@ -1,8 +1,9 @@
 import { type ChangeEvent, createContext, lazy, type ReactNode, type RefObject, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ExternalLink, MoreHorizontal } from 'lucide-react';
+import { IconDots, IconExternalLink } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { Note } from '@/components/Note';
+import { StaticSelect } from '@/components/StaticSelect';
 import { MiddleTruncate } from '@/components/geist-only/MiddleTruncate';
 import { Time } from '@/components/Time';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { InputGroup, InputGroupInput, InputGroupTextarea } from '@/components/ui/input-group';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { intlLocale, toLatinDigits } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
 import { useTranslator } from '@/lib/t';
@@ -43,18 +43,18 @@ const CompanyTermsTick = lazy(() => import('./terms').then((module) => ({ defaul
 | field; the rest of the draft keeps what it holds.
 |
 | **Each field says where it stands** (amendment 22(a)): "Saving…" and then "✓ Saved" at its end,
-| its rule in grey under it, which turns red with the reason when it must be fixed - not valid as it
-| is typed (and then never sent; "required" once the field was typed in or left, amendment 31),
-| refused by the server, or marked by the last decision. The rules are the server's own
+| its rule in grey under it, which turns red with the reason when it must be fixed - not valid once
+| Send was pressed (and never sent while not valid), refused by the server, or marked by the last
+| decision. The rules are the server's own
 | (CompanyPage::formRules).
 |
 | **One change at a time, in the order made.** Every save, upload and removal waits in one queue:
 | a page request started while another runs would cancel it, and a save, a refusal or a paper would
 | be lost without a word (the review of step 6). A save never stops the person filling the others.
 |
-| **Send is inactive until everything is complete** (amendment 16(d)), with what is missing listed
-| beside it - and not while anything is saving, nor while a field is not saved or not valid
-| (amendment 15(a)), nor twice. What is sent is what the page shows; the server checks it again.
+| **Send says what is still missing when pressed**: what is missing is listed beside it, and a press
+| while anything is missing marks every wrong field and focuses the first. It waits only while a save
+| is out, and never sends twice. What is sent is what the page shows; the server checks it again.
 |
 | After a rejection, what it marked is marked here until it is replaced - a field once it differs
 | from what was sent, a paper once a new file is under its type (§1.2). A mark on a document type no
@@ -87,6 +87,8 @@ type Changes = {
     queue: (start: (finish: () => void) => void) => void;
     /** A field says where it stands, or null once nothing about it keeps Send waiting. */
     report: (field: string, standing: Standing | null) => void;
+    /** Send was pressed with something still wrong: every field now says what is wrong with it. */
+    attempted: boolean;
 };
 
 const ChangesContext = createContext<Changes | null>(null);
@@ -118,6 +120,7 @@ export function CompanyForm({ page, draft, lastSent, changing }: Props) {
     const [standings, setStandings] = useState<Record<string, Standing>>({});
     const [waiting, setWaiting] = useState(0);
     const [sending, setSending] = useState(false);
+    const [attempted, setAttempted] = useState(false);
     // The store's Company Terms, while it has them published (flags-2026-11.md S3.6): Send needs the tick, for the
     // version shown only - new terms from the server (a refusal reloads them) clear it (owner, 2026-11-20).
     const termsKey = page.companyTerms === null ? '' : `${page.companyTerms.policyId}:${page.companyTerms.version}`;
@@ -165,8 +168,9 @@ export function CompanyForm({ page, draft, lastSent, changing }: Props) {
 
                     return updated;
                 }),
+            attempted,
         }),
-        [next],
+        [next, attempted],
     );
 
     const stillFlagged = (field: string): boolean => fieldStillFlagged(field, draft, lastSent);
@@ -178,9 +182,9 @@ export function CompanyForm({ page, draft, lastSent, changing }: Props) {
     // Numbers in a sentence, in Latin digits on every page (frontend.md §1.8).
     const figure = (value: number) => new Intl.NumberFormat(intlLocale(locale)).format(value);
     const missing = [...missingItems(page, draft, lastSent, t, figure), ...(Object.keys(standings).length > 0 ? [t('b2b::company.missing_marked')] : [])];
-    // Why Send cannot be pressed now, if it cannot: a save still out, or something still missing.
-    // While it sends it is `loading` instead, which also stops a second press.
-    const blocked = waiting > 0 ? t('b2b::company.saving_wait') : missing.length > 0 ? t('b2b::company.send_incomplete') : undefined;
+    // Why Send cannot be pressed now: a save still out. Something missing is said on the press instead.
+    // While it sends it is `loading`, which also stops a second press.
+    const blocked = waiting > 0 ? t('b2b::company.saving_wait') : undefined;
     const phoneUrl = link('storefront.account', { tab: 'phone' });
 
     return (
@@ -240,7 +244,7 @@ export function CompanyForm({ page, draft, lastSent, changing }: Props) {
                 </Card>
 
                 <Card title={t('b2b::company.section.documents')} hint={t('b2b::company.documents_hint', { size: figure(Math.round(page.maxFileBytes / MEGABYTE)) })} test="documents">
-                    <p className="text-copy-13 text-ink-muted" data-test="documents-done">
+                    <p className="text-copy-13 text-muted-foreground" data-test="documents-done">
                         {t('b2b::company.documents_done', { done: figure(done), total: figure(required.length) })}
                     </p>
                     <ul className="grid gap-3">
@@ -293,7 +297,7 @@ export function CompanyForm({ page, draft, lastSent, changing }: Props) {
 
                 <div className="grid gap-3">
                     {missing.length > 0 ? (
-                        <p className="text-copy-14 text-ink-muted" data-test="send-missing">
+                        <p className="text-copy-14 text-muted-foreground" data-test="send-missing">
                             {t('b2b::company.missing', { items: missing.join(t('b2b::company.separator')) })}
                         </p>
                     ) : null}
@@ -319,6 +323,13 @@ export function CompanyForm({ page, draft, lastSent, changing }: Props) {
                             // Grayed until the Company Terms are ticked (owner, 2026-11-27), the reason read on a press.
                             disabledReason={blocked ?? (page.companyTerms !== null && !termsTicked ? t('b2b::company.company_terms_needed') : undefined)}
                             onClick={() => {
+                                if (missing.length > 0) {
+                                    setAttempted(true);
+                                    window.setTimeout(() => document.querySelector<HTMLElement>('[data-test="company-form"] [aria-invalid="true"]')?.focus(), 0);
+
+                                    return;
+                                }
+
                                 if (page.companyTerms !== null && !termsTicked) {
                                     setUntickedPress(true);
 
@@ -438,18 +449,17 @@ function lookOf({ saving, refused, invalid, unsaved, saved }: { saving: boolean;
     return saved ? 'saved' : 'idle';
 }
 
-/** A saved value shown as not valid before the field is touched: cleared, or itself under the rules now. */
+/** A saved value shown as not valid before Send: cleared, or itself under the rules now. */
 function standsOut(value: string, saved: string): boolean {
     return saved !== '' && (normal(value) === '' || normal(value) === normal(saved));
 }
 
 /**
- * Whether a field's problem is said now (amendment 31; frontend.md §1.7): a value that is there is
- * checked as it is typed - a CR number's letter, a name past its maximum - and an empty one is said
- * to be required once the field was typed in or left, or at once when a saved value was cleared.
+ * Whether a field's problem is said now (frontend.md §1.7): once Send was pressed with something wrong, or at once
+ * for a saved value that was cleared or no longer passes the rules. Never while typing or on leaving the field.
  */
-function said(value: string, touched: boolean, saved: string): boolean {
-    return normal(value) !== '' || touched || standsOut(value, saved);
+function said(value: string, attempted: boolean, saved: string): boolean {
+    return attempted || standsOut(value, saved);
 }
 
 /** What keeps Send waiting, from how a field looks. */
@@ -561,18 +571,16 @@ type SavedTextProps = {
 
 /**
  * A text field that saves itself when the person leaves it - only when it changed, and never while
- * it is not valid. An empty field nobody has touched yet is not marked: it is listed beside Send.
+ * it is not valid. Its problem is said once Send is pressed; until then it is listed beside Send.
  */
 function SavedText({ field, label, saved, rule, required, flagged = false, multiline = false, figures = false }: SavedTextProps) {
     const t = useTranslator();
     const link = useLink();
     const send = useSend();
-    const { report } = useChanges();
+    const { report, attempted } = useChanges();
     // The draft as the server holds it - never over what the person typed since (17(c)).
     const followed = useFollowed(saved ?? '');
     const { value, setValue } = followed;
-    // Typed in or left: from then on an empty field says it is required (amendment 31).
-    const [touched, setTouched] = useState(false);
     const [refusal, setRefusal] = useState<Refusal | null>(null);
     // How many of its saves are out: one answering does not mean the next has.
     const [out, setOut] = useState(0);
@@ -583,9 +591,9 @@ function SavedText({ field, label, saved, rule, required, flagged = false, multi
     const look = lookOf({
         saving: out > 0,
         refused: refusal !== null && refusal.value === value,
-        // Red as it is typed (amendment 31, replacing "once left"); at once, too, for a saved value
-        // that is cleared (17(k)) or no longer passes a raised minimum (16(b)).
-        invalid: problem !== null && said(value, touched, saved ?? ''),
+        // Red once Send was pressed; at once for a saved value that is cleared (17(k)) or no longer
+        // passes a raised minimum (16(b)).
+        invalid: problem !== null && said(value, attempted, saved ?? ''),
         unsaved,
         // A field the last decision marked, not yet changed, is not "Saved" (17(f)).
         saved: (saved ?? '') !== '' && !flagged,
@@ -598,7 +606,6 @@ function SavedText({ field, label, saved, rule, required, flagged = false, multi
     useEffect(() => () => report(field, null), [report, field]);
 
     const leave = () => {
-        setTouched(true);
 
         // Never sent while it is not valid (amendment 16(a)): it stays red until it is.
         if (!unsaved || problem !== null) {
@@ -646,19 +653,17 @@ function SavedText({ field, label, saved, rule, required, flagged = false, multi
                         rows={3}
                         onChange={(event) => {
                             setValue(event.target.value);
-                            setTouched(true);
                         }}
                     />
                 ) : (
                     <InputGroupInput
                         {...common}
-                        className={figures ? 'tw-figure' : undefined}
+                        className={figures ? 'tabular-nums' : undefined}
                         // A number's digits in Latin as they are typed, as the server saves them (b2b.md
                         // amendment 29): what is on screen and what is saved stay one string, so the
                         // save's answer is recognised as this field's own.
                         onChange={(event) => {
                             setValue(figures ? toLatinDigits(event.target.value) : event.target.value);
-                            setTouched(true);
                         }}
                     />
                 )}
@@ -691,7 +696,7 @@ function TypeChoice({
     const t = useTranslator();
     const link = useLink();
     const send = useSend();
-    const { report } = useChanges();
+    const { report, attempted } = useChanges();
     const savedChoice = draft.values.companyTypeId ?? (draft.values.companyTypeOther !== null ? OTHER : '');
     const savedWords = draft.values.companyTypeOther ?? '';
     const followedChoice = useFollowed(savedChoice);
@@ -700,7 +705,6 @@ function TypeChoice({
     const { value: words, setValue: setWords } = followedWords;
     // Each its own: choosing "Other" does not mark its empty words red (17, L4).
     const [choiceLeft, setChoiceLeft] = useState(false);
-    const [wordsTouched, setWordsTouched] = useState(false);
     const [refusal, setRefusal] = useState<Refusal | null>(null);
     const [out, setOut] = useState(0);
     const saving = out > 0;
@@ -719,7 +723,7 @@ function TypeChoice({
     const wordsLook = lookOf({
         saving,
         refused,
-        invalid: wordsProblem !== null && said(words, wordsTouched, savedWords),
+        invalid: wordsProblem !== null && said(words, attempted, savedWords),
         unsaved,
         saved: savedChoice === OTHER && !flagged,
     });
@@ -761,16 +765,26 @@ function TypeChoice({
                 <FieldLabel htmlFor="company-type">{t('b2b::company.field.company_type')}</FieldLabel>
                 {/* A select is no input group: its save state sits beside it, at its end. */}
                 <div className="flex items-center gap-3">
-                    <div className="min-w-0 flex-1 [&>[data-slot=native-select-wrapper]]:w-full">
-                        <NativeSelect
+                    <div className="min-w-0 flex-1">
+                        <StaticSelect
                             id="company-type"
                             data-test="field-company_type"
                             data-look={selectLook}
                             value={choice}
                             aria-invalid={selectProblem !== null || undefined}
                             aria-describedby="company-type-state"
-                            onChange={(event) => {
-                                const chosen = event.target.value;
+                            options={[
+                                // Stays a real option: going back to it is not sent, and says why.
+                                { value: '', label: t('b2b::company.field.choose') },
+                                ...options.map((option) => ({
+                                    value: option.id,
+                                    label: option.greyed ? `${nameOf(option, locale)} — ${t('b2b::company.greyed')}` : nameOf(option, locale),
+                                    disabled: option.greyed,
+                                })),
+                                // Always last, whatever staff set up: it is not a type (§1.3).
+                                { value: OTHER, label: t('b2b::company.field.other') },
+                            ]}
+                            onValueChange={(chosen) => {
                                 setChoice(chosen);
                                 setChoiceLeft(true);
 
@@ -778,17 +792,7 @@ function TypeChoice({
                                     save({ company_type_id: chosen, company_type_other: null }, chosen);
                                 }
                             }}
-                        >
-                            {/* Stays a real option: going back to it is not sent, and says why. */}
-                            <NativeSelectOption value="">{t('b2b::company.field.choose')}</NativeSelectOption>
-                            {options.map((option) => (
-                                <NativeSelectOption key={option.id} value={option.id} disabled={option.greyed}>
-                                    {option.greyed ? `${nameOf(option, locale)} — ${t('b2b::company.greyed')}` : nameOf(option, locale)}
-                                </NativeSelectOption>
-                            ))}
-                            {/* Always last, whatever staff set up: it is not a type (§1.3). */}
-                            <NativeSelectOption value={OTHER}>{t('b2b::company.field.other')}</NativeSelectOption>
-                        </NativeSelect>
+                        />
                     </div>
                     {/* Never "Saved" beside a red line. */}
                     <SaveBeside look={selectProblem === null ? selectLook : 'idle'} />
@@ -809,10 +813,8 @@ function TypeChoice({
                             aria-describedby="company-type-other-state"
                             onChange={(event) => {
                                 setWords(event.target.value);
-                                setWordsTouched(true);
                             }}
                             onBlur={() => {
-                                setWordsTouched(true);
 
                                 if (unsaved && wordsProblem === null) {
                                     save({ company_type_id: null, company_type_other: words }, `${OTHER}:${words}`);
@@ -984,12 +986,12 @@ function FileItem({
 
     return (
         <li className="grid gap-2" data-test={test}>
-            <Item variant="outline" size="sm" className="rounded-[var(--tw-radius)] border-line">
+            <Item variant="outline" size="sm" className="rounded-xl border-border">
                 <ItemContent className="min-w-0">
-                    <ItemTitle id={titleId} className="text-label-14 text-ink">
+                    <ItemTitle id={titleId} className="text-label-14 text-foreground">
                         {title}
                     </ItemTitle>
-                    <ItemDescription className="line-clamp-none text-copy-13 text-ink-muted">{status}</ItemDescription>
+                    <ItemDescription className="line-clamp-none text-copy-13 text-muted-foreground">{status}</ItemDescription>
                 </ItemContent>
                 <ItemActions className="flex-wrap">
                     {greyed ? null : (
@@ -1007,14 +1009,14 @@ function FileItem({
                             {/* A new tab, so the form and the saves it is waiting on stay where they are. */}
                             <Button asChild variant="ghost" size="sm">
                                 <a href={link('storefront.company.file', { file: mediaId })} target="_blank" rel="noopener noreferrer" aria-describedby={titleId}>
-                                    <ExternalLink aria-hidden="true" />
+                                    <IconExternalLink aria-hidden="true" />
                                     {t('b2b::company.open')}
                                 </a>
                             </Button>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button ref={more} type="button" variant="ghost" size="icon-sm" aria-label={`${t('ui.more_actions')}: ${title}`} title={t('ui.more_actions')} data-test={test === undefined ? undefined : `${test}-menu`}>
-                                        <MoreHorizontal aria-hidden="true" />
+                                        <IconDots aria-hidden="true" />
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
@@ -1141,7 +1143,7 @@ function RequestRow({ request, answer, rule, maxBytes }: { request: CompanyReque
     const t = useTranslator();
     const link = useLink();
     const send = useSend();
-    const { report } = useChanges();
+    const { report, attempted } = useChanges();
     const url = link('storefront.company.answer', { answered: request.id });
     const errorKey = `answers.${request.id}`;
     const picker = useFilePicker(url, maxBytes, errorKey);
@@ -1149,7 +1151,6 @@ function RequestRow({ request, answer, rule, maxBytes }: { request: CompanyReque
     const savedText = answer?.text ?? '';
     const followed = useFollowed(savedText);
     const { value: text, setValue: setText } = followed;
-    const [touched, setTouched] = useState(false);
     const [refusal, setRefusal] = useState<Refusal | null>(null);
     const [removal, setRemoval] = useState<string | null>(null);
     const [out, setOut] = useState(0);
@@ -1162,7 +1163,7 @@ function RequestRow({ request, answer, rule, maxBytes }: { request: CompanyReque
         ? lookOf({
               saving: out > 0,
               refused: refusal !== null && refusal.value === text,
-              invalid: problem !== null && said(text, touched, savedText),
+              invalid: problem !== null && said(text, attempted, savedText),
               unsaved: normal(text) !== normal(savedText),
               saved: savedText !== '',
           })
@@ -1205,10 +1206,8 @@ function RequestRow({ request, answer, rule, maxBytes }: { request: CompanyReque
                         value={text}
                         onChange={(event) => {
                             setText(event.target.value);
-                            setTouched(true);
                         }}
                         onBlur={() => {
-                            setTouched(true);
 
                             // An empty answer is no answer, and is not sent: it stays red (22(a)).
                             if (normal(text) === normal(savedText) || problem !== null) {

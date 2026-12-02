@@ -82,13 +82,13 @@ export function BulkBar({
 
     return (
         <div className="flex flex-wrap items-center gap-3" data-test="bulk-bar">
-            <label className="inline-flex items-center gap-2 text-copy-13 text-ink-muted">
+            <label className="inline-flex items-center gap-2 text-copy-13 text-muted-foreground">
                 <Checkbox checked={everything} onCheckedChange={(on) => selection.setAll(on === true)} data-test="select-all" />
                 {t(shown > MOST ? `${W}.bulk.select_first` : `${W}.bulk.select_all`, { count: figure(locale, MOST) })}
             </label>
             {ids.length === 0 ? null : (
                 <>
-                    <span className="text-copy-13 text-ink-muted" data-test="selected-count">
+                    <span className="text-copy-13 text-muted-foreground" data-test="selected-count">
                         {t(`${W}.bulk.selected`, { count: figure(locale, ids.length) })}
                         {selection.full ? ` · ${t(`${W}.bulk.most`, { count: figure(locale, MOST) })}` : ''}
                     </span>

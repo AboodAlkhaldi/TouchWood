@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { ImageBox } from '@/components/content/image-box';
 import { sentMoment } from '@/components/content/moments';
@@ -97,7 +97,7 @@ export default function Form({ store, storeTimezone, popup, image: savedImage, t
                     data-test="popup-form"
                 >
                     <FormError />
-                    <div className="flex flex-wrap items-center gap-2 text-copy-14 text-ink-muted">
+                    <div className="flex flex-wrap items-center gap-2 text-copy-14 text-muted-foreground">
                         <span>{`${t('content::admin_shared.store')}: ${store.name}`}</span>
                         {popup === null ? null : <StateBadge state={state} />}
                     </div>
@@ -207,13 +207,13 @@ function PopupPreview({ title, text, button, image }: { title: Words; text: Word
     const pick = (words: Words) => (locale === 'ar' ? words.ar : words.en || words.ar);
     const dir = locale === 'ar' || title.en === '' ? 'rtl' : 'ltr';
     const body = (withImage: boolean) => (
-        <div dir={dir} className="material-base grid gap-3 bg-surface p-4">
+        <div dir={dir} className="bg-card rounded-xl shadow-border grid gap-3 bg-card p-4">
             <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 text-heading-16 break-words text-ink">{pick(title)}</p>
-                <X className="size-4 shrink-0 text-ink-muted" aria-label={t('content::admin_popups.preview.close')} />
+                <p className="min-w-0 text-heading-16 break-words text-foreground">{pick(title)}</p>
+                <IconX className="size-4 shrink-0 text-muted-foreground" aria-label={t('content::admin_popups.preview.close')} />
             </div>
             {withImage && image?.thumbnail ? <img src={image.thumbnail} alt="" className="aspect-[21/11] w-full rounded-md object-cover" /> : null}
-            <p className="text-copy-14 break-words text-ink-muted">{pick(text)}</p>
+            <p className="text-copy-14 break-words text-muted-foreground">{pick(text)}</p>
             {pick(button) === '' ? null : (
                 <Button type="button" size="sm" tabIndex={-1} className="w-full">
                     {pick(button)}
@@ -224,11 +224,11 @@ function PopupPreview({ title, text, button, image }: { title: Words; text: Word
 
     return (
         <section className="grid content-start gap-3" aria-labelledby="popup-preview" data-test="popup-preview">
-            <h2 id="popup-preview" className="text-heading-16 text-ink">
+            <h2 id="popup-preview" className="text-heading-16 text-foreground">
                 {t('content::admin_popups.preview.title')}
             </h2>
             <Tabs defaultValue="phone">
-                <TabsList variant="line">
+                <TabsList>
                     <TabsTrigger value="phone" data-test="preview-phone">
                         {t('content::admin_popups.preview.phone')}
                     </TabsTrigger>
@@ -237,13 +237,13 @@ function PopupPreview({ title, text, button, image }: { title: Words; text: Word
                     </TabsTrigger>
                 </TabsList>
                 <TabsContent value="phone" className="pt-3">
-                    <div className="mx-auto grid h-80 w-48 content-end overflow-hidden rounded-xl bg-surface-sunken p-1" aria-hidden>
+                    <div className="mx-auto grid h-80 w-48 content-end overflow-hidden rounded-xl bg-gray-100 p-1" aria-hidden>
                         <div className="max-h-[40%] overflow-y-auto">{body(false)}</div>
                     </div>
                 </TabsContent>
                 <TabsContent value="desktop" className="pt-3">
-                    <div className="grid place-items-center rounded-xl bg-surface-sunken p-4" aria-hidden>
-                        <div className="w-full max-w-[420px]">{body(true)}</div>
+                    <div className="grid place-items-center rounded-xl bg-gray-100 p-4" aria-hidden>
+                        <div className="w-full max-w-105">{body(true)}</div>
                     </div>
                 </TabsContent>
             </Tabs>

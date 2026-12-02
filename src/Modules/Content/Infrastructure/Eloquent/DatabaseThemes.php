@@ -16,7 +16,7 @@ use stdClass;
 /** `Themes` in SQL (content.md §5: `content.themes`, `content.theme_stores`, `content.theme_parts`, `content.theme_part_images`). */
 final readonly class DatabaseThemes implements Themes
 {
-    private const string COLUMNS = 'id, slug, name_ar, name_en, is_scheduled, starts_at_local, ends_at_local, version, updated_by, updated_at';
+    private const array COLUMNS = ['id', 'slug', 'name_ar', 'name_en', 'is_scheduled', 'starts_at_local', 'ends_at_local', 'version', 'updated_by', 'updated_at'];
 
     public function __construct(
         private ConnectionInterface $db,
@@ -24,21 +24,21 @@ final readonly class DatabaseThemes implements Themes
 
     public function find(string $id): ?Theme
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.themes WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('content.themes')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? $this->theme($row) : null;
     }
 
     public function lock(string $id): ?Theme
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.themes WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('content.themes')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? $this->theme($row) : null;
     }
 
     public function slugTaken(string $slug): bool
     {
-        return $this->db->scalar('SELECT 1 FROM content.themes WHERE slug = ?', [$slug]) !== null;
+        return $this->db->table('content.themes')->where('slug', $slug)->exists();
     }
 
     public function add(Theme $theme): void
@@ -67,10 +67,11 @@ final readonly class DatabaseThemes implements Themes
     public function scheduledIn(string $storeId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            'SELECT '.self::COLUMNS.' FROM content.themes WHERE is_scheduled AND id IN (SELECT theme_id FROM content.theme_stores WHERE store_id = ?) ORDER BY id',
-            [strtolower($storeId)],
-        );
+        $rows = $this->db->table('content.themes')
+            ->where('is_scheduled', true)
+            ->whereIn('id', $this->db->table('content.theme_stores')->select('theme_id')->where('store_id', strtolower($storeId)))
+            ->orderBy('id')
+            ->get(self::COLUMNS)->all();
 
         return $this->themes($rows);
     }
@@ -79,9 +80,11 @@ final readonly class DatabaseThemes implements Themes
     {
         $themeId = strtolower($themeId);
         /** @var list<stdClass> $parts */
-        $parts = $this->db->select('SELECT part, text_ar, text_en, link, extras FROM content.theme_parts WHERE theme_id = ?', [$themeId]);
+        $parts = $this->db->table('content.theme_parts')->where('theme_id', $themeId)->get(['part', 'text_ar', 'text_en', 'link', 'extras'])->all();
         /** @var list<stdClass> $images */
-        $images = $this->db->select('SELECT part, slot, locale, media_id FROM content.theme_part_images WHERE theme_id = ? ORDER BY part, slot, locale', [$themeId]);
+        $images = $this->db->table('content.theme_part_images')->where('theme_id', $themeId)
+            ->orderBy('part')->orderBy('slot')->orderBy('locale')
+            ->get(['part', 'slot', 'locale', 'media_id'])->all();
         $byPart = [];
 
         foreach ($images as $image) {
@@ -131,7 +134,7 @@ final readonly class DatabaseThemes implements Themes
 
     public function isLinked(string $themeId): bool
     {
-        return $this->db->scalar('SELECT 1 FROM content.campaigns WHERE theme_id = ? LIMIT 1', [strtolower($themeId)]) !== null;
+        return $this->db->table('content.campaigns')->where('theme_id', strtolower($themeId))->exists();
     }
 
     private function writeStores(Theme $theme): void
@@ -184,7 +187,8 @@ final readonly class DatabaseThemes implements Themes
 
         $ids = array_map(static fn (stdClass $row): string => (string) $row->id, $rows);
         /** @var list<stdClass> $stores */
-        $stores = $this->db->select('SELECT theme_id, store_id, starts_at, ends_at FROM content.theme_stores WHERE theme_id IN ('.implode(', ', array_fill(0, count($ids), '?')).') ORDER BY store_id', $ids);
+        $stores = $this->db->table('content.theme_stores')->whereIn('theme_id', $ids)->orderBy('store_id')
+            ->get(['theme_id', 'store_id', 'starts_at', 'ends_at'])->all();
         $byTheme = [];
 
         foreach ($stores as $store) {

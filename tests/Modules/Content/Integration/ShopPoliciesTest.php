@@ -193,7 +193,7 @@ it('reads in one query cold and only the cache\'s two warm', function () {
     app()->forgetScopedInstances();
     $warm = $count(fn () => app(ShopPolicies::class)->published($store, PolicyKind::Terms, 'ar'));
 
-    expect(count(array_filter($cold, static fn (string $sql): bool => str_contains($sql, 'content.polic'))))->toBe(1)
-        ->and(array_values(array_filter($warm, static fn (string $sql): bool => str_contains($sql, 'content.'))))->toBe([])
+    expect(count(array_filter($cold, static fn (string $sql): bool => preg_match('/"?content"?\."?polic/', $sql) === 1)))->toBe(1)
+        ->and(array_values(array_filter($warm, static fn (string $sql): bool => preg_match('/"?content"?\./', $sql) === 1)))->toBe([])
         ->and(count($warm))->toBe(2);
 });

@@ -1,6 +1,6 @@
 import { Fragment, lazy, Suspense, useMemo, useRef, useState, type ReactNode } from 'react';
 import { router } from '@inertiajs/react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { IconChevronDown, IconChevronRight } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { FormError } from '@/components/FormError';
@@ -227,10 +227,10 @@ export default function Index({ categories, storeCode, storeName, stores, mayMan
                 </div>
 
                 {nodes.length === 0 ? (
-                    <Empty className="material-base" data-test="categories-empty">
+                    <Empty data-test="categories-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_categories.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_categories.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_categories.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_categories.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" disabledReason={manageReason} onClick={(event) => show({ action: 'add', category: null, parent: null }, event.currentTarget)}>
@@ -240,10 +240,10 @@ export default function Index({ categories, storeCode, storeName, stores, mayMan
                     </Empty>
                 ) : (
                     <SortableGroups groups={groups} labelOf={(id) => nameIn(locale, byId.get(id)?.nameAr ?? null, byId.get(id)?.nameEn ?? null)} onMove={order}>
-                        <div className="material-base overflow-x-auto">
+                        <div className="bg-card rounded-xl shadow-border overflow-x-auto">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_categories.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         {orderable ? (
                                             <TableHead className="w-10">
@@ -374,15 +374,15 @@ function Row({
                             onClick={toggle}
                             data-test={`toggle-${category.id}`}
                         >
-                            {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" className="rtl:rotate-180" />}
+                            {open ? <IconChevronDown aria-hidden="true" /> : <IconChevronRight aria-hidden="true" className="rtl:rotate-180" />}
                         </Button>
                     ) : (
                         <span className="inline-block size-8" aria-hidden="true" />
                     )}
-                    {category.image !== null ? <img src={category.image} alt="" className="size-8 rounded-md border border-line object-cover" /> : null}
+                    {category.image !== null ? <img src={category.image} alt="" className="size-8 rounded-md border border-border object-cover" /> : null}
                     <span className="grid">
-                        <span className="text-label-14 text-ink">{name}</span>
-                        <span className="text-label-12 text-ink-muted" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
+                        <span className="text-label-14 text-foreground">{name}</span>
+                        <span className="text-label-12 text-muted-foreground" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
                             {other}
                         </span>
                     </span>
@@ -393,7 +393,7 @@ function Row({
                     ) : null}
                 </span>
             </TableCell>
-            <TableCell className="tw-figure text-end">{figure(locale, category.products)}</TableCell>
+            <TableCell className="tabular-nums text-end">{figure(locale, category.products)}</TableCell>
             {audience !== null ? (
                 <TableCell>
                     <AudienceSwitch category={category} side="individuals" {...audience} />
@@ -462,7 +462,7 @@ function Item({ label, reason, onSelect, test, destructive = false }: { label: s
         >
             <span className="grid gap-0.5">
                 <span className={reason !== null ? 'opacity-60' : undefined}>{label}</span>
-                {reason !== null ? <span className="text-copy-13 text-ink-muted">{reason}</span> : null}
+                {reason !== null ? <span className="text-copy-13 text-muted-foreground">{reason}</span> : null}
             </span>
         </DropdownMenuItem>
     );

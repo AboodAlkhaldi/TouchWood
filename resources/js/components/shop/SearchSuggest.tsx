@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { IconSearch } from '@tabler/icons-react';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { ShopPhoto } from '@/components/shop/ShopPhoto';
@@ -72,7 +72,7 @@ export function SearchSuggest({ words, typed: initial }: { words: Record<string,
                 value={selected}
                 onValueChange={setSelected}
                 label={words.search}
-                className="material-small h-auto w-full overflow-visible bg-surface **:data-[slot=command-input-wrapper]:border-b-0"
+                className="bg-card rounded-xl shadow-border-small h-auto w-full overflow-visible bg-card **:data-[slot=command-input-wrapper]:border-b-0"
                 data-test="search-box"
             >
                 <PopoverAnchor asChild>
@@ -104,7 +104,7 @@ export function SearchSuggest({ words, typed: initial }: { words: Record<string,
                     data-test="search-suggestions"
                 >
                     <CommandList>
-                        {cards.length === 0 ? <p className="px-3 py-3 text-copy-14 text-ink-muted">{words.no_suggestions}</p> : null}
+                        {cards.length === 0 ? <p className="px-3 py-3 text-copy-14 text-muted-foreground">{words.no_suggestions}</p> : null}
                         <CommandGroup>
                             {cards.map((card) => (
                                 <CommandItem
@@ -118,7 +118,7 @@ export function SearchSuggest({ words, typed: initial }: { words: Record<string,
                                 </CommandItem>
                             ))}
                             <CommandItem value={ALL} onSelect={() => go(link('storefront.catalog.search', { q: typed }))} data-test="see-all">
-                                <Search aria-hidden="true" />
+                                <IconSearch aria-hidden="true" />
                                 {words.see_all}
                             </CommandItem>
                         </CommandGroup>

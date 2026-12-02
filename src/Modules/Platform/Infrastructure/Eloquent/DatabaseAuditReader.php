@@ -82,7 +82,7 @@ final readonly class DatabaseAuditReader implements AuditReader
             ->where('subject_type', MediaAudit::SUBJECT)
             ->where('action', MediaAudit::UPLOADED)
             ->whereIn('subject_id', $ids)
-            ->whereRaw("changes->'visibility'->>1 = ?", [MediaVisibility::Private->value])
+            ->where('changes->visibility[1]', MediaVisibility::Private->value)
             ->pluck('subject_id');
 
         return array_values(array_unique(array_map(
@@ -122,7 +122,7 @@ final readonly class DatabaseAuditReader implements AuditReader
 
         if ($query->cursorOccurredAt !== null && $query->cursorId !== null) {
             // Everything strictly older than the last row shown, by the same order the index keeps.
-            $rows->whereRaw('(occurred_at, id) < (?, ?)', [$query->cursorOccurredAt, $query->cursorId]);
+            $rows->whereRowValues(['occurred_at', 'id'], '<', [$query->cursorOccurredAt, $query->cursorId]);
         }
 
         return $rows;

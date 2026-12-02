@@ -7,7 +7,6 @@ import { Note } from '@/components/Note';
 import { Description } from '@/components/geist-only/Description';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -58,7 +57,7 @@ export function ProfileTab({ account }: Props) {
         <div className="grid gap-6">
             {account.mayOrder ? null : <BeforeOrdering account={account} />}
 
-            <Card className="material-base gap-0 border-0 py-0">
+            <Card className="gap-0 py-0">
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();
@@ -66,7 +65,7 @@ export function ProfileTab({ account }: Props) {
                     }}
                 >
                     <CardHeader className="px-6 pt-5 pb-4">
-                        <CardTitle className="text-heading-20 text-ink">
+                        <CardTitle className="text-foreground">
                             <h2>{t('access::account.shop_tab.profile')}</h2>
                         </CardTitle>
                     </CardHeader>
@@ -108,17 +107,12 @@ export function ProfileTab({ account }: Props) {
                                 helper={t('access::account.shop_communication_language_hint')}
                                 error={form.errors.locale}
                                 value={form.data.locale}
-                                onChange={(event) => form.setData('locale', event.target.value)}
-                            >
-                                {(shop?.languages ?? [account.communicationLocale]).map((language) => (
-                                    <NativeSelectOption key={language} value={language}>
-                                        {t(`access::account.language.${language}`)}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                                options={(shop?.languages ?? [account.communicationLocale]).map((language) => ({ value: language, label: t(`access::account.language.${language}`) }))}
+                                onValueChange={(value) => form.setData('locale', value)}
+                            />
                         </FieldGroup>
 
-                        <Separator className="bg-line" />
+                        <Separator className="bg-border" />
 
                         <Description
                             columns={1}
@@ -148,7 +142,7 @@ export function ProfileTab({ account }: Props) {
                         />
                     </CardContent>
 
-                    <CardFooter className="justify-end border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                    <CardFooter className="justify-end border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                         <ActionButton type="submit" loading={form.processing} disabledReason={checks.reason} data-test="save-profile">
                             {t('access::account.save')}
                         </ActionButton>
@@ -212,9 +206,9 @@ function OffersCard({ account }: { account: CustomerAccountPage }) {
     }
 
     return (
-        <Card className="material-base gap-4 border-0 py-5" data-test="offers-card">
+        <Card className="gap-4 py-5" data-test="offers-card">
             <CardHeader className="px-6">
-                <CardTitle className="text-heading-20 text-ink">
+                <CardTitle className="text-foreground">
                     <h2>{t('access::account.offers.title')}</h2>
                 </CardTitle>
             </CardHeader>
@@ -238,7 +232,7 @@ function OffersCard({ account }: { account: CustomerAccountPage }) {
                                     ]
                                         .filter(Boolean)
                                         .join(' ')}
-                                    className="data-[state=unchecked]:bg-ink-subtle aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                                    className="data-[state=unchecked]:bg-gray-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                                     data-test="marketing-consent"
                                 />
                             </span>
@@ -251,14 +245,14 @@ function OffersCard({ account }: { account: CustomerAccountPage }) {
                         </span>
                     )}
                     <FieldContent>
-                        <FieldLabel htmlFor="marketing_consent" className="text-label-14 text-ink">
+                        <FieldLabel htmlFor="marketing_consent" className="text-label-14 text-foreground">
                             {t('access::account.offers.label')}
                         </FieldLabel>
-                        <FieldDescription id="marketing_consent-hint" className="text-copy-13 text-ink-muted">
+                        <FieldDescription id="marketing_consent-hint" className="text-copy-13 text-muted-foreground">
                             {t('access::account.offers.hint')}
                         </FieldDescription>
                         {account.emailVerified ? null : (
-                            <FieldDescription id="marketing_consent-unconfirmed" className="text-copy-13 text-ink-muted" data-test="offers-unconfirmed">
+                            <FieldDescription id="marketing_consent-unconfirmed" className="text-copy-13 text-muted-foreground" data-test="offers-unconfirmed">
                                 {t('access::account.offers.unconfirmed')}
                             </FieldDescription>
                         )}
@@ -285,7 +279,7 @@ function Locked({ note, children }: { note: string; children: ReactNode }) {
     return (
         <span className="grid gap-0.5">
             <span>{children}</span>
-            <span className="text-copy-13 text-ink-muted">{note}</span>
+            <span className="text-copy-13 text-muted-foreground">{note}</span>
         </span>
     );
 }

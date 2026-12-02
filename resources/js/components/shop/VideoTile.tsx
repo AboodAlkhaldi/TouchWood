@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { cn } from 'cn';
+import { Button } from '@/components/ui/button';
 import { youTubePlayer, youTubeThumbnail } from '@/lib/youtube';
 
 /*
@@ -20,7 +21,7 @@ export function VideoPicture({ video, small = false }: { video: ShopVideo; small
     return (
         <span className="absolute inset-0 grid place-items-center bg-black" data-test="video-picture">
             <img src={youTubeThumbnail(video.id)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" data-test="video-thumbnail" />
-            <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('relative rounded-full bg-black/70 fill-white p-[0.3em] ps-[0.4em]', small ? 'size-7' : 'size-14')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" className={cn('relative rounded-full bg-black/70 fill-white p-1 ps-1.5', small ? 'size-7' : 'size-14')}>
                 <path d="M7 4.5v15l12.5-7.5z" />
             </svg>
             {!small && video.title ? <span className="absolute inset-x-0 bottom-0 line-clamp-2 bg-black/60 px-3 py-2 text-start text-label-14 break-words text-white" data-test="video-title">{video.title}</span> : null}
@@ -49,9 +50,9 @@ export function VideoTile({ video, label, className = '', autoPlay = false, onPr
             />
         </span>
     ) : (
-        <button type="button" aria-label={video.title ? `${label}: ${video.title}` : label} onClick={(event) => (onPress ? onPress(event.currentTarget) : setPlaying(true))} className={cn('block overflow-hidden', className)} data-test={test}>
+        <Button type="button" variant="ghost" size="xs" aria-label={video.title ? `${label}: ${video.title}` : label} onClick={(event) => (onPress ? onPress(event.currentTarget) : setPlaying(true))} className={cn('block h-auto overflow-hidden rounded-none px-0 hover:bg-transparent', className)} data-test={test}>
             <VideoPicture video={video} small={small} />
             {children}
-        </button>
+        </Button>
     );
 }

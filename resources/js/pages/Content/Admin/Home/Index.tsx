@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { IconChevronDown } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { FormError } from '@/components/FormError';
 import { PanelDialog } from '@/components/PanelDialog';
@@ -67,7 +67,7 @@ export default function Index({ stores, storeCode, sections, addable }: HomePage
                 <DropdownMenuTrigger asChild>
                     <Button type="button" data-test="add-section">
                         {t('content::admin_home.sections.add')}
-                        <ChevronDown aria-hidden />
+                        <IconChevronDown aria-hidden />
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="min-w-52">
@@ -100,16 +100,16 @@ export default function Index({ stores, storeCode, sections, addable }: HomePage
                 <HomeTabs tab="sections" storeCode={storeCode} sections={sections.length} />
                 <div>
                         {rows.length === 0 ? (
-                            <Empty className="material-base" data-test="sections-empty">
+                            <Empty data-test="sections-empty">
                                 <EmptyHeader>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_home.sections.empty')}</EmptyTitle>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_home.sections.empty')}</EmptyTitle>
                                     <EmptyDescription>{t('content::admin_home.sections.empty_body')}</EmptyDescription>
                                 </EmptyHeader>
                                 <EmptyContent>{addButton}</EmptyContent>
                             </Empty>
                         ) : (
                             <SortableGroups groups={{ sections: order }} labelOf={(id) => names[byId.get(id)?.type ?? ''] ?? ''} onMove={(_, ids) => save(ids)}>
-                                <div role="list" className="grid gap-2">
+                                <div role="list" className="grid grid-cols-1 gap-2">
                                     <SortableGroup id="sections" ids={order}>
                                         {rows.map((section, index) => (
                                             <SectionItem
@@ -215,7 +215,7 @@ function SectionItem({ section, name, first, last, onTop, onBottom, onRemove }: 
             role="listitem"
             variant="outline"
             data-dragging={sortable.dragging || undefined}
-            className="material-base relative z-0 flex-nowrap data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+            className="bg-card rounded-xl shadow-border relative z-0 flex-nowrap data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
             data-test={`section-${section.type}`}
         >
             <DragHandle handle={sortable.handle} label={name} test={`drag-${section.type}`} />

@@ -105,15 +105,15 @@ function Elsewhere({ page }: { page: CompanyPage }) {
 
     return (
         <section className="grid gap-3" data-test="elsewhere">
-            <h2 className="text-heading-16 text-ink">{t('b2b::company.elsewhere')}</h2>
-            <ItemGroup className="material-base overflow-hidden">
+            <h2 className="text-heading-16 text-foreground">{t('b2b::company.elsewhere')}</h2>
+            <ItemGroup className="bg-card rounded-xl shadow-border overflow-hidden">
                 {page.elsewhere.map((other, index) => (
                     <div key={other.storeId} role="listitem">
                         {index === 0 ? null : <ItemSeparator className="my-0" />}
                         <Item size="sm" className="rounded-none px-4" data-test={`elsewhere-${other.storeId}`}>
                             <ItemContent className="min-w-0">
-                                <ItemTitle className="text-label-14 text-ink">{other.name}</ItemTitle>
-                                <ItemDescription className="text-copy-13 text-ink-muted">{locale === 'ar' ? other.storeNameAr : other.storeNameEn}</ItemDescription>
+                                <ItemTitle className="text-label-14 text-foreground">{other.name}</ItemTitle>
+                                <ItemDescription className="text-copy-13 text-muted-foreground">{locale === 'ar' ? other.storeNameAr : other.storeNameEn}</ItemDescription>
                             </ItemContent>
                             <ItemActions>
                                 <Badge className={tone(companyStatusTone(other.status))}>{t(`b2b::company.status.${other.status.toLowerCase()}.title`)}</Badge>
@@ -161,16 +161,16 @@ function BankAccount({ page }: { page: CompanyPage }) {
     return (
         <Card title={t('b2b::company.payment.title')} test="payment">
             {account === null ? (
-                <p className="text-copy-14 text-ink" data-test="bank-transfer-off">
+                <p className="text-copy-14 text-foreground" data-test="bank-transfer-off">
                     {t('b2b::company.payment.off')}
                 </p>
             ) : (
                 <div className="grid gap-4" data-test="bank-account">
-                    <p className="text-copy-14 text-ink">{t('b2b::company.payment.approved')}</p>
+                    <p className="text-copy-14 text-foreground">{t('b2b::company.payment.approved')}</p>
                     <Field>
                         <FieldLabel htmlFor="company-iban">{t('b2b::company.payment.iban')}</FieldLabel>
                         <InputGroup>
-                            <InputGroupInput id="company-iban" readOnly dir="ltr" value={account.iban} className="tw-figure" data-test="iban" />
+                            <InputGroupInput id="company-iban" readOnly dir="ltr" value={account.iban} className="tabular-nums" data-test="iban" />
                             <InputGroupAddon align="inline-end">
                                 <CopyButton text={account.iban} label={t('b2b::company.payment.copy')} />
                             </InputGroupAddon>

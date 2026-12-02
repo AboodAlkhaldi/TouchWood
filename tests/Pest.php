@@ -80,6 +80,39 @@ function browserUntil(mixed $page, string $expression): bool
  * that passed on every run after it (stage 5's screens step 5, 2026-10-19). A page between two addresses
  * - the script's page gone under it - is asked again, not failed.
  */
+/*
+| Choosing an option of a StaticSelect (resources/js/components/StaticSelect.tsx): its button opens the list, and the
+| option is the row carrying its value. Its value is read back from the button's data-value.
+*/
+/*
+| A first visit is light whatever the device; only a person who chose System follows it. This opens the page on a
+| dark device with System chosen, through the same preferences endpoint the theme switch posts to.
+*/
+function visitOnDarkDevice(string $url): mixed
+{
+    $page = visit($url)->inDarkMode();
+    $endpoint = str_starts_with($url, '/admin') ? '/admin/preferences' : '/preferences';
+    $page->script(<<<JS
+        () => fetch('{$endpoint}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'text/html', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            body: JSON.stringify({ preference: 'theme', value: 'system' }),
+            redirect: 'manual',
+        }).then(() => true)
+        JS);
+    $page->navigate($url, BROWSER_PAGE_LOAD);
+
+    return $page;
+}
+
+function chooseOption(mixed $page, string $select, string $value): mixed
+{
+    $page->click($select);
+    $page->click('[data-slot="static-select-content"] [data-option="'.$value.'"]');
+
+    return $page;
+}
+
 function browserSoon(mixed $page, string $expression, int $seconds = 15): bool
 {
     $until = microtime(true) + $seconds;

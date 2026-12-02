@@ -28,7 +28,7 @@ const LIST = '/admin/coupons';
 function Name({ customer }: { customer: CustomerNameData }) {
     const t = useTranslator();
 
-    return customer.deleted ? <span className="text-ink-muted">{t('promotions::admin_coupons.show.deleted_customer')}</span> : <>{customer.name}</>;
+    return customer.deleted ? <span className="text-muted-foreground">{t('promotions::admin_coupons.show.deleted_customer')}</span> : <>{customer.name}</>;
 }
 
 export function Uses({ page, coupon }: { page: CouponPage; coupon: CouponFormData }) {
@@ -37,9 +37,9 @@ export function Uses({ page, coupon }: { page: CouponPage; coupon: CouponFormDat
 
     if (list.rows.length === 0) {
         return (
-            <Empty className="material-base" data-test="uses-empty">
+            <Empty data-test="uses-empty">
                 <EmptyHeader>
-                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_coupons.show.no_uses')}</EmptyDescription>
+                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_coupons.show.no_uses')}</EmptyDescription>
                 </EmptyHeader>
             </Empty>
         );
@@ -47,10 +47,10 @@ export function Uses({ page, coupon }: { page: CouponPage; coupon: CouponFormDat
 
     return (
         <div className="grid gap-4">
-            <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('promotions::admin_coupons.show.tab_uses')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead>{t('promotions::admin_coupons.show.col_date')}</TableHead>
                             <TableHead>{t('promotions::admin_coupons.show.col_order')}</TableHead>
@@ -61,7 +61,7 @@ export function Uses({ page, coupon }: { page: CouponPage; coupon: CouponFormDat
                     <TableBody>
                         {list.rows.map((use) => (
                             <TableRow key={use.id} data-test={`use-${use.id}`}>
-                                <TableCell className="whitespace-nowrap text-copy-13 text-ink-muted">
+                                <TableCell className="whitespace-nowrap text-copy-13 text-muted-foreground">
                                     <Time value={use.usedAt} />
                                 </TableCell>
                                 <TableCell>
@@ -137,17 +137,17 @@ export function Customers({ page, coupon }: { page: CouponPage; coupon: CouponFo
             ) : null}
 
             {list.rows.length === 0 ? (
-                <Empty className="material-base" data-test="customers-empty">
+                <Empty data-test="customers-empty">
                     <EmptyHeader>
-                        <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_coupons.show.no_customers')}</EmptyDescription>
+                        <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_coupons.show.no_customers')}</EmptyDescription>
                     </EmptyHeader>
                 </Empty>
             ) : (
                 <>
-                    <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                    <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                         <Table>
                             <TableCaption className="sr-only">{t('promotions::admin_coupons.show.tab_customers')}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     <TableHead>{t('promotions::admin_coupons.show.col_customer')}</TableHead>
                                     <TableHead>{t('promotions::admin_coupons.show.col_given')}</TableHead>
@@ -162,12 +162,12 @@ export function Customers({ page, coupon }: { page: CouponPage; coupon: CouponFo
                                         <TableCell>
                                             <Name customer={row.customer} />
                                         </TableCell>
-                                        <TableCell className="whitespace-nowrap text-copy-13 text-ink-muted">
+                                        <TableCell className="whitespace-nowrap text-copy-13 text-muted-foreground">
                                             <Time value={row.assignedAt} />
                                         </TableCell>
                                         <TableCell>{row.segment ?? <Unknown />}</TableCell>
                                         <TableCell className="text-end">
-                                            <bdi dir="ltr" className="tw-figure">
+                                            <bdi dir="ltr" className="tabular-nums">
                                                 {figure(locale, row.uses)}
                                             </bdi>
                                         </TableCell>
@@ -192,7 +192,7 @@ export function Customers({ page, coupon }: { page: CouponPage; coupon: CouponFo
                                     {`${t('promotions::admin_coupons.show.col_segment')}: `}
                                     {row.segment ?? <Unknown />}
                                 </span>,
-                                <span key="u" className="tw-figure">{`${t('promotions::admin_coupons.show.col_uses')}: ${figure(locale, row.uses)}`}</span>,
+                                <span key="u" className="tabular-nums">{`${t('promotions::admin_coupons.show.col_uses')}: ${figure(locale, row.uses)}`}</span>,
                             ],
                             menu: page.mayManage ? remove(row, `remove-card-${row.customer.id}`) : undefined,
                         }))}
@@ -272,7 +272,7 @@ function GiveDialog({ open, onOpenChange, page, coupon }: { open: boolean; onOpe
             }
         >
             {page.segments.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted" data-test="no-segments">
+                <p className="text-copy-14 text-muted-foreground" data-test="no-segments">
                     {t('promotions::admin_coupons.give.none')}
                 </p>
             ) : (
@@ -287,21 +287,21 @@ function GiveDialog({ open, onOpenChange, page, coupon }: { open: boolean; onOpe
                     {page.segments.map((segment) => (
                         <Field key={segment.id} orientation="horizontal" className="gap-2">
                             <RadioGroupItem id={`segment-${segment.id}`} value={segment.id} data-test={`segment-${segment.id}`} />
-                            <FieldLabel htmlFor={`segment-${segment.id}`} className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor={`segment-${segment.id}`} className="text-label-14 font-medium text-foreground">
                                 {segment.name}
-                                <span className="block text-copy-13 text-ink-muted">{t('promotions::admin_coupons.give.members', { count: figure(locale, segment.memberCount) })}</span>
+                                <span className="block text-copy-13 text-muted-foreground">{t('promotions::admin_coupons.give.members', { count: figure(locale, segment.memberCount) })}</span>
                             </FieldLabel>
                         </Field>
                     ))}
                 </RadioGroup>
             )}
             {chosen === null ? null : (
-                <p className="text-copy-13 text-ink-muted" data-test="give-effect">
+                <p className="text-copy-13 text-muted-foreground" data-test="give-effect">
                     {t('promotions::admin_coupons.give.effect', { count: figure(locale, chosen.memberCount) })}
                 </p>
             )}
             {refusal === undefined ? null : (
-                <p id="give-refusal" role="alert" className="text-copy-13 text-bad">
+                <p id="give-refusal" role="alert" className="text-copy-13 text-red-900">
                     {refusal}
                 </p>
             )}

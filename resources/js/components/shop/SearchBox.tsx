@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Search } from 'lucide-react';
+import { IconSearch } from '@tabler/icons-react';
+import { Input } from '@/components/ui/input';
 import { useLink } from '@/lib/routes';
 
 /*
@@ -40,11 +41,11 @@ export function SearchBox({ words }: { words: Record<string, string> }) {
                 event.preventDefault();
                 router.visit(link('storefront.catalog.search', { q: text.trim() }));
             }}
-            className="material-small flex h-9 w-full items-center gap-2 bg-surface px-3"
+            className="bg-card rounded-xl shadow-border-small flex h-9 w-full items-center gap-2 bg-card px-3"
             data-test="search-box"
         >
-            <Search aria-hidden="true" className="size-4 shrink-0 opacity-50" />
-            <input
+            <IconSearch aria-hidden="true" className="size-4 shrink-0 opacity-50" />
+            <Input
                 type="search"
                 name="q"
                 value={text}
@@ -58,7 +59,7 @@ export function SearchBox({ words }: { words: Record<string, string> }) {
                 placeholder={words.search_placeholder}
                 aria-label={words.search}
                 autoComplete="off"
-                className="h-9 w-full bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
+                className="h-full flex-1 rounded-none border-0 bg-transparent px-0 py-0 shadow-none placeholder:text-muted-foreground focus-visible:shadow-none"
                 data-test="search-input"
             />
         </form>

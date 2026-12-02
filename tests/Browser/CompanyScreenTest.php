@@ -156,21 +156,31 @@ it('takes a company from the line under the header through its application to "u
         ->and($page->script("document.querySelector('[data-test=lifecycle] [aria-current=step]')?.textContent.includes('Form')"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=lifecycle-badge]') === null"))->toBeTrue();
 
-    // A value the page would not send turns red as it is typed - before the field is left - and stays
-    // on the page (amendments 16(a), 22(a); amendment 31 replaced "once it is left").
-    $page->type('#company-name', 'A');
-    expect(browserUntil($page, companyScreenLook('#company-name').' === "invalid"'))->toBeTrue();
-    $page->assertSee('Company name needs at least 2 characters.')
+    // A value the page would not send says nothing as it is typed or left, and is not saved: it stays
+    // on the page (amendments 16(a), 22(a)) and turns red only once Send is pressed (frontend.md §1.7).
+    $page->type('#company-name', 'A')
         ->keys('#company-name', 'Tab')
-        ->type('#company-cr_number', 'CR#1010');
-    expect(browserUntil($page, companyScreenLook('#company-cr_number').' === "invalid"'))->toBeTrue();
-    $page->assertSee('Commercial registration number takes only letters, digits, spaces and dashes.')
+        ->type('#company-cr_number', 'CR#1010')
         ->keys('#company-cr_number', 'Tab');
+    $page->wait(0.3);
+
+    expect(browserUntil($page, companyScreenLook('#company-name').' === "unsaved"'))->toBeTrue()
+        ->and(browserUntil($page, companyScreenLook('#company-cr_number').' === "unsaved"'))->toBeTrue();
+    $page->assertDontSee('Company name needs at least 2 characters.')
+        ->assertDontSee('Commercial registration number takes only letters, digits, spaces and dashes.');
+
+    // Send pressed: nothing sent, each wrong field red with its reason, the focus on the first.
+    $page->click('[data-test="send"]');
 
     expect(browserUntil($page, companyScreenLook('#company-name').' === "invalid"'))->toBeTrue()
         ->and(browserUntil($page, companyScreenLook('#company-cr_number').' === "invalid"'))->toBeTrue()
-        ->and(DB::table('b2b.applications')->where('customer_id', $customerId)->value('name'))->toBeNull()
-        ->and(DB::table('b2b.applications')->where('customer_id', $customerId)->value('cr_number'))->toBeNull();
+        ->and(browserUntil($page, "document.activeElement?.id === 'company-name'"))->toBeTrue();
+    $page->assertSee('Company name needs at least 2 characters.')
+        ->assertSee('Commercial registration number takes only letters, digits, spaces and dashes.');
+
+    expect(DB::table('b2b.applications')->where('customer_id', $customerId)->value('name'))->toBeNull()
+        ->and(DB::table('b2b.applications')->where('customer_id', $customerId)->value('cr_number'))->toBeNull()
+        ->and(DB::table('b2b.applications')->where('customer_id', $customerId)->value('state'))->toBe('DRAFT');
 
     // Put right, each is saved as it is left, and says "✓ Saved" at its end.
     $page->clear('#company-name')
@@ -178,8 +188,8 @@ it('takes a company from the line under the header through its application to "u
         ->keys('#company-name', 'Tab')
         ->clear('#company-cr_number')
         ->type('#company-cr_number', '1010123456')
-        ->keys('#company-cr_number', 'Tab')
-        ->select('#company-type', B2BFixtures::companyTypes()[1]->id())
+        ->keys('#company-cr_number', 'Tab');
+    chooseOption($page, '#company-type', (string) B2BFixtures::companyTypes()[1]->id())
         // Typed on an Arabic keyboard: shown and saved as 0-9, so the save's answer is the field's
         // own and Send is not held back (b2b.md amendment 29; the owner, 2026-10-06).
         ->type('#company-tax_number', '٣٠٠١٢٣٤٥٦٧٠٠٠٠٣')
@@ -194,9 +204,12 @@ it('takes a company from the line under the header through its application to "u
         ->and(browserUntil($page, "document.querySelector('[data-test=address-picker] [data-test=field-state]').dataset.look === 'saved'"))->toBeTrue()
         ->and(DB::table('b2b.applications')->where('customer_id', $customerId)->value('address_id'))->toBe($addressId);
 
-    // Nothing is complete without the papers: Send waits, and says what is missing (16(d)).
-    $page->assertPresent('[data-test="send-missing"]')
-        ->assertButtonDisabled('[data-test="send"]');
+    // Nothing is complete without the papers: Send says what is missing (16(d)), and a press sends nothing.
+    $page->assertPresent('[data-test="send-missing"]');
+    expect($page->script("document.querySelector('[data-test=\"send\"]').getAttribute('aria-disabled')"))->toBeNull();
+    $page->click('[data-test="send"]');
+    $page->wait(0.5);
+    expect(DB::table('b2b.applications')->where('customer_id', $customerId)->value('state'))->toBe('DRAFT');
 
     // The browser plugin's server drops a multipart body's files (LaravelHttpServer: "@TODO
     // files"), so a file chosen here never arrives — the page then says so beside the paper, as it
@@ -292,8 +305,13 @@ it('says before anything is filled in that Send waits for a confirmed phone, and
         ->assertSeeIn('[data-test="phone-note"]', 'Send waits for a confirmed phone number.')
         ->assertSeeIn('[data-test="phone-link"]', 'Confirm Phone Number')
         ->assertSeeIn('[data-test="send-missing"]', 'a confirmed phone number')
-        ->assertButtonDisabled('[data-test="send"]')
         ->assertNoJavaScriptErrors();
+
+    // Send stays in reach (frontend.md §1.7): a press sends nothing while the phone is unconfirmed.
+    expect($page->script("document.querySelector('[data-test=\"send\"]').getAttribute('aria-disabled')"))->toBeNull();
+    $page->click('[data-test="send"]');
+    $page->wait(0.5);
+    expect(DB::table('b2b.applications')->where('customer_id', $customerId)->value('state'))->toBe('DRAFT');
 
     // Pressed straight after typing: the save the field starts as it is left goes first, and the
     // page leaves after it, as Add Address does (17(i)).
@@ -511,13 +529,13 @@ it('warns an approved company, before it sends a change, that sending it stops i
 
 /*
 | After the review of step 6 (amendment 15) and the owner's own use of the page (amendment 16): a
-| refusal stays on its own field through the next field's save, Send waits for a complete form,
+| refusal stays on its own field through the next field's save, Send sends only a complete form,
 | "Other" stays chosen until its words are left, a rejected company reinstated since is shown why it
 | was rejected, the address is picked from the saved addresses, and the side column follows the
 | application.
 */
 
-it('shows a server\'s refusal in red on its own field through the next field\'s save, and holds Send until it is fixed', function () {
+it('shows a server\'s refusal in red on its own field through the next field\'s save, and sends nothing until it is fixed', function () {
     $customerId = B2BFixtures::verifiedCompanyAccount();
     B2BFixtures::approved($customerId);
     $page = companyScreenSignIn($customerId);
@@ -553,10 +571,17 @@ it('shows a server\'s refusal in red on its own field through the next field\'s 
         ->and(browserUntil($page, companyScreenLook('#company-cr_number').' === "saved"'))->toBeTrue()
         ->and(DB::table('b2b.applications')->where('customer_id', $customerId)->where('state', 'DRAFT')->value('cr_number'))->toBe('2020123456');
 
-    $page->assertPresent('[data-test="send-missing"]')
-        ->assertButtonDisabled('[data-test="send"]');
+    // Send stays in reach: a press sends nothing, and puts the focus on the refused field.
+    $page->assertPresent('[data-test="send-missing"]');
+    expect($page->script("document.querySelector('[data-test=\"send\"]').getAttribute('aria-disabled')"))->toBeNull();
+    $page->click('[data-test="send"]');
 
-    // Another value short of the new minimum now turns red on the page itself, and is not sent.
+    expect(browserUntil($page, "document.activeElement?.id === 'company-tax_number'"))->toBeTrue()
+        ->and(browserUntil($page, companyScreenLook('#company-tax_number').' === "refused"'))->toBeTrue();
+    $page->wait(0.5);
+    expect(DB::table('b2b.applications')->where('customer_id', $customerId)->where('state', 'DRAFT')->exists())->toBeTrue();
+
+    // Another value short of the new minimum, after that press, turns red on the page itself, and is not sent.
     $page->clear('#company-tax_number')
         ->type('#company-tax_number', '300123456700088')
         ->keys('#company-tax_number', 'Tab')
@@ -582,9 +607,8 @@ it('keeps "Other" chosen until its words are left, and saves them as the type', 
     B2BFixtures::approved($customerId);
     $page = companyScreenSignIn($customerId);
 
-    $page->navigate('/sa/en/account/company')
-        ->click('[data-test="change"]')
-        ->select('#company-type', 'other')
+    $page->navigate('/sa/en/account/company')->click('[data-test="change"]');
+    chooseOption($page, '#company-type', 'other')
         ->assertPresent('#company-type-other')
         ->assertPresent('[data-test="send-missing"]');
 
@@ -593,9 +617,9 @@ it('keeps "Other" chosen until its words are left, and saves them as the type', 
 
     $page->type('#company-type-other', 'Cooperative society')
         ->keys('#company-type-other', 'Tab')
-        ->assertValue('#company-type', 'other')
         ->assertMissing('[data-test="send-missing"]')
         ->assertNoJavaScriptErrors();
+    expect($page->script("document.querySelector('#company-type').dataset.value"))->toBe('other');
 
     expect(DB::table('b2b.applications')->where('customer_id', $customerId)->where('state', 'DRAFT')->value('company_type_other'))->toBe('Cooperative society');
 });

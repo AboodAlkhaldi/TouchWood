@@ -52,22 +52,22 @@ export default function Index(page: PoliciesPageData) {
                 <FormError />
                 <div className="min-w-0 max-w-full overflow-x-auto" data-test="tabs-row">
                     <Tabs value={page.tab} onValueChange={(tab) => router.get(LIST, { tab }, { preserveScroll: true })}>
-                        <TabsList variant="line">
+                        <TabsList>
                             <TabsTrigger value="published" data-test="tab-published">
                                 {t('content::admin_documents.tabs.published')}
-                                <span className="tw-figure text-ink-muted">{page.counts.PUBLISHED ?? 0}</span>
+                                <span className="tabular-nums text-muted-foreground">{page.counts.PUBLISHED ?? 0}</span>
                             </TabsTrigger>
                             <TabsTrigger value="draft" data-test="tab-draft">
                                 {t('content::admin_documents.tabs.draft')}
-                                <span className="tw-figure text-ink-muted">{page.counts.DRAFT ?? 0}</span>
+                                <span className="tabular-nums text-muted-foreground">{page.counts.DRAFT ?? 0}</span>
                             </TabsTrigger>
                         </TabsList>
                     </Tabs>
                 </div>
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="policies-empty">
+                    <Empty data-test="policies-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_policies.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_policies.empty')}</EmptyTitle>
                             <EmptyDescription>{t('content::admin_policies.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -78,10 +78,10 @@ export default function Index(page: PoliciesPageData) {
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('content::admin_policies.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('content::admin_documents.columns.title')}</TableHead>
                                         <TableHead>{t('content::admin_policies.columns.kind')}</TableHead>
@@ -93,23 +93,23 @@ export default function Index(page: PoliciesPageData) {
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.id} className="cursor-pointer" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`policy-${row.id}`}>
-                                            <TableCell className="max-w-80 truncate text-label-14 text-ink">
+                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`policy-${row.id}`}>
+                                            <TableCell className="max-w-80 truncate text-label-14 text-foreground">
                                                 <Link href={`${LIST}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                                                     {title(row)}
                                                 </Link>
                                             </TableCell>
-                                            <TableCell className="max-w-48 truncate text-ink-muted" data-test="kind">
+                                            <TableCell className="max-w-48 truncate text-muted-foreground" data-test="kind">
                                                 {kind(row)}
                                             </TableCell>
-                                            <TableCell className="max-w-56 truncate text-ink-muted" data-test="stores">
+                                            <TableCell className="max-w-56 truncate text-muted-foreground" data-test="stores">
                                                 {stores(row)}
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted" data-test="version">
+                                            <TableCell className="whitespace-nowrap text-muted-foreground" data-test="version">
                                                 {version(row)}
                                             </TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{time(row.changedAt)}</TableCell>
-                                            <TableCell className="max-w-40 truncate text-ink-muted">{row.changedBy ?? nobody}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{time(row.changedAt)}</TableCell>
+                                            <TableCell className="max-w-40 truncate text-muted-foreground">{row.changedBy ?? nobody}</TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>

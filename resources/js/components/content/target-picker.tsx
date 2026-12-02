@@ -80,8 +80,8 @@ export function TargetPicker({ run, kind, title, chosen, onPick, onClose }: { ru
             <div className="grid gap-3">
                 <Input type="search" aria-label={t('content::admin_campaigns.prices.search')} placeholder={t('content::admin_campaigns.prices.search')} value={query} onChange={(event) => setQuery(event.target.value)} data-test="target-search" />
                 {loading ? <Spinner /> : null}
-                {failed ? <p className="text-copy-14 text-bad">{t('content::admin_campaigns.prices.search_failed')}</p> : null}
-                {found !== null && shown.length === 0 && query.trim() !== '' ? <p className="text-copy-14 text-ink-muted">{t('content::admin_campaigns.prices.none_match', { query: query.trim() })}</p> : null}
+                {failed ? <p className="text-copy-14 text-red-900">{t('content::admin_campaigns.prices.search_failed')}</p> : null}
+                {found !== null && shown.length === 0 && query.trim() !== '' ? <p className="text-copy-14 text-muted-foreground">{t('content::admin_campaigns.prices.none_match', { query: query.trim() })}</p> : null}
                 <ul className="grid max-h-72 gap-1 overflow-y-auto">
                     {shown.map((each) => {
                         const added = chosen.includes(each.id);
@@ -89,9 +89,9 @@ export function TargetPicker({ run, kind, title, chosen, onPick, onClose }: { ru
                         return (
                             <li key={each.id} className="flex min-w-0 items-center justify-between gap-2">
                                 <span className="grid min-w-0">
-                                    <span className="truncate text-copy-14 text-ink">{name(each.nameAr, each.nameEn ?? each.nameAr)}</span>
+                                    <span className="truncate text-copy-14 text-foreground">{name(each.nameAr, each.nameEn ?? each.nameAr)}</span>
                                     {each.detail === null || each.detail === '' ? null : (
-                                        <bdi dir="ltr" className="truncate text-copy-13 text-ink-muted">
+                                        <bdi dir="ltr" className="truncate text-copy-13 text-muted-foreground">
                                             {each.detail}
                                         </bdi>
                                     )}

@@ -437,6 +437,28 @@ describe('B2 - the phone', function () {
     });
 });
 
+describe('B2 - a code that cannot be sent (ops.md §9.11, access.md amendment 101)', function () {
+    it('says codes cannot go on the form, keeps the old number, and lets the member ask again at once', function () {
+        [$browser, $staffId] = accountOrdinary();
+        $old = (string) DB::table('access.staff_users')->where('id', $staffId)->value('phone');
+        $new = Fx::phone();
+        RecordingSecurityMessages::installed()->codesFail = true;
+
+        $refused = $browser->post('/admin/account/phone', ['phone' => $new, 'current_password' => Fx::STAFF_PASSWORD]);
+
+        expect(AdminBrowser::formError($refused))->toBe((string) __('ops::errors.codes_unavailable.detail'))
+            ->and(DB::table('access.staff_users')->where('id', $staffId)->value('phone'))->toBe($old)
+            ->and(DB::table('access.staff_phone_codes')->where('staff_user_id', $staffId)->exists())->toBeFalse();
+
+        // Working again: asked at once, not refused as too soon.
+        RecordingSecurityMessages::installed()->codesFail = false;
+        $browser->post('/admin/account/phone', ['phone' => $new, 'current_password' => Fx::STAFF_PASSWORD])
+            ->assertRedirect('/admin/account?tab=account');
+
+        expect(accountVerifyCodes())->toHaveCount(1);
+    });
+});
+
 describe('B3 - the password', function () {
     it('changes it and says every other session was signed out', function () {
         [$browser, $staffId] = accountOrdinary();

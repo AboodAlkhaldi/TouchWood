@@ -37,10 +37,10 @@ final readonly class DatabaseUnreadTranslations implements UnreadTranslations
 
     public function mark(string $kind, string $itemId, string $storeId, ?string $by, DateTimeImmutable $at): void
     {
-        $this->db->insert(
-            'INSERT INTO content.unread_translations (kind, item_id, store_id, marked_by, marked_at) VALUES (?, ?, ?, ?, ?)
-             ON CONFLICT (kind, item_id) DO UPDATE SET marked_by = EXCLUDED.marked_by, marked_at = EXCLUDED.marked_at',
-            [$kind, strtolower($itemId), strtolower($storeId), $by === null ? null : strtolower($by), Rows::at($at)],
+        $this->db->table('content.unread_translations')->upsert(
+            ['kind' => $kind, 'item_id' => strtolower($itemId), 'store_id' => strtolower($storeId), 'marked_by' => $by === null ? null : strtolower($by), 'marked_at' => Rows::at($at)],
+            ['kind', 'item_id'],
+            ['marked_by', 'marked_at'],
         );
     }
 

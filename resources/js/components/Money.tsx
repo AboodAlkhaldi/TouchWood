@@ -8,12 +8,12 @@ import type { MoneyData } from '@/types/generated/Modules/Platform/Public/Dto';
 |
 | Isolated left to right (`<bdi dir="ltr">`): inside an Arabic sentence or cell, the amount and its
 | letters keep their order ("120.00 ر.س") instead of being laid out with the text around them; in Geist's
-| figures (`tw-figure`), so digits line up in a column.
+| figures (`tabular-nums`), so digits line up in a column.
 */
 
 export function Money({ value, className }: { value: MoneyData; className?: string }) {
     return (
-        <bdi dir="ltr" className={cn('tw-figure', className)} data-minor={value.minor}>
+        <bdi dir="ltr" className={cn('tabular-nums', className)} data-minor={value.minor}>
             {value.text}
         </bdi>
     );

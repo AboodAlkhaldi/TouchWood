@@ -23,8 +23,9 @@ use stdClass;
  * `ApiSearches` in SQL (catalog.md amendment 23).
  *
  * - **A page is two queries**: its rows - each with its values and photo read beside it - and its
- *   total; a list of ids is one bound array (`= ANY(?)`), never a parameter an id, so a thousand sizes
- *   named in `only` cost what one does.
+ *   total. The sizes named in `only` or `except` are one bound array (`= ANY(?)`), never a parameter an
+ *   id: they may be every size a store has, past what `whereIn` can bind, and a paged, counted read
+ *   cannot be split.
  * - **The order is the product's name in the page's language** - the English one, else the Arabic for
  *   a draft that has none -, then the product, then the size's place: the ids compared `COLLATE "C"`,
  *   byte by byte, as every keyset in Catalog is (lesson 132), the name in the database's own order on
@@ -35,6 +36,9 @@ use stdClass;
 final readonly class DatabaseApiSearches implements ApiSearches
 {
     public const int LIMIT_MAX = 100;
+
+    /** Ids a query, under PostgreSQL's 65,535 parameters: a whole store's sizes in one. */
+    private const int IDS_A_QUERY = 30000;
 
     public function __construct(
         private ConnectionInterface $db,
@@ -151,11 +155,12 @@ final readonly class DatabaseApiSearches implements ApiSearches
 
         if ($readySwitchedOn) {
             $query->where('p.stage', ProductStage::Ready->value)
-                ->whereRaw('EXISTS (SELECT 1 FROM catalog.store_variants sv WHERE sv.product_id = p.id AND sv.store_id = ? AND sv.is_active)', [strtolower($storeId)]);
+                ->whereExists(static fn (Builder $sizes): Builder => $sizes->selectRaw('1')->from('catalog.store_variants as sv')
+                    ->whereColumn('sv.product_id', 'p.id')->where('sv.store_id', strtolower($storeId))->where('sv.is_active', true));
         }
 
         if ($onlyIds !== null) {
-            $query->whereRaw('p.id = ANY(?::text[])', [self::array($onlyIds)]);
+            $query->whereIn('p.id', $onlyIds);
         }
 
         return $this->productPage($query, $text, $after, $limit, $locale);
@@ -188,37 +193,27 @@ final readonly class DatabaseApiSearches implements ApiSearches
             return [];
         }
 
-        $rows = $this->db->select(
-            'WITH RECURSIVE up AS ('
-            .' SELECT c.id AS start, c.id, c.parent_id, c.name_ar, c.name_en, 0 AS depth FROM catalog.categories c WHERE c.id = ANY(?::text[])'
-            .' UNION ALL'
-            .' SELECT up.start, c.id, c.parent_id, c.name_ar, c.name_en, up.depth + 1 FROM catalog.categories c JOIN up ON c.id = up.parent_id'
-            .' WHERE up.depth < 100'
-            .') SELECT up.start, up.name_ar, up.name_en, up.depth, s.name_ar AS own_ar, s.name_en AS own_en, s.is_active'
-            .' FROM up JOIN catalog.categories s ON s.id = up.start'
-            .' ORDER BY up.start, up.depth DESC',
-            [self::array($asked)],
-        );
+        $categories = [];
+        $parents = [];
 
-        /** @var array<string, array{own: stdClass, path: list<TranslatedTextDto>}> $found */
-        $found = [];
-
-        foreach ($rows as $row) {
-            $start = (string) $row->start;
-            $found[$start] ??= ['own' => $row, 'path' => []];
-            $found[$start]['path'][] = new TranslatedTextDto((string) $row->name_ar, (string) $row->name_en);
+        foreach ($this->db->table('catalog.categories')->get(['id', 'parent_id', 'name_ar', 'name_en', 'is_active']) as $row) {
+            $categories[(string) $row->id] = $row;
+            $parents[(string) $row->id] = $row->parent_id === null ? null : (string) $row->parent_id;
         }
 
         $paths = [];
 
-        // In the order asked.
+        // In the order asked; the depth only guards the walk, the tree is kept acyclic.
         foreach ($asked as $id) {
-            if (! isset($found[$id]) || $found[$id]['path'] === []) {
-                continue;
-            }
+            $path = array_map(
+                static fn (string $up): TranslatedTextDto => new TranslatedTextDto((string) $categories[$up]->name_ar, (string) $categories[$up]->name_en),
+                CategoryAncestors::of($parents, $id, 100),
+            );
 
-            $own = $found[$id]['own'];
-            $paths[$id] = new CategoryPathDto($id, (string) $own->own_ar, (string) $own->own_en, (bool) $own->is_active, $found[$id]['path']);
+            if ($path !== []) {
+                $own = $categories[$id];
+                $paths[$id] = new CategoryPathDto($id, (string) $own->name_ar, (string) $own->name_en, (bool) $own->is_active, $path);
+            }
         }
 
         return $paths;
@@ -233,18 +228,18 @@ final readonly class DatabaseApiSearches implements ApiSearches
             return [];
         }
 
-        // Each category asked, with every one below it, joined to their products: one query for all.
-        $rows = $this->db->select(
-            'WITH RECURSIVE tree AS ('
-            .' SELECT c.id AS root, c.id FROM catalog.categories c WHERE c.id = ANY(?::text[])'
-            .' UNION'
-            .' SELECT t.root, c.id FROM catalog.categories c JOIN tree t ON c.parent_id = t.id'
-            .') SELECT DISTINCT tree.root, p.id FROM tree JOIN catalog.products p ON p.category_id = tree.id ORDER BY tree.root, p.id',
-            [self::array($asked)],
-        );
-
-        foreach ($rows as $row) {
-            $found[(string) $row->root][] = (string) $row->id;
+        // Each category asked, with every one below it, joined to their products: one query a thousand categories.
+        foreach (array_chunk($asked, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->db->select(
+                'WITH RECURSIVE tree AS ('
+                .' SELECT c.id AS root, c.id FROM catalog.categories c WHERE c.id IN ('.implode(', ', array_fill(0, count($chunk), '?')).')'
+                .' UNION'
+                .' SELECT t.root, c.id FROM catalog.categories c JOIN tree t ON c.parent_id = t.id'
+                .') SELECT DISTINCT tree.root, p.id FROM tree JOIN catalog.products p ON p.category_id = tree.id ORDER BY tree.root, p.id',
+                $chunk,
+            ) as $row) {
+                $found[(string) $row->root][] = (string) $row->id;
+            }
         }
 
         return $found;
@@ -260,9 +255,10 @@ final readonly class DatabaseApiSearches implements ApiSearches
 
         $found = array_fill_keys($asked, []);
 
-        // Every brand asked, joined to its products: one query for all.
-        foreach ($this->db->select('SELECT p.brand_id, p.id FROM catalog.products p WHERE p.brand_id = ANY(?::text[]) ORDER BY p.brand_id, p.id', [self::array($asked)]) as $row) {
-            $found[(string) $row->brand_id][] = (string) $row->id;
+        foreach (array_chunk($asked, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->db->table('catalog.products')->whereIn('brand_id', $chunk)->orderBy('brand_id')->orderBy('id')->get(['brand_id', 'id']) as $row) {
+                $found[(string) $row->brand_id][] = (string) $row->id;
+            }
         }
 
         return $found;
@@ -284,21 +280,26 @@ final readonly class DatabaseApiSearches implements ApiSearches
         $store = strtolower($storeId);
         $terms = [];
 
-        foreach ($this->db->select(
-            'SELECT v.id, sp.wholesale_minimum, sp.wholesale_maximum, coalesce(sv.sells_wholesale, false) AS sold, coalesce(sv.sells_retail, false) AS sold_retail'
-            .' FROM catalog.variants v'
-            .' LEFT JOIN catalog.store_products sp ON sp.product_id = v.product_id AND sp.store_id = ?'
-            .' LEFT JOIN catalog.store_variants sv ON sv.variant_id = v.id AND sv.store_id = ?'
-            .' WHERE v.id = ANY(?::text[])',
-            [$store, $store, self::array($ids)],
-        ) as $row) {
-            $terms[(string) $row->id] = new WholesaleTermsDto(
-                (string) $row->id,
-                $row->wholesale_minimum === null ? null : (int) $row->wholesale_minimum,
-                $row->wholesale_maximum === null ? null : (int) $row->wholesale_maximum,
-                (bool) $row->sold,
-                (bool) $row->sold_retail,
-            );
+        foreach (array_chunk($ids, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->db->table('catalog.variants as v')
+                ->leftJoin('catalog.store_products as sp', static function ($join) use ($store): void {
+                    $join->on('sp.product_id', '=', 'v.product_id')->where('sp.store_id', $store);
+                })
+                ->leftJoin('catalog.store_variants as sv', static function ($join) use ($store): void {
+                    $join->on('sv.variant_id', '=', 'v.id')->where('sv.store_id', $store);
+                })
+                ->whereIn('v.id', $chunk)
+                ->select(['v.id', 'sp.wholesale_minimum', 'sp.wholesale_maximum'])
+                ->selectRaw('coalesce(sv.sells_wholesale, false) AS sold, coalesce(sv.sells_retail, false) AS sold_retail')
+                ->get() as $row) {
+                $terms[(string) $row->id] = new WholesaleTermsDto(
+                    (string) $row->id,
+                    $row->wholesale_minimum === null ? null : (int) $row->wholesale_minimum,
+                    $row->wholesale_maximum === null ? null : (int) $row->wholesale_maximum,
+                    (bool) $row->sold,
+                    (bool) $row->sold_retail,
+                );
+            }
         }
 
         return $terms;

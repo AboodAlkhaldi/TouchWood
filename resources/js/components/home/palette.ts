@@ -5,9 +5,9 @@
 */
 
 /** The parts' colours, in order: the largest part first takes the brand. */
-export const PALETTE = ['var(--tw-brand)', 'var(--tw-accent)', 'var(--tw-info)', 'var(--tw-ink-muted)', 'var(--tw-sand-ink)', 'var(--tw-line-strong)'];
+export const PALETTE = ['var(--primary)', 'var(--copper-700)', 'var(--blue-700)', 'var(--muted-foreground)', 'var(--sand-ink)', 'var(--gray-alpha-500)'];
 
 /** The n-th part's colour, round again past the last. */
 export function colour(index: number): string {
-    return PALETTE[index % PALETTE.length] ?? 'var(--tw-brand)';
+    return PALETTE[index % PALETTE.length] ?? 'var(--primary)';
 }

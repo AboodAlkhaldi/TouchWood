@@ -45,7 +45,7 @@ export default function Index({ stores, storeCode, tab, counts, campaigns, next 
     const storeStates = (row: CampaignRowData) => (
         <span className="flex flex-wrap gap-1" data-test="run-stores">
             {row.stores.map((store) => (
-                <span key={store.storeId} className="inline-flex items-center gap-1 text-copy-13 text-ink-muted">
+                <span key={store.storeId} className="inline-flex items-center gap-1 text-copy-13 text-muted-foreground">
                     <bdi dir="ltr" className="font-mono uppercase">
                         {store.code}
                     </bdi>
@@ -56,7 +56,7 @@ export default function Index({ stores, storeCode, tab, counts, campaigns, next 
     );
     // Per store, the sizes its run prices now: "SA 412 · AE 380", a dash for a run Pricing holds nothing of.
     const offers = (row: CampaignRowData) => (
-        <bdi dir="ltr" className="tw-figure" data-test="run-offers">
+        <bdi dir="ltr" className="tabular-nums" data-test="run-offers">
             {row.stores.map((store) => `${store.code.toUpperCase()} ${store.offers === null ? '—' : figure(locale, store.offers)}`).join(' · ')}
         </bdi>
     );
@@ -83,7 +83,7 @@ export default function Index({ stores, storeCode, tab, counts, campaigns, next 
                 <StoreFilter stores={stores.map((store) => ({ code: store.code, name: store.name, isActive: store.isOn }))} value={storeCode} drop={['after', 'tab']} className="max-w-xs" />
                 <div className="max-w-full overflow-x-auto">
                     <Tabs value={tab} onValueChange={(chosen) => router.get(LIST, { store: storeCode, tab: chosen }, { preserveScroll: true })}>
-                        <TabsList variant="line">
+                        <TabsList>
                             {TABS.map((each) => (
                                 <TabsTrigger key={each} value={each} data-test={`tab-${each}`}>
                                     {t(`content::admin_campaigns.tabs.${each}`)}
@@ -95,9 +95,9 @@ export default function Index({ stores, storeCode, tab, counts, campaigns, next 
                 </div>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="campaigns-empty">
+                    <Empty data-test="campaigns-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_campaigns.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_campaigns.empty')}</EmptyTitle>
                             <EmptyDescription>{t('content::admin_campaigns.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -108,10 +108,10 @@ export default function Index({ stores, storeCode, tab, counts, campaigns, next 
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('content::admin_campaigns.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('content::admin_campaigns.columns.name')}</TableHead>
                                         <TableHead>{t('content::admin_campaigns.columns.stores')}</TableHead>
@@ -125,18 +125,18 @@ export default function Index({ stores, storeCode, tab, counts, campaigns, next 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.id} className="cursor-pointer" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`campaign-${row.id}`}>
-                                            <TableCell className="max-w-72 truncate text-label-14 text-ink">
+                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`campaign-${row.id}`}>
+                                            <TableCell className="max-w-72 truncate text-label-14 text-foreground">
                                                 <Link href={`${LIST}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                                                     {title(row)}
                                                 </Link>
                                             </TableCell>
                                             <TableCell>{storeStates(row)}</TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{row.startsAt === null ? '—' : <Time value={row.startsAt} mode="absolute" focusable={false} />}</TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{row.endsAt === null ? '—' : <Time value={row.endsAt} mode="absolute" focusable={false} />}</TableCell>
-                                            <TableCell className="max-w-48 truncate text-ink-muted">{row.themeAr === null ? '—' : name(row.themeAr, row.themeEn ?? row.themeAr)}</TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{offers(row)}</TableCell>
-                                            <TableCell className="max-w-48 truncate text-ink-muted">{row.notice === null ? '—' : name(row.notice.titleAr, row.notice.titleEn)}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{row.startsAt === null ? '—' : <Time value={row.startsAt} mode="absolute" focusable={false} />}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{row.endsAt === null ? '—' : <Time value={row.endsAt} mode="absolute" focusable={false} />}</TableCell>
+                                            <TableCell className="max-w-48 truncate text-muted-foreground">{row.themeAr === null ? '—' : name(row.themeAr, row.themeEn ?? row.themeAr)}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{offers(row)}</TableCell>
+                                            <TableCell className="max-w-48 truncate text-muted-foreground">{row.notice === null ? '—' : name(row.notice.titleAr, row.notice.titleEn)}</TableCell>
                                             <TableCell>{badge(row)}</TableCell>
                                         </TableRow>
                                     ))}

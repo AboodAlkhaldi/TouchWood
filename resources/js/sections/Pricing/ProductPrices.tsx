@@ -118,11 +118,11 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
 
     return (
         <div className="grid gap-4" data-test={`pricing-section-${store.code}`}>
-            <h3 className="text-heading-14 text-ink">{t('pricing::admin.section.title')}</h3>
+            <h3 className="text-heading-14 text-foreground">{t('pricing::admin.section.title')}</h3>
             <div className="overflow-x-auto">
                 <Table>
                     <TableCaption className="sr-only">{t('pricing::admin.section.title')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead>{t('pricing::admin.column.size')}</TableHead>
                             <TableHead>{t('pricing::admin.column.retail_price')}</TableHead>
@@ -140,7 +140,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
                                     <TableCell>
                                         <span className="grid">
                                             <span>{name}</span>
-                                            <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                                            <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                                 {variants.get(id)?.code ?? ''}
                                             </span>
                                         </span>
@@ -161,16 +161,16 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
                                         ) : size.retail !== null ? (
                                             <Money value={size.retail.price} />
                                         ) : (
-                                            <span className="text-copy-13 text-ink-muted">{t('pricing::admin.no_price')}</span>
+                                            <span className="text-copy-13 text-muted-foreground">{t('pricing::admin.no_price')}</span>
                                         )}
-                                        {size.retail !== null ? <span className="mt-1 block text-label-12 text-ink-muted">{t(`pricing::admin.source.${size.retail.source}`)}</span> : null}
+                                        {size.retail !== null ? <span className="mt-1 block text-label-12 text-muted-foreground">{t(`pricing::admin.source.${size.retail.source}`)}</span> : null}
                                     </TableCell>
                                     <TableCell className="align-top">
                                         {size.today === null ? (
                                             '—'
                                         ) : (
                                             <span className="grid gap-1">
-                                                {size.today.before !== null ? <Money value={size.today.before} className="text-label-12 text-ink-muted line-through" /> : null}
+                                                {size.today.before !== null ? <Money value={size.today.before} className="text-label-12 text-muted-foreground line-through" /> : null}
                                                 <Money value={size.today.price} />
                                                 {size.today.why === 'SALE' || size.today.why === 'CATEGORY' || size.today.why === 'CAMPAIGN' ? (
                                                     <span className="flex flex-wrap gap-1">
@@ -194,7 +194,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
                                             <Button
                                                 type="button"
                                                 variant="link"
-                                                className="h-auto p-0 tw-figure"
+                                                className="h-auto p-0 tabular-nums"
                                                 onClick={(event) => {
                                                     opener.current = event.currentTarget;
                                                     setBands({ variantId: id, name });
@@ -204,7 +204,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
                                                 {size.bands.length === 0 ? t('pricing::admin.menu.edit_wholesale') : plural(t, locale, 'pricing::admin.bands', size.bands.length)}
                                             </Button>
                                         ) : (
-                                            <span className="tw-figure">{plural(t, locale, 'pricing::admin.bands', size.bands.length)}</span>
+                                            <span className="tabular-nums">{plural(t, locale, 'pricing::admin.bands', size.bands.length)}</span>
                                         )}
                                     </TableCell>
                                 </TableRow>
@@ -216,13 +216,13 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
             {boxes.bar(t('pricing::admin.box.save'))}
 
             <div className="grid gap-2">
-                <h4 className="text-label-14 text-ink">{t('pricing::admin.section.offers')}</h4>
-                {card.sales.length === 0 ? <p className="text-copy-13 text-ink-muted">{t('pricing::admin.section.no_offers')}</p> : null}
+                <h4 className="text-label-14 text-foreground">{t('pricing::admin.section.offers')}</h4>
+                {card.sales.length === 0 ? <p className="text-copy-13 text-muted-foreground">{t('pricing::admin.section.no_offers')}</p> : null}
                 <ul className="grid gap-1">
                     {card.sales.map((sale) => (
                         <li key={sale.id} className="flex flex-wrap items-center gap-2 text-copy-14" data-test={`section-offer-${sale.id}`}>
                             <StateBadge state={sale.state} />
-                            <span className="tw-figure">{offLine(sale)}</span>
+                            <span className="tabular-nums">{offLine(sale)}</span>
                             {sale.alwaysWins ? <Mark tone="amber-subtle">{t('pricing::admin.badge.always_wins')}</Mark> : null}
                             <OfferMenu sale={asRow(sale)} mayEdit={card.mayEditPrices} name={productName} onOpen={(mode, trigger) => offers.open({ mode, sale: asRow(sale) }, trigger)} />
                         </li>
@@ -237,7 +237,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
 
             {card.discounts.length > 0 ? (
                 <div className="grid gap-2">
-                    <h4 className="text-label-14 text-ink">{t('pricing::admin.section.discounts')}</h4>
+                    <h4 className="text-label-14 text-foreground">{t('pricing::admin.section.discounts')}</h4>
                     <ul className="grid gap-1">
                         {card.discounts.map((discount) => {
                             const line = t(discount.endsAt === null ? 'pricing::admin.discount_line' : 'pricing::admin.discount_until', {
@@ -261,13 +261,13 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
 
             {(card.campaigns ?? []).length > 0 ? (
                 <div className="grid gap-2">
-                    <h4 className="text-label-14 text-ink">{t('pricing::admin.section.campaigns')}</h4>
+                    <h4 className="text-label-14 text-foreground">{t('pricing::admin.section.campaigns')}</h4>
                     <ul className="grid gap-1">
                         {(card.campaigns ?? []).map((campaign) => (
                             <li key={campaign.id} className="flex flex-wrap items-center gap-2 text-copy-14" data-test={`section-campaign-${campaign.id}`}>
                                 <StateBadge state={campaign.state} />
                                 <span>{t('pricing::admin.badge.campaign')}</span>
-                                <span className="tw-figure text-copy-13 text-ink-muted">{t('pricing::admin.note.dates', { start: date(campaign.startsAt), end: campaign.endsAt === null ? t('pricing::admin.no_end') : date(campaign.endsAt) })}</span>
+                                <span className="tabular-nums text-copy-13 text-muted-foreground">{t('pricing::admin.note.dates', { start: date(campaign.startsAt), end: campaign.endsAt === null ? t('pricing::admin.no_end') : date(campaign.endsAt) })}</span>
                             </li>
                         ))}
                     </ul>

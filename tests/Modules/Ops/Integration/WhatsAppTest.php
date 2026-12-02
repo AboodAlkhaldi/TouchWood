@@ -14,6 +14,7 @@ use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -24,14 +25,18 @@ use Modules\Access\Domain\ValueObject\RoleLevel;
 use Modules\Access\Public\Contracts\SecurityMessages;
 use Modules\Ops\Application\Command\PruneOpsLog\PruneOpsLog;
 use Modules\Ops\Application\Command\PruneOpsLog\PruneOpsLogHandler;
+use Modules\Ops\Application\Messages\CodeSender;
 use Modules\Ops\Application\Messages\FailureKind;
 use Modules\Ops\Application\Messages\ProviderFailed;
+use Modules\Ops\Application\Messages\SmsSenders;
 use Modules\Ops\Domain\Exception\CodesUnavailable;
 use Modules\Ops\Domain\Exception\InvalidOpsInput;
 use Modules\Ops\Domain\Model\AutoReplySender;
 use Modules\Ops\Domain\Model\SendStatus;
 use Modules\Ops\Domain\Model\SentMessage;
 use Modules\Ops\Domain\Repository\SentMessages;
+use Modules\Ops\Infrastructure\External\BuiltSmsSenders;
+use Modules\Ops\Infrastructure\External\LogSmsSender;
 use Modules\Ops\Infrastructure\Messages\WhatsAppAutoReply;
 use Modules\Ops\Infrastructure\Messages\WhatsAppBanner;
 use Modules\Ops\Infrastructure\Queue\HandleWhatsAppMessageJob;
@@ -242,30 +247,35 @@ describe('a code', function () {
         'a bad request' => [400, 100],
     ]);
 
-    it('is a per-person failure when that number has no WhatsApp: a failed row, the error to the caller, no alert to anybody', function () {
+    it('is a per-person failure when that number has no WhatsApp: a failed row, the person told codes cannot go, no alert to anybody', function () {
         Fx::staff(superAdmin: true);
         whatsAppRefuses(400, 131026);
 
         try {
             app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913');
             $failure = null;
-        } catch (ProviderFailed $failed) {
-            $failure = $failed;
+        } catch (CodesUnavailable $unavailable) {
+            $failure = $unavailable;
         }
 
-        expect($failure)->toBeInstanceOf(ProviderFailed::class)
-            ->and($failure?->kind)->toBe(FailureKind::OneAddress)
+        // One sentence for every failed code (ops.md §9.11, owner 2026-12-02); the cause is kept.
+        expect($failure)->toBeInstanceOf(CodesUnavailable::class)
+            ->and($failure?->getPrevious())->toBeInstanceOf(ProviderFailed::class)
+            ->and($failure?->getPrevious() instanceof ProviderFailed ? $failure->getPrevious()->kind : null)->toBe(FailureKind::OneAddress)
             ->and(array_column(whatsAppRows(), 'status'))->toBe(['FAILED'])
             ->and(whatsAppBell())->toBe([])
             ->and(CapturedEmails::installed()->sent)->toBe([]);
     });
 
-    it('is an ordinary failure when Meta is away: the caller sees it, and the Super Admins hear of it', function () {
+    it('is an ordinary failure when Meta is away: the person told codes cannot go, the cause logged, the Super Admins told', function () {
+        Exceptions::fake();
         $super = Fx::staff(superAdmin: true);
         Http::fake(['graph.facebook.com/*' => Http::response('<html>bad gateway</html>', 502)]);
 
-        expect(fn () => app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913'))->toThrow(ProviderFailed::class);
-        expect(whatsAppBell())->toBe([$super]);
+        expect(fn () => app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913'))->toThrow(CodesUnavailable::class);
+        expect(whatsAppBell())->toBe([$super])
+            ->and(array_column(whatsAppRows(), 'status'))->toBe(['FAILED']);
+        Exceptions::assertReported(ProviderFailed::class);
     });
 
     it('stays as it was on the log provider: the same words in the log', function () {
@@ -276,6 +286,30 @@ describe('a code', function () {
 
         Http::assertNothingSent();
         expect(array_column(whatsAppRows(), 'channel'))->toBe(['WHATSAPP']);
+    });
+});
+
+describe('a code that cannot go, whatever stops it (ops.md §9.11)', function () {
+    it('tells the person codes cannot go when a production server would send by the log, and records and logs why', function () {
+        Exceptions::fake();
+        $super = Fx::staff(superAdmin: true);
+        DB::table('ops.sms_countries')->where('country_code', 'SA')->update(['provider' => 'log']);
+        app()->bind(SmsSenders::class, fn (): SmsSenders => new BuiltSmsSenders(['log' => fn (): CodeSender => app(LogSmsSender::class)], true));
+        app()->forgetInstance(SecurityMessages::class);
+
+        expect(fn () => app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913'))->toThrow(CodesUnavailable::class);
+        expect(array_column(whatsAppRows(), 'status'))->toBe(['FAILED'])
+            ->and(whatsAppBell())->toBe([$super]);
+        Exceptions::assertReported(ProviderFailed::class);
+    });
+
+    it('tells the person codes cannot go when the country names a provider not built', function () {
+        Fx::staff(superAdmin: true);
+        DB::table('ops.sms_countries')->where('country_code', 'SA')->update(['provider' => 'nobody']);
+        app()->forgetInstance(SecurityMessages::class);
+
+        expect(fn () => app(SecurityMessages::class)->staffSignInCode('+966501234567', 'en', '482913'))->toThrow(CodesUnavailable::class);
+        expect(array_column(whatsAppRows(), 'status'))->toBe(['FAILED']);
     });
 });
 
@@ -805,7 +839,7 @@ describe('the review\'s findings', function () {
         $answer = static fn () => Http::response(['error' => ['message' => 'Meta said no', 'code' => 100]], 400);
         expect(fn () => app(SecurityMessages::class)->staffSignInCode('+966501234567', 'en', '482913'))->toThrow(CodesUnavailable::class);
         $answer = static fn () => Http::response(['error' => ['message' => 'Meta said no', 'code' => 131026]], 400);
-        expect(fn () => app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913'))->toThrow(ProviderFailed::class);
+        expect(fn () => app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913'))->toThrow(CodesUnavailable::class);
         $answer = static fn () => Http::response(['messages' => [['id' => 'wamid.LOG2']]], 200);
         whatsAppPost(whatsAppStatusBody('wamid.LOG1', 'failed'))->assertOk();
         whatsAppPost(whatsAppMessageBody('966555000111', 'wamid.IN1'))->assertOk();

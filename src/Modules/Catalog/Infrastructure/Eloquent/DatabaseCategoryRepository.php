@@ -6,6 +6,8 @@ namespace Modules\Catalog\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Str;
 use Modules\Catalog\Domain\Model\Category;
 use Modules\Catalog\Domain\Repository\CategoryRepository;
@@ -63,17 +65,7 @@ final readonly class DatabaseCategoryRepository implements CategoryRepository
             return [];
         }
 
-        $rows = $this->db->select(
-            'WITH RECURSIVE below AS (
-                SELECT id FROM catalog.categories WHERE parent_id = ?
-                UNION
-                SELECT c.id FROM catalog.categories c JOIN below b ON c.parent_id = b.id
-            ) SELECT id FROM below ORDER BY id',
-            [strtolower($categoryId)],
-            false,
-        );
-
-        return array_values(array_map(static fn (mixed $row): string => $row instanceof stdClass ? (string) $row->id : '', $rows));
+        return CategoryBranch::below($this->db, strtolower($categoryId));
     }
 
     public function slugTaken(string $locale, string $slug, ?string $exceptCategoryId = null): bool
@@ -188,20 +180,18 @@ final readonly class DatabaseCategoryRepository implements CategoryRepository
     public function siblingsIn(string $storeId, ?string $baseStoreId, ?string $parentId): array
     {
         $storeId = strtolower($storeId);
-        $rows = $this->db->select(
-            'SELECT c.id, r.rank AS own, COALESCE(r.rank, b.rank) AS place FROM '.self::TABLE.' c'
-            .' LEFT JOIN '.self::RANKS.' r ON r.store_id = ? AND r.category_id = c.id'
-            .' LEFT JOIN '.self::RANKS.' b ON b.store_id = ? AND b.category_id = c.id'
-            .' WHERE '.($parentId === null ? 'c.parent_id IS NULL' : 'c.parent_id = ?')
-            .' ORDER BY place NULLS LAST, c.name_en, c.id',
-            [$storeId, $baseStoreId === null ? $storeId : strtolower($baseStoreId), ...($parentId === null ? [] : [strtolower($parentId)])],
-        );
+        $rows = $this->db->table(self::TABLE.' as c')
+            ->leftJoin(self::RANKS.' as r', static fn (JoinClause $join) => $join->where('r.store_id', $storeId)->whereColumn('r.category_id', 'c.id'))
+            ->leftJoin(self::RANKS.' as b', static fn (JoinClause $join) => $join->where('b.store_id', $baseStoreId === null ? $storeId : strtolower($baseStoreId))->whereColumn('b.category_id', 'c.id'))
+            ->when($parentId === null, static fn (Builder $query) => $query->whereNull('c.parent_id'), static fn (Builder $query) => $query->where('c.parent_id', strtolower((string) $parentId)))
+            ->select(['c.id', 'r.rank as own'])
+            ->selectRaw('COALESCE(r.rank, b.rank) AS place')
+            ->orderByRaw('place NULLS LAST')->orderBy('c.name_en')->orderBy('c.id')
+            ->get();
         $siblings = [];
 
         foreach ($rows as $row) {
-            if ($row instanceof stdClass) {
-                $siblings[(string) $row->id] = [$row->own === null ? null : (int) $row->own, $row->place === null ? null : (int) $row->place];
-            }
+            $siblings[(string) $row->id] = [$row->own === null ? null : (int) $row->own, $row->place === null ? null : (int) $row->place];
         }
 
         return $siblings;

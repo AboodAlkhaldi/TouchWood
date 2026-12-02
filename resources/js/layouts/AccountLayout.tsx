@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { cn } from 'cn';
-import { ChevronDown } from 'lucide-react';
+import { IconChevronDown } from '@tabler/icons-react';
 import { StorefrontLayout } from '@/layouts/StorefrontLayout';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -51,8 +51,8 @@ type Props = {
 function accountLinkClass(current: boolean): string {
     return cn(
         'relative flex h-9 w-full items-center rounded-md px-3 text-label-14 font-medium transition-colors',
-        'before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand',
-        current ? 'bg-brand-soft text-brand before:opacity-100' : 'text-ink-muted before:opacity-0 hover:bg-surface-sunken hover:text-ink',
+        'before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary',
+        current ? 'bg-navy-100 text-primary before:opacity-100' : 'text-muted-foreground before:opacity-0 hover:bg-gray-alpha-100 hover:text-foreground',
     );
 }
 
@@ -73,7 +73,7 @@ export function AccountMenu({ label, open, onOpenChange, children }: { label: st
                 <CollapsibleTrigger asChild>
                     <Button type="button" variant="outline" className="group justify-between md:hidden" data-test="account-menu">
                         {t('access::auth.account_menu')}
-                        <ChevronDown aria-hidden="true" className="transition-transform group-data-[state=open]:rotate-180" />
+                        <IconChevronDown aria-hidden="true" className="transition-transform group-data-[state=open]:rotate-180" />
                     </Button>
                 </CollapsibleTrigger>
                 <CollapsibleContent forceMount className="grid content-start gap-1 max-md:data-[state=closed]:hidden">
@@ -88,8 +88,8 @@ export function AccountMenu({ label, open, onOpenChange, children }: { label: st
 export function AccountHeading({ title, subtitle }: { title: string; subtitle?: string }) {
     return (
         <div className="grid gap-1">
-            <h1 className="text-heading-24 text-ink">{title}</h1>
-            {subtitle ? <p className="text-copy-14 text-ink-muted">{subtitle}</p> : null}
+            <h1 className="text-heading-24 text-foreground">{title}</h1>
+            {subtitle ? <p className="text-copy-14 text-muted-foreground">{subtitle}</p> : null}
         </div>
     );
 }

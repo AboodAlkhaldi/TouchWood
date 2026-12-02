@@ -20,6 +20,7 @@ use Modules\Access\Application\Settings\CustomerSecuritySettings;
 use Modules\Access\Domain\Exception\EmailAlreadyRegistered;
 use Modules\Access\Domain\Exception\InvalidAccessAttribute;
 use Modules\Access\Domain\Exception\TermsChanged;
+use Modules\Access\Domain\Exception\VerificationEmailNotSent;
 use Modules\Access\Domain\Model\Customer;
 use Modules\Access\Domain\Repository\CustomerRepository;
 use Modules\Access\Domain\Repository\StaffUserRepository;
@@ -78,10 +79,12 @@ final readonly class RegisterCustomerHandler
     /**
      * @return string the new customer's id
      *
+     * @throws VerificationEmailNotSent once the account is made and signed in, when its verification email could not go
      * @throws EmailAlreadyRegistered|InvalidAccessAttribute|TermsChanged
      */
     public function handle(RegisterCustomer $command): string
     {
+        $emailFailed = false;
         $this->authorizer->authorize(self::PERMISSION, PermissionScope::global());
         $this->addresses->count($command->ip);
 
@@ -109,7 +112,7 @@ final readonly class RegisterCustomerHandler
 
         $marketingConsent = $command->marketingConsent;
 
-        $customer = $this->db->transaction(function () use ($email, $language, $accountType, $firstName, $lastName, $passwordHash, $storeId, $storeCode, $terms, $privacy, $verificationHours, $marketingConsent): Customer {
+        $customer = $this->db->transaction(function () use (&$emailFailed, $email, $language, $accountType, $firstName, $lastName, $passwordHash, $storeId, $storeCode, $terms, $privacy, $verificationHours, $marketingConsent): Customer {
             // One email, one account (amendment 13) — and a staff address is answered exactly like a
             // customer's, so this public form never tells a stranger who works here (owner,
             // 2026-09-20, after the step 4a review).
@@ -144,10 +147,17 @@ final readonly class RegisterCustomerHandler
             $dto = $this->mapper->toDto($customer);
 
             // Sent once the transaction commits, never queued: a job would keep the link in the
-            // jobs table (spec §2.3). A provider's failure goes to the log and never to the customer:
+            // jobs table (spec §2.3). A provider's failure goes to the log and never stops the sign-up:
             // the account is theirs, they land signed in, and they can ask for the link again
-            // (amendment 93).
-            $this->db->afterCommit(fn () => rescue(fn () => $this->messages->emailVerification($dto, $link)));
+            // (amendment 93); they are told the email could not go (amendment 101).
+            $this->db->afterCommit(function () use ($dto, $link, &$emailFailed): void {
+                rescue(
+                    fn () => $this->messages->emailVerification($dto, $link),
+                    function () use (&$emailFailed): void {
+                        $emailFailed = true;
+                    },
+                );
+            });
 
             return $customer;
         }, 3);
@@ -155,6 +165,11 @@ final readonly class RegisterCustomerHandler
         // Signed in at once, as the owner decided (2026-09-20): they just chose this password. Only
         // once the account is committed, so a rolled-back registration leaves no session behind.
         $this->sessions->start($customer->id(), $customer->sessionVersion(), remember: false);
+
+        // Made and signed in; only the email did not go (amendment 101): the caller says so in place of its welcome.
+        if ($emailFailed) {
+            throw new VerificationEmailNotSent;
+        }
 
         return $customer->id();
     }

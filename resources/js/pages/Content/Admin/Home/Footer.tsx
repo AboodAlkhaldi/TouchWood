@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { IconPlus } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { isShopLink, linkRule, PairFields } from '@/components/content/parts';
 import { MoveItems, SortableList } from '@/components/content/sortable';
@@ -207,12 +207,12 @@ function FooterForm({ storeId, footer, translationReady }: { storeId: string; fo
             </div>
 
             <FieldSet className="gap-4" data-test="columns">
-                <FieldLegend variant="label" className="text-label-14 text-ink">
+                <FieldLegend variant="label" className="text-label-14 text-foreground">
                     {w('columns')}
                 </FieldLegend>
                 <FieldDescription>{w('columns_helper')}</FieldDescription>
                 {errors.columns || errors.column_links ? (
-                    <p role="alert" className="text-copy-14 text-bad">
+                    <p role="alert" className="text-copy-14 text-red-900">
                         {errors.columns ?? errors.column_links}
                     </p>
                 ) : null}
@@ -226,7 +226,7 @@ function FooterForm({ storeId, footer, translationReady }: { storeId: string; fo
                             label: name,
                             content: (
                                 <div className="grid min-w-0 flex-1 gap-4 py-2" data-test={`column-${at}`}>
-                                    <h3 className="text-label-14 text-ink">{t('content::admin_home.footer.column', { number: at + 1 })}</h3>
+                                    <h3 className="text-label-14 text-foreground">{t('content::admin_home.footer.column', { number: at + 1 })}</h3>
                                     <PairFields
                                         name={`column${at}`}
                                         labelAr={w('column_title_ar')}
@@ -285,7 +285,7 @@ function FooterForm({ storeId, footer, translationReady }: { storeId: string; fo
                                     {column.links.length < 8 ? (
                                         <div>
                                             <Button type="button" variant="outline" size="sm" onClick={() => setColumn(at, (each) => ({ ...each, links: [...each.links, { key: key(), text: empty(), link: '' }] }))} data-test={`add-link-${at}`}>
-                                                <Plus aria-hidden />
+                                                <IconPlus aria-hidden />
                                                 {w('add_link')}
                                             </Button>
                                         </div>
@@ -310,7 +310,7 @@ function FooterForm({ storeId, footer, translationReady }: { storeId: string; fo
                 {columns.length < 3 ? (
                     <div>
                         <Button type="button" variant="outline" onClick={() => setAll((was) => [...was, { key: key(), title: empty(), links: [] }])} data-test="add-column">
-                            <Plus aria-hidden />
+                            <IconPlus aria-hidden />
                             {w('add_column')}
                         </Button>
                     </div>

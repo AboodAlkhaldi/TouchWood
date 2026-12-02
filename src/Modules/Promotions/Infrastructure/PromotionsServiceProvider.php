@@ -19,12 +19,14 @@ use Modules\Promotions\Domain\Repository\Assignments;
 use Modules\Promotions\Domain\Repository\Coupons;
 use Modules\Promotions\Domain\Repository\GiftLevels;
 use Modules\Promotions\Domain\Repository\OrderFacts;
+use Modules\Promotions\Domain\Repository\PromotionsLocks;
 use Modules\Promotions\Domain\Repository\Segments;
 use Modules\Promotions\Infrastructure\Eloquent\DatabaseAssignments;
 use Modules\Promotions\Infrastructure\Eloquent\DatabaseCoupons;
 use Modules\Promotions\Infrastructure\Eloquent\DatabaseGiftLevels;
 use Modules\Promotions\Infrastructure\Eloquent\DatabaseMarketingQueries;
 use Modules\Promotions\Infrastructure\Eloquent\DatabaseOrderFacts;
+use Modules\Promotions\Infrastructure\Eloquent\DatabasePromotionsLocks;
 use Modules\Promotions\Infrastructure\Eloquent\DatabaseSegments;
 use Modules\Promotions\Infrastructure\Eloquent\PromotionsCatalogUsage;
 use Modules\Promotions\Infrastructure\Queue\RefreshSegmentsJob;
@@ -45,6 +47,7 @@ final class PromotionsServiceProvider extends ServiceProvider
         $this->app->bind(Segments::class, DatabaseSegments::class);
         $this->app->bind(Assignments::class, DatabaseAssignments::class);
         $this->app->bind(GiftLevels::class, DatabaseGiftLevels::class);
+        $this->app->bind(PromotionsLocks::class, DatabasePromotionsLocks::class);
         $this->app->bind(MarketingQueries::class, DatabaseMarketingQueries::class);
         $this->app->bind(PromotionsApi::class, PromotionsApiImpl::class);
     }

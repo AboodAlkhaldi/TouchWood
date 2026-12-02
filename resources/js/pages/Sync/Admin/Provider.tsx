@@ -16,7 +16,6 @@ import { Description, type DescriptionItem } from '@/components/geist-only/Descr
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { figure } from '@/lib/digits';
 import { useChecks, type Box } from '@/lib/use-checks';
 import type { ConnectionData, ProviderPage, SyncFrameData } from '@/types/generated/Modules/Sync/Presentation/Http/Resource';
@@ -33,7 +32,7 @@ import { FailureText, plural, R, StoreFrame, StoreStateBadge, useLocale, useT } 
 | Connection** (the same form, filled, the key and the secret left empty to keep them) and ⋯ **Unwire
 | Store…**, confirmed by typing the store's code, saying first how many sizes stop being orderable.
 |
-| Each box checks itself as typed (frontend.md §1.7); a refusal naming a box is said under it - one of the
+| Each box says what is wrong once Save is pressed (frontend.md §1.7); a refusal naming a box is said under it - one of the
 | provider's settings under its own (Q34) -, any other under the form.
 */
 
@@ -145,10 +144,10 @@ function ConnectionForm({ frame, connection, mode, onDone }: { frame: SyncFrameD
         );
 
     return (
-        <Card className="material-base gap-0 border-0 py-0" data-test="connection-form">
+        <Card className="gap-0 py-0" data-test="connection-form">
             {changing ? null : (
                 <CardHeader className="px-5 pt-5 pb-0">
-                    <CardTitle className="text-heading-16 text-ink">{t(`${P}.wire.title`)}</CardTitle>
+                    <CardTitle className="text-heading-16 text-foreground">{t(`${P}.wire.title`)}</CardTitle>
                 </CardHeader>
             )}
             <CardContent className="px-5 py-5">
@@ -163,13 +162,15 @@ function ConnectionForm({ frame, connection, mode, onDone }: { frame: SyncFrameD
                         }
                     }}
                 >
-                    <SelectField id={ID.provider} label={t(`${F}.provider`)} value={provider} onChange={(event) => setProvider(event.target.value)} error={error('provider')} data-test="provider-kind">
-                        {connection.providers.map((each) => (
-                            <NativeSelectOption key={each} value={each}>
-                                {t(`${R}.providers.${each}`)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                    <SelectField
+                        id={ID.provider}
+                        label={t(`${F}.provider`)}
+                        value={provider}
+                        onValueChange={setProvider}
+                        options={connection.providers.map((each) => ({ value: each, label: t(`${R}.providers.${each}`) }))}
+                        error={error('provider')}
+                        data-test="provider-kind"
+                    />
                     <TextField
                         id={ID.address}
                         label={t(`${F}.address`)}
@@ -227,10 +228,10 @@ function ConnectionForm({ frame, connection, mode, onDone }: { frame: SyncFrameD
                                     setRemoveSecret(checked === true);
                                     setSecret('');
                                 }}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                                 data-test="remove-secret"
                             />
-                            <FieldLabel htmlFor="provider-remove-secret" className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor="provider-remove-secret" className="text-label-14 font-medium text-foreground">
                                 {t(`${P}.change.remove_secret`)}
                             </FieldLabel>
                         </Field>
@@ -306,7 +307,7 @@ function Wired({ connection }: { connection: ConnectionData }) {
                 <span className="grid justify-items-start gap-1">
                     <StoreStateBadge state={connection.state} />
                     {connection.failure === null ? null : (
-                        <span className="text-copy-13 text-ink-muted">
+                        <span className="text-copy-13 text-muted-foreground">
                             <FailureText failure={connection.failure} />
                         </span>
                     )}
@@ -319,22 +320,22 @@ function Wired({ connection }: { connection: ConnectionData }) {
     ];
 
     return (
-        <Card className="material-base gap-0 border-0 py-0" data-test="wired">
+        <Card className="gap-0 py-0" data-test="wired">
             <CardContent className="grid gap-6 px-5 py-5">
                 <Description items={items} columns={2} />
                 {/* Only a store with a webhook secret takes notices (flags-2026-11.md S6). */}
                 {connection.secretSet ? (
                 <div className="grid gap-2" data-test="notice">
-                    <span className="text-label-13 text-ink-muted">{t(`${W}.notice_address`)}</span>
+                    <span className="text-label-13 text-muted-foreground">{t(`${W}.notice_address`)}</span>
                     <span className="flex items-center gap-1">
-                        <code className="font-mono text-copy-13 break-all text-ink" dir="ltr" data-test="notice-address">
+                        <code className="font-mono text-copy-13 break-all text-foreground" dir="ltr" data-test="notice-address">
                             {connection.noticeAddress}
                         </code>
                         <CopyButton text={connection.noticeAddress} label={t(`${W}.copy_notice`)} />
                     </span>
-                    <span className="text-copy-13 text-ink-muted">{t(`${W}.notice_sends`)}</span>
+                    <span className="text-copy-13 text-muted-foreground">{t(`${W}.notice_sends`)}</span>
                     {/* In the page's direction: an Arabic sentence holding a header's name lays it out on its own. */}
-                    <ul className="grid list-disc gap-1 ps-5 text-copy-13 text-ink-muted">
+                    <ul className="grid list-disc gap-1 ps-5 text-copy-13 text-muted-foreground">
                         <li>{t(`${W}.notice_timestamp`)}</li>
                         <li>{t(`${W}.notice_signature`)}</li>
                         <li>{t(`${W}.notice_body`, { most: figure(locale, connection.noticeMostCodes) })}</li>

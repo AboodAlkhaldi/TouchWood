@@ -42,7 +42,8 @@ const PAGE_BUDGET = 60_000;
 | to 60.3 KB, and the owner chose its own ceiling over loading parts of the site later (owner, 2026-11-16).
 */
 const PAGE_BUDGET_EXCEPTIONS = [
-    'resources/js/pages/B2B/Storefront/Company/Edit.tsx' => 62_000,
+    // 63 KB from 2026-11-29 (owner): 62.2 KB once the panel and shop took the new design system and its select.
+    'resources/js/pages/B2B/Storefront/Company/Edit.tsx' => 63_000,
     // The product page to the design (shop-design.md §6, PR B): tabs, the phone's folds and the buy box (owner, 2026-11-17).
     'resources/js/pages/Catalog/Storefront/Product.tsx' => 68_000,
     // Just over once icons shared with the shop's pages were split into files of their own (owner, 2026-11-17).

@@ -60,6 +60,8 @@ not final acceptance (see the notice above); each is confirmed again before it i
 | §1.11 | **The logo's image files**: a simpler tab icon that reads at 32 px; the navy square for phones' home screens (iPhone and Android); the cream tile at the top of the emails | Owner, 2026-10-07 |
 | §2.2, §2.3 | **Catalog's screens** (catalog.md §4.4, §4.5, amendment 13): the panel's header search now finds the pages the person may open (flags-2026-11.md S7, owner 2026-11-18), products and orders a later step with Sales; the shop's header gains Catalog's category menu and search box on every shop page, through a small Platform list of the shop frame's parts; shop addresses `/{store}/{locale}/products|categories|brands/{slug}` and `/search` | Owner, 2026-10-07 |
 | §1.7, §2.1, §7 | **Every box checks itself as it is typed**, in every form of every module: a number box refuses letters at once, ranges and lengths said under the box while typing, Save out of reach while a box is wrong — the server still checking everything (catalog.md amendment 16(f)); B2B's company page, whose boxes were checked once left (b2b.md amendment 22(a)), too | Owner, 2026-10-09: "we dont wanna wait until request returns red to a numeric value that was entered character, it must be from the moment typed" |
+| §1.7, §2.1, §7 | **A form says what is wrong when Save is pressed, not while typing** (replaces the row above): typing in a box or leaving it says nothing and Save is never out of reach; pressing Save sends nothing while a box is wrong, says every wrong box's rule and puts the focus on the first; after that press each box follows its value, so a fixed box falls silent at once. The rules, their words and the server's checks are unchanged (`lib/use-checks.ts`) | Owner, 2026-12-02 |
+| §1.11 | **A first visit is Light**; the device is followed only once the person chooses System (replaces "a first visit is System" of 2026-10-02) | Owner, 2026-12-02 |
 | §1.1 | **Catalog's ordered lists are ordered by dragging** — `@dnd-kit` under `dashboard-01`'s handles, saved when dropped, with Move to Top and Move to Bottom on the row's menu — no typed place, no "#" column (catalog.md amendment 16(d)); B2B's type lists and Platform's stores keep theirs | Owner, 2026-10-09 |
 | §2.1, §3.2 B1, §3.6 F8, §7 | **The phone-width audit** (every page at 375×812): on a phone the account's Work Email card puts Change Work Email… **under** the address, not beside it (a long address pushed it off the screen); the shop's account list (other modules' pages and the account's tabs) is **folded behind one Account Menu button** (shadcn's Collapsible, shut) so the page's own content comes first — from tablet width both are as before. Every browser test file checks the phone's width | Owner, 2026-10-29 |
 | §2.2, §2.3 | **The shop to the design** ([shop-design.md](shop-design.md)): the shop's frame 1400 wide with 40 px padding, and **the admin sidebar with one area open at a time**: only the page's area opens on each page, the cookie of open areas goes (§8) | Owner, 2026-11-15 and 2026-11-16 |
@@ -238,7 +240,11 @@ Access's sign-in endpoints, being built now (step 3b, not yet merged), already a
 - A success message comes back as the flash `status`.
 - A request asking for JSON still gets the RFC 7807 problem document (`app/Http/ProblemDetails.php`).
 
-**Every box checks itself as it is typed** (owner, 2026-10-09: "we dont wanna wait until request
+> **Replaced 2026-12-02 (owner): a form says what is wrong when Save is pressed, not while typing** - nothing
+> before Save, Save never out of reach, every wrong box said on the press and the focus on the first; after the press
+> each box follows its value. What follows is the rule of 2026-10-09 it replaced; its rules, words and server checks stand.
+
+~~**Every box checks itself as it is typed**~~ (owner, 2026-10-09: "we dont wanna wait until request
 returns red to a numeric value that was entered character, it must be from the moment typed";
 catalog.md amendment 16(f)) — in every form of every module:
 
@@ -286,6 +292,11 @@ How these messages look is in §2.1. *Open (§4):* `FormErrors` is inside Access
 admin screens need the same thing; where the shared version lives is decided with the owner.
 
 ### 1.8 Look: fonts, colours, digits
+
+> **Superseded for the look (2026-11-29).** How every screen looks is set by the design system
+> (`docs/design-system/`: SKILL.md, DESIGN.md and its rules). This section's visual rules (fonts,
+> colours, corners, Geist's components) no longer apply. Its rules on digits, campaign themes as data and the
+> currency signs still stand where the design system does not say otherwise.
 
 **[DECIDED 2026-10-01/02, owner] Geist is the design system** (https://vercel.com/geist), for the
 whole system — admin panel and storefront, light and dark:
@@ -379,6 +390,10 @@ Playwright's browsers.
 
 ### 1.10 The Geist foundation (built 2026-10-02)
 
+> **Superseded for the look (2026-11-29).** How every screen looks is set by the design system
+> (`docs/design-system/`). This section's visual rules (colours, type, surfaces, corners, sizes) no
+> longer apply. Store time and the writing rules still stand where the design system does not say otherwise.
+
 What §1.8's decision becomes in code. Written and built in the owner's overnight run: the owner
 chose the colours (set B) before leaving; every other pick below was the builder's, provisional,
 as the owner instructed for that night — **settled by the owner on 2026-10-02/03**: the type,
@@ -450,6 +465,11 @@ stylesheet, the same day.
 
 ### 1.11 shadcn's code under Geist's rules (owner, 2026-10-02 and 2026-10-03)
 
+> **Superseded for the look (2026-11-29).** How every screen looks, and which component does which job, is set
+> by the design system (`docs/design-system/`). This section's visual rules (Geist's look on
+> shadcn, its badges, toasts, sidebar and switches) no longer apply. The decisions on behaviour it records
+> still stand where the design system does not say otherwise.
+
 **The rule** (owner, 2026-10-02): never design or build a UI piece that Geist or shadcn already has
 — use theirs, 100 %. Search both first: Geist's component pages, and shadcn's components, blocks
 and examples. Only when neither has it, show the owner what was searched and ask before building.
@@ -512,8 +532,8 @@ and examples. Only when neither has it, show the owner what was searched and ask
   Light and Dark are still rendered by the server. For System, a few lines of script in the page's
   head choose the theme from the device before the first paint (as Geist's own setup does), so
   nothing flashes; campaign themes are unaffected. Access's preferences endpoint accepts `system`
-  besides `light` and `dark`. **A first visit, before any choice, is System** (owner, 2026-10-02),
-  replacing "Light until the person chooses" of 2026-09-19. The app sends no Content-Security-Policy
+  besides `light` and `dark`. ~~**A first visit, before any choice, is System** (owner, 2026-10-02)~~ **A first visit is Light; the
+  device is followed only once System is chosen** (owner, 2026-12-02). The app sends no Content-Security-Policy
   limiting scripts (checked 2026-10-02; since 2026-10-29 only `frame-ancestors 'self'`, handoff
   §15.4); if one is added, that script needs its nonce or hash.
 - **Toasts**: shadcn's Sonner (edit 2).
@@ -725,8 +745,8 @@ layout of the area they occur in.
 - **Direction:** Arabic pages mirror the whole layout, sidebar included, as the design does.
 - **[DECIDED 2026-09-19] Light and dark themes, admin and storefront**, chosen with a toggle and
   remembered **per browser** in a cookie, so the server renders the right theme with no flash.
-  **System until the person chooses** — the device's own setting (§1.11, 2026-10-03; it replaced
-  "Light until the person chooses"). The design's dark palette (`html[data-theme="dark"]`) is used
+  **Light until the person chooses** (owner, 2026-12-02; System, the device's own setting, was the first visit's from
+  2026-10-03); System follows the device once chosen. The design's dark palette (`html[data-theme="dark"]`) is used
   as it is. Every screen is checked in both themes.
 - **[DECIDED 2026-09-19] Fonts are served from our own domain**, not a font service.
 - **[DECIDED 2026-09-19] Phones are supported, admin and storefront.** The design has no phone

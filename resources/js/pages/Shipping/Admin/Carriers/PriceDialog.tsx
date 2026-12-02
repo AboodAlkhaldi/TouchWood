@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { ChevronRight } from 'lucide-react';
+import { IconChevronRight } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { PanelDialog } from '@/components/PanelDialog';
 import { Button } from '@/components/ui/button';
@@ -272,7 +272,7 @@ export function PriceDialog({
                 />
 
                 <section aria-labelledby="price-places-title" className="grid gap-3">
-                    <h3 id="price-places-title" className="text-label-14 text-ink">
+                    <h3 id="price-places-title" className="text-label-14 text-foreground">
                         {t(`${P}.dialog.places`)}
                     </h3>
 
@@ -286,7 +286,7 @@ export function PriceDialog({
                         </Button>
                         {level.kind !== 'country' ? (
                             <>
-                                <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+                                <IconChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
                                 <Button type="button" variant="link" size="sm" className="px-0" onClick={() => {
                                     setFilter('');
                                     setLevel(level.kind === 'city' ? { kind: 'region', ...level.region } : level);
@@ -297,7 +297,7 @@ export function PriceDialog({
                         ) : null}
                         {level.kind === 'city' ? (
                             <>
-                                <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
+                                <IconChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
                                 <span aria-current="page">{level.name}</span>
                             </>
                         ) : null}
@@ -336,15 +336,15 @@ export function PriceDialog({
                     </div>
                     {levelPlace !== null && asking === levelPlace.id ? <MoveHere owner={owners.get(levelPlace.id)} onMove={() => tick(levelPlace, true)} /> : null}
 
-                    <div className="max-h-72 overflow-y-auto rounded-md border border-line" data-test="picker-list">
+                    <div className="max-h-72 overflow-y-auto rounded-md border border-border" data-test="picker-list">
                         {list === undefined || list === 'loading' ? (
-                            <p className="flex items-center gap-2 p-3 text-copy-14 text-ink-muted" role="status">
+                            <p className="flex items-center gap-2 p-3 text-copy-14 text-muted-foreground" role="status">
                                 <Spinner aria-hidden="true" />
                                 {t(`${P}.picker.loading`)}
                             </p>
                         ) : list === 'failed' ? (
                             <div className="flex flex-wrap items-center gap-2 p-3">
-                                <span className="text-copy-14 text-bad">{t(`${P}.picker.failed`)}</span>
+                                <span className="text-copy-14 text-red-900">{t(`${P}.picker.failed`)}</span>
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -362,11 +362,11 @@ export function PriceDialog({
                                 </Button>
                             </div>
                         ) : list.length === 0 ? (
-                            <p className="p-3 text-copy-14 text-ink-muted">{t(`${P}.picker.empty_level`)}</p>
+                            <p className="p-3 text-copy-14 text-muted-foreground">{t(`${P}.picker.empty_level`)}</p>
                         ) : rows.length === 0 ? (
-                            <p className="p-3 text-copy-14 text-ink-muted">{t(`${P}.picker.no_match`, { query: filter.trim() })}</p>
+                            <p className="p-3 text-copy-14 text-muted-foreground">{t(`${P}.picker.no_match`, { query: filter.trim() })}</p>
                         ) : (
-                            <ul className="divide-y divide-line">
+                            <ul className="divide-y divide-border">
                                 {rows.map((row) => {
                                     const place = asPlace(row);
                                     const owner = owners.get(row.id);
@@ -383,8 +383,8 @@ export function PriceDialog({
                                                     data-test={`pick-${row.id}`}
                                                 />
                                                 <label htmlFor={id} className="grid min-w-0 flex-1 gap-0.5">
-                                                    <span className="truncate text-copy-14 text-ink">{row.name}</span>
-                                                    <span className="truncate text-label-12 text-ink-muted">
+                                                    <span className="truncate text-copy-14 text-foreground">{row.name}</span>
+                                                    <span className="truncate text-label-12 text-muted-foreground">
                                                         {[
                                                             row.otherName !== row.name ? row.otherName : null,
                                                             isPicked && moves.has(row.id) && owner !== undefined ? t(`${P}.picker.moving`, { amount: owner.amount.text }) : null,
@@ -411,7 +411,7 @@ export function PriceDialog({
                                                         }}
                                                         data-test={`open-${row.id}`}
                                                     >
-                                                        <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
+                                                        <IconChevronRight className="rtl:rotate-180" aria-hidden="true" />
                                                     </Button>
                                                 ) : null}
                                             </div>
@@ -424,7 +424,7 @@ export function PriceDialog({
                     </div>
 
                     <div className="grid gap-2" data-test="picked">
-                        <p className="text-copy-13 text-ink-muted" data-test="picked-count">
+                        <p className="text-copy-13 text-muted-foreground" data-test="picked-count">
                             {t(`${P}.dialog.count`, { count: figure(locale, picked.size) })}
                             {allUnpriced ? ` · ${t(`${P}.dialog.all_unpriced`)}` : ''}
                         </p>
@@ -462,7 +462,7 @@ function MoveHere({ owner, onMove }: { owner: Owner | undefined; onMove: () => v
 
     return (
         <div role="status" className="flex flex-wrap items-center gap-2 ps-7 text-copy-13" data-test="move-here">
-            <span className="text-ink-muted">
+            <span className="text-muted-foreground">
                 {owner !== undefined ? `${t(`${P}.picker.at`, { amount: owner.amount.text })} · ` : ''}
                 {t(`${P}.picker.move_here`)}
             </span>

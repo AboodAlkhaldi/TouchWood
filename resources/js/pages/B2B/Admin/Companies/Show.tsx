@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, ExternalLink, MoreHorizontal } from 'lucide-react';
+import { IconChevronDown, IconDots, IconExternalLink } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { FormError } from '@/components/FormError';
@@ -75,7 +75,7 @@ export default function Show({ company, holder, applications, actions, typeChoic
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button ref={more} type="button" variant="outline" size="icon" aria-label={`${t('ui.more_actions')}: ${values.name ?? ''}`} title={t('ui.more_actions')} data-test="company-actions">
-                            <MoreHorizontal aria-hidden="true" />
+                            <IconDots aria-hidden="true" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-56">
@@ -169,7 +169,7 @@ export default function Show({ company, holder, applications, actions, typeChoic
                 </Section>
 
                 <Section title={t('b2b::admin_companies.section.applications')} test="company-applications">
-                    <div className="grid divide-y divide-line">
+                    <div className="grid divide-y divide-border">
                         {applications.map((application, index) => (
                             <ApplicationCollapse
                                 key={application.id}
@@ -219,10 +219,10 @@ type Translate = (key: string, values?: Record<string, string | number>) => stri
 /** A section of the page: one of shadcn's Cards, in Geist's material. */
 function Section({ title, test, children }: { title: string; test: string; children: ReactNode }) {
     return (
-        <Card className="material-base gap-0 border-0 py-0" data-test={test}>
+        <Card className="gap-0 py-0" data-test={test}>
             <CardHeader className="px-5 pt-5 pb-4 sm:px-6">
                 <CardTitle>
-                    <h2 className="text-heading-20 text-ink">{title}</h2>
+                    <h2 className="text-heading-20 text-foreground">{title}</h2>
                 </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-4 px-5 pb-5 sm:px-6">{children}</CardContent>
@@ -236,7 +236,7 @@ function Section({ title, test, children }: { title: string; test: string; child
  */
 function ltr(value: string | null, figures = true): ReactNode {
     return value === null || value === '' ? null : (
-        <bdi dir="ltr" className={figures ? 'tw-figure' : undefined}>
+        <bdi dir="ltr" className={figures ? 'tabular-nums' : undefined}>
             {value}
         </bdi>
     );
@@ -288,16 +288,16 @@ function ApplicationCollapse({
     return (
         <Collapsible defaultOpen={defaultOpen} className="group/collapse py-1">
             <CollapsibleTrigger asChild>
-                <button type="button" className="flex w-full items-center justify-between gap-3 rounded-[var(--tw-radius-sm)] py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                <Button type="button" variant="ghost" size="xs" className="flex h-auto w-full justify-between gap-3 rounded-md px-0 py-3 text-start whitespace-normal hover:bg-transparent aria-expanded:bg-transparent">
                     <span className="inline-flex flex-wrap items-center gap-2" data-test={`application-${application.reference}`}>
-                        <bdi dir="ltr" className="text-label-14-mono text-ink">
+                        <bdi dir="ltr" className="text-label-14 tabular-nums text-foreground">
                             {application.reference}
                         </bdi>
                         <Badge className={tone(applicationStateTone(application.state))}>{t(`b2b::admin_companies.application.state.${application.state}`)}</Badge>
-                        <span className="text-copy-13 text-ink-muted">{application.submittedAt === null ? null : <Time value={application.submittedAt} focusable={false} />}</span>
+                        <span className="text-copy-13 text-muted-foreground">{application.submittedAt === null ? null : <Time value={application.submittedAt} focusable={false} />}</span>
                     </span>
-                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-muted transition-transform group-data-[state=open]/collapse:rotate-180" />
-                </button>
+                    <IconChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/collapse:rotate-180" />
+                </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="pb-4">
                 <Application application={application} companyId={companyId} mayOpen={mayOpen} typeNote={typeNote} />
@@ -343,23 +343,23 @@ function Application({ application, companyId, mayOpen, typeNote }: { applicatio
             />
 
             <div className="grid gap-3">
-                <h3 className="text-heading-16 text-ink">{t('b2b::admin_companies.application.values')}</h3>
+                <h3 className="text-heading-16 text-foreground">{t('b2b::admin_companies.application.values')}</h3>
                 <Description columns={2} items={details(values, locale, t)} />
             </div>
 
             <div className="grid gap-3">
-                <h3 className="text-heading-16 text-ink">{t('b2b::admin_companies.application.papers')}</h3>
+                <h3 className="text-heading-16 text-foreground">{t('b2b::admin_companies.application.papers')}</h3>
                 {application.documents.length === 0 ? (
-                    <p className="text-copy-14 text-ink-muted">{t('b2b::admin_companies.application.no_papers')}</p>
+                    <p className="text-copy-14 text-muted-foreground">{t('b2b::admin_companies.application.no_papers')}</p>
                 ) : (
-                    <ItemGroup className="material-base overflow-hidden">
+                    <ItemGroup className="bg-card rounded-xl shadow-border overflow-hidden">
                         {application.documents.map((paper, index) => (
                             <div key={paper.documentTypeId} role="listitem">
                                 {index === 0 ? null : <ItemSeparator className="my-0" />}
                                 <Item size="sm" className="rounded-none px-4" data-test={`paper-${paper.documentTypeId}`}>
                                     <ItemContent className="min-w-0">
-                                        <ItemTitle className="text-label-14 text-ink">{nameIn(locale, paper.documentTypeNameAr, paper.documentTypeNameEn) || t('b2b::admin_companies.application.paper')}</ItemTitle>
-                                        <ItemDescription className="text-copy-13 text-ink-muted">
+                                        <ItemTitle className="text-label-14 text-foreground">{nameIn(locale, paper.documentTypeNameAr, paper.documentTypeNameEn) || t('b2b::admin_companies.application.paper')}</ItemTitle>
+                                        <ItemDescription className="text-copy-13 text-muted-foreground">
                                             {paper.fileName === '' ? null : <bdi>{paper.fileName}</bdi>}
                                             {paper.fileName === '' ? null : ' · '}
                                             {t('b2b::admin_companies.application.uploaded_on')} <Time value={paper.uploadedAt} inSentence />
@@ -377,8 +377,8 @@ function Application({ application, companyId, mayOpen, typeNote }: { applicatio
 
             {application.flags.length === 0 ? null : (
                 <div className="grid gap-2" data-test="application-flags">
-                    <h3 className="text-heading-16 text-ink">{t('b2b::admin_companies.application.flags')}</h3>
-                    <ul className="ms-5 list-disc text-copy-14 text-ink [&>li]:mt-1">
+                    <h3 className="text-heading-16 text-foreground">{t('b2b::admin_companies.application.flags')}</h3>
+                    <ul className="ms-5 list-disc text-copy-14 text-foreground [&>li]:mt-1">
                         {application.flags.map((flag) => (
                             <li key={flag.field ?? flag.documentTypeId ?? ''}>
                                 {flag.field !== null ? t(`b2b::admin_companies.application.flag.${flag.field}`) : paperName(application, flag.documentTypeId, locale) || t('b2b::admin_companies.application.paper')}
@@ -390,11 +390,11 @@ function Application({ application, companyId, mayOpen, typeNote }: { applicatio
 
             {application.requests.length === 0 ? null : (
                 <div className="grid gap-2" data-test="application-requests">
-                    <h3 className="text-heading-16 text-ink">{t('b2b::admin_companies.application.requests')}</h3>
-                    <ul className="ms-5 list-disc text-copy-14 text-ink [&>li]:mt-1">
+                    <h3 className="text-heading-16 text-foreground">{t('b2b::admin_companies.application.requests')}</h3>
+                    <ul className="ms-5 list-disc text-copy-14 text-foreground [&>li]:mt-1">
                         {application.requests.map((request) => (
                             <li key={request.id}>
-                                {request.label} <span className="text-ink-muted">({t(`b2b::admin_companies.application.kind.${request.kind}`)})</span>
+                                {request.label} <span className="text-muted-foreground">({t(`b2b::admin_companies.application.kind.${request.kind}`)})</span>
                             </li>
                         ))}
                     </ul>
@@ -403,7 +403,7 @@ function Application({ application, companyId, mayOpen, typeNote }: { applicatio
 
             {application.answers.length === 0 ? null : (
                 <div className="grid gap-3" data-test="application-answers">
-                    <h3 className="text-heading-16 text-ink">{t('b2b::admin_companies.application.answers')}</h3>
+                    <h3 className="text-heading-16 text-foreground">{t('b2b::admin_companies.application.answers')}</h3>
                     {/* A written answer is read whole (Geist's Description), never cut to a line. */}
                     {written.length === 0 ? null : (
                         <Description
@@ -415,15 +415,15 @@ function Application({ application, companyId, mayOpen, typeNote }: { applicatio
                         />
                     )}
                     {files.length === 0 ? null : (
-                        <ItemGroup className="material-base overflow-hidden">
+                        <ItemGroup className="bg-card rounded-xl shadow-border overflow-hidden">
                             {files.map((answer, index) => (
                                 <div key={answer.requestId} role="listitem">
                                     {index === 0 ? null : <ItemSeparator className="my-0" />}
                                     <Item size="sm" className="rounded-none px-4">
                                         <ItemContent className="min-w-0">
-                                            <ItemTitle className="text-label-14 text-ink">{answer.label ?? t('b2b::admin_companies.application.answer')}</ItemTitle>
+                                            <ItemTitle className="text-label-14 text-foreground">{answer.label ?? t('b2b::admin_companies.application.answer')}</ItemTitle>
                                             {answer.fileName === null ? null : (
-                                                <ItemDescription className="text-copy-13 text-ink-muted">
+                                                <ItemDescription className="text-copy-13 text-muted-foreground">
                                                     <bdi>{answer.fileName}</bdi>
                                                 </ItemDescription>
                                             )}
@@ -459,7 +459,7 @@ function OpenFile({ companyId, mediaId, mayOpen, test }: { companyId: string; me
     if (!mayOpen || mediaId === null) {
         return (
             <ActionButton variant="outline" size="sm" disabledReason={t('b2b::admin_companies.application.open_locked')} data-test={test}>
-                <ExternalLink aria-hidden="true" />
+                <IconExternalLink aria-hidden="true" />
                 {t('b2b::admin_companies.application.open')}
             </ActionButton>
         );
@@ -468,7 +468,7 @@ function OpenFile({ companyId, mediaId, mayOpen, test }: { companyId: string; me
     return (
         <Button asChild variant="outline" size="sm">
             <a href={`/admin/companies/${companyId}/files/${mediaId}`} target="_blank" rel="noopener noreferrer" data-test={test}>
-                <ExternalLink aria-hidden="true" />
+                <IconExternalLink aria-hidden="true" />
                 {t('b2b::admin_companies.application.open')}
             </a>
         </Button>

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState, type ReactNode } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { IconChevronDown } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { RichTextEditor } from '@/components/content/editor';
 import { ImageBox } from '@/components/content/image-box';
@@ -205,7 +205,7 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
                 data-test="document-form"
             >
                 <FormError />
-                <div className="flex flex-wrap items-center gap-2 text-copy-14 text-ink-muted">
+                <div className="flex flex-wrap items-center gap-2 text-copy-14 text-muted-foreground">
                     <span>{`${t('content::admin_shared.store')}: ${store.name}`}</span>
                     {document === null ? null : <StateBadge state={document.status} />}
                 </div>
@@ -264,7 +264,7 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
                         {language === 'en' ? (
                             <div className="grid gap-2">
                                 {translation.note('body') === undefined ? null : (
-                                    <p className="text-copy-13 text-ink-muted" role="status" data-test="translate-note-body">
+                                    <p className="text-copy-13 text-muted-foreground" role="status" data-test="translate-note-body">
                                         {translation.note('body')}
                                     </p>
                                 )}
@@ -276,13 +276,13 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
                     </div>
                 ))}
                 {children?.(state)}
-                <Collapsible className="material-base grid min-w-0 gap-4 p-4" data-test="seo">
-                    <CollapsibleTrigger className="group flex items-center justify-between gap-2 text-start text-heading-16 text-ink" data-test="seo-toggle">
+                <Collapsible className="bg-card rounded-xl shadow-border grid min-w-0 gap-4 p-4" data-test="seo">
+                    <CollapsibleTrigger className="group flex items-center justify-between gap-2 text-start text-heading-16 text-foreground" data-test="seo-toggle">
                         {t('content::admin_documents.fields.seo')}
-                        <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                        <IconChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
                     </CollapsibleTrigger>
                     <CollapsibleContent className="grid min-w-0 gap-4">
-                        <p className="text-copy-14 text-ink-muted">{t('content::admin_documents.fields.seo_helper')}</p>
+                        <p className="text-copy-14 text-muted-foreground">{t('content::admin_documents.fields.seo_helper')}</p>
                         <SeoPair name="seo_title" max={70} placeholder={{ ar: form.data.title_ar, en: form.data.title_en }} state={state} />
                         <SeoPair name="seo_description" max={160} rows={3} placeholder={{ ar: form.data.summary_ar, en: form.data.summary_en }} state={state} />
                         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { ChevronDown } from 'lucide-react';
+import { IconChevronDown } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { RichTextEditor } from '@/components/content/editor';
 import { ImageBox } from '@/components/content/image-box';
@@ -16,7 +16,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { toLatinDigits } from '@/lib/digits';
 import { cn } from 'cn';
@@ -170,26 +169,29 @@ export default function Form(page: PolicyFormPageData) {
             >
                 <FormError />
                 {policy === null ? null : (
-                    <div className="flex flex-wrap items-center gap-2 text-copy-14 text-ink-muted">
+                    <div className="flex flex-wrap items-center gap-2 text-copy-14 text-muted-foreground">
                         <StateBadge state={policy.status} />
                         {policy.textVersion > 0 ? <span data-test="text-version">{t('content::admin_policies.fields.version', { number: policy.textVersion })}</span> : null}
                     </div>
                 )}
                 {policy === null ? (
-                    <SelectField id="kind" className="max-w-xs" label={t('content::admin_policies.fields.kind')} error={errors.kind} value={form.data.kind} onChange={(event) => form.setData('kind', event.target.value)} data-test="kind">
-                        {page.kinds.map((kind) => (
-                            <NativeSelectOption key={kind} value={kind}>
-                                {kindName(kind)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                    <SelectField
+                        id="kind"
+                        className="max-w-xs"
+                        label={t('content::admin_policies.fields.kind')}
+                        error={errors.kind}
+                        value={form.data.kind}
+                        onValueChange={(value) => form.setData('kind', value)}
+                        options={page.kinds.map((kind) => ({ value: kind, label: kindName(kind) }))}
+                        data-test="kind"
+                    />
                 ) : (
-                    <p className="text-copy-14 text-ink" data-test="kind-fixed">
+                    <p className="text-copy-14 text-foreground" data-test="kind-fixed">
                         {t('content::admin_policies.fields.kind_fixed', { kind: kindName(policy.kind) })}
                     </p>
                 )}
                 <FieldSet className="gap-2" data-invalid={errors.stores ? true : undefined}>
-                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                         {t('content::admin_policies.fields.stores')}
                     </FieldLegend>
                     <FieldDescription>{t('content::admin_policies.fields.stores_helper')}</FieldDescription>
@@ -202,14 +204,14 @@ export default function Form(page: PolicyFormPageData) {
                                     onCheckedChange={(on) => form.setData('stores', on === true ? [...form.data.stores, store.id] : form.data.stores.filter((id) => id !== store.id))}
                                     data-test={`store-${store.code}`}
                                 />
-                                <FieldLabel htmlFor={`store-${store.code}`} className="font-normal">
+                                <FieldLabel htmlFor={`store-${store.code}`} className="font-medium">
                                     {store.name}
                                 </FieldLabel>
                             </Field>
                         ))}
                     </div>
                     {page.otherStores.length > 0 ? (
-                        <p className="text-copy-14 text-ink-muted" data-test="also-serves">
+                        <p className="text-copy-14 text-muted-foreground" data-test="also-serves">
                             {t('content::admin_policies.fields.also_serves', { stores: list(page.otherStores) })}
                         </p>
                     ) : null}
@@ -278,7 +280,7 @@ export default function Form(page: PolicyFormPageData) {
                         {language === 'en' ? (
                             <div className="grid gap-2">
                                 {translation.note('body') === undefined ? null : (
-                                    <p className="text-copy-13 text-ink-muted" role="status" data-test="translate-note-body">
+                                    <p className="text-copy-13 text-muted-foreground" role="status" data-test="translate-note-body">
                                         {translation.note('body')}
                                     </p>
                                 )}
@@ -289,13 +291,13 @@ export default function Form(page: PolicyFormPageData) {
                         ) : null}
                     </div>
                 ))}
-                <Collapsible className="material-base grid min-w-0 gap-4 p-4" data-test="seo">
-                    <CollapsibleTrigger className="group flex items-center justify-between gap-2 text-start text-heading-16 text-ink" data-test="seo-toggle">
+                <Collapsible className="bg-card rounded-xl shadow-border grid min-w-0 gap-4 p-4" data-test="seo">
+                    <CollapsibleTrigger className="group flex items-center justify-between gap-2 text-start text-heading-16 text-foreground" data-test="seo-toggle">
                         {t('content::admin_documents.fields.seo')}
-                        <ChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+                        <IconChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
                     </CollapsibleTrigger>
                     <CollapsibleContent className="grid min-w-0 gap-4">
-                        <p className="text-copy-14 text-ink-muted">{t('content::admin_documents.fields.seo_helper')}</p>
+                        <p className="text-copy-14 text-muted-foreground">{t('content::admin_documents.fields.seo_helper')}</p>
                         {(['seo_title', 'seo_description'] as const).map((name) => {
                             const max = name === 'seo_title' ? 70 : 160;
                             const count = (language: Lang) => t('content::admin_documents.fields.count', { count: [...form.data[`${name}_${language}`]].length, max });
@@ -374,7 +376,7 @@ export default function Form(page: PolicyFormPageData) {
                                     <span className="grid gap-0.5">
                                         <span className={versionsKept ? 'opacity-60' : undefined}>{`${t('content::admin_policies.delete.menu')}…`}</span>
                                         {versionsKept ? (
-                                            <span className="text-copy-13 text-ink-muted" data-test="delete-blocked">
+                                            <span className="text-copy-13 text-muted-foreground" data-test="delete-blocked">
                                                 {t('content::admin_policies.delete.blocked')}
                                             </span>
                                         ) : null}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { router, useForm } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { DestructiveActionDialog } from '@/components/DestructiveActionDialog';
@@ -86,7 +86,7 @@ function HeaderActions({ segment, storeCode }: { segment: SegmentRowData; storeC
                     {t('promotions::admin_segments.show.refresh')}
                 </ActionButton>
             ) : null}
-            <Button ref={deleteButton} type="button" variant="outline" className="text-bad" onClick={() => setDeleting(true)} data-test="delete-segment">
+            <Button ref={deleteButton} type="button" variant="outline" className="text-red-900" onClick={() => setDeleting(true)} data-test="delete-segment">
                 {`${t('promotions::admin_segments.show.delete')}…`}
             </Button>
             <SegmentDialog open={editing} onOpenChange={setEditing} storeCode={storeCode} segment={segment} />
@@ -118,7 +118,7 @@ function Facts({ segment }: { segment: SegmentRowData }) {
         [t('promotions::admin_segments.columns.rule'), rule(segment) ?? <Unknown />],
         [
             t('promotions::admin_segments.columns.members'),
-            <bdi key="members" dir="ltr" className="tw-figure">
+            <bdi key="members" dir="ltr" className="tabular-nums">
                 {figure(locale, segment.memberCount)}
             </bdi>,
         ],
@@ -126,13 +126,13 @@ function Facts({ segment }: { segment: SegmentRowData }) {
     ];
 
     return (
-        <Card className="material-base border-0 py-4">
+        <Card className="py-4">
             <CardContent className="px-5">
                 <dl className="grid gap-4 sm:grid-cols-5" data-test="segment-facts">
                     {facts.map(([label, value]) => (
                         <div key={label} className="grid gap-1">
-                            <dt className="text-copy-13 text-ink-muted">{label}</dt>
-                            <dd className="text-label-14 text-ink">{value}</dd>
+                            <dt className="text-copy-13 text-muted-foreground">{label}</dt>
+                            <dd className="text-label-14 text-foreground">{value}</dd>
                         </div>
                     ))}
                 </dl>
@@ -144,7 +144,7 @@ function Facts({ segment }: { segment: SegmentRowData }) {
 function Name({ customer }: { customer: CustomerNameData }) {
     const t = useTranslator();
 
-    return customer.deleted ? <span className="text-ink-muted">{t('promotions::admin_segments.show.deleted_customer')}</span> : <>{customer.name}</>;
+    return customer.deleted ? <span className="text-muted-foreground">{t('promotions::admin_segments.show.deleted_customer')}</span> : <>{customer.name}</>;
 }
 
 /** A rule segment's members, or a hand-picked one's for a reader who may not pick: read only. */
@@ -154,13 +154,13 @@ function Members({ page }: { page: SegmentPage }) {
 
     return (
         <section className="grid gap-3" aria-labelledby="members-title">
-            <h2 id="members-title" className="text-heading-16 text-ink">
+            <h2 id="members-title" className="text-heading-16 text-foreground">
                 {t('promotions::admin_segments.show.members')}
             </h2>
             {list.rows.length === 0 ? (
-                <Empty className="material-base" data-test="members-empty">
+                <Empty data-test="members-empty">
                     <EmptyHeader>
-                        <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_segments.show.no_members')}</EmptyDescription>
+                        <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_segments.show.no_members')}</EmptyDescription>
                     </EmptyHeader>
                 </Empty>
             ) : (
@@ -192,10 +192,10 @@ function MembersTable({ rows, removed, onToggle }: { rows: MemberData[]; removed
 
     return (
         <>
-            <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('promotions::admin_segments.show.members')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead>{t('promotions::admin_segments.show.col_customer')}</TableHead>
                             <TableHead>{t('promotions::admin_segments.show.col_added')}</TableHead>
@@ -208,10 +208,10 @@ function MembersTable({ rows, removed, onToggle }: { rows: MemberData[]; removed
 
                             return (
                                 <TableRow key={row.customer.id} data-test={`member-${row.customer.id}`}>
-                                    <TableCell className={out ? 'text-ink-muted line-through' : undefined}>
+                                    <TableCell className={out ? 'text-muted-foreground line-through' : undefined}>
                                         <Name customer={row.customer} />
                                     </TableCell>
-                                    <TableCell className="text-copy-13 whitespace-nowrap text-ink-muted">{row.addedAt === null ? <Unknown /> : <Time value={row.addedAt} />}</TableCell>
+                                    <TableCell className="text-copy-13 whitespace-nowrap text-muted-foreground">{row.addedAt === null ? <Unknown /> : <Time value={row.addedAt} />}</TableCell>
                                     {onToggle === undefined ? null : <TableCell className="text-end">{toggle(row, out, `toggle-${row.customer.id}`)}</TableCell>}
                                 </TableRow>
                             );
@@ -228,7 +228,7 @@ function MembersTable({ rows, removed, onToggle }: { rows: MemberData[]; removed
                     return {
                         id: row.customer.id,
                         title: (
-                            <span className={out ? 'text-ink-muted line-through' : undefined}>
+                            <span className={out ? 'text-muted-foreground line-through' : undefined}>
                                 <Name customer={row.customer} />
                             </span>
                         ),
@@ -274,7 +274,7 @@ function PickedMembers({ page }: { page: SegmentPage }) {
     return (
         <section className="grid gap-3" aria-labelledby="members-title">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="members-title" className="text-heading-16 text-ink">
+                <h2 id="members-title" className="text-heading-16 text-foreground">
                     {t('promotions::admin_segments.show.members')}
                 </h2>
                 <Button type="button" variant="outline" onClick={() => setAdding(true)} data-test="add-customers">
@@ -284,7 +284,7 @@ function PickedMembers({ page }: { page: SegmentPage }) {
 
             {added.length === 0 ? null : (
                 <div className="grid gap-2" data-test="to-add">
-                    <p className="text-copy-13 text-ink-muted">{t('promotions::admin_segments.pick.to_add', { count: figure(locale, added.length) })}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('promotions::admin_segments.pick.to_add', { count: figure(locale, added.length) })}</p>
                     <ul className="flex flex-wrap gap-2">
                         {added.map((row) => (
                             <li key={row.customer.id}>
@@ -297,7 +297,7 @@ function PickedMembers({ page }: { page: SegmentPage }) {
                                         aria-label={t('promotions::admin_segments.pick.unadd', { name: row.customer.name ?? t('promotions::admin_segments.show.deleted_customer') })}
                                         onClick={() => setAdded((before) => before.filter((other) => other.customer.id !== row.customer.id))}
                                     >
-                                        <X aria-hidden="true" />
+                                        <IconX aria-hidden="true" />
                                     </Button>
                                 </Badge>
                             </li>
@@ -307,9 +307,9 @@ function PickedMembers({ page }: { page: SegmentPage }) {
             )}
 
             {list.rows.length === 0 ? (
-                <Empty className="material-base" data-test="members-empty">
+                <Empty data-test="members-empty">
                     <EmptyHeader>
-                        <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_segments.show.no_members_picked')}</EmptyDescription>
+                        <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_segments.show.no_members_picked')}</EmptyDescription>
                     </EmptyHeader>
                 </Empty>
             ) : (
@@ -414,9 +414,9 @@ function AddCustomers({ open, onOpenChange, page, added, removed, onAdd }: { ope
             <div className="grid gap-3">
                 <SearchField id="search-customers" label={t('promotions::admin_segments.pick.search')} placeholder={t('promotions::admin_segments.pick.search')} value={text} onValueChange={setText} />
                 {text.trim().length < 2 ? (
-                    <p className="text-copy-13 text-ink-muted">{t('promotions::admin_segments.pick.type_two')}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('promotions::admin_segments.pick.type_two')}</p>
                 ) : searching || page.candidates.length === 0 ? (
-                    <p role="status" className="py-6 text-center text-copy-14 text-ink-muted">
+                    <p role="status" className="py-6 text-center text-copy-14 text-muted-foreground">
                         {searching ? t('promotions::admin_segments.pick.searching') : t('promotions::admin_segments.pick.none')}
                     </p>
                 ) : (
@@ -426,8 +426,8 @@ function AddCustomers({ open, onOpenChange, page, added, removed, onAdd }: { ope
                             const name = row.customer.name ?? t('promotions::admin_segments.show.deleted_customer');
 
                             return (
-                                <div key={row.customer.id} role="listitem" className="flex items-center justify-between gap-3 rounded-[var(--tw-radius)] px-2 py-1.5 hover:bg-surface-sunken">
-                                    <span className="truncate text-label-14 text-ink">
+                                <div key={row.customer.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100">
+                                    <span className="truncate text-label-14 text-foreground">
                                         <Name customer={row.customer} />
                                     </span>
                                     <ActionButton
@@ -447,7 +447,7 @@ function AddCustomers({ open, onOpenChange, page, added, removed, onAdd }: { ope
                     </div>
                 )}
                 {page.candidatesMore ? (
-                    <p role="status" className="text-copy-13 text-ink-muted" data-test="type-more">
+                    <p role="status" className="text-copy-13 text-muted-foreground" data-test="type-more">
                         {t('promotions::admin_segments.pick.more')}
                     </p>
                 ) : null}

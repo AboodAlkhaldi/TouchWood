@@ -90,7 +90,7 @@ export default function Customers({ holders, nextPoints, nextAccountId, tooMany,
                             data-test="search"
                         />
                         {short ? (
-                            <FieldDescription id="search-helper" className="text-copy-13 text-ink-muted" data-test="search-short">
+                            <FieldDescription id="search-helper" className="text-copy-13 text-muted-foreground" data-test="search-short">
                                 {t('loyalty::admin_points.search.too_short')}
                             </FieldDescription>
                         ) : null}
@@ -99,20 +99,20 @@ export default function Customers({ holders, nextPoints, nextAccountId, tooMany,
                 </div>
 
                 {tooMany ? (
-                    <Empty className="material-base" data-test="too-many">
+                    <Empty data-test="too-many">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('loyalty::admin_points.search.too_many')}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('loyalty::admin_points.search.too_many')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="holders-empty">
+                    <Empty data-test="holders-empty">
                         <EmptyHeader>
                             {searching ? (
-                                <EmptyDescription className="text-copy-14 text-ink-muted">{t('loyalty::admin_points.search.no_match', { text: isolate(search ?? '') })}</EmptyDescription>
+                                <EmptyDescription className="text-copy-14 text-muted-foreground">{t('loyalty::admin_points.search.no_match', { text: isolate(search ?? '') })}</EmptyDescription>
                             ) : (
                                 <>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('loyalty::admin_points.empty.holders_title')}</EmptyTitle>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('loyalty::admin_points.empty.holders_body')}</EmptyDescription>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('loyalty::admin_points.empty.holders_title')}</EmptyTitle>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('loyalty::admin_points.empty.holders_body')}</EmptyDescription>
                                 </>
                             )}
                         </EmptyHeader>
@@ -128,10 +128,10 @@ export default function Customers({ holders, nextPoints, nextAccountId, tooMany,
                     // Wide tables scroll inside their own box, never the page (frontend.md); on a phone each
                     // holder is a card (round 3 #15), opening their points as the row does.
                     <>
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('loyalty::admin_points.customers.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('loyalty::admin_points.columns.customer')}</TableHead>
                                         <TableHead className="text-end">{t('loyalty::admin_points.columns.points')}</TableHead>
@@ -196,18 +196,18 @@ function Row({ holder, storeCode }: { holder: PointHolderData; storeCode: string
     const href = `${LIST}/${holder.customer.id}?store=${encodeURIComponent(storeCode)}`;
 
     return (
-        <TableRow data-test={`holder-${holder.customer.id}`} className="relative hover:bg-surface-sunken">
+        <TableRow data-test={`holder-${holder.customer.id}`} className="relative hover:bg-gray-alpha-100">
             <TableCell className="min-w-48">
                 {/* A deleted customer has no name and no link (answer 7). */}
                 {holder.customer.deleted ? (
-                    <span className="text-ink-muted">{t('loyalty::admin_points.deleted_customer')}</span>
+                    <span className="text-muted-foreground">{t('loyalty::admin_points.deleted_customer')}</span>
                 ) : (
-                    <Link href={href} className="font-medium text-ink after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50">
+                    <Link href={href} className="font-medium text-foreground after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:focus-ring">
                         <bdi>{holder.customer.name}</bdi>
                     </Link>
                 )}
                 {holder.customer.email === null ? null : (
-                    <div className="text-copy-13 text-ink-muted">
+                    <div className="text-copy-13 text-muted-foreground">
                         <bdi dir="ltr">{holder.customer.email}</bdi>
                     </div>
                 )}
@@ -218,11 +218,11 @@ function Row({ holder, storeCode }: { holder: PointHolderData; storeCode: string
             <TableCell className="text-end whitespace-nowrap">
                 <Amount value={holder.worth} />
             </TableCell>
-            <TableCell className="text-copy-13 whitespace-nowrap text-ink-muted">
+            <TableCell className="text-copy-13 whitespace-nowrap text-muted-foreground">
                 <ExpiringCell expiring={holder.expiring} />
             </TableCell>
             {/* Above the row's link, so the full moment opens on hover and on focus (Geist's Table). */}
-            <TableCell className="text-copy-13 text-ink-muted">
+            <TableCell className="text-copy-13 text-muted-foreground">
                 {holder.lastAt === null ? <Unknown /> : <span className="relative z-10"><Time value={holder.lastAt} /></span>}
             </TableCell>
         </TableRow>

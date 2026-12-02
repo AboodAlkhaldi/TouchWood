@@ -115,9 +115,9 @@ export function InStock({ figures, wired }: { figures: StockFiguresData; wired: 
 
     return (
         <span className="grid gap-1">
-            <span className="tw-figure">{figure(locale, figures.inStock)}</span>
+            <span className="tabular-nums">{figure(locale, figures.inStock)}</span>
             {wired ? (
-                <span className="text-label-12 text-ink-muted">
+                <span className="text-label-12 text-muted-foreground">
                     {t('inventory::admin_stock.from_provider')}
                     {figures.providerChangedAt !== null ? (
                         <>
@@ -133,7 +133,7 @@ export function InStock({ figures, wired }: { figures: StockFiguresData; wired: 
 
 /** A row's photo, 40 px; a quiet square without one. */
 export function RowPhoto({ src }: { src: string | null }) {
-    return src !== null ? <img src={src} alt="" className="size-10 rounded-md border border-line object-cover" /> : <span className="block size-10 rounded-md bg-surface-sunken" aria-hidden="true" />;
+    return src !== null ? <img src={src} alt="" className="size-10 rounded-md border border-border object-cover" /> : <span className="block size-10 rounded-md bg-gray-100" aria-hidden="true" />;
 }
 
 /**
@@ -165,7 +165,7 @@ export function Showing({ shown, total }: { shown: number; total: number }) {
     const locale = useLocale();
 
     return (
-        <p className="tw-figure text-copy-13 text-ink-muted" aria-live="polite" data-test="showing">
+        <p className="tabular-nums text-copy-13 text-muted-foreground" aria-live="polite" data-test="showing">
             {t('inventory::admin_stock.showing', { shown: figure(locale, shown), total: figure(locale, total) })}
         </p>
     );

@@ -50,18 +50,16 @@ it('reads the language from the address, not from the last one this browser used
         ->and($page->script('document.documentElement.dir'))->toBe('ltr');
 
     // The store's home is Content's now (no placeholder naming the store): the header's country switch says which.
-    expect($page->script("document.querySelector('[data-test=\"country-switch\"] option:checked').textContent"))->toBe('Saudi Arabia');
+    expect($page->script("document.querySelector('[data-test=\"country-switch\"]').textContent"))->toBe('Saudi Arabia');
     $page->assertNoJavaScriptErrors();
 });
 
 it('moves to another country and keeps the language it was being read in', function () {
     // Another country is another shop - other prices, stock and delivery - so it lands on that
     // store's home rather than on the same page under a different code.
-    $page = visit('/sa/en')
-        ->select('[data-test="country-switch"]', 'eg')
-        ->assertPathIs('/eg/en');
+    $page = chooseOption(visit('/sa/en'), '[data-test="country-switch"]', 'eg')->assertPathIs('/eg/en');
 
-    expect(browserSoon($page, "document.querySelector('[data-test=\"country-switch\"] option:checked')?.textContent === 'Egypt'"))->toBeTrue();
+    expect(browserSoon($page, "document.querySelector('[data-test=\"country-switch\"]')?.textContent === 'Egypt'"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 
@@ -114,7 +112,7 @@ it('draws the logo on a cream tile on a light page and a navy tile on a dark one
         // The frame in the deep copper on cream, as the owner's pictures.
         ->and($light->script("getComputedStyle(document.querySelector('header [data-logo=\"auto\"] [data-logo-part=\"frame\"]')).fill"))->toBe('rgb(134, 71, 32)');
 
-    $dark = visit('/sa/en')->inDarkMode();
+    $dark = visitOnDarkDevice('/sa/en');
     expect(browserUntil($dark, "getComputedStyle(document.querySelector('header [data-logo=\"auto\"] rect')).fill === 'rgb(2, 54, 94)'"))->toBeTrue();
 });
 

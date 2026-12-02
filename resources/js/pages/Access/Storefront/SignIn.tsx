@@ -76,7 +76,7 @@ export default function SignIn({ rememberDays }: Props) {
                             labelEnd={
                                 <Link
                                     href={link('storefront.password.forgot')}
-                                    className="text-copy-13 text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                                    className="text-copy-13 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                                 >
                                     {t('access::auth.forgot_password')}
                                 </Link>
@@ -94,9 +94,9 @@ export default function SignIn({ rememberDays }: Props) {
                                 data-test="remember"
                                 checked={form.data.remember}
                                 onCheckedChange={(checked) => form.setData('remember', checked === true)}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                             />
-                            <FieldLabel htmlFor="remember" className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor="remember" className="text-label-14 font-medium text-foreground">
                                 {t('access::auth.remember_me', { days: rememberDays })}
                             </FieldLabel>
                         </Field>

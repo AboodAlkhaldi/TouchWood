@@ -5,12 +5,12 @@ import { TextField, TextareaField } from '@/components/Fields';
 import { PanelDialog } from '@/components/PanelDialog';
 import { PhoneCards } from '@/components/PhoneCards';
 import { SearchCombobox, type SearchOption } from '@/components/SearchCombobox';
+import { StaticSelect } from '@/components/StaticSelect';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FieldLegend, FieldSet } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { figure, toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -55,10 +55,10 @@ function Before({ page }: { page: ImportPage }) {
     return (
         <div className="grid gap-6">
             {deciding ? (
-                <Card className="material-base border-0">
+                <Card>
                     <CardHeader>
-                        <CardTitle className="text-heading-16 text-ink">{t('catalog::admin_imports.before.changes')}</CardTitle>
-                        <CardDescription className="text-copy-14 text-ink-muted">
+                        <CardTitle className="text-heading-16 text-foreground">{t('catalog::admin_imports.before.changes')}</CardTitle>
+                        <CardDescription className="text-copy-14 text-muted-foreground">
                             {t('catalog::admin_imports.before.changes_body')} {t('catalog::admin_imports.selected', { count: figure(locale, selection.chosen.length) })}
                         </CardDescription>
                     </CardHeader>
@@ -77,16 +77,16 @@ function Before({ page }: { page: ImportPage }) {
                             {(value, set) => (
                                 <div className="grid gap-2">
                                     <Label htmlFor="change-warranty">{t('catalog::admin_imports.before.warranty')}</Label>
-                                    <NativeSelect id="change-warranty" value={value} onChange={(event) => set(event.target.value)} data-test="change-warranty">
-                                        <NativeSelectOption value="">{t('catalog::admin.choose')}</NativeSelectOption>
-                                        {(page.warranties ?? [])
-                                            .filter((warranty) => warranty.active)
-                                            .map((warranty) => (
-                                                <NativeSelectOption key={warranty.id} value={warranty.id}>
-                                                    {nameIn(locale, warranty.nameAr, warranty.nameEn)}
-                                                </NativeSelectOption>
-                                            ))}
-                                    </NativeSelect>
+                                    <StaticSelect
+                                        id="change-warranty"
+                                        options={[
+                                            { value: '', label: t('catalog::admin.choose') },
+                                            ...(page.warranties ?? []).filter((warranty) => warranty.active).map((warranty) => ({ value: warranty.id, label: nameIn(locale, warranty.nameAr, warranty.nameEn) })),
+                                        ]}
+                                        value={value}
+                                        onValueChange={set}
+                                        data-test="change-warranty"
+                                    />
                                 </div>
                             )}
                         </Change>
@@ -102,11 +102,11 @@ function Before({ page }: { page: ImportPage }) {
 
                                 return (
                                     <FieldSet>
-                                        <FieldLegend className="text-label-14 text-ink">{t('catalog::admin_imports.before.filters')}</FieldLegend>
+                                        <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin_imports.before.filters')}</FieldLegend>
                                         <div className="grid max-h-48 gap-3 overflow-y-auto">
                                             {filters.map((attribute) => (
                                                 <div key={attribute.id} className="grid gap-1">
-                                                    <span className="text-copy-13 text-ink-muted">{nameIn(locale, attribute.nameAr, attribute.nameEn)}</span>
+                                                    <span className="text-copy-13 text-muted-foreground">{nameIn(locale, attribute.nameAr, attribute.nameEn)}</span>
                                                     <div className="flex flex-wrap gap-3">
                                                         {attribute.values
                                                             .filter((choice) => choice.active)
@@ -129,18 +129,18 @@ function Before({ page }: { page: ImportPage }) {
             ) : null}
 
             <section className="grid gap-3" aria-labelledby="addresses-title">
-                <h2 id="addresses-title" className="text-heading-16 text-ink">
+                <h2 id="addresses-title" className="text-heading-16 text-foreground">
                     {t('catalog::admin_imports.before.addresses')}
                 </h2>
                 {takenCategories.length > 0 ? (
                     <ul className="grid gap-2" data-test="taken-categories">
                         {takenCategories.map((written) => (
-                            <li key={written} className="material-small flex flex-wrap items-center justify-between gap-3 px-3 py-2">
+                            <li key={written} className="bg-card rounded-xl shadow-border-small flex flex-wrap items-center justify-between gap-3 px-3 py-2">
                                 <span className="grid gap-0.5">
-                                    <bdi className="text-label-14 text-ink">{written}</bdi>
-                                    <span className="text-copy-13 text-warn">{t('catalog::admin_imports.names.address_taken')}</span>
+                                    <bdi className="text-label-14 text-foreground">{written}</bdi>
+                                    <span className="text-copy-13 text-orange-900">{t('catalog::admin_imports.names.address_taken')}</span>
                                 </span>
-                                <Link href={`/admin/imports/${page.import.id}?part=names`} className="text-label-14 text-ink underline underline-offset-4">
+                                <Link href={`/admin/imports/${page.import.id}?part=names`} className="text-label-14 text-foreground underline underline-offset-4">
                                     {t('catalog::admin_imports.part.names')}
                                 </Link>
                             </li>
@@ -148,16 +148,16 @@ function Before({ page }: { page: ImportPage }) {
                     </ul>
                 ) : null}
                 {colliding.length === 0 && takenCategories.length === 0 ? (
-                    <p className="text-copy-14 text-ink-muted" data-test="addresses-empty">
+                    <p className="text-copy-14 text-muted-foreground" data-test="addresses-empty">
                         {t('catalog::admin_imports.before.addresses_empty')}
                     </p>
                 ) : colliding.length === 0 ? null : (
                     <ul className="grid gap-2" data-test="addresses">
                         {colliding.map((row) => (
-                            <li key={row.id} className="material-small flex flex-wrap items-center justify-between gap-3 px-3 py-2">
+                            <li key={row.id} className="bg-card rounded-xl shadow-border-small flex flex-wrap items-center justify-between gap-3 px-3 py-2">
                                 <span className="grid gap-0.5">
-                                    <bdi className="text-label-14 text-ink">{nameIn(locale, row.nameAr, row.nameEn)}</bdi>
-                                    <span className="text-copy-13 text-warn">{t('catalog::admin_imports.before.address_taken', { languages: row.addressTaken.map(language).join(' · ') })}</span>
+                                    <bdi className="text-label-14 text-foreground">{nameIn(locale, row.nameAr, row.nameEn)}</bdi>
+                                    <span className="text-copy-13 text-orange-900">{t('catalog::admin_imports.before.address_taken', { languages: row.addressTaken.map(language).join(' · ') })}</span>
                                 </span>
                                 {deciding ? (
                                     <Button
@@ -179,10 +179,10 @@ function Before({ page }: { page: ImportPage }) {
                 )}
             </section>
 
-            <div className="material-base hidden overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('catalog::admin_imports.part.before')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             {deciding ? (
                                 <TableHead className="w-10">
@@ -205,11 +205,11 @@ function Before({ page }: { page: ImportPage }) {
                                             <Checkbox checked={selection.has(row.id)} onCheckedChange={(on) => selection.set(row.id, on === true)} aria-label={t('catalog::admin_imports.select_row', { name })} />
                                         </TableCell>
                                     ) : null}
-                                    <TableCell className="tw-figure text-end text-ink-muted">{figure(locale, row.number)}</TableCell>
+                                    <TableCell className="tabular-nums text-end text-muted-foreground">{figure(locale, row.number)}</TableCell>
                                     <TableCell>
-                                        <bdi className="text-label-14 text-ink">{name}</bdi>
+                                        <bdi className="text-label-14 text-foreground">{name}</bdi>
                                     </TableCell>
-                                    <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                                    <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                         {row.codes.join(' · ')}
                                     </TableCell>
                                 </TableRow>
@@ -229,7 +229,7 @@ function Before({ page }: { page: ImportPage }) {
                         id: String(row.number),
                         title: <bdi>{name}</bdi>,
                         lines: [
-                            <span key="c" className="tw-figure">
+                            <span key="c" className="tabular-nums">
                                 {`${t('catalog::admin_imports.products.column.number')}: ${figure(locale, row.number)} · ${t('catalog::admin_imports.before.column.codes')}: `}
                                 <bdi dir="ltr" className="font-mono">
                                     {row.codes.join(' · ')}
@@ -286,14 +286,15 @@ function Change({ importId, kind, chosen, onDone, children }: { importId: string
             <div className="flex flex-wrap items-end gap-3">
                 <div className="grid gap-2">
                     <Label htmlFor={`mode-${kind}`}>{t('catalog::admin_imports.before.mode')}</Label>
-                    <NativeSelect id={`mode-${kind}`} size="sm" value={mode} onChange={(event) => setMode(event.target.value)} data-test={`mode-${kind}`}>
-                        <NativeSelectOption value="">{t('catalog::admin_imports.before.mode_choose')}</NativeSelectOption>
-                        {MODES[kind].map((option) => (
-                            <NativeSelectOption key={option} value={option}>
-                                {t(`catalog::admin_imports.before.modes.${option}`)}
-                            </NativeSelectOption>
-                        ))}
-                    </NativeSelect>
+                    <StaticSelect
+                        id={`mode-${kind}`}
+                        size="sm"
+                        className="min-w-48"
+                        options={[{ value: '', label: t('catalog::admin_imports.before.mode_choose') }, ...MODES[kind].map((option) => ({ value: option, label: t(`catalog::admin_imports.before.modes.${option}`) }))]}
+                        value={mode}
+                        onValueChange={setMode}
+                        data-test={`mode-${kind}`}
+                    />
                 </div>
                 <ActionButton type="button" variant="secondary" loading={busy} disabledReason={reason} onClick={() => apply(null)} data-test={`apply-all-${kind}`}>
                     {t('catalog::admin_imports.before.apply_all')}

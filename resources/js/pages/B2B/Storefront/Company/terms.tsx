@@ -23,9 +23,9 @@ export function CompanyTermsTick({ href, ticked, refused, onTicked }: { href: st
                     onCheckedChange={(checked) => onTicked(checked === true)}
                     aria-invalid={refused ? true : undefined}
                     aria-describedby={refused ? 'company-terms-error' : undefined}
-                    className="border-ink-subtle"
+                    className="border-gray-700"
                 />
-                <FieldLabel htmlFor="company-terms" className="block text-copy-14 font-normal text-ink" data-test="company-terms-sentence">
+                <FieldLabel htmlFor="company-terms" className="block text-copy-14 font-medium text-foreground" data-test="company-terms-sentence">
                     <PolicySentence text={t('b2b::company.company_terms')} names={{ terms: { label: t('b2b::company.company_terms_name'), href, test: 'company-terms-link' } }} />
                 </FieldLabel>
             </Field>

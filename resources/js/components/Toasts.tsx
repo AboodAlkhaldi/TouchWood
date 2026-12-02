@@ -65,10 +65,10 @@ export function Toasts() {
             dir={locale === 'ar' ? 'rtl' : 'ltr'}
             toastOptions={{
                 classNames: {
-                    success: 'bg-good-soft! text-good! border-good/30!',
-                    warning: 'bg-warn-soft! text-warn! border-warn/30!',
-                    error: 'bg-bad-soft! text-bad! border-bad/30!',
-                    info: 'bg-info-soft! text-info! border-info/30!',
+                    success: 'bg-green-100! text-green-900! border-green-600/30!',
+                    warning: 'bg-orange-100! text-orange-900! border-orange-600/30!',
+                    error: 'bg-red-100! text-red-900! border-red-600/30!',
+                    info: 'bg-blue-100! text-blue-900! border-blue-600/30!',
                 },
             }}
         />

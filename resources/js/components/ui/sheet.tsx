@@ -2,8 +2,17 @@
 
 import * as React from "react"
 import { cn } from "cn"
-import { XIcon } from "lucide-react"
+import { useTranslator } from "@/lib/t"
+import { IconX } from '@tabler/icons-react';
 import { Dialog as SheetPrimitive } from "radix-ui"
+
+import { Button } from "@/components/ui/button"
+
+const sheetSizes = {
+  sm: "w-full sm:w-120",
+  md: "w-full md:w-192",
+  lg: "w-full md:w-192 lg:w-240",
+}
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -35,7 +44,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
+        "fixed inset-0 z-50 bg-backdrop data-[state=closed]:animate-backdrop-out data-[state=open]:animate-backdrop-in",
         className
       )}
       {...props}
@@ -47,36 +56,54 @@ function SheetContent({
   className,
   children,
   side = "right",
+  size,
+  edge = false,
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
+  size?: keyof typeof sheetSizes
+  edge?: boolean
   showCloseButton?: boolean
 }) {
+  const beside = side === "right" || side === "left"
+  const floating = beside && !edge
+
+  const t = useTranslator()
+
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background shadow-lg transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",
-          side === "right" &&
-            "inset-y-0 end-0 h-full w-3/4 border-s data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm",
-          side === "left" &&
-            "inset-y-0 start-0 h-full w-3/4 border-e data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left sm:max-w-sm",
+          "fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-modal outline-none",
+          floating &&
+            "inset-y-2.5 w-sm max-w-[calc(100%-1.25rem)] rounded-2xl data-[state=closed]:animate-sheet-side-out data-[state=open]:animate-sheet-side-in",
+          floating && side === "right" && "end-2.5 [--sheet-exit:10%_0] rtl:[--sheet-exit:-10%_0]",
+          floating && side === "left" && "start-2.5 [--sheet-exit:-10%_0] rtl:[--sheet-exit:10%_0]",
+          // Opens on a transition from @starting-style; closing needs a keyframe animation, which Radix waits for before unmounting.
+          beside && edge &&
+            "inset-y-0 w-sm max-w-full rounded-none transition-transform duration-250 ease-sheet motion-reduce:transition-none data-[state=closed]:animate-sheet-side-out",
+          beside && edge && side === "right" && "end-0 starting:translate-x-full rtl:starting:-translate-x-full [--sheet-exit:100%_0] rtl:[--sheet-exit:-100%_0]",
+          beside && edge && side === "left" && "start-0 starting:-translate-x-full rtl:starting:translate-x-full [--sheet-exit:-100%_0] rtl:[--sheet-exit:100%_0]",
+          beside && size !== undefined && sheetSizes[size],
           side === "top" &&
-            "inset-x-0 top-0 h-auto border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
+            "inset-x-0 top-0 h-auto border-b [--sheet-exit:0_-10%] data-[state=closed]:animate-sheet-side-out data-[state=open]:animate-sheet-side-in",
           side === "bottom" &&
-            "inset-x-0 bottom-0 h-auto border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+            "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-2xl data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in",
           className
         )}
         {...props}
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-4 end-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary">
-            <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+          <SheetPrimitive.Close asChild>
+            <Button variant="ghost" size="icon-sm" className="absolute top-4 end-4">
+              <IconX />
+              <span className="sr-only">{t("ui.close")}</span>
+            </Button>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Content>
@@ -111,7 +138,7 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("font-semibold text-foreground", className)}
+      className={cn("text-heading-16 text-foreground", className)}
       {...props}
     />
   )

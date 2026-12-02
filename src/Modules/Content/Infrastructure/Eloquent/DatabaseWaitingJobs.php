@@ -36,12 +36,10 @@ final readonly class DatabaseWaitingJobs implements WaitingJobs
 
     public function want(string $job, DateTimeImmutable $at, bool $now): void
     {
-        $this->db->insert(
-            'INSERT INTO content.waiting_jobs (job, wanted_at, wanted_now) VALUES (?, ?, '.($now ? 'true' : 'false').')'
-            .' ON CONFLICT (job) DO UPDATE SET wanted_at = COALESCE(content.waiting_jobs.wanted_at, EXCLUDED.wanted_at),'
-            .' wanted_now = content.waiting_jobs.wanted_now OR EXCLUDED.wanted_now',
-            [$job, Rows::at($at)],
-        );
+        $this->db->table('content.waiting_jobs')->upsert(['job' => $job, 'wanted_at' => Rows::at($at), 'wanted_now' => $now], ['job'], [
+            'wanted_at' => $this->db->raw('COALESCE(content.waiting_jobs.wanted_at, EXCLUDED.wanted_at)'),
+            'wanted_now' => $this->db->raw('content.waiting_jobs.wanted_now OR EXCLUDED.wanted_now'),
+        ]);
     }
 
     public function takeWanted(string $job, DateTimeImmutable $at, string $today): bool
@@ -83,8 +81,8 @@ final readonly class DatabaseWaitingJobs implements WaitingJobs
     /** The job's row, made if missing, locked until the transaction ends. */
     private function locked(string $job): ?stdClass
     {
-        $this->db->insert('INSERT INTO content.waiting_jobs (job) VALUES (?) ON CONFLICT (job) DO NOTHING', [$job]);
-        $row = $this->db->selectOne('SELECT queued_at, wanted_at, wanted_now, extra_on FROM content.waiting_jobs WHERE job = ? FOR UPDATE', [$job]);
+        $this->db->table('content.waiting_jobs')->insertOrIgnore(['job' => $job]);
+        $row = $this->db->table('content.waiting_jobs')->where('job', $job)->lockForUpdate()->first(['queued_at', 'wanted_at', 'wanted_now', 'extra_on']);
 
         return $row instanceof stdClass ? $row : null;
     }

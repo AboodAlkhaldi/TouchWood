@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { AddressLines } from '@/components/AddressLines';
 import { ActionButton } from '@/components/ActionButton';
 import { DialogError } from '@/components/FormError';
@@ -71,7 +71,7 @@ export function AddressesTab({ account }: Props) {
 
     return (
         <div className="grid gap-8">
-            <p className="text-copy-14 text-ink-muted">{t('access::account.addresses_hint')}</p>
+            <p className="text-copy-14 text-muted-foreground">{t('access::account.addresses_hint')}</p>
 
             {account.addresses.map((store) => (
                 <StoreAddresses key={store.storeId} store={store} returnTo={account.returnTo} />
@@ -103,7 +103,7 @@ function StoreAddresses({ store, returnTo }: { store: AddressBookStore; returnTo
     return (
         // Its id is where another store's form points an address that belongs here (Q2).
         <section id={`addresses-${store.storeCode}`} className="grid scroll-mt-20 gap-3" aria-labelledby={heading} data-test={`addresses-${store.storeCode}`}>
-            <h2 id={heading} className="text-heading-16 text-ink">
+            <h2 id={heading} className="text-heading-16 text-foreground">
                 {store.storeName}
             </h2>
 
@@ -117,17 +117,17 @@ function StoreAddresses({ store, returnTo }: { store: AddressBookStore; returnTo
                     {store.addresses.length === 0 ? (
                         // Nothing to list yet - unless the form for the first one is already open.
                         editing === null ? (
-                            <Empty className="border border-dashed border-line-strong p-6 md:p-8">
+                            <Empty className="border border-dashed border-gray-alpha-500 p-6 shadow-none md:p-8">
                                 <EmptyHeader>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('access::account.no_addresses_title')}</EmptyTitle>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('access::account.no_addresses')}</EmptyDescription>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('access::account.no_addresses_title')}</EmptyTitle>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('access::account.no_addresses')}</EmptyDescription>
                                 </EmptyHeader>
                                 <EmptyContent>{add}</EmptyContent>
                             </Empty>
                         ) : null
                     ) : (
                         <>
-                            <ItemGroup className="material-base overflow-hidden">
+                            <ItemGroup className="bg-card rounded-xl shadow-border overflow-hidden">
                                 {store.addresses.map((address, index) => (
                                     <div key={address.id} role="listitem">
                                         {index === 0 ? null : <ItemSeparator className="my-0" />}
@@ -141,7 +141,7 @@ function StoreAddresses({ store, returnTo }: { store: AddressBookStore; returnTo
                     )}
 
                     {editing === null ? null : (
-                        <Suspense fallback={<Spinner className="text-ink-muted" aria-label={t('ui.loading')} />}>
+                        <Suspense fallback={<Spinner className="text-muted-foreground" aria-label={t('ui.loading')} />}>
                         <AddressForm
                             // A form of its own per address: Edit on another row starts it afresh
                             // rather than keeping the first one's values (the review of this job).
@@ -184,15 +184,15 @@ function SavedAddress({ address, returnTo, onEdit }: { address: AddressRow; retu
     return (
         <Item size="sm" className="rounded-none px-4" data-test={`address-${address.id}`}>
             <ItemContent className="min-w-0 gap-0.5">
-                <ItemTitle id={title} className="text-label-14 font-medium text-ink">
+                <ItemTitle id={title} className="text-label-14 font-medium text-foreground">
                     {address.label}
                     {address.isDefault ? <Badge className={tone('blue-subtle')}>{t('access::account.is_default')}</Badge> : null}
                 </ItemTitle>
 
-                <ItemDescription className="text-copy-13 text-ink-muted">{address.recipientName}</ItemDescription>
+                <ItemDescription className="text-copy-13 text-muted-foreground">{address.recipientName}</ItemDescription>
 
                 {/* The store's own template, which may hold several lines. */}
-                <ItemDescription className="line-clamp-none text-copy-13 text-ink-muted">
+                <ItemDescription className="line-clamp-none text-copy-13 text-muted-foreground">
                     <AddressLines text={address.formatted} />
                 </ItemDescription>
 
@@ -224,7 +224,7 @@ function SavedAddress({ address, returnTo, onEdit }: { address: AddressRow; retu
                         >
                             {/* A menu closes as its item is chosen, so the item cannot show that it
                                 is busy: the ⋯ button that holds it does, until the answer is back. */}
-                            {defaulting ? <Spinner aria-label={t('ui.loading')} /> : <MoreHorizontal aria-hidden="true" />}
+                            {defaulting ? <Spinner aria-label={t('ui.loading')} /> : <IconDots aria-hidden="true" />}
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-52">
@@ -260,13 +260,13 @@ function SavedAddress({ address, returnTo, onEdit }: { address: AddressRow; retu
                 orders already placed keep their own copy. It stays open on a refusal, with the
                 reason inside it, so the person can try again. */}
             <AlertDialog open={confirming} onOpenChange={(open) => (deleting ? undefined : setConfirming(open))}>
-                <AlertDialogContent onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+                <AlertDialogContent onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                     <div className="grid gap-4 p-6">
                         <AlertDialogHeader>
-                            <AlertDialogTitle className="text-heading-20 text-ink">
+                            <AlertDialogTitle className="text-foreground">
                                 {t('access::account.confirm_delete_address', { label: address.label })}
                             </AlertDialogTitle>
-                            <AlertDialogDescription className="text-copy-14 text-ink-muted">
+                            <AlertDialogDescription className="text-copy-14 text-muted-foreground">
                                 {t('access::account.confirm_delete_address_body')}
                             </AlertDialogDescription>
                         </AlertDialogHeader>
@@ -274,7 +274,7 @@ function SavedAddress({ address, returnTo, onEdit }: { address: AddressRow; retu
                             screen readers while it is open (the review of the move). */}
                         <DialogError open={confirming} />
                     </div>
-                    <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                    <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                         <AlertDialogCancel disabled={deleting} data-test="modal-cancel">
                             {t('ui.cancel')}
                         </AlertDialogCancel>

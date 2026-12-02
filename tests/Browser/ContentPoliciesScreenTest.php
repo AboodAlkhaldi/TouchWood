@@ -42,7 +42,7 @@ it('makes a policy for two stores, publishes it, and says before saving when a s
     expect(browserSoon($page, "document.querySelector('[data-test=\"policy-form\"]') !== null"))->toBeTrue()
         // Two stores to choose from: none ticked yet, so neither save is in reach.
         ->and($page->script("document.querySelector('[data-test=\"store-ae\"]').getAttribute('data-state')"))->toBe('unchecked');
-    $page->select('#kind', 'OTHER')
+    chooseOption($page, '#kind', 'OTHER')
         ->click('[data-test="store-ae"]')
         ->click('[data-test="store-eg"]')
         ->type('#title_ar', "سياسة الضمان الممتد {$run}")
@@ -88,7 +88,7 @@ it('shows a draft\'s stores not the person\'s read-only, and offers Delete only 
     $both = Cb::signIn([ContentPermissions::POLICY_MANAGE], 'en', ['ae', 'eg']);
     $both->navigate('/admin/content/policies/new', BROWSER_SLOW_PAGE_LOAD);
     expect(browserSoon($both, "document.querySelector('[data-test=\"policy-form\"]') !== null"))->toBeTrue();
-    $both->select('#kind', 'OTHER')->click('[data-test="store-ae"]')->click('[data-test="store-eg"]')
+    chooseOption($both, '#kind', 'OTHER')->click('[data-test="store-ae"]')->click('[data-test="store-eg"]')
         ->type('#title_ar', "سياسة {$run}")->type('#title_en', "Draft policy {$run}")->type('#body_ar', 'نص السياسة')->type('#body_en', 'The policy text');
     $both->click('[data-test="save-draft"]');
     expect(browserSoon($both, "document.body.textContent.includes('Policy saved')"))->toBeTrue();
@@ -124,7 +124,7 @@ it('draws right to left in Arabic, in Latin digits, and fits a phone', function 
 
     $page->navigate('/admin/content/policies/new', BROWSER_SLOW_PAGE_LOAD);
     expect(browserSoon($page, "document.documentElement.dir === 'rtl' && document.querySelector('[data-test=\"policy-form\"]') !== null"))->toBeTrue();
-    $page->select('#kind', 'OTHER')->click('[data-test="store-ae"]')
+    chooseOption($page, '#kind', 'OTHER')->click('[data-test="store-ae"]')
         ->type('#title_ar', "سياسة طويلة العنوان جدا لا تنكسر على الهاتف {$run}")->type('#body_ar', "| المدة | الضمان |\n| 24 | شهرًا |");
     expect(Cb::fitsPhone($page))->toBeTrue(Cb::overflow($page));
 

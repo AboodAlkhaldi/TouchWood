@@ -62,7 +62,7 @@ export function PolicyStoresConfirm({
             }
         >
             <FieldSet className="gap-2">
-                <FieldLegend variant="label" className="text-label-14 text-ink">
+                <FieldLegend variant="label" className="text-label-14 text-foreground">
                     {legend}
                 </FieldLegend>
                 <div className="grid gap-2" data-test={`${test}-stores`}>
@@ -74,7 +74,7 @@ export function PolicyStoresConfirm({
                                 onCheckedChange={(on) => setTicked((was) => (on === true ? [...was, store.id] : was.filter((id) => id !== store.id)))}
                                 data-test={`${test}-store-${store.code}`}
                             />
-                            <FieldLabel htmlFor={`${test}-${store.code}`} className="font-normal">
+                            <FieldLabel htmlFor={`${test}-${store.code}`} className="font-medium">
                                 {store.name}
                             </FieldLabel>
                         </Field>
@@ -83,7 +83,7 @@ export function PolicyStoresConfirm({
                         <Field key={name} orientation="horizontal" className="w-auto" data-disabled>
                             <Checkbox id={`${test}-other-${name}`} checked={false} disabled aria-describedby={`${test}-other-${name}-why`} data-test={`${test}-other`} />
                             <div className="grid gap-0.5">
-                                <FieldLabel htmlFor={`${test}-other-${name}`} className="font-normal">
+                                <FieldLabel htmlFor={`${test}-other-${name}`} className="font-medium">
                                     {name}
                                 </FieldLabel>
                                 <FieldDescription id={`${test}-other-${name}-why`}>{notYours}</FieldDescription>

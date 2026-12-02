@@ -18,7 +18,7 @@ export default function ComingSoon({ label }: Props) {
 
     return (
         <AdminLayout title={label} subtitle={t('admin.coming_soon_subtitle')}>
-            <Empty className="material-base">
+            <Empty>
                 <EmptyHeader>
                     <EmptyTitle>{t('admin.coming_soon_title')}</EmptyTitle>
                     <EmptyDescription>{t('admin.coming_soon_body')}</EmptyDescription>

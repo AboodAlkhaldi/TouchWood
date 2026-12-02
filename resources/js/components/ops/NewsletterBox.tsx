@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mail } from 'lucide-react';
+import { IconMail } from '@tabler/icons-react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { ActionButton } from '@/components/ActionButton';
 import { checked, describedBy, Messages } from '@/components/Fields';
@@ -127,17 +127,17 @@ export default function NewsletterBox({ words }: { words: NewsletterWords }) {
         <section aria-labelledby="newsletter-title" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8" data-test="newsletter-box">
             {/* Part of the dark footer (owner's shape D, 2026-11-25): the copper mail mark, the footer's own inks. */}
             <div className="flex items-start gap-3">
-                <Mail aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-logo-copper-light" />
+                <IconMail aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-logo-copper-light" />
                 <div className="grid gap-1">
-                    <h2 id="newsletter-title" className="text-heading-16 text-sidebar-ink">
+                    <h2 id="newsletter-title" className="text-heading-16 text-foreground">
                         {words.title}
                     </h2>
-                    <p className="text-copy-14 text-sidebar-ink-muted">{words.text}</p>
+                    <p className="text-copy-14 text-muted-foreground">{words.text}</p>
                 </div>
             </div>
 
             {sent ? (
-                <p ref={sentLine} tabIndex={-1} role="status" className="text-copy-14 text-sidebar-ink outline-none sm:max-w-md" data-test="newsletter-sent">
+                <p ref={sentLine} tabIndex={-1} role="status" className="text-copy-14 text-foreground outline-none sm:max-w-md" data-test="newsletter-sent">
                     {words.sent}
                 </p>
             ) : (
@@ -146,7 +146,7 @@ export default function NewsletterBox({ words }: { words: NewsletterWords }) {
                     noValidate
                     // The footer is dark whatever the page's mode, so the box, its words and its errors take the dark tokens.
                     data-mode="dark"
-                    className="grid w-full gap-2 text-ink sm:max-w-md"
+                    className="grid w-full gap-2 text-foreground sm:max-w-md"
                     onSubmit={(event) => {
                         event.preventDefault();
 
@@ -183,13 +183,13 @@ export default function NewsletterBox({ words }: { words: NewsletterWords }) {
                         {/* Not a submit button: this box is in the footer of every shop page, and a page's own
                             form keeps the only submit button there. Enter in the box still sends it, the form's
                             one field submitting it implicitly. */}
-                        <ActionButton type="button" loading={sending} onClick={() => form.current?.requestSubmit()} className="bg-logo-copper-light text-logo-navy hover:bg-logo-copper-light/90" data-test="newsletter-subscribe">
+                        <ActionButton type="button" loading={sending} onClick={() => form.current?.requestSubmit()} data-test="newsletter-subscribe">
                             {words.action}
                         </ActionButton>
                     </div>
 
                     {refusal ? (
-                        <p id="newsletter-refusal" role="alert" className="text-copy-14 text-bad" data-test="newsletter-refusal">
+                        <p id="newsletter-refusal" role="alert" className="text-copy-14 text-red-900" data-test="newsletter-refusal">
                             {refusal.text}{' '}
                             {refusal.signIn ? (
                                 <Link href={link('storefront.sign-in')} className="font-medium underline underline-offset-4" data-test="newsletter-sign-in">

@@ -82,7 +82,7 @@ function locksTaken(callable $work): array
     DB::listen(function (QueryExecuted $query) use ($taken): void {
         if (str_contains($query->sql, 'pg_advisory_xact_lock')) {
             $taken[] = 'lock:'.(string) ($query->bindings[0] ?? '').'@'.DB::transactionLevel();
-        } elseif (str_contains($query->sql, 'FOR UPDATE')) {
+        } elseif (stripos($query->sql, 'for update') !== false) {
             $taken[] = 'row';
         }
     });

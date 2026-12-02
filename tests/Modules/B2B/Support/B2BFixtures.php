@@ -375,8 +375,7 @@ final class B2BFixtures
         $writes = new ArrayObject;
 
         DB::listen(static function (QueryExecuted $query) use ($writes): void {
-            // Platform writes a media row with its own SQL (INSERT … ON CONFLICT), not the query
-            // builder's quoted form, so both are matched.
+            // Quoted or not, so a media row is counted however it is written.
             if (preg_match('/\A\s*insert\s+into\s+"?platform"?\."?media"?[\s(]/i', $query->sql) === 1) {
                 $writes[] = true;
             }

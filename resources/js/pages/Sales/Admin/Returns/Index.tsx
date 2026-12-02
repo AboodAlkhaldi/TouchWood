@@ -38,9 +38,9 @@ export default function Index(page: ReturnsPage) {
                 <FormError />
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:items-end">
                     <Tabs value={page.tab} onValueChange={(next) => router.get(LIST, { ...query({}), tab: next }, { preserveState: true })}>
-                        <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t(`${R}.returns.tabs_label`)} data-test="return-tabs">
+                        <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t(`${R}.returns.tabs_label`)} data-test="return-tabs">
                             {page.tabs.map((each) => (
-                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none gap-2 px-3 text-label-14">
+                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none gap-2 px-3">
                                     {t(`${R}.tab.${each}`)}
                                     <TabCount count={page.counts[each]} test={`count-${each}`} />
                                 </TabsTrigger>
@@ -51,17 +51,17 @@ export default function Index(page: ReturnsPage) {
                 </div>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="returns-empty">
+                    <Empty data-test="returns-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${R}.returns.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${R}.returns.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden overflow-x-auto md:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto md:block">
                             <Table>
                                 <TableCaption className="sr-only">{t(`${R}.returns.title`)}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t(`${R}.returns.order`)}</TableHead>
                                         <TableHead>{t(`${R}.returns.requested`)}</TableHead>
@@ -75,11 +75,11 @@ export default function Index(page: ReturnsPage) {
                                     {list.rows.map((row) => (
                                         <TableRow key={row.id} data-test={`return-${row.id}`}>
                                             <TableCell>
-                                                <Link href={`${LIST}/${row.id}`} className="tw-figure text-label-14 text-ink underline-offset-2 hover:underline">
+                                                <Link href={`${LIST}/${row.id}`} className="tabular-nums text-label-14 text-foreground underline-offset-2 hover:underline">
                                                     <bdi dir="ltr">{row.orderNumber}</bdi>
                                                 </Link>
                                             </TableCell>
-                                            <TableCell className="text-copy-13 text-ink-muted">
+                                            <TableCell className="text-copy-13 text-muted-foreground">
                                                 <Time value={row.requestedAt} />
                                             </TableCell>
                                             <TableCell className="text-copy-14">
@@ -99,14 +99,14 @@ export default function Index(page: ReturnsPage) {
                         <ul className="grid gap-2 md:hidden" data-test="return-cards">
                             {list.rows.map((row) => (
                                 <li key={row.id}>
-                                    <Link href={`${LIST}/${row.id}`} className="material-small grid gap-1 bg-surface px-3 py-2" data-test={`return-card-${row.id}`}>
+                                    <Link href={`${LIST}/${row.id}`} className="bg-card rounded-xl shadow-border-small grid gap-1 bg-card px-3 py-2" data-test={`return-card-${row.id}`}>
                                         <span className="flex items-baseline justify-between gap-2">
-                                            <bdi dir="ltr" className="tw-figure text-label-14 text-ink">
+                                            <bdi dir="ltr" className="tabular-nums text-label-14 text-foreground">
                                                 {row.orderNumber}
                                             </bdi>
                                             {row.refundDue === null ? null : <Money value={row.refundDue} className="text-label-14" />}
                                         </span>
-                                        <span className="text-copy-13 text-ink-muted">
+                                        <span className="text-copy-13 text-muted-foreground">
                                             <CustomerName customer={row.customer} /> · <Time value={row.requestedAt} focusable={false} />
                                         </span>
                                         <Badge className={`${tone('gray-subtle')} w-fit`}>{t(`${W}.return_status.${row.status}`)}</Badge>

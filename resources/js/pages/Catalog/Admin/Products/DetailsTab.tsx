@@ -6,7 +6,6 @@ import { SearchCombobox } from '@/components/SearchCombobox';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { useTranslator } from '@/lib/t';
 import { useChecks } from '@/lib/use-checks';
 import type { ProductHeadData, ProductPage } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
@@ -95,7 +94,7 @@ export function DetailsTab({ page }: { page: ProductPage }) {
     const warranties = (page.warranties ?? []).filter((warranty) => warranty.active || warranty.id === product.warrantyId);
 
     return (
-        <Card className="material-base border-0">
+        <Card>
             <form
                 onSubmit={(event) => {
                     event.preventDefault();
@@ -119,13 +118,15 @@ export function DetailsTab({ page }: { page: ProductPage }) {
                     </div>
 
                     <div className="grid gap-4 sm:grid-cols-2">
-                        <SelectField id="details-brand" disabled={off} label={t('catalog::admin_products.field.brand')} value={form.data.brand_id} onChange={(event) => form.setData('brand_id', event.target.value)} data-test="details-brand">
-                            {brandOptions.map((brand) => (
-                                <NativeSelectOption key={brand.id} value={brand.id}>
-                                    {nameIn(locale, brand.nameAr, brand.nameEn)}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        <SelectField
+                            id="details-brand"
+                            disabled={off}
+                            label={t('catalog::admin_products.field.brand')}
+                            options={brandOptions.map((brand) => ({ value: brand.id, label: nameIn(locale, brand.nameAr, brand.nameEn) }))}
+                            value={form.data.brand_id}
+                            onValueChange={(value) => form.setData('brand_id', value)}
+                            data-test="details-brand"
+                        />
                         {off ? (
                             <TextField id="details-category" disabled label={t('catalog::admin_products.field.category')} value={(locale === 'ar' ? product.categoryPathAr : product.categoryPathEn) ?? t('catalog::admin_products.none')} readOnly />
                         ) : (
@@ -139,22 +140,25 @@ export function DetailsTab({ page }: { page: ProductPage }) {
                                 data-test="details-category"
                             />
                         )}
-                        <SelectField id="details-warranty" disabled={off} label={t('catalog::admin_products.field.warranty')} value={form.data.warranty_id} onChange={(event) => form.setData('warranty_id', event.target.value)} data-test="details-warranty">
-                            <NativeSelectOption value="">{t('catalog::admin_products.none')}</NativeSelectOption>
-                            {warranties.map((warranty) => (
-                                <NativeSelectOption key={warranty.id} value={warranty.id}>
-                                    {nameIn(locale, warranty.nameAr, warranty.nameEn)}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        <SelectField
+                            id="details-warranty"
+                            disabled={off}
+                            label={t('catalog::admin_products.field.warranty')}
+                            options={[{ value: '', label: t('catalog::admin_products.none') }, ...warranties.map((warranty) => ({ value: warranty.id, label: nameIn(locale, warranty.nameAr, warranty.nameEn) }))]}
+                            value={form.data.warranty_id}
+                            onValueChange={(value) => form.setData('warranty_id', value)}
+                            data-test="details-warranty"
+                        />
                         {/* How it is sold, shown after its price in the shop: "SAR / per piece" (shop-design.md §10.1). */}
-                        <SelectField id="details-unit" disabled={off} label={t('catalog::admin_products.field.unit')} value={form.data.unit} onChange={(event) => form.setData('unit', event.target.value)} data-test="details-unit">
-                            {UNITS.map((unit) => (
-                                <NativeSelectOption key={unit} value={unit}>
-                                    {t(`catalog::admin_products.unit.${unit}`)}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        <SelectField
+                            id="details-unit"
+                            disabled={off}
+                            label={t('catalog::admin_products.field.unit')}
+                            options={UNITS.map((unit) => ({ value: unit, label: t(`catalog::admin_products.unit.${unit}`) }))}
+                            value={form.data.unit}
+                            onValueChange={(value) => form.setData('unit', value)}
+                            data-test="details-unit"
+                        />
                     </div>
 
                     <MarksField id="details-description-ar" dir="rtl" disabled={off} label={t('catalog::admin_products.field.description_ar')} value={form.data.description_ar} check={checks.box('details-description-ar', form.errors.description_ar)} onChange={(value) => form.setData('description_ar', value)} />

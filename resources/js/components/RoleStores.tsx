@@ -114,11 +114,11 @@ export function WhereItReaches({ stores, level, chosen, onLevel, onChosen }: Cho
     const t = useTranslator();
 
     return (
-        <FieldSet className="material-base gap-3 p-5" aria-describedby="where-hint" data-test="where">
-            <FieldLegend id="where" className="mb-0 text-heading-16 text-ink">
+        <FieldSet className="bg-card rounded-xl shadow-border gap-3 p-5" aria-describedby="where-hint" data-test="where">
+            <FieldLegend id="where" className="mb-0 text-heading-16 text-foreground">
                 {t('access::staff.where')}
             </FieldLegend>
-            <FieldDescription id="where-hint" className="text-copy-13 text-ink-muted">
+            <FieldDescription id="where-hint" className="text-copy-13 text-muted-foreground">
                 {t('access::staff.where_hint')}
             </FieldDescription>
 
@@ -133,8 +133,8 @@ export function WhereItReaches({ stores, level, chosen, onLevel, onChosen }: Cho
                             { value: SELECTED_STORES, label: t('access::staff.stores_selected') },
                         ].map((option) => (
                             <Field key={option.value} orientation="horizontal">
-                                <RadioGroupItem value={option.value} id={`access_level-${option.value}`} className="border-ink-subtle" />
-                                <FieldLabel htmlFor={`access_level-${option.value}`} className="text-label-14 font-normal text-ink">
+                                <RadioGroupItem value={option.value} id={`access_level-${option.value}`} className="border-gray-700" />
+                                <FieldLabel htmlFor={`access_level-${option.value}`} className="text-label-14 font-medium text-foreground">
                                     {option.label}
                                 </FieldLabel>
                             </Field>
@@ -162,9 +162,9 @@ function StoreBoxes({ name, legend, stores, chosen, onChosen }: { name: string; 
                             id={`${name}-store-${store.id}`}
                             checked={chosen.includes(store.id)}
                             onCheckedChange={(on) => onChosen(on === true ? [...chosen, store.id] : chosen.filter((id) => id !== store.id))}
-                            className="border-ink-subtle"
+                            className="border-gray-700"
                         />
-                        <FieldLabel htmlFor={`${name}-store-${store.id}`} className="text-label-14 font-normal whitespace-nowrap text-ink">
+                        <FieldLabel htmlFor={`${name}-store-${store.id}`} className="text-label-14 font-medium whitespace-nowrap text-foreground">
                             {store.name}
                             {store.isActive === false ? <StoreOffBadge /> : null}
                         </FieldLabel>
@@ -212,15 +212,15 @@ export function ActionStores({ permissions, groups, chosen, stores, offered, row
     const nameOf = (id: string): string => offered.find((store) => store.id === id)?.name ?? '';
 
     return (
-        <FieldSet className="material-base gap-3 p-5" aria-describedby="action-stores-hint" data-test="action-stores">
-            <FieldLegend className="mb-0 text-heading-16 text-ink">{t('access::staff.exceptions_title')}</FieldLegend>
-            <FieldDescription id="action-stores-hint" className="text-copy-13 text-ink-muted">
+        <FieldSet className="bg-card rounded-xl shadow-border gap-3 p-5" aria-describedby="action-stores-hint" data-test="action-stores">
+            <FieldLegend className="mb-0 text-heading-16 text-foreground">{t('access::staff.exceptions_title')}</FieldLegend>
+            <FieldDescription id="action-stores-hint" className="text-copy-13 text-muted-foreground">
                 {t('access::staff.exceptions_hint')}
             </FieldDescription>
 
             {eligible.length === 0 ? (
                 // Geist's Empty State in place of an empty list: nothing chosen works store by store.
-                <Empty className="border border-line p-6" data-test="exceptions-empty">
+                <Empty className="p-6" data-test="exceptions-empty">
                     <EmptyHeader>
                         <EmptyTitle className="text-heading-14">{t('access::staff.exceptions_none_title')}</EmptyTitle>
                         <EmptyDescription>{t('access::staff.exceptions_none')}</EmptyDescription>
@@ -237,8 +237,8 @@ export function ActionStores({ permissions, groups, chosen, stores, offered, row
 
                         return (
                             <div key={group.key} className="grid gap-1.5">
-                                <p className="text-label-13 text-ink-muted">{group.label}</p>
-                                <div role="list" className="divide-y divide-line rounded-md border border-line">
+                                <p className="text-label-13 text-muted-foreground">{group.label}</p>
+                                <div role="list" className="divide-y divide-border rounded-md border border-border">
                                     {inGroup.map((permission) => {
                                         const row = rows.find((each) => each.permission === permission.name);
                                         const id = `exception-${permission.name}`;
@@ -248,7 +248,7 @@ export function ActionStores({ permissions, groups, chosen, stores, offered, row
                                         return (
                                             <div key={permission.name} role="listitem" className="grid gap-3 px-4 py-3" data-test={id}>
                                                 <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                                                    <span id={`${id}-title`} className="text-label-14 text-ink">
+                                                    <span id={`${id}-title`} className="text-label-14 text-foreground">
                                                         {permission.label}
                                                     </span>
                                                     <RadioGroup
@@ -266,8 +266,8 @@ export function ActionStores({ permissions, groups, chosen, stores, offered, row
                                                             { value: CUSTOM, label: t('access::staff.exceptions_custom') },
                                                         ].map((option) => (
                                                             <Field key={option.value} orientation="horizontal" className="w-auto">
-                                                                <RadioGroupItem value={option.value} id={`${id}-${option.value}`} className="border-ink-subtle" data-test={`${id}-${option.value}`} />
-                                                                <FieldLabel htmlFor={`${id}-${option.value}`} className="text-label-14 font-normal whitespace-nowrap text-ink">
+                                                                <RadioGroupItem value={option.value} id={`${id}-${option.value}`} className="border-gray-700" data-test={`${id}-${option.value}`} />
+                                                                <FieldLabel htmlFor={`${id}-${option.value}`} className="text-label-14 font-medium whitespace-nowrap text-foreground">
                                                                     {option.label}
                                                                 </FieldLabel>
                                                             </Field>
@@ -286,14 +286,14 @@ export function ActionStores({ permissions, groups, chosen, stores, offered, row
                                                 )}
 
                                                 {row !== undefined && taken.length > 0 ? (
-                                                    <p className="text-copy-13 text-ink-muted" data-test={`${id}-cut`}>
+                                                    <p className="text-copy-13 text-muted-foreground" data-test={`${id}-cut`}>
                                                         {t('access::staff.exceptions_cut', { stores: list(taken) })}
                                                     </p>
                                                 ) : null}
 
                                                 {/* Not an alert of its own: the Note at the top of the form says it once (the review of P4). */}
                                                 {stopped ? (
-                                                    <p id={`${id}-empty`} className="text-copy-13 text-bad" data-test={`${id}-empty`}>
+                                                    <p id={`${id}-empty`} className="text-copy-13 text-red-900" data-test={`${id}-empty`}>
                                                         {t('access::staff.exceptions_emptied')}
                                                     </p>
                                                 ) : null}

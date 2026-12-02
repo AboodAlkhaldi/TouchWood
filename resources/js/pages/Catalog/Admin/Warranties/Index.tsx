@@ -57,10 +57,10 @@ export default function Index({ warranties, mayChange }: WarrantiesPage) {
             <div className="grid gap-4">
                 <FormError />
                 {warranties.length === 0 ? (
-                    <Empty className="material-base" data-test="warranties-empty">
+                    <Empty data-test="warranties-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_warranties.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_warranties.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_warranties.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_warranties.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" onClick={add} disabledReason={reason}>
@@ -70,10 +70,10 @@ export default function Index({ warranties, mayChange }: WarrantiesPage) {
                     </Empty>
                 ) : (
                     <SortableGroups groups={{ warranties: order }} labelOf={(id) => nameIn(locale, byId.get(id)?.nameAr ?? null, byId.get(id)?.nameEn ?? null)} onMove={(_, ids) => move(ids)}>
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_warranties.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <span className="sr-only">{t('catalog::admin.order.column')}</span>
@@ -116,7 +116,7 @@ export default function Index({ warranties, mayChange }: WarrantiesPage) {
                                 title: nameIn(locale, warranty.nameAr, warranty.nameEn),
                                 badge: <StateBadge active={warranty.active} />,
                                 lines: [
-                                    <span key="p" className="tw-figure">
+                                    <span key="p" className="tabular-nums">
                                         <Period warranty={warranty} /> · {`${t('catalog::admin.column.products')}: ${figure(locale, warranty.products)}`}
                                     </span>,
                                 ],
@@ -182,7 +182,7 @@ function Row({
             <TableCell data-test="warranty-period">
                 <Period warranty={warranty} />
             </TableCell>
-            <TableCell className="tw-figure text-end">{figure(locale, warranty.products)}</TableCell>
+            <TableCell className="tabular-nums text-end">{figure(locale, warranty.products)}</TableCell>
             <TableCell>
                 <StateBadge active={warranty.active} />
             </TableCell>
@@ -266,7 +266,7 @@ function WarrantyMenu({
                 >
                     <span className="grid gap-0.5">
                         <span className={deleteReason !== null ? 'opacity-60' : undefined}>{t('catalog::admin_warranties.delete')}</span>
-                        {deleteReason !== null ? <span className="text-copy-13 text-ink-muted">{deleteReason}</span> : null}
+                        {deleteReason !== null ? <span className="text-copy-13 text-muted-foreground">{deleteReason}</span> : null}
                     </span>
                 </DropdownMenuItem>
             </DropdownMenuContent>
@@ -340,7 +340,7 @@ function WarrantyDialog({ warranty, open, onOpenChange, returnFocusTo }: { warra
                         dir="ltr"
                         inputMode="numeric"
                         className="max-w-40"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         label={t('catalog::admin_warranties.field.period')}
                         helper={t('catalog::admin_warranties.field.period_helper')}
                         value={form.data.period_months}

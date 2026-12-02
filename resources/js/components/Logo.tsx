@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 | sidebar, navy in both themes, and dark mode - and cream on light ones, the frame in copper on
 | both. `auto` is cream in light mode and navy in dark, by the stylesheet, so the first paint is
 | already right. `mark` is the frame and the fingerprint alone, the print in the colour of the text
-| around it. The colours are theme tokens (themes.css, --tw-logo-*), so a campaign may change them.
+| around it. The colours are theme tokens (themes.css, --logo-*), so a campaign may change them.
 */
 
 /** The frame: the first path of the owner's file. */
@@ -26,19 +26,19 @@ const RIDGES = [
 type Tone = 'navy' | 'auto' | 'mark';
 
 const TILE: Record<Exclude<Tone, 'mark'>, string> = {
-    navy: 'fill-(--tw-logo-navy)',
-    auto: 'fill-(--tw-logo-cream) dark:fill-(--tw-logo-navy)',
+    navy: 'fill-(--logo-navy)',
+    auto: 'fill-(--logo-cream) dark:fill-(--logo-navy)',
 };
 
 const FRAME_FILL: Record<Tone, string> = {
-    navy: 'fill-(--tw-logo-copper-light)',
-    auto: 'fill-(--tw-logo-copper-deep) dark:fill-(--tw-logo-copper-light)',
-    mark: 'fill-(--tw-logo-copper-deep) dark:fill-(--tw-logo-copper-light)',
+    navy: 'fill-(--logo-copper-light)',
+    auto: 'fill-(--logo-copper-deep) dark:fill-(--logo-copper-light)',
+    mark: 'fill-(--logo-copper-deep) dark:fill-(--logo-copper-light)',
 };
 
 const PRINT: Record<Tone, string> = {
-    navy: 'fill-(--tw-logo-cream)',
-    auto: 'fill-(--tw-logo-navy) dark:fill-(--tw-logo-cream)',
+    navy: 'fill-(--logo-cream)',
+    auto: 'fill-(--logo-navy) dark:fill-(--logo-cream)',
     mark: 'fill-current',
 };
 
@@ -46,8 +46,8 @@ const PRINT: Record<Tone, string> = {
  * a white header, as the soft edge in the owner's pictures. Drawn inside the tile: on the sidebar's
  * rail of icons the button clips anything outside it. */
 const EDGE: Record<Exclude<Tone, 'mark'>, string> = {
-    navy: 'ring-sidebar-line',
-    auto: 'ring-line',
+    navy: 'ring-gray-alpha-400',
+    auto: 'ring-border',
 };
 
 type Props = {

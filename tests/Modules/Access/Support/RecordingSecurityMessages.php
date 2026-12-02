@@ -9,6 +9,7 @@ use LogicException;
 use Modules\Access\Public\Contracts\SecurityMessages;
 use Modules\Access\Public\Dto\CustomerDto;
 use Modules\Access\Public\Dto\StaffDto;
+use Modules\Ops\Domain\Exception\CodesUnavailable;
 use RuntimeException;
 
 /**
@@ -68,6 +69,11 @@ final class RecordingSecurityMessages implements SecurityMessages
      * provider's failure is tested through Ops' own sender too (MessageFailureTest).
      */
     public bool $emailsFail = false;
+
+    /**
+     * Codes cannot go (ops.md §9.11): each code throws what Ops' real sender throws for any failure, and is not kept.
+     */
+    public bool $codesFail = false;
 
     private static ?self $installed = null;
 
@@ -151,11 +157,19 @@ final class RecordingSecurityMessages implements SecurityMessages
 
     public function phoneCode(string $phone, string $locale, string $code): void
     {
+        if ($this->codesFail) {
+            throw new CodesUnavailable;
+        }
+
         $this->codes[] = ['phone' => $phone, 'locale' => $locale, 'code' => $code, 'kind' => 'verify'];
     }
 
     public function staffSignInCode(string $phone, string $locale, string $code): void
     {
+        if ($this->codesFail) {
+            throw new CodesUnavailable;
+        }
+
         $this->codes[] = ['phone' => $phone, 'locale' => $locale, 'code' => $code, 'kind' => 'sign_in'];
     }
 

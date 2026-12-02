@@ -42,13 +42,14 @@ final readonly class DatabaseFailedJobs implements FailedJobs
     public function page(?DateTimeImmutable $afterFailedAt, ?string $afterId, int $limit): array
     {
         $query = $this->table()
-            ->selectRaw("uuid, connection, queue, failed_at, payload::json ->> 'displayName' as display_name, payload::json ->> 'maxTries' as max_tries, left(exception, ?) as error_head", [self::ERROR_HEAD])
+            ->select('uuid', 'connection', 'queue', 'failed_at')
+            ->selectRaw("payload::json ->> 'displayName' as display_name, payload::json ->> 'maxTries' as max_tries, left(exception, ?) as error_head", [self::ERROR_HEAD])
             ->orderBy('failed_at')
             ->orderBy('uuid')
             ->limit($limit);
 
         if ($afterFailedAt !== null && $afterId !== null) {
-            $query->whereRaw('(failed_at, uuid) > (?, ?)', [CarbonImmutable::instance($afterFailedAt)->utc()->format('Y-m-d H:i:s'), $afterId]);
+            $query->whereRowValues(['failed_at', 'uuid'], '>', [CarbonImmutable::instance($afterFailedAt)->utc()->format('Y-m-d H:i:s'), $afterId]);
         }
 
         return array_values(array_map(

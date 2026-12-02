@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Minus, Plus } from 'lucide-react';
+import { IconMinus, IconPlus } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import { ActionButton } from '@/components/ActionButton';
 import { Money } from '@/components/Money';
 import { plural, useLocale } from '@/components/sales/shop';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/cn';
 import { figure, toLatinDigits } from '@/lib/digits';
@@ -127,7 +128,7 @@ export function AddToCart({
 
     if (modes.length === 0) {
         return variant === null ? null : (
-            <p className="text-copy-14 text-ink" role="status" data-test="not-sold">
+            <p className="text-copy-14 text-foreground" role="status" data-test="not-sold">
                 {t(`${C}.add.not_sold`)}
             </p>
         );
@@ -180,25 +181,25 @@ export function AddToCart({
             {mode === 'WHOLESALE' && wholesalePrices !== null ? <Bands wholesale={wholesalePrices} first={line?.minimum ?? minimum} quantity={outside ? null : quantity + (line?.inCart ?? 0)} /> : null}
 
             {/* One 48 px row; fixed at the bottom of a phone's screen (§6.6). */}
-            <div className="flex items-center gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-40 max-sm:border-t max-sm:border-line max-sm:bg-surface max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))]" data-test="buy-row">
-                <div className="flex h-12 shrink-0 items-center rounded-md border border-line" role="group" aria-label={t(`${C}.add.quantity`)}>
+            <div className="flex items-center gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-40 max-sm:border-t max-sm:border-border max-sm:bg-card max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))]" data-test="buy-row">
+                <div className="flex h-12 shrink-0 items-center rounded-md border border-border" role="group" aria-label={t(`${C}.add.quantity`)}>
                     <Button type="button" variant="ghost" size="icon" className="h-full w-10 rounded-none" aria-label={t(`${C}.add.less`)} disabled={!Number.isInteger(quantity) || quantity <= minimum} onClick={() => step(-1)} data-test="add-less">
-                        <Minus aria-hidden="true" />
+                        <IconMinus aria-hidden="true" />
                     </Button>
-                    <input
+                    <Input
                         id="add-quantity"
                         inputMode="numeric"
                         dir="ltr"
                         aria-label={t(`${C}.add.quantity`)}
                         aria-describedby="add-limits"
-                        className="tw-figure h-full w-14 border-x border-line bg-transparent text-center text-label-16 text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="h-full w-14 rounded-none border-y-0 border-border bg-transparent px-0 text-center text-label-16 text-foreground tabular-nums"
                         value={typed}
                         onChange={(event) => setTyped(toLatinDigits(event.target.value).replace(/[^0-9]/g, ''))}
                         onBlur={() => (full ? undefined : setTyped(String(Math.min(maximum ?? Number.MAX_SAFE_INTEGER, Math.max(minimum, Number.isInteger(quantity) && quantity > 0 ? quantity : minimum)))))}
                         data-test="add-quantity"
                     />
                     <Button type="button" variant="ghost" size="icon" className="h-full w-10 rounded-none" aria-label={t(`${C}.add.more`)} disabled={maximum !== null && Number.isInteger(quantity) && quantity >= maximum} onClick={() => step(1)} data-test="add-more">
-                        <Plus aria-hidden="true" />
+                        <IconPlus aria-hidden="true" />
                     </Button>
                 </div>
                 <ActionButton size="lg" className="h-12 min-w-0 flex-1" loading={busy} disabledReason={blocked ?? (variant !== null && outside ? limits : undefined)} onClick={add} data-test="add">
@@ -207,11 +208,11 @@ export function AddToCart({
                 {heart}
             </div>
 
-            <p id="add-limits" className="tw-figure text-copy-13 text-ink-muted" data-test="add-limits">
+            <p id="add-limits" className="tabular-nums text-copy-13 text-muted-foreground" data-test="add-limits">
                 {limits}
             </p>
             {unit === null || outside ? null : (
-                <p className="flex flex-wrap items-baseline gap-1.5 text-copy-14 text-ink" data-test="add-total">
+                <p className="flex flex-wrap items-baseline gap-1.5 text-copy-14 text-foreground" data-test="add-total">
                     {t(`${C}.add.total`)}
                     <Money value={moneyTimes(unit, quantity)} className="font-semibold" />
                     {t(`${C}.add.before_vat`)}
@@ -219,17 +220,17 @@ export function AddToCart({
             )}
 
             {blocked === undefined ? null : (
-                <p className="text-copy-14 text-ink" role="status" data-test={full ? 'line-full' : 'out-of-stock'}>
+                <p className="text-copy-14 text-foreground" role="status" data-test={full ? 'line-full' : 'out-of-stock'}>
                     {blocked}
                 </p>
             )}
             {size === null || size.inCart === 0 ? null : (
-                <p className="text-copy-13 text-ink-muted" data-test="in-cart">
+                <p className="text-copy-13 text-muted-foreground" data-test="in-cart">
                     {plural(t, locale, `${C}.add.in_cart`, size.inCart)}
                 </p>
             )}
             {pointed && variant === null ? (
-                <p className="text-copy-14 text-ink" role="status" data-test="choose-size">
+                <p className="text-copy-14 text-foreground" role="status" data-test="choose-size">
                     {t(`${C}.add.choose`)}
                 </p>
             ) : null}
@@ -264,13 +265,13 @@ function Bands({ wholesale, first, quantity }: { wholesale: ShopWholesaleSizeDat
 
     return (
         <section className="grid gap-1" aria-label={t(`${C}.bands.title`)} data-test="bands">
-            <h2 className="text-label-14 font-semibold text-ink">{t(`${C}.bands.title`)}</h2>
+            <h2 className="text-label-14 font-semibold text-foreground">{t(`${C}.bands.title`)}</h2>
             <ul className="flex flex-wrap gap-2">
                 {steps.map((step, index) => (
                     <li
                         key={step.from}
                         aria-current={index === applies ? 'true' : undefined}
-                        className={cn('rounded-md border px-2 py-1 text-copy-13', index === applies ? 'border-ink bg-surface-sunken text-ink' : 'border-line text-ink-muted')}
+                        className={cn('rounded-md border px-2 py-1 text-copy-13', index === applies ? 'border-foreground bg-gray-100 text-foreground' : 'border-border text-muted-foreground')}
                         data-test={index === applies ? 'band-current' : 'band'}
                     >
                         {plural(t, locale, `${C}.bands.from`, step.from)}: <Money value={step.unit} className="font-semibold" />

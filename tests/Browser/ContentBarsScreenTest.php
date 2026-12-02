@@ -130,7 +130,7 @@ it('opens another store on the same tab', function () {
 
     $page->navigate('/admin/content/bars?store=ae&tab=smart', BROWSER_SLOW_PAGE_LOAD);
     expect(browserSoon($page, "document.querySelector('[data-test=\"store-filter\"]') !== null && document.querySelector('[data-test=\"tab-smart\"]')?.getAttribute('data-state') === 'active'"))->toBeTrue();
-    $page->select('[data-test="store-filter"]', 'sa');
+    chooseOption($page, '[data-test="store-filter"]', 'sa');
     expect(browserSoon($page, "new URLSearchParams(window.location.search).get('store') === 'sa' && new URLSearchParams(window.location.search).get('tab') === 'smart' && document.querySelector('[data-test=\"tab-smart\"]')?.getAttribute('data-state') === 'active'"))->toBeTrue((string) $page->script('window.location.search'));
     $page->assertNoJavaScriptErrors();
 });

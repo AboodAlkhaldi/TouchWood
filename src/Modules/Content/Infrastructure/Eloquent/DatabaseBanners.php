@@ -6,6 +6,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Model\Banner;
 use Modules\Content\Domain\Model\BannerPlacement;
 use Modules\Content\Domain\Repository\Banners;
@@ -15,7 +16,7 @@ use stdClass;
 /** `Banners` in SQL (content.md §5: `content.banners`, `content.banner_images`). */
 final readonly class DatabaseBanners implements Banners
 {
-    private const string COLUMNS = 'id, store_id, placement, category_id, name, link, has_words, alt_ar, alt_en, is_scheduled, starts_at, ends_at, position, version, updated_by, updated_at, title_ar, title_en, line_ar, line_en, button_ar, button_en';
+    private const array COLUMNS = ['id', 'store_id', 'placement', 'category_id', 'name', 'link', 'has_words', 'alt_ar', 'alt_en', 'is_scheduled', 'starts_at', 'ends_at', 'position', 'version', 'updated_by', 'updated_at', 'title_ar', 'title_en', 'line_ar', 'line_en', 'button_ar', 'button_en'];
 
     /** A home banner's own words (shop-design.md §3.1). */
     private const array WORDS = ['title_ar', 'title_en', 'line_ar', 'line_en', 'button_ar', 'button_en'];
@@ -26,14 +27,14 @@ final readonly class DatabaseBanners implements Banners
 
     public function find(string $id): ?Banner
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.banners WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('content.banners')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? $this->banner($row) : null;
     }
 
     public function lock(string $id): ?Banner
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.banners WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('content.banners')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? $this->banner($row) : null;
     }
@@ -41,7 +42,10 @@ final readonly class DatabaseBanners implements Banners
     public function inPlacement(string $storeId, BannerPlacement $placement, bool $lock = false): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS.' FROM content.banners WHERE store_id = ? AND placement = ? ORDER BY position, id'.($lock ? ' FOR UPDATE' : ''), [strtolower($storeId), $placement->value]);
+        $rows = $this->db->table('content.banners')->where('store_id', strtolower($storeId))->where('placement', $placement->value)
+            ->orderBy('position')->orderBy('id')
+            ->when($lock, static fn (Builder $rows) => $rows->lockForUpdate())
+            ->get(self::COLUMNS)->all();
 
         return array_map($this->banner(...), $rows);
     }
@@ -118,7 +122,7 @@ final readonly class DatabaseBanners implements Banners
     {
         $images = [];
 
-        foreach ($this->db->select('SELECT kind, locale, media_id FROM content.banner_images WHERE banner_id = ? ORDER BY kind, locale', [(string) $row->id]) as $image) {
+        foreach ($this->db->table('content.banner_images')->where('banner_id', (string) $row->id)->orderBy('kind')->orderBy('locale')->get(['kind', 'locale', 'media_id']) as $image) {
             /** @var stdClass $image */
             $images["{$image->kind}:{$image->locale}"] = (string) $image->media_id;
         }

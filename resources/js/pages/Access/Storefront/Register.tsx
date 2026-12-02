@@ -116,7 +116,7 @@ export default function Register({ minimumLength, terms, privacy }: Props) {
                             the whole tile is the target, the arrow keys move between the two, and
                             a screen reader says which of how many this is. */}
                         <FieldSet aria-describedby={form.errors.account_type ? 'account_type-error' : 'account_type-permanent'}>
-                            <FieldLegend variant="label" className="text-label-14 text-ink">
+                            <FieldLegend variant="label" className="text-label-14 text-foreground">
                                 {t('access::auth.account_type')}
                             </FieldLegend>
 
@@ -214,10 +214,10 @@ export default function Register({ minimumLength, terms, privacy }: Props) {
                                 }}
                                 aria-invalid={form.errors.terms ? true : undefined}
                                 aria-describedby={form.errors.terms ? 'terms-error' : undefined}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                             />
                             {/* The store's Terms and Conditions and Privacy Policy, each opening in a new tab (S3.4). */}
-                            <FieldLabel htmlFor="terms" className="block text-label-14 font-normal text-ink" data-test="terms-sentence">
+                            <FieldLabel htmlFor="terms" className="block text-label-14 font-medium text-foreground" data-test="terms-sentence">
                                 <PolicySentence
                                     text={t('access::auth.terms_accept')}
                                     names={{
@@ -236,9 +236,9 @@ export default function Register({ minimumLength, terms, privacy }: Props) {
                                 data-test="marketing-consent"
                                 checked={form.data.marketing_consent}
                                 onCheckedChange={(checked) => form.setData('marketing_consent', checked === true)}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                             />
-                            <FieldLabel htmlFor="marketing_consent" className="text-label-14 font-normal text-ink">
+                            <FieldLabel htmlFor="marketing_consent" className="text-label-14 font-medium text-foreground">
                                 {t('access::auth.marketing_consent')}
                             </FieldLabel>
                         </Field>
@@ -270,14 +270,14 @@ function KindTile({ value, title, hint, invalid }: { value: string; title: strin
         // The whole tile shows the keyboard's place, not only its dot (Geist's Choicebox).
         <FieldLabel
             htmlFor={id}
-            className="has-[[data-state=checked]]:border-brand has-[[data-state=checked]]:bg-brand-soft/40 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50"
+            className="has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-navy-100 has-[:focus-visible]:focus-ring"
         >
             <Field orientation="horizontal">
                 <FieldContent>
-                    <FieldTitle id={`${id}-title`} className="text-label-14 text-ink">
+                    <FieldTitle id={`${id}-title`} className="text-label-14 text-foreground">
                         {title}
                     </FieldTitle>
-                    <FieldDescription id={`${id}-hint`} className="text-copy-13 text-ink-muted">
+                    <FieldDescription id={`${id}-hint`} className="text-copy-13 text-muted-foreground">
                         {hint}
                     </FieldDescription>
                 </FieldContent>
@@ -287,7 +287,7 @@ function KindTile({ value, title, hint, invalid }: { value: string; title: strin
                     aria-labelledby={`${id}-title`}
                     aria-describedby={`${id}-hint`}
                     aria-invalid={invalid || undefined}
-                    className="border-ink-subtle"
+                    className="border-gray-700"
                     data-test={id}
                 />
             </Field>

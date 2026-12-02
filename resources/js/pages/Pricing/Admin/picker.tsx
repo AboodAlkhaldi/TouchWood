@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronsUpDown } from 'lucide-react';
+import { IconSelector } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
@@ -61,13 +61,13 @@ export function RemoteCombobox<T>({ id, label, path, params, rows, keyOf, labelO
                         aria-invalid={error ? true : undefined}
                         aria-describedby={[helper ? `${id}-helper` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined}
                         disabled={disabled}
-                        className="w-full justify-between font-normal"
+                        className="w-full justify-between font-medium"
                         data-test={rest['data-test'] ?? id}
                     >
                         <span id={`${id}-value`} className="truncate">
                             {shown}
                         </span>
-                        <ChevronsUpDown aria-hidden="true" className="opacity-50" />
+                        <IconSelector aria-hidden="true" className="opacity-50" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) min-w-72 p-0" align="start">
@@ -80,7 +80,7 @@ export function RemoteCombobox<T>({ id, label, path, params, rows, keyOf, labelO
                                 </div>
                             ) : found.loading && found.data === null ? (
                                 <div className="flex justify-center p-3">
-                                    <Spinner aria-label={t('ui.loading')} className="text-ink-muted" />
+                                    <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" />
                                 </div>
                             ) : (
                                 <CommandEmpty>{words.none(typed)}</CommandEmpty>

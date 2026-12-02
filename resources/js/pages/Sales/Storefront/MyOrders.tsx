@@ -26,32 +26,32 @@ export default function MyOrders(page: MyOrdersPage) {
         <AccountLayout title={t(`${O}.my.title`)} subtitle={t(`${O}.my.subtitle`)} page="sales.orders">
             <div className="grid min-w-0 content-start gap-3">
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="my-orders-empty">
+                    <Empty className="bg-transparent shadow-none" data-test="my-orders-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${O}.my.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${O}.my.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     // One bordered list, as the cart's and the order's lines (shop-design.md §15.3).
-                    <ul className="grid divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface" data-test="my-orders">
+                    <ul className="grid divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" data-test="my-orders">
                         {list.rows.map((order) => (
                             <li key={order.number}>
-                                <Link href={link('storefront.sales.order', { number: order.number })} className="grid gap-1 px-4 py-3.5 hover:bg-surface-sunken" data-test={`my-order-${order.number}`}>
+                                <Link href={link('storefront.sales.order', { number: order.number })} className="grid gap-1 px-4 py-3.5 hover:bg-gray-alpha-100" data-test={`my-order-${order.number}`}>
                                     <span className="flex flex-wrap items-baseline justify-between gap-2">
-                                        <bdi dir="ltr" className="tw-figure text-label-16 font-semibold text-brand">
+                                        <bdi dir="ltr" className="tabular-nums text-label-16 font-semibold text-primary">
                                             {order.number}
                                         </bdi>
                                         <span>
-                                            <Money value={order.total} className="text-label-14 font-semibold text-ink" />
+                                            <Money value={order.total} className="text-label-14 font-semibold text-foreground" />
                                             {order.shippingPending ? (
-                                                <span className="text-copy-13 text-ink-muted" data-test="before-shipping">
+                                                <span className="text-copy-13 text-muted-foreground" data-test="before-shipping">
                                                     {' '}
                                                     {t(`${O}.order.before_shipping`)}
                                                 </span>
                                             ) : null}
                                         </span>
                                     </span>
-                                    <span className="flex flex-wrap items-center justify-between gap-2 text-copy-13 text-ink-muted">
+                                    <span className="flex flex-wrap items-center justify-between gap-2 text-copy-13 text-muted-foreground">
                                         <span>
                                             <Time value={order.placedAt} focusable={false} /> · {plural(t, locale, `${O}.my.pieces`, order.pieces)}
                                         </span>

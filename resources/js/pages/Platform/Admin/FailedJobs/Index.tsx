@@ -43,19 +43,19 @@ export default function Index({ jobs, nextFailedAt, nextId }: FailedJobsPage) {
                 <FormError />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base">
+                    <Empty>
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('platform::admin_failed_jobs.none_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('platform::admin_failed_jobs.none')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('platform::admin_failed_jobs.none_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('platform::admin_failed_jobs.none')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden overflow-hidden sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-hidden sm:block">
                             <Table>
                                 {/* The table's name, for a screen reader (Geist's Table). */}
                                 <TableCaption className="sr-only">{t('platform::admin_failed_jobs.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('platform::admin_failed_jobs.job')}</TableHead>
                                         <TableHead>{t('platform::admin_failed_jobs.failed_at')}</TableHead>
@@ -85,7 +85,7 @@ export default function Index({ jobs, nextFailedAt, nextId }: FailedJobsPage) {
                                         {`${t('platform::admin_failed_jobs.failed_at')}: `}
                                         <Time value={job.failedAt} focusable={false} />
                                     </span>,
-                                    <span key="tries" className="tw-figure">{`${t('platform::admin_failed_jobs.tries')}: ${triesLabel(job.triesAllowed, t)}`}</span>,
+                                    <span key="tries" className="tabular-nums">{`${t('platform::admin_failed_jobs.tries')}: ${triesLabel(job.triesAllowed, t)}`}</span>,
                                     <bdi key="error" dir="ltr">
                                         {job.errorLine}
                                     </bdi>,
@@ -115,16 +115,16 @@ function Row({ job, onDelete }: { job: FailedJobRowData; onDelete: () => void })
     return (
         <TableRow>
             <TableCell>
-                <Link href={`/admin/failed-jobs/${job.id}`} className="text-ink underline-offset-4 hover:underline" data-test={`open-${job.id}`}>
+                <Link href={`/admin/failed-jobs/${job.id}`} className="text-foreground underline-offset-4 hover:underline" data-test={`open-${job.id}`}>
                     {job.name}
                 </Link>
             </TableCell>
-            <TableCell className="text-copy-13 text-ink-muted">
+            <TableCell className="text-copy-13 text-muted-foreground">
                 <Time value={job.failedAt} />
             </TableCell>
-            <TableCell className="tw-figure text-copy-13 text-ink-muted">{triesLabel(job.triesAllowed, t)}</TableCell>
+            <TableCell className="tabular-nums text-copy-13 text-muted-foreground">{triesLabel(job.triesAllowed, t)}</TableCell>
             <TableCell className="max-w-md whitespace-normal">
-                <bdi dir="ltr" className="line-clamp-2 break-all text-copy-13 text-ink-muted">
+                <bdi dir="ltr" className="line-clamp-2 break-all text-copy-13 text-muted-foreground">
                     {job.errorLine}
                 </bdi>
             </TableCell>

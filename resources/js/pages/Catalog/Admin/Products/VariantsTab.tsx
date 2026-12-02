@@ -73,7 +73,7 @@ export function VariantsTab({ page }: { page: ProductPage }) {
     }, [dialog, chosen]);
 
     return (
-        <Card className="material-base border-0">
+        <Card>
             <CardContent className="grid gap-4 pt-5">
                 <Suspense fallback={null}>
                     <AttributesPanel page={page} reason={reason} />
@@ -94,10 +94,10 @@ export function VariantsTab({ page }: { page: ProductPage }) {
                 </div>
 
                 {variants.length === 0 ? (
-                    <Empty className="border-0 p-0" data-test="variants-empty">
+                    <Empty className="bg-transparent p-0 shadow-none" data-test="variants-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_products.variants.empty_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_products.variants.empty_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_products.variants.empty_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.variants.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -105,7 +105,7 @@ export function VariantsTab({ page }: { page: ProductPage }) {
                     <div className="overflow-x-auto">
                         <Table>
                             <TableCaption className="sr-only">{t('catalog::admin_products.tab.variants')}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-10">
                                         <span className="sr-only">{t('catalog::admin_products.variants.order_title')}</span>
@@ -148,7 +148,7 @@ export function VariantsTab({ page }: { page: ProductPage }) {
                             </TableBody>
                         </Table>
                     </div>
-                    {variants.length > 1 && reason === undefined ? <p className="text-copy-13 text-ink-muted">{t('catalog::admin_products.variants.order_body')}</p> : null}
+                    {variants.length > 1 && reason === undefined ? <p className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.variants.order_body')}</p> : null}
                     </SortableGroups>
                 )}
             </CardContent>
@@ -218,7 +218,7 @@ function Row({
             <TableCell>
                 <DragHandle handle={row.handle} label={variant.code} reason={reason} test={`variant-drag-${index}`} />
             </TableCell>
-            <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+            <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                 {variant.code}
             </TableCell>
             {held.map((attribute) => {
@@ -231,7 +231,7 @@ function Row({
                         ) : (
                             <span className="flex items-center gap-1">
                                 {/* A swatch is data: the colour staff chose, drawn as it is. */}
-                                {value.swatch !== null ? <span className="size-3 rounded-sm border border-line" style={{ backgroundColor: value.swatch }} aria-hidden="true" /> : null}
+                                {value.swatch !== null ? <span className="size-3 rounded-sm border border-border" style={{ backgroundColor: value.swatch }} aria-hidden="true" /> : null}
                                 {nameIn(locale, value.nameAr, value.nameEn)}
                             </span>
                         )}
@@ -251,7 +251,7 @@ function Row({
                           })
                           .join(' · ')}
             </TableCell>
-            <TableCell className="tw-figure text-copy-13" data-test="variant-sizes">
+            <TableCell className="tabular-nums text-copy-13" data-test="variant-sizes">
                 {sizes.length === 0
                     ? '—'
                     : sizes.map((part, index) => (
@@ -261,7 +261,7 @@ function Row({
                           </Fragment>
                       ))}
             </TableCell>
-            <TableCell className="tw-figure text-end">{figure(locale, variant.photos.length)}</TableCell>
+            <TableCell className="tabular-nums text-end">{figure(locale, variant.photos.length)}</TableCell>
             <TableCell>{variant.archived ? <Badge className={tone('amber-subtle')}>{t('catalog::admin_products.variants.archived')}</Badge> : null}</TableCell>
             <TableCell className="text-end">
                 {reason !== undefined && !page.mayCorrectCode ? (
@@ -317,7 +317,7 @@ function Row({
                                     >
                                         <span className="grid gap-0.5">
                                             <span className={ready ? 'opacity-60' : undefined}>{t('catalog::admin_products.variants.delete')}</span>
-                                            {ready ? <span className="text-copy-13 text-ink-muted">{t('catalog::admin_products.variants.delete_reason')}</span> : null}
+                                            {ready ? <span className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.variants.delete_reason')}</span> : null}
                                         </span>
                                     </DropdownMenuItem>
                                 </>

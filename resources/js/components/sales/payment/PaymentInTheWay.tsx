@@ -86,7 +86,7 @@ export default function PaymentInTheWay({ payment, number, onClosed }: { payment
                 <>
                     {until === null ? t(`${P}.pay_later`) : t(number === undefined ? `${P}.in_the_way` : `${P}.request.in_the_way`, { time: clock(until) })}
                     {until === null ? null : (
-                        <span className="tw-figure ms-2 text-label-14" dir="ltr" data-test="payment-time-left">
+                        <span className="tabular-nums ms-2 text-label-14" dir="ltr" data-test="payment-time-left">
                             {minutesAndSeconds(new Date(until).getTime() - now)}
                         </span>
                     )}

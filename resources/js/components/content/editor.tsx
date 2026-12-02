@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react';
-import { Bold, ImagePlus, Link2, List, Table } from 'lucide-react';
+import { IconBold, IconLink, IconList, IconPhotoPlus, IconTable } from '@tabler/icons-react';
 import { readContentMarks } from '@/components/content/marks';
 import { TextareaField } from '@/components/Fields';
 import { ContentBlocks } from '@/components/shop/ContentBlocks';
@@ -83,11 +83,11 @@ export function RichTextEditor({ id, label, helper, language, value, onChange, i
     };
 
     const tools = [
-        { key: 'bold', icon: Bold, label: t('content::admin_documents.editor.bold'), act: () => wrap('**', '**', t('content::admin_documents.editor.bold_words')) },
-        { key: 'link', icon: Link2, label: t('content::admin_documents.editor.link'), act: () => wrap('[', '](/)', t('content::admin_documents.editor.link_words'), 'after') },
-        { key: 'image', icon: ImagePlus, label: t('content::admin_documents.editor.image'), act: () => setAsking(true) },
-        { key: 'table', icon: Table, label: t('content::admin_documents.editor.table'), act: () => block(t('content::admin_documents.editor.table_marks')) },
-        { key: 'list', icon: List, label: t('content::admin_documents.editor.list'), act: list },
+        { key: 'bold', icon: IconBold, label: t('content::admin_documents.editor.bold'), act: () => wrap('**', '**', t('content::admin_documents.editor.bold_words')) },
+        { key: 'link', icon: IconLink, label: t('content::admin_documents.editor.link'), act: () => wrap('[', '](/)', t('content::admin_documents.editor.link_words'), 'after') },
+        { key: 'image', icon: IconPhotoPlus, label: t('content::admin_documents.editor.image'), act: () => setAsking(true) },
+        { key: 'table', icon: IconTable, label: t('content::admin_documents.editor.table'), act: () => block(t('content::admin_documents.editor.table_marks')) },
+        { key: 'list', icon: IconList, label: t('content::admin_documents.editor.list'), act: list },
     ];
     const preview = (
         <ContentBlocks
@@ -110,7 +110,7 @@ export function RichTextEditor({ id, label, helper, language, value, onChange, i
                 ))}
             </div>
             <Tabs defaultValue="write" className="min-w-0">
-                <TabsList variant="line" className="lg:hidden">
+                <TabsList className="lg:hidden">
                     <TabsTrigger value="write" data-test={`${id}-write`}>
                         {t('content::admin_documents.editor.write')}
                     </TabsTrigger>
@@ -123,8 +123,8 @@ export function RichTextEditor({ id, label, helper, language, value, onChange, i
                     <TabsContent value="write" forceMount className="min-w-0 data-[state=inactive]:hidden lg:data-[state=inactive]:block">
                         <TextareaField ref={box} id={id} dir={dir} lang={language} label={label} helper={helper} rows={14} check={check} value={value} onChange={(event) => onChange(toLatinDigits(event.target.value))} data-test={id} />
                     </TabsContent>
-                    <TabsContent value="preview" forceMount className="material-small min-w-0 p-4 data-[state=inactive]:hidden lg:data-[state=inactive]:block" data-test={`${id}-preview`}>
-                        {value.trim() === '' ? <p className="text-copy-14 text-ink-muted">{t('content::admin_documents.editor.preview_empty')}</p> : preview}
+                    <TabsContent value="preview" forceMount className="bg-card rounded-xl shadow-border-small min-w-0 p-4 data-[state=inactive]:hidden lg:data-[state=inactive]:block" data-test={`${id}-preview`}>
+                        {value.trim() === '' ? <p className="text-copy-14 text-muted-foreground">{t('content::admin_documents.editor.preview_empty')}</p> : preview}
                     </TabsContent>
                 </div>
             </Tabs>

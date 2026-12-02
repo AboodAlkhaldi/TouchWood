@@ -19,6 +19,7 @@ use Modules\Access\Application\Command\RegisterCustomer\RegisterCustomer;
 use Modules\Access\Application\Command\RegisterCustomer\RegisterCustomerHandler;
 use Modules\Access\Application\Command\RevokeSuperAdmin\RevokeSuperAdmin;
 use Modules\Access\Application\Command\RevokeSuperAdmin\RevokeSuperAdminHandler;
+use Modules\Access\Domain\Exception\VerificationEmailNotSent;
 use Modules\Access\Domain\ValueObject\RoleLevel;
 use Modules\Access\Public\Enums\AccessLevel;
 use Modules\Access\Public\Enums\StaffStatus;
@@ -173,9 +174,16 @@ final class AccessFixtures
         self::actAs(Actor::guest(strtolower((string) Str::ulid())));
 
         try {
-            return self::inStoreCode($storeCode, fn (): string => app(RegisterCustomerHandler::class)->handle(
-                new RegisterCustomer($email, self::CUSTOMER_PASSWORD, 'Sara', 'Ali', $accountType, 'en', true, ...self::shownPolicies($storeCode)),
-            ));
+            return self::inStoreCode($storeCode, function () use ($email, $accountType, $storeCode): string {
+                try {
+                    return app(RegisterCustomerHandler::class)->handle(
+                        new RegisterCustomer($email, self::CUSTOMER_PASSWORD, 'Sara', 'Ali', $accountType, 'en', true, ...self::shownPolicies($storeCode)),
+                    );
+                } catch (VerificationEmailNotSent) {
+                    // Made and signed in, only its email not sent (amendment 101): a test with email down still has its customer.
+                    return (string) DB::table('access.customers')->where('email', $email)->value('id');
+                }
+            });
         } finally {
             app()->scoped(ActorContext::class, $previous);
             app()->forgetScopedInstances();

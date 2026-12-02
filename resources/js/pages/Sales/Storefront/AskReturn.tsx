@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { Minus, Plus } from 'lucide-react';
+import { IconMinus, IconPlus } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { SelectField, TextField } from '@/components/Fields';
 import { FormError } from '@/components/FormError';
@@ -10,7 +10,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { FieldDescription } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { AccountLayout } from '@/layouts/AccountLayout';
 import { figure } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
@@ -41,9 +40,9 @@ export default function AskReturn(page: AskReturnPage) {
         <AccountLayout title={t(`${O}.ask.title`)} subtitle={t(`${O}.ask.subtitle`, { number: page.number })} page="sales.orders">
             <div className="grid min-w-0 content-start gap-4">
                 <FormError />
-                <Card className="material-base gap-3 border-0 py-4">
+                <Card className="gap-3 py-4">
                     <CardContent className="grid gap-4 px-4">
-                        <h2 className="text-heading-16 text-ink">{t(`${O}.ask.lines`)}</h2>
+                        <h2 className="text-heading-16 text-foreground">{t(`${O}.ask.lines`)}</h2>
                         <ul className="grid gap-3" data-test="return-lines">
                             {page.lines.map((line) => {
                                 const count = pieces[line.id] ?? 0;
@@ -52,19 +51,19 @@ export default function AskReturn(page: AskReturnPage) {
                                 return (
                                     <li key={line.id} className="flex flex-wrap items-center justify-between gap-3" data-test={`return-line-${line.code}`}>
                                         <span className="grid min-w-0 gap-0.5">
-                                            <span className="text-label-14 text-ink">{line.name}</span>
-                                            {line.values === '' ? null : <span className="text-copy-13 text-ink-muted">{line.values}</span>}
-                                            <span className="text-copy-13 text-ink-muted">{plural(t, locale, `${O}.ask.may`, line.returnable)}</span>
+                                            <span className="text-label-14 text-foreground">{line.name}</span>
+                                            {line.values === '' ? null : <span className="text-copy-13 text-muted-foreground">{line.values}</span>}
+                                            <span className="text-copy-13 text-muted-foreground">{plural(t, locale, `${O}.ask.may`, line.returnable)}</span>
                                         </span>
                                         <span className="flex items-center gap-1" role="group" aria-label={t(`${O}.ask.pieces`, { name: line.name })}>
                                             <Button type="button" variant="outline" size="icon" disabled={count === 0} onClick={() => set(count - 1)} aria-label={t(`${O}.ask.less`)} data-test="fewer">
-                                                <Minus aria-hidden="true" />
+                                                <IconMinus aria-hidden="true" />
                                             </Button>
-                                            <output className="tw-figure min-w-10 text-center text-label-14 text-ink" aria-live="polite" data-test="count">
+                                            <output className="tabular-nums min-w-10 text-center text-label-14 text-foreground" aria-live="polite" data-test="count">
                                                 {figure(locale, count)}
                                             </output>
                                             <Button type="button" variant="outline" size="icon" disabled={count >= line.returnable} onClick={() => set(count + 1)} aria-label={t(`${O}.ask.more`)} data-test="more">
-                                                <Plus aria-hidden="true" />
+                                                <IconPlus aria-hidden="true" />
                                             </Button>
                                         </span>
                                     </li>
@@ -72,14 +71,14 @@ export default function AskReturn(page: AskReturnPage) {
                             })}
                         </ul>
 
-                        <SelectField id="return-reason" label={t(`${O}.ask.reason`)} value={reason} onChange={(event) => setReason(event.target.value)} data-test="return-reason">
-                            <NativeSelectOption value="">{t(`${O}.ask.choose`)}</NativeSelectOption>
-                            {REASONS.map((each) => (
-                                <NativeSelectOption key={each} value={each}>
-                                    {t(`${O}.ask.reasons.${each}`)}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        <SelectField
+                            id="return-reason"
+                            label={t(`${O}.ask.reason`)}
+                            value={reason}
+                            options={[{ value: '', label: t(`${O}.ask.choose`) }, ...REASONS.map((each) => ({ value: each, label: t(`${O}.ask.reasons.${each}`) }))]}
+                            onValueChange={setReason}
+                            data-test="return-reason"
+                        />
                         {reason === 'OTHER' ? <TextField id="return-other" label={t(`${O}.ask.other`)} value={other} maxLength={500} onChange={(event) => setOther(event.target.value)} data-test="return-other" /> : null}
 
                         <div className="grid gap-2">
@@ -112,7 +111,7 @@ export default function AskReturn(page: AskReturnPage) {
                             >
                                 {t(`${O}.ask.send`)}
                             </ActionButton>
-                            <Link href={link('storefront.sales.order', { number: page.number })} className="text-copy-14 text-ink-muted underline underline-offset-4">
+                            <Link href={link('storefront.sales.order', { number: page.number })} className="text-copy-14 text-muted-foreground underline underline-offset-4">
                                 {t(`${O}.return.to_order`)}
                             </Link>
                         </div>

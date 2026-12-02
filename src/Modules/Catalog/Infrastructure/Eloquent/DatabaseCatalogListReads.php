@@ -38,9 +38,9 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
                 'b.id', 'b.number', 'b.name_ar', 'b.name_en', 'b.description_ar', 'b.description_en', 'b.logo_media_id',
                 'b.origin_country', 'b.agency_type', 'b.is_default', 'b.show_in_default_listings', 'b.position', 'b.is_active',
             ])
-            ->selectRaw("(SELECT s.slug FROM catalog.brand_slugs s WHERE s.brand_id = b.id AND s.locale = 'ar' AND s.is_current) as slug_ar")
-            ->selectRaw("(SELECT s.slug FROM catalog.brand_slugs s WHERE s.brand_id = b.id AND s.locale = 'en' AND s.is_current) as slug_en")
-            ->selectRaw('(SELECT count(*) FROM catalog.products p WHERE p.brand_id = b.id) as products')
+            ->selectSub($this->slug('catalog.brand_slugs', 's.brand_id', 'b.id', 'ar'), 'slug_ar')
+            ->selectSub($this->slug('catalog.brand_slugs', 's.brand_id', 'b.id', 'en'), 'slug_en')
+            ->selectSub($this->count('catalog.products as p', 'p.brand_id', 'b.id'), 'products')
             ->orderBy('b.position')->orderBy('b.name_en')->orderBy('b.id')
             ->get();
 
@@ -68,11 +68,11 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
     {
         $rows = $this->db->table('catalog.categories as c')
             ->select(['c.id', 'c.parent_id', 'c.name_ar', 'c.name_en', 'c.is_active', 'c.deactivated_with_parent', 'c.image_media_id', 'c.description_ar', 'c.description_en'])
-            ->selectRaw("(SELECT s.slug FROM catalog.category_slugs s WHERE s.category_id = c.id AND s.locale = 'ar' AND s.is_current) as slug_ar")
-            ->selectRaw("(SELECT s.slug FROM catalog.category_slugs s WHERE s.category_id = c.id AND s.locale = 'en' AND s.is_current) as slug_en")
-            ->selectRaw('(SELECT count(*) FROM catalog.products p WHERE p.category_id = c.id) as products')
-            ->selectRaw('(SELECT r.rank FROM catalog.store_category_ranks r WHERE r.category_id = c.id AND r.store_id = ?) as store_rank', [self::id($storeId)])
-            ->selectRaw('(SELECT r.rank FROM catalog.store_category_ranks r WHERE r.category_id = c.id AND r.store_id = ?) as base_rank', [self::id($baseStoreId)])
+            ->selectSub($this->slug('catalog.category_slugs', 's.category_id', 'c.id', 'ar'), 'slug_ar')
+            ->selectSub($this->slug('catalog.category_slugs', 's.category_id', 'c.id', 'en'), 'slug_en')
+            ->selectSub($this->count('catalog.products as p', 'p.category_id', 'c.id'), 'products')
+            ->selectSub($this->rank($storeId), 'store_rank')
+            ->selectSub($this->rank($baseStoreId), 'base_rank')
             // Who sees it in the store shown (amendment 14): a store that never switched it shows it to both.
             ->selectRaw('COALESCE((SELECT a.for_individuals FROM catalog.store_category_audiences a WHERE a.category_id = c.id AND a.store_id = ?), true) as for_individuals', [self::id($storeId)])
             ->selectRaw('COALESCE((SELECT a.for_companies FROM catalog.store_category_audiences a WHERE a.category_id = c.id AND a.store_id = ?), true) as for_companies', [self::id($storeId)])
@@ -144,7 +144,7 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
     {
         $rows = $this->db->table('catalog.labels as l')
             ->select(['l.id', 'l.name_ar', 'l.name_en', 'l.tone', 'l.is_active', 'l.position'])
-            ->selectRaw('(SELECT count(DISTINCT x.product_id) FROM catalog.store_product_labels x WHERE x.label_id = l.id) as products')
+            ->selectSub($this->db->table('catalog.store_product_labels as x')->selectRaw('count(DISTINCT x.product_id)')->whereColumn('x.label_id', 'l.id'), 'products')
             ->orderBy('l.position')->orderBy('l.name_en')->orderBy('l.id')
             ->get();
 
@@ -163,7 +163,7 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
     {
         $rows = $this->db->table('catalog.warranties as w')
             ->select(['w.id', 'w.name_ar', 'w.name_en', 'w.period_months', 'w.terms_ar', 'w.terms_en', 'w.is_active'])
-            ->selectRaw('(SELECT count(*) FROM catalog.products p WHERE p.warranty_id = w.id) as products')
+            ->selectSub($this->count('catalog.products as p', 'p.warranty_id', 'w.id'), 'products')
             // The list's own order, dragged (amendment 16(d)): the order of the product form's choice.
             ->orderBy('w.position')->orderBy('w.name_en')->orderBy('w.id')
             ->get();
@@ -227,13 +227,9 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
             return [];
         }
 
-        $below = 'WITH RECURSIVE below(id) AS (
-                SELECT id FROM catalog.categories WHERE id = ?
-                UNION ALL
-                SELECT c.id FROM catalog.categories c JOIN below ON c.parent_id = below.id
-            ) SELECT id FROM below';
+        $id = strtolower($categoryId);
 
-        return $this->reached($this->db->table('catalog.products as p')->whereRaw("p.category_id IN ({$below})", [strtolower($categoryId)]));
+        return $this->reached($this->db->table('catalog.products as p')->whereIn('p.category_id', [$id, ...CategoryBranch::below($this->db, $id)]));
     }
 
     /**
@@ -263,12 +259,27 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
     {
         return $this->db->table('catalog.attributes as a')
             ->select(['a.id', 'a.name_ar', 'a.name_en', 'a.kind', 'a.unit_ar', 'a.unit_en', 'a.is_colour', 'a.is_active', 'a.position'])
-            ->selectRaw('(SELECT count(*) FROM catalog.attribute_values v WHERE v.attribute_id = a.id) as values_count')
+            ->selectSub($this->count('catalog.attribute_values as v', 'v.attribute_id', 'a.id'), 'values_count')
             ->selectRaw('EXISTS (SELECT 1 FROM catalog.variant_details d WHERE d.attribute_id = a.id) as has_details')
             ->selectRaw('EXISTS (SELECT 1 FROM catalog.product_attributes pa WHERE pa.attribute_id = a.id) as in_products')
             ->selectRaw('(EXISTS (SELECT 1 FROM catalog.variant_values vv WHERE vv.attribute_id = a.id)
                 OR EXISTS (SELECT 1 FROM catalog.product_filter_values f WHERE f.attribute_id = a.id)) as carried')
             ->orderBy('a.position')->orderBy('a.name_en')->orderBy('a.id');
+    }
+
+    private function slug(string $table, string $owner, string $ownerId, string $locale): Builder
+    {
+        return $this->db->table($table.' as s')->select('s.slug')->whereColumn($owner, $ownerId)->where('s.locale', $locale)->where('s.is_current', true);
+    }
+
+    private function count(string $table, string $column, string $ownerId): Builder
+    {
+        return $this->db->table($table)->selectRaw('count(*)')->whereColumn($column, $ownerId);
+    }
+
+    private function rank(?string $storeId): Builder
+    {
+        return $this->db->table('catalog.store_category_ranks as r')->select('r.rank')->whereColumn('r.category_id', 'c.id')->where('r.store_id', self::id($storeId));
     }
 
     private static function toAttribute(stdClass $row): AttributeRow

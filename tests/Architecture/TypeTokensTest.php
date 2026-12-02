@@ -9,7 +9,7 @@ declare(strict_types=1);
 | build passes, the types pass and the page looks nearly right, so only a test sees it.
 |
 | The scale's four families are checked: heading, label, copy and button, with their `-mono` forms. Tailwind's own
-| sizes (`text-sm`) and the colour tokens (`text-ink-muted`) are not this scale and are left to Tailwind.
+| sizes (`text-sm`) and the colour tokens (`text-muted-foreground`) are not this scale and are left to Tailwind.
 */
 
 const TYPE_SCALE_CLASS = '/(?<![\w-])text-(?:heading|label|copy|button)-\d+(?:-mono)?(?![\w-])/';
@@ -39,9 +39,9 @@ function typeScaleUtilitiesIn(string $css): array
 }
 
 it('finds the type-scale classes in code, and only those', function () {
-    expect(typeScaleClassesIn('className="tw-figure text-copy-12 text-ink-muted text-label-14-mono sm:text-heading-20"'))
+    expect(typeScaleClassesIn('className="tabular-nums text-copy-12 text-muted-foreground text-label-14-mono sm:text-heading-20"'))
         ->toBe(['text-copy-12', 'text-label-14-mono', 'text-heading-20'])
-        ->and(typeScaleClassesIn('className="text-sm text-ink text-center text-copy text-label-12x my-text-copy-13"'))->toBe([]);
+        ->and(typeScaleClassesIn('className="text-sm text-foreground text-center text-copy text-label-12x my-text-copy-13"'))->toBe([]);
 });
 
 it('reads the utilities app.css defines', function () {

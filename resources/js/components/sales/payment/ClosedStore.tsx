@@ -13,10 +13,10 @@ export default function ClosedStore({ view }: { view: CheckoutTryData }) {
 
     return (
         <StorefrontLayout title={t(`${P}.closed.title`)}>
-            <Card className="material-base mx-auto w-full max-w-xl gap-3 border-0 py-6" data-test="payment-store-closed">
+            <Card className="mx-auto w-full max-w-xl gap-3 py-6" data-test="payment-store-closed">
                 <CardContent className="grid justify-items-center gap-3 px-6 text-center">
-                    <h1 className="text-heading-24 text-ink">{t(`${P}.closed.title`)}</h1>
-                    <p className="text-copy-14 text-ink">{words}</p>
+                    <h1 className="text-heading-24 text-foreground">{t(`${P}.closed.title`)}</h1>
+                    <p className="text-copy-14 text-foreground">{words}</p>
                     {view.mainStoreUrl === null ? null : (
                         <Button asChild>
                             <a href={view.mainStoreUrl} data-test="payment-main-store">

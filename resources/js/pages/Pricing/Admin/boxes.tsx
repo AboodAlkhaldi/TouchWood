@@ -55,7 +55,7 @@ export function PriceBox({ id, label, currency, value, onChange, onEscape, onEnt
                     dir="ltr"
                     inputMode="decimal"
                     autoComplete="off"
-                    className="tw-figure"
+                    className="tabular-nums"
                     aria-label={label}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={described}
@@ -87,7 +87,7 @@ export function PriceBox({ id, label, currency, value, onChange, onEscape, onEnt
                 </FieldError>
             ) : null}
             {warning ? (
-                <p id={`${id}-warning`} className="max-w-56 text-copy-13 text-warn" data-test={`${id}-warning`}>
+                <p id={`${id}-warning`} className="max-w-56 text-copy-13 text-orange-900" data-test={`${id}-warning`}>
                     {warning}
                 </p>
             ) : null}

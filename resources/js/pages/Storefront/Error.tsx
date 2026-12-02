@@ -29,12 +29,12 @@ export default function ErrorPage({ status, title, detail }: Props) {
 
     return (
         <StorefrontLayout title={title}>
-            <Empty className="py-16" data-test="error-page" data-status={status}>
+            <Empty className="bg-transparent py-16 shadow-none" data-test="error-page" data-status={status}>
                 <EmptyHeader>
-                    <EmptyTitle className="text-heading-24 text-ink">
+                    <EmptyTitle className="text-heading-24 text-foreground">
                         <h1>{title}</h1>
                     </EmptyTitle>
-                    <EmptyDescription className="text-copy-14 text-ink-muted" data-test="error-sentence">
+                    <EmptyDescription className="text-copy-14 text-muted-foreground" data-test="error-sentence">
                         {detail}
                     </EmptyDescription>
                 </EmptyHeader>

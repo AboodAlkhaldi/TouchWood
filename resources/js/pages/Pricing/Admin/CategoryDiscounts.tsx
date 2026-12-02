@@ -64,10 +64,10 @@ export default function CategoryDiscounts(page: DiscountsPage) {
                 <FormError />
                 <StoreFrame frame={frame} />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-wrap items-end gap-4 px-5 py-4">
                         <div className="grid gap-2">
-                            <span className="text-label-14 text-ink">{t('pricing::admin_offers.filters.state')}</span>
+                            <span className="text-label-14 text-foreground">{t('pricing::admin_offers.filters.state')}</span>
                             <ToggleGroup
                                 type="single"
                                 value={state === '' ? 'ALL' : state}
@@ -84,7 +84,7 @@ export default function CategoryDiscounts(page: DiscountsPage) {
                             </ToggleGroup>
                         </div>
                         <div className="grid gap-2">
-                            <span className="text-label-14 text-ink">{t('pricing::admin_offers.filters.sort')}</span>
+                            <span className="text-label-14 text-foreground">{t('pricing::admin_offers.filters.sort')}</span>
                             <ToggleGroup
                                 type="single"
                                 value={sort}
@@ -109,20 +109,20 @@ export default function CategoryDiscounts(page: DiscountsPage) {
                 </Card>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="discounts-empty">
+                    <Empty data-test="discounts-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(filtered ? 'pricing::admin_discounts.empty.filtered_title' : 'pricing::admin_discounts.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(filtered ? 'pricing::admin_discounts.empty.filtered_body' : 'pricing::admin_discounts.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(filtered ? 'pricing::admin_discounts.empty.filtered_title' : 'pricing::admin_discounts.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(filtered ? 'pricing::admin_discounts.empty.filtered_body' : 'pricing::admin_discounts.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         {!filtered && add !== undefined ? <EmptyContent>{cloneElement(add, { 'data-test': 'add-discount-empty' })}</EmptyContent> : null}
                     </Empty>
                 ) : (
                     <>
                         <Showing shown={list.rows.length} total={total} />
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('pricing::admin_discounts.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('pricing::admin_discounts.column.category')}</TableHead>
                                         <TableHead>{t('pricing::admin_discounts.column.off')}</TableHead>
@@ -136,10 +136,10 @@ export default function CategoryDiscounts(page: DiscountsPage) {
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((discount) => (
-                                        <TableRow key={discount.id} className="relative hover:bg-surface-sunken" data-test={`discount-${discount.id}`}>
+                                        <TableRow key={discount.id} className="relative hover:bg-gray-alpha-100" data-test={`discount-${discount.id}`}>
                                             <TableCell>
                                                 {/* The whole row opens the discount's page: the path's link stretches over it. */}
-                                                <Link href={`/admin/category-discounts/${discount.id}`} className="text-label-14 text-ink after:absolute after:inset-0 focus-visible:after:ring-[3px]">
+                                                <Link href={`/admin/category-discounts/${discount.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                                                     {discount.categoryPath.join(' › ')}
                                                 </Link>
                                             </TableCell>
@@ -161,7 +161,7 @@ export default function CategoryDiscounts(page: DiscountsPage) {
                                                 ) : (
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
-                                                            <span tabIndex={0} className="relative z-10 tw-figure underline decoration-dotted underline-offset-4">{plural(t, locale, 'pricing::admin_discounts.products', discount.leftOut.length)}</span>
+                                                            <span tabIndex={0} className="relative z-10 tabular-nums underline decoration-dotted underline-offset-4">{plural(t, locale, 'pricing::admin_discounts.products', discount.leftOut.length)}</span>
                                                         </TooltipTrigger>
                                                         <TooltipContent>{discount.leftOutNames.join(t('pricing::admin.list_separator'))}</TooltipContent>
                                                     </Tooltip>

@@ -37,7 +37,7 @@ final readonly class DatabaseStaffReads implements StaffReads
             ->orderByDesc('o.placed_at')->orderByDesc('o.id')->limit($limit)
             ->select(['o.id', 'o.number', 'o.is_test', 'o.store_id', 'o.customer_id', 'o.placed_at', 'o.status', 'o.shipment_status', 'o.currency_code',
                 'o.order_total_minor', 'o.due_minor', 'o.paid_minor', 'o.refunded_minor', 'o.short_of_stock_at', 'o.may_ship_unpaid', 'o.shipping_fee_pending', 'o.way_to_pay'])
-            ->selectRaw('(SELECT min(d.uploaded_at) FROM sales.transfer_documents d WHERE d.order_id = o.id) AS first_transfer_at');
+            ->selectSub($this->db->table('sales.transfer_documents AS d')->selectRaw('min(d.uploaded_at)')->whereColumn('d.order_id', 'o.id'), 'first_transfer_at');
 
         $this->narrowed($query, $storeIds, $q, $customerId);
 

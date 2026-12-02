@@ -79,7 +79,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
 
     return (
         <div className="grid gap-4" data-test={`inventory-section-${store.code}`}>
-            <h3 className="text-heading-14 text-ink">{t('inventory::admin_stock.section.title')}</h3>
+            <h3 className="text-heading-14 text-foreground">{t('inventory::admin_stock.section.title')}</h3>
             {/* The product's Last Pieces: the provider's in a wired store, drawn off with why (§1.5). */}
             <Field orientation="horizontal" data-disabled={card.lastPieces === null || allArchived || undefined}>
                 <Switch
@@ -100,7 +100,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
             <div className="overflow-x-auto">
                 <Table>
                     <TableCaption className="sr-only">{t('inventory::admin_stock.section.title')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead>{t('inventory::admin_stock.column.size')}</TableHead>
                             <TableHead>{t('inventory::admin_stock.column.in_stock')}</TableHead>
@@ -124,7 +124,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
                                     <TableCell>
                                         <span className="grid">
                                             <span>{name}</span>
-                                            <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                                            <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                                 {variants.get(id)?.code ?? ''}
                                             </span>
                                         </span>
@@ -133,7 +133,7 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
                                         {size.archived ? (
                                             <span className="grid gap-1">
                                                 <InStock figures={size.figures} wired={card.wired} />
-                                                <span className="max-w-56 text-copy-13 text-ink-muted" data-test={`archived-${store.code}-${id}`}>
+                                                <span className="max-w-56 text-copy-13 text-muted-foreground" data-test={`archived-${store.code}-${id}`}>
                                                     {archivedReason}
                                                 </span>
                                             </span>
@@ -153,14 +153,14 @@ function Section({ card, store }: { card: Card; store: { code: string; name: str
                                             <InStock figures={size.figures} wired />
                                         )}
                                     </TableCell>
-                                    <TableCell className="tw-figure align-top">{figure(locale, size.figures.held)}</TableCell>
+                                    <TableCell className="tabular-nums align-top">{figure(locale, size.figures.held)}</TableCell>
                                     <TableCell className="align-top">
                                         <span className="flex flex-wrap items-center gap-2">
-                                            <span className="tw-figure">{figure(locale, size.figures.available)}</span>
+                                            <span className="tabular-nums">{figure(locale, size.figures.available)}</span>
                                             <StockBadge figures={size.figures} />
                                         </span>
                                     </TableCell>
-                                    <TableCell className="tw-figure align-top">{threshold(t, locale, size.figures)}</TableCell>
+                                    <TableCell className="tabular-nums align-top">{threshold(t, locale, size.figures)}</TableCell>
                                     {card.wired ? (
                                         <TableCell className="align-top">
                                             <Switch

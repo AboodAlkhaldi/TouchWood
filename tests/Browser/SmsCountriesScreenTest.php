@@ -44,8 +44,8 @@ it('adds a country, changes its calling code, removes it, and fits a phone', fun
         $page->assertVisible('[data-test="log-note"]')->assertVisible('[data-test="country-SA"]')->assertSee('Code Countries')->assertNoJavaScriptErrors();
         $page->assertSeeIn('[data-test="log-note"]', 'Log writes codes to the server');
 
-        // Add Country: a listed country is out of reach; a calling code that isn't one holds the button back, and
-        // Arabic digits become Latin as they are typed.
+        // Add Country: a listed country is out of reach; a calling code that isn't one says nothing as it is typed,
+        // and Add then adds nothing, says the rule and focuses the box; Arabic digits become Latin as they are typed.
         $page->click('[data-test="add-country"]');
         expect(browserSoon($page, "document.querySelector('#calling-code') !== null"))->toBeTrue();
         $page->assertSeeIn('[data-test="calling-code-plus"]', '+');
@@ -57,9 +57,14 @@ it('adds a country, changes its calling code, removes it, and fits a phone', fun
         expect(browserSoon($page, "document.querySelector('[cmdk-item]') !== null && document.querySelector('[cmdk-item]').getAttribute('aria-disabled') !== 'true'"))->toBeTrue();
         $page->click('[cmdk-item]');
         $page->type('#calling-code', '0');
-        expect(browserSoon($page, "document.querySelector('[data-test=\"confirm-add-country\"]').getAttribute('aria-disabled') === 'true'"))->toBeTrue();
+        $page->wait(0.3);
+        expect($page->script("document.querySelector('#calling-code-error') === null && document.querySelector('[data-test=\"confirm-add-country\"]').getAttribute('aria-disabled') === null"))->toBeTrue();
+        $page->click('[data-test="confirm-add-country"]');
+        expect(browserSoon($page, "document.querySelector('#calling-code-error')?.textContent.includes('not starting with 0') && document.activeElement?.id === 'calling-code'"))->toBeTrue();
+        $page->wait(0.5);
+        expect(DB::table('ops.sms_countries')->where('country_code', 'AE')->exists())->toBeFalse();
         $page->clear('#calling-code')->type('#calling-code', '٩٧١');
-        expect(browserSoon($page, "document.querySelector('#calling-code').value === '971'"))->toBeTrue();
+        expect(browserSoon($page, "document.querySelector('#calling-code').value === '971' && document.querySelector('#calling-code-error') === null"))->toBeTrue();
         $page->click('[data-test="confirm-add-country"]');
 
         expect(browserSoon($page, "document.querySelector('[data-test=\"country-AE\"]') !== null"))->toBeTrue()

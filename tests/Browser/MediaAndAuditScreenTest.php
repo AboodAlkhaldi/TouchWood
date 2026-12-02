@@ -378,8 +378,10 @@ it('does not offer "private" when uploading to someone who may not see private f
 
     // The form is there, with one choice fewer.
     $page->assertPresent('[data-test="file"]')
-        ->assertPresent('option[value="PUBLIC"]')
-        ->assertNotPresent('option[value="PRIVATE"]')
+        ->click('#upload-visibility')
+        ->assertPresent('[data-slot="static-select-content"] [data-option="PUBLIC"]')
+        ->assertNotPresent('[data-slot="static-select-content"] [data-option="PRIVATE"]')
+        ->keys('[data-slot="static-select-content"]', 'Escape')
         ->assertNoJavaScriptErrors();
 });
 
@@ -394,8 +396,10 @@ it('offers "private" when uploading to a Super Admin', function () {
         ->assertPathIs('/admin')
         ->navigate('/admin/media');
 
-    $page->assertPresent('option[value="PUBLIC"]')
-        ->assertPresent('option[value="PRIVATE"]')
+    $page->click('#upload-visibility')
+        ->assertPresent('[data-slot="static-select-content"] [data-option="PUBLIC"]')
+        ->assertPresent('[data-slot="static-select-content"] [data-option="PRIVATE"]')
+        ->keys('[data-slot="static-select-content"]', 'Escape')
         ->assertNoJavaScriptErrors();
 });
 

@@ -63,7 +63,7 @@ export default function SignIn() {
                         name="password"
                         label={t('access::auth.password')}
                         labelEnd={
-                            <Link href="/admin/password/forgot" className="text-copy-13 text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+                            <Link href="/admin/password/forgot" className="text-copy-13 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                                 {t('access::auth.forgot_password')}
                             </Link>
                         }

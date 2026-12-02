@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentProps, type ReactNode } from 'react';
 import { usePage } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { TextareaField } from '@/components/Fields';
 import { Badge } from '@/components/ui/badge';
@@ -90,7 +90,7 @@ export function MoreButtonOff({ name, reason }: { name: string; reason: string }
 
     return (
         <ActionButton variant="ghost" size="icon-sm" aria-label={`${t('ui.more_actions')}: ${name}`} disabledReason={reason}>
-            <MoreHorizontal aria-hidden="true" />
+            <IconDots aria-hidden="true" />
         </ActionButton>
     );
 }
@@ -113,7 +113,7 @@ export const MoreButton = forwardRef<HTMLButtonElement, ComponentProps<typeof Bu
             title={t('ui.more_actions')}
             {...rest}
         >
-            {busy ? <Spinner aria-hidden="true" role={undefined} aria-label={undefined} /> : <MoreHorizontal aria-hidden="true" />}
+            {busy ? <Spinner aria-hidden="true" role={undefined} aria-label={undefined} /> : <IconDots aria-hidden="true" />}
         </Button>
     );
 });
@@ -163,7 +163,7 @@ export function MarksField({
                 data-test={id}
             />
             {blocks.length === 0 ? null : (
-                <div dir={dir} className="material-small grid gap-2 bg-surface-sunken p-3 text-copy-14 text-ink" aria-label={t('catalog::admin.marks.preview')} data-test={`${id}-preview`}>
+                <div dir={dir} className="bg-card rounded-xl shadow-border-small grid gap-2 bg-gray-100 p-3 text-copy-14 text-foreground" aria-label={t('catalog::admin.marks.preview')} data-test={`${id}-preview`}>
                     {blocks.map((block, index) =>
                         block.type === 'heading' ? (
                             <p key={index} className="text-heading-16">

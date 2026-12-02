@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Access\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Access\Application\Query\StaffReader;
 use Shared\Domain\Text\LatinDigits;
 use Shared\Infrastructure\Persistence\Ulids;
@@ -26,25 +27,7 @@ final readonly class DatabaseStaffReader implements StaffReader
 
     public function staff(?array $readerStoreIds, bool $fullView, ?string $search, ?string $status, int $page, int $perPage): array
     {
-        // Never a Super Admin — nor a former one — whoever reads: to a Super Admin they are a
-        // section of their own, and to anyone else they do not exist (amendments 43(a), 54, 57).
-        $where = ['s.was_super_admin = ?'];
-        $bindings = [false];
         $withSuperAdmins = $fullView;
-
-        if ($readerStoreIds !== null) {
-            // Theirs only when every store of theirs is one of the reader's, and they have some:
-            // "all stores" or no role at all is nobody's to see but a Super Admin's (amendment 9).
-            $where[] = <<<'SQL'
-                (a.access_level = 'SELECTED_STORES'
-                    AND EXISTS (SELECT 1 FROM access.role_assignment_stores st WHERE st.staff_user_id = s.id)
-                    AND NOT EXISTS (
-                        SELECT 1 FROM access.role_assignment_stores st
-                        WHERE st.staff_user_id = s.id AND st.store_id <> ALL (string_to_array(?, ','))
-                    ))
-                SQL;
-            $bindings[] = implode(',', array_map(strtolower(...), $readerStoreIds));
-        }
 
         // A reader who is not a Super Admin sees an admin as a name and a role only (amendments 43,
         // 44(e); the status, owner 2026-09-21). A filter on what they cannot see must not answer
@@ -53,50 +36,76 @@ final readonly class DatabaseStaffReader implements StaffReader
         // coalesce, because a staff member with no role has no level: NULL would make the whole
         // condition NULL, and NOT NULL is NULL too, which drops the row from the page and the
         // total instead of showing it (review of step 7; the same trap as a CHECK that is NULL).
-        $hidden = $withSuperAdmins ? 'FALSE' : "(s.was_super_admin OR coalesce(r.level, '') = 'ADMIN')";
+        $hidden = static fn (Builder $admin) => $admin->where('s.was_super_admin', true)->orWhereRaw("coalesce(r.level, '') = 'ADMIN'");
 
-        if ($status !== null) {
-            $where[] = "(s.status = ? OR {$hidden})";
-            $bindings[] = $status;
-        }
+        $filter = static function (Builder $query) use ($readerStoreIds, $withSuperAdmins, $hidden, $search, $status): void {
+            // Never a Super Admin — nor a former one — whoever reads: to a Super Admin they are a
+            // section of their own, and to anyone else they do not exist (amendments 43(a), 54, 57).
+            $query->where('s.was_super_admin', false);
 
-        if ($search !== null && trim($search) !== '') {
-            $like = self::like($search);
-            // The name is what every reader sees, so every row is matched on it; the email and the
-            // phone match only where the reader would be shown them.
-            $where[] = "(lower(s.first_name) LIKE ? OR lower(s.last_name) LIKE ?
-                OR ((lower(s.email) LIKE ? OR s.phone LIKE ?) AND NOT {$hidden}))";
-            // A phone is saved in Latin digits, so it is searched in Latin however it was typed
-            // (amendment 63); names and emails as typed.
-            $bindings = [...$bindings, $like, $like, $like, self::like(LatinDigits::of($search))];
-        }
+            if ($readerStoreIds !== null) {
+                // Theirs only when every store of theirs is one of the reader's, and they have some:
+                // "all stores" or no role at all is nobody's to see but a Super Admin's (amendment 9).
+                $stores = array_map(strtolower(...), $readerStoreIds);
 
-        $conditions = implode(' AND ', $where);
+                $query->where('a.access_level', 'SELECTED_STORES')
+                    ->whereExists(static fn (Builder $in) => $in->selectRaw('1')->from('access.role_assignment_stores as st')
+                        ->whereColumn('st.staff_user_id', 's.id'))
+                    ->whereNotExists(static fn (Builder $outside) => $outside->selectRaw('1')->from('access.role_assignment_stores as st')
+                        ->whereColumn('st.staff_user_id', 's.id')->whereNotIn('st.store_id', $stores));
+            }
 
-        $total = $this->db->selectOne(<<<SQL
-            SELECT count(*) AS total
-            FROM access.staff_users s
-            LEFT JOIN access.role_assignments a ON a.staff_user_id = s.id
-            LEFT JOIN access.roles r ON r.id = a.role_id
-            WHERE {$conditions}
-            SQL, $bindings);
+            if ($status !== null) {
+                $query->where(static function (Builder $shown) use ($status, $withSuperAdmins, $hidden): void {
+                    $shown->where('s.status', $status);
+
+                    if (! $withSuperAdmins) {
+                        $shown->orWhere($hidden);
+                    }
+                });
+            }
+
+            if ($search !== null && trim($search) !== '') {
+                $like = self::like($search);
+                // A phone is saved in Latin digits, so it is searched in Latin however it was typed
+                // (amendment 63); names and emails as typed.
+                $phone = self::like(LatinDigits::of($search));
+
+                // The name is what every reader sees, so every row is matched on it; the email and the
+                // phone match only where the reader would be shown them.
+                $query->where(static function (Builder $match) use ($like, $phone, $withSuperAdmins, $hidden): void {
+                    $match->whereRaw('lower(s.first_name) LIKE ?', [$like])
+                        ->orWhereRaw('lower(s.last_name) LIKE ?', [$like])
+                        ->orWhere(static function (Builder $contact) use ($like, $phone, $withSuperAdmins, $hidden): void {
+                            $contact->where(static fn (Builder $either) => $either->whereRaw('lower(s.email) LIKE ?', [$like])->orWhere('s.phone', 'like', $phone));
+
+                            if (! $withSuperAdmins) {
+                                $contact->whereNot($hidden);
+                            }
+                        });
+                });
+            }
+        };
+
+        $total = $this->staffUsers()->tap($filter)->count();
 
         // Newest first for a reader who is shown every joining date; by name for anyone else. An
         // admin's joining date is not theirs to see (amendment 46(d)), and a list ordered by that
         // date would tell them anyway: an admin sitting between two colleagues whose dates they
         // do see is bracketed between them (owner, 2026-09-21).
-        $order = $withSuperAdmins
-            ? 's.created_at DESC, s.id DESC'
-            : 'lower(s.first_name), lower(s.last_name), s.id';
-
-        $rows = $this->db->select(
-            $this->select()." WHERE {$conditions} ORDER BY {$order} LIMIT ? OFFSET ?",
-            [...$bindings, $perPage, (max($page, 1) - 1) * $perPage],
-        );
+        $rows = $this->rows()->tap($filter)
+            ->when(
+                $withSuperAdmins,
+                static fn (Builder $newest) => $newest->orderByDesc('s.created_at')->orderByDesc('s.id'),
+                static fn (Builder $byName) => $byName->orderByRaw('lower(s.first_name), lower(s.last_name)')->orderBy('s.id'),
+            )
+            ->limit($perPage)
+            ->offset((max($page, 1) - 1) * $perPage)
+            ->get();
 
         return [
-            'total' => $total instanceof stdClass ? (int) $total->total : 0,
-            'rows' => array_values(array_map($this->toRow(...), $rows)),
+            'total' => $total,
+            'rows' => array_values(array_map($this->toRow(...), $rows->all())),
         ];
     }
 
@@ -104,26 +113,21 @@ final readonly class DatabaseStaffReader implements StaffReader
     {
         // Former Super Admins too: they stay out of every other list (amendment 57), so this section
         // is the one place a Super Admin finds them, marked as former.
-        $where = ['s.was_super_admin = ?'];
-        $bindings = [true];
+        $rows = $this->rows()
+            ->where('s.was_super_admin', true)
+            ->when($status !== null, static fn (Builder $query) => $query->where('s.status', $status))
+            ->when($search !== null && trim($search) !== '', static fn (Builder $query) => $query->where(static function (Builder $match) use ($search): void {
+                $like = self::like((string) $search);
 
-        if ($status !== null) {
-            $where[] = 's.status = ?';
-            $bindings[] = $status;
-        }
+                $match->whereRaw('lower(s.first_name) LIKE ?', [$like])
+                    ->orWhereRaw('lower(s.last_name) LIKE ?', [$like])
+                    ->orWhereRaw('lower(s.email) LIKE ?', [$like])
+                    ->orWhere('s.phone', 'like', self::like(LatinDigits::of((string) $search)));
+            }))
+            ->orderByDesc('s.created_at')->orderByDesc('s.id')
+            ->get();
 
-        if ($search !== null && trim($search) !== '') {
-            $like = self::like($search);
-            $where[] = '(lower(s.first_name) LIKE ? OR lower(s.last_name) LIKE ? OR lower(s.email) LIKE ? OR s.phone LIKE ?)';
-            $bindings = [...$bindings, $like, $like, $like, self::like(LatinDigits::of($search))];
-        }
-
-        $rows = $this->db->select(
-            $this->select().' WHERE '.implode(' AND ', $where).' ORDER BY s.created_at DESC, s.id DESC',
-            $bindings,
-        );
-
-        return array_values(array_map($this->toRow(...), $rows));
+        return array_values(array_map($this->toRow(...), $rows->all()));
     }
 
     public function member(string $staffId): ?array
@@ -132,7 +136,7 @@ final readonly class DatabaseStaffReader implements StaffReader
             return null;
         }
 
-        $row = $this->db->selectOne($this->select().' WHERE s.id = ?', [strtolower($staffId)]);
+        $row = $this->rows()->where('s.id', strtolower($staffId))->first();
 
         return $row instanceof stdClass ? $this->toRow($row) : null;
     }
@@ -143,14 +147,9 @@ final readonly class DatabaseStaffReader implements StaffReader
             return null;
         }
 
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT s.first_name, s.last_name, s.avatar_media_id, s.locale, s.is_super_admin,
-                r.name ->> 'ar' AS role_name_ar, r.name ->> 'en' AS role_name_en
-            FROM access.staff_users s
-            LEFT JOIN access.role_assignments a ON a.staff_user_id = s.id
-            LEFT JOIN access.roles r ON r.id = a.role_id
-            WHERE s.id = ?
-            SQL, [strtolower($staffId)]);
+        $row = $this->staffUsers()
+            ->where('s.id', strtolower($staffId))
+            ->first(['s.first_name', 's.last_name', 's.avatar_media_id', 's.locale', 's.is_super_admin', 'r.name->ar as role_name_ar', 'r.name->en as role_name_en']);
 
         if (! $row instanceof stdClass) {
             return null;
@@ -204,20 +203,26 @@ final readonly class DatabaseStaffReader implements StaffReader
         return '%'.str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], mb_strtolower(trim($search))).'%';
     }
 
-    private function select(): string
+    private function staffUsers(): Builder
     {
-        return <<<'SQL'
-            SELECT s.id, s.first_name, s.last_name, s.job_title, s.email, s.phone, s.status,
-                   s.locale, s.is_super_admin, s.was_super_admin, s.created_at, s.avatar_media_id,
-                   s.date_of_birth, s.country, s.address,
-                   a.role_id, a.access_level, r.level AS role_level,
-                   r.name AS role_name,
-                   (SELECT coalesce(json_agg(st.store_id ORDER BY st.store_id), '[]')
-                        FROM access.role_assignment_stores st WHERE st.staff_user_id = s.id) AS stores
-            FROM access.staff_users s
-            LEFT JOIN access.role_assignments a ON a.staff_user_id = s.id
-            LEFT JOIN access.roles r ON r.id = a.role_id
-            SQL;
+        return $this->db->table('access.staff_users as s')
+            ->leftJoin('access.role_assignments as a', 'a.staff_user_id', '=', 's.id')
+            ->leftJoin('access.roles as r', 'r.id', '=', 'a.role_id');
+    }
+
+    private function rows(): Builder
+    {
+        return $this->staffUsers()
+            ->select(
+                's.id', 's.first_name', 's.last_name', 's.job_title', 's.email', 's.phone', 's.status',
+                's.locale', 's.is_super_admin', 's.was_super_admin', 's.created_at', 's.avatar_media_id',
+                's.date_of_birth', 's.country', 's.address',
+                'a.role_id', 'a.access_level', 'r.level as role_level',
+                'r.name as role_name',
+            )
+            ->selectSub($this->db->table('access.role_assignment_stores as st')
+                ->selectRaw("coalesce(json_agg(st.store_id ORDER BY st.store_id), '[]')")
+                ->whereColumn('st.staff_user_id', 's.id'), 'stores');
     }
 
     /**

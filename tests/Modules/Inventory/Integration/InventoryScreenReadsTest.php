@@ -569,7 +569,7 @@ describe('holds before saving (Q20)', function () {
         expect(array_keys($answer))->toBe([$held, $free])
             ->and([$answer[$held]->orders, $answer[$held]->pieces, $answer[$held]->bought, $answer[$held]->gift])->toBe([2, 5, 4, 1])
             ->and([$answer[$free]->orders, $answer[$free]->pieces])->toBe([0, 0])
-            ->and(count(array_filter($queries->getArrayCopy(), static fn (array $query): bool => str_contains($query['sql'], 'inventory.hold'))))->toBe(1);
+            ->and(count(array_filter($queries->getArrayCopy(), static fn (array $query): bool => str_contains($query['sql'], '"inventory"."hold'))))->toBe(1);
     });
 });
 
