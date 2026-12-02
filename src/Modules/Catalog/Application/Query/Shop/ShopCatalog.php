@@ -60,6 +60,12 @@ final readonly class ShopCatalog
         return self::branch($byParent, '');
     }
 
+    /** Whether the store lists anything at a wholesale price: «Order wholesale» shows only then (shop-design.md §16). */
+    public function sellsWholesale(StoreId $store): bool
+    {
+        return $this->reader->sellsWholesale($store->value);
+    }
+
     /** The base store, whose menu order a store follows until its admins place it (amendment 5(a)). */
     public function baseStore(): ?string
     {

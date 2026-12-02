@@ -33,7 +33,11 @@ final readonly class CatalogFramePart implements ShopFramePart
             $words[$word] = (string) $this->translator->get("catalog::shop.frame.{$word}", [], $locale);
         }
 
-        // «Order wholesale» at the row's end for a guest or an individual; a company buys wholesale already (P21).
-        return (new ShopFrameData($this->visit->menu($store->storeId(), $locale), $words, $this->visit->viewer() !== ShopperKind::Company))->toArray();
+        // «Order wholesale» at the row's end for a guest or an individual - a company buys wholesale already (P21) - and
+        // only while the store sells anything wholesale (shop-design.md §16 point 4).
+        $menu = $this->visit->menu($store->storeId(), $locale);
+        $wholesale = $this->visit->viewer() !== ShopperKind::Company && $this->visit->sellsWholesale($store->storeId(), $locale);
+
+        return (new ShopFrameData($menu, $words, $wholesale))->toArray();
     }
 }
