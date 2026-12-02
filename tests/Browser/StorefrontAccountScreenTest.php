@@ -161,7 +161,7 @@ it('refuses a registration in the shop\'s own words, on the form', function () {
         ->click('[data-test="terms"]')
         ->click('button[type="submit"]')
         ->assertPathIs('/sa/en/register')
-        ->assertSee("This email already has an account. Sign in instead, and welcome back!")
+        ->assertSee('This email already has an account. Sign in instead, and welcome back!')
         ->assertNoJavaScriptErrors();
 });
 
