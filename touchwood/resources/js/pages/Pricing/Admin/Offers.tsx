@@ -70,10 +70,10 @@ export default function Offers(page: OffersPage) {
                         {t('pricing::admin_offers.one_offer')}
                     </Note>
                 ) : (
-                    <Card className="material-base gap-0 border-0 py-0">
+                    <Card className="gap-0 py-0">
                         <CardContent className="flex flex-wrap items-end gap-4 px-5 py-4">
                             <div className="grid gap-2">
-                                <span className="text-label-14 text-ink">{t('pricing::admin_offers.filters.state')}</span>
+                                <span className="text-label-14 text-foreground">{t('pricing::admin_offers.filters.state')}</span>
                                 <ToggleGroup
                                     type="single"
                                     value={state === '' ? 'ALL' : state}
@@ -103,7 +103,7 @@ export default function Offers(page: OffersPage) {
                                             <RowPhoto src={item.photo} />
                                             <span className="grid min-w-0">
                                                 <span className="truncate">{nameIn(locale, item.nameAr, item.nameEn)}</span>
-                                                <span className="tw-figure truncate text-label-12-mono text-ink-muted" dir="ltr">
+                                                <span className="tabular-nums truncate text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                                     {item.codes.join(' · ')}
                                                 </span>
                                             </span>
@@ -115,7 +115,7 @@ export default function Offers(page: OffersPage) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <span className="text-label-14 text-ink">{t('pricing::admin_offers.filters.sort')}</span>
+                                <span className="text-label-14 text-foreground">{t('pricing::admin_offers.filters.sort')}</span>
                                 <ToggleGroup
                                     type="single"
                                     value={sort}
@@ -141,20 +141,20 @@ export default function Offers(page: OffersPage) {
                 )}
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="offers-empty">
+                    <Empty data-test="offers-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(filtered ? 'pricing::admin_offers.empty.filtered_title' : 'pricing::admin_offers.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(filtered ? 'pricing::admin_offers.empty.filtered_body' : 'pricing::admin_offers.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(filtered ? 'pricing::admin_offers.empty.filtered_title' : 'pricing::admin_offers.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(filtered ? 'pricing::admin_offers.empty.filtered_body' : 'pricing::admin_offers.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         {!filtered && add !== undefined ? <EmptyContent>{cloneElement(add, { 'data-test': 'add-offer-empty' })}</EmptyContent> : null}
                     </Empty>
                 ) : (
                     <>
                         <Showing shown={list.rows.length} total={total} />
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('pricing::admin_offers.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('pricing::admin.column.product')}</TableHead>
                                         <TableHead>{t('pricing::admin_offers.column.sizes')}</TableHead>
@@ -176,11 +176,11 @@ export default function Offers(page: OffersPage) {
                                             <TableRow key={sale.id} data-test={`offer-${sale.id}`}>
                                                 <TableCell>
                                                     {frame.mayViewProducts ? (
-                                                        <Link href={`/admin/products/${sale.productId}`} className="text-label-14 text-ink hover:underline">
+                                                        <Link href={`/admin/products/${sale.productId}`} className="text-label-14 text-foreground hover:underline">
                                                             {name}
                                                         </Link>
                                                     ) : (
-                                                        <span className="text-label-14 text-ink">{name}</span>
+                                                        <span className="text-label-14 text-foreground">{name}</span>
                                                     )}
                                                 </TableCell>
                                                 <TableCell data-test="offer-sizes">
@@ -190,7 +190,7 @@ export default function Offers(page: OffersPage) {
                                                         ) : (
                                                             <Tooltip>
                                                                 <TooltipTrigger asChild>
-                                                                    <span tabIndex={0} className="tw-figure underline decoration-dotted underline-offset-4">
+                                                                    <span tabIndex={0} className="tabular-nums underline decoration-dotted underline-offset-4">
                                                                         {t('pricing::admin.offer.of_sizes', { count: figure(locale, sale.sizesOn), total: figure(locale, sale.productSizesOn) })}
                                                                     </span>
                                                                 </TooltipTrigger>
@@ -232,7 +232,7 @@ export default function Offers(page: OffersPage) {
                                     ...(frame.mayViewProducts ? { href: `/admin/products/${sale.productId}` } : {}),
                                     badge: <StateBadge state={sale.state} />,
                                     lines: [
-                                        <span key="p" className="tw-figure">
+                                        <span key="p" className="tabular-nums">
                                             {`${t('pricing::admin.column.price')}: `}
                                             <Off percentBasisPoints={sale.percentBasisPoints} money={sale.salePrice} />
                                             {` · ${sale.allSizes ? t('pricing::admin.offer.all_sizes') : t('pricing::admin.offer.of_sizes', { count: figure(locale, sale.sizesOn), total: figure(locale, sale.productSizesOn) })}`}

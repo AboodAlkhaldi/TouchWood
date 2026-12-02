@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { ImageOff } from 'lucide-react';
+import { IconPhotoOff } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { SortableList } from '@/components/content/sortable';
 import { Attachment, AttachmentContent, AttachmentMedia, AttachmentTitle } from '@/components/ui/attachment';
@@ -129,7 +129,7 @@ export function PhotoGrid({
                 >
                     {t('catalog::admin_products.photos.add')}
                 </ActionButton>
-                <FieldDescription className="text-copy-13 text-ink-muted">{helper}</FieldDescription>
+                <FieldDescription className="text-copy-13 text-muted-foreground">{helper}</FieldDescription>
             </div>
             {errors.photos ? <FieldError>{errors.photos}</FieldError> : null}
         </div>
@@ -141,10 +141,10 @@ export function PhotoTile({ photo, caption }: { photo: PhotoData; caption?: stri
     const t = useTranslator();
 
     return (
-        <Attachment orientation="vertical" state={photo.state === 'FAILED' ? 'error' : 'done'} className="material-base w-full border-0 has-data-[slot=attachment-content]:w-full" data-test="photo">
-            <AttachmentMedia variant={photo.thumb === null ? 'icon' : 'image'}>{photo.thumb === null ? <ImageOff aria-hidden="true" /> : <img src={photo.thumb} alt="" loading="lazy" />}</AttachmentMedia>
+        <Attachment orientation="vertical" state={photo.state === 'FAILED' ? 'error' : 'done'} className="bg-card rounded-xl shadow-border w-full border-0 has-data-[slot=attachment-content]:w-full" data-test="photo">
+            <AttachmentMedia variant={photo.thumb === null ? 'icon' : 'image'}>{photo.thumb === null ? <IconPhotoOff aria-hidden="true" /> : <img src={photo.thumb} alt="" loading="lazy" />}</AttachmentMedia>
             <AttachmentContent className="grid gap-1">
-                {caption !== undefined ? <AttachmentTitle className="text-label-13 text-ink">{caption}</AttachmentTitle> : null}
+                {caption !== undefined ? <AttachmentTitle className="text-label-13 text-foreground">{caption}</AttachmentTitle> : null}
                 <Badge className={tone(STATE_TONES[photo.state] ?? 'gray-subtle')} data-test="photo-state">
                     {t(`catalog::admin_products.photos.state.${photo.state}`)}
                 </Badge>

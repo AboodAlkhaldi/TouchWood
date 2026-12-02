@@ -57,19 +57,19 @@ export default function LowStock(page: LowStockPage) {
                 <StoreFrame frame={frame} />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="low-empty">
+                    <Empty data-test="low-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('inventory::admin_low.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('inventory::admin_low.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('inventory::admin_low.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('inventory::admin_low.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     <>
                         <Showing shown={list.rows.length} total={total} />
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('inventory::admin_low.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-14">
                                             <span className="sr-only">{t('inventory::admin_stock.column.photo')}</span>
@@ -102,11 +102,11 @@ export default function LowStock(page: LowStockPage) {
                                 lines: [
                                     <span key="s">
                                         {`${t('inventory::admin_stock.column.size')}: ${sizeName(t, row.size.values)} · `}
-                                        <bdi dir="ltr" className="tw-figure font-mono">
+                                        <bdi dir="ltr" className="tabular-nums font-mono">
                                             {row.size.code}
                                         </bdi>
                                     </span>,
-                                    <span key="f" className="tw-figure">{`${t('inventory::admin_stock.column.available')}: ${figure(locale, row.figures.available)} · ${t('inventory::admin_stock.column.threshold')}: ${threshold(t, locale, row.figures)}`}</span>,
+                                    <span key="f" className="tabular-nums">{`${t('inventory::admin_stock.column.available')}: ${figure(locale, row.figures.available)} · ${t('inventory::admin_stock.column.threshold')}: ${threshold(t, locale, row.figures)}`}</span>,
                                 ],
                                 menu: <LowMenu name={nameOf(row)} wired={wired} onAdjust={onAdjust(row)} onThreshold={onThreshold(row)} test={`low-card-actions-${row.size.variantId}`} />,
                             }))}
@@ -162,21 +162,21 @@ function LowRow({
             </TableCell>
             <TableCell>
                 {/* The product's name opens the size in Stock's drawer (I2). */}
-                <Link href={`/admin/stock?store=${store}&size=${id}`} className="text-label-14 text-ink hover:underline" data-test={`open-size-${id}`}>
+                <Link href={`/admin/stock?store=${store}&size=${id}`} className="text-label-14 text-foreground hover:underline" data-test={`open-size-${id}`}>
                     {nameIn(locale, row.size.productNameAr, row.size.productNameEn)}
                 </Link>
             </TableCell>
             <TableCell>{sizeName(t, row.size.values)}</TableCell>
-            <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+            <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                 {row.size.code}
             </TableCell>
             <TableCell>
                 <span className="flex flex-wrap items-center gap-2">
-                    <span className="tw-figure">{figure(locale, row.figures.available)}</span>
+                    <span className="tabular-nums">{figure(locale, row.figures.available)}</span>
                     <StockBadge figures={row.figures} />
                 </span>
             </TableCell>
-            <TableCell className="tw-figure">{threshold(t, locale, row.figures)}</TableCell>
+            <TableCell className="tabular-nums">{threshold(t, locale, row.figures)}</TableCell>
             <TableCell className="text-end">
                 <LowMenu name={name} wired={wired} onAdjust={onAdjust} onThreshold={onThreshold} test={`low-actions-${id}`} />
             </TableCell>

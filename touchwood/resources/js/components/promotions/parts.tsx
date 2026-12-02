@@ -23,7 +23,7 @@ export function plural(t: ReturnType<typeof useTranslator>, locale: string, key:
 
 /** A value that is not there: Geist's em dash. */
 export function Unknown() {
-    return <span className="text-ink-subtle">—</span>;
+    return <span className="text-gray-700">—</span>;
 }
 
 /** An amount with its currency (lib/money), isolated from the text around it. */
@@ -31,7 +31,7 @@ export function Amount({ value }: { value: Money }) {
     const locale = useLocale();
 
     return (
-        <bdi dir="ltr" className="tw-figure">
+        <bdi dir="ltr" className="tabular-nums">
             {formatMoney(value, locale)}
         </bdi>
     );

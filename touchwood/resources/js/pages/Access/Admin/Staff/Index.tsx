@@ -9,7 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemSeparator, ItemTitle } from '@/components/ui/item';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { initials } from '@/lib/initials';
 import { useTranslator } from '@/lib/t';
 import { tone, type Tone } from '@/lib/tones';
@@ -41,7 +40,7 @@ type Props = StaffListPage;
 
 const STATUS_TONE: Record<string, Tone> = {
     ACTIVE: 'green-subtle',
-    INVITED: 'amber-subtle',
+    INVITED: 'yellow',
 };
 
 export default function Index({ groups, total, search, status, statuses, mayInvite }: Props) {
@@ -97,26 +96,20 @@ export default function Index({ groups, total, search, status, statuses, mayInvi
                         label={t('access::staff.status')}
                         className="w-48"
                         value={status ?? ''}
-                        onChange={(event) => filter({ status: event.target.value })}
-                    >
-                        <NativeSelectOption value="">{t('access::staff.all_statuses')}</NativeSelectOption>
-                        {statuses.map((each) => (
-                            <NativeSelectOption key={each} value={each}>
-                                {t(`access::staff.status_${each.toLowerCase()}`)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                        options={[{ value: '', label: t('access::staff.all_statuses') }, ...statuses.map((each) => ({ value: each, label: t(`access::staff.status_${each.toLowerCase()}`) }))]}
+                        onValueChange={(value) => filter({ status: value })}
+                    />
 
                     {/* The one line a screen reader hears when a filter changes what is listed (Geist's Empty
                         State: announce the new state politely) - the count, not the whole list. */}
-                    <span role="status" className="tw-figure ms-auto text-label-13 text-ink-muted">
+                    <span role="status" className="tabular-nums ms-auto text-label-13 text-muted-foreground">
                         {t('access::staff.total', { count: total })}
                     </span>
                 </div>
 
                 <div className="grid gap-6">
                     {groups.length === 0 ? (
-                        <Empty className="material-base" data-test="staff-empty">
+                        <Empty data-test="staff-empty">
                             <EmptyHeader>
                                 <EmptyTitle>{t(filtered ? 'access::staff.no_match_title' : 'access::staff.none_title')}</EmptyTitle>
                                 <EmptyDescription>
@@ -138,11 +131,11 @@ export default function Index({ groups, total, search, status, statuses, mayInvi
                     ) : (
                         groups.map((group) => (
                             <section key={group.key} className="grid gap-2" aria-labelledby={`group-${group.key}`}>
-                                <h2 id={`group-${group.key}`} className="text-heading-14 text-ink-muted">
+                                <h2 id={`group-${group.key}`} className="text-heading-14 text-muted-foreground">
                                     {group.label}
                                 </h2>
 
-                                <ItemGroup className="material-base">
+                                <ItemGroup className="bg-card rounded-xl shadow-border">
                                     {group.staff.map((person, index) => (
                                         <Row key={person.id} first={index === 0}>
                                             <Item asChild size="sm" className="rounded-none">
@@ -153,12 +146,12 @@ export default function Index({ groups, total, search, status, statuses, mayInvi
                                                             picture is on their own screen (owner,
                                                             2026-09-23). */}
                                                         <Avatar size="sm" aria-hidden="true" title={person.name}>
-                                                            <AvatarFallback className="bg-brand-soft text-label-12 text-brand">{initials(person.name)}</AvatarFallback>
+                                                            <AvatarFallback className="bg-navy-100 text-label-12 text-primary">{initials(person.name)}</AvatarFallback>
                                                         </Avatar>
                                                     </ItemMedia>
 
                                                     <ItemContent>
-                                                        <ItemTitle className="text-label-14 text-ink">{person.name}</ItemTitle>
+                                                        <ItemTitle className="text-label-14 text-foreground">{person.name}</ItemTitle>
                                                         {/* A dot joins two things; with nothing before it,
                                                             it only looks like something went missing. An
                                                             admin with no role yet has neither.
@@ -168,7 +161,7 @@ export default function Index({ groups, total, search, status, statuses, mayInvi
                                                             browser otherwise (found by looking at it,
                                                             2026-09-24). */}
                                                         {person.roleName === '' && !person.email ? null : (
-                                                            <ItemDescription className="text-copy-13 text-ink-muted">
+                                                            <ItemDescription className="text-copy-13 text-muted-foreground">
                                                                 {person.roleName === '' ? null : person.roleName}
                                                                 {person.roleName !== '' && person.email ? ' · ' : ''}
                                                                 {person.email ? <bdi dir="ltr">{person.email}</bdi> : null}
@@ -193,7 +186,7 @@ export default function Index({ groups, total, search, status, statuses, mayInvi
                                                             )}
 
                                                             {person.since ? (
-                                                                <span className="text-copy-13 text-ink-muted">
+                                                                <span className="text-copy-13 text-muted-foreground">
                                                                     <Phrase
                                                                         text={t(person.status === 'INVITED' ? 'access::staff.invited_on' : 'access::staff.since', {
                                                                             date: MARK,

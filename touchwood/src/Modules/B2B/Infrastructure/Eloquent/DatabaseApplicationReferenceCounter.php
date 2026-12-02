@@ -13,7 +13,7 @@ use Modules\B2B\Domain\ValueObject\ApplicationReference;
  * The year's count, one row per year in `b2b.application_reference_counters` (b2b.md §5, amendment
  * 14(g)).
  *
- * One statement adds the year's row or moves it on, and returns the number. The update locks the
+ * The year's row is added, or locked and moved on, and its number returned. The lock holds the
  * row until the transaction ends — a second send the same year waits for the first — and a
  * rolled-back send takes its number back with it, so a year's numbers have no gaps. That is only
  * true inside a transaction, which is why it refuses to run outside one.
@@ -32,13 +32,13 @@ final readonly class DatabaseApplicationReferenceCounter implements ApplicationR
             throw new LogicException('An application number is taken only inside the send\'s transaction.');
         }
 
-        $row = $this->db->selectOne(
-            'insert into '.self::TABLE.' (year, last_number) values (?, 1) '
-            .'on conflict (year) do update set last_number = '.self::TABLE.'.last_number + 1 '
-            .'returning last_number',
-            [$year],
-        );
+        if ($this->db->table(self::TABLE)->insertOrIgnore(['year' => $year, 'last_number' => 1]) === 1) {
+            return ApplicationReference::of($year, 1);
+        }
 
-        return ApplicationReference::of($year, (int) $row->last_number);
+        $number = (int) $this->db->table(self::TABLE)->where('year', $year)->lockForUpdate()->value('last_number') + 1;
+        $this->db->table(self::TABLE)->where('year', $year)->update(['last_number' => $number]);
+
+        return ApplicationReference::of($year, $number);
     }
 }

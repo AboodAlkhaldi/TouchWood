@@ -4,6 +4,7 @@ import { ActionButton } from '@/components/ActionButton';
 import { TextareaField, TextField } from '@/components/Fields';
 import { PanelDialog } from '@/components/PanelDialog';
 import { SearchField } from '@/components/SearchField';
+import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';
@@ -114,7 +115,7 @@ export function AdjustDialog({ store, size, onOpenChange, returnFocusTo }: { sto
                     dir="ltr"
                     inputMode="numeric"
                     autoComplete="off"
-                    inputClassName="tw-figure w-32"
+                    inputClassName="tabular-nums w-32"
                     value={quantity}
                     error={shown('quantity')}
                     onChange={(event) => setQuantity(toLatinDigits(event.target.value))}
@@ -128,7 +129,7 @@ export function AdjustDialog({ store, size, onOpenChange, returnFocusTo }: { sto
                             {reasonsFor(direction).map((each) => (
                                 <Field key={each} orientation="horizontal" className="w-auto">
                                     <RadioGroupItem value={each} id={`adjust-reason-${each}`} data-test={`adjust-reason-${each}`} />
-                                    <FieldLabel htmlFor={`adjust-reason-${each}`} className="font-normal">
+                                    <FieldLabel htmlFor={`adjust-reason-${each}`} className="font-medium">
                                         {t(`inventory::admin_stock.reason.${each}`)}
                                     </FieldLabel>
                                 </Field>
@@ -141,12 +142,12 @@ export function AdjustDialog({ store, size, onOpenChange, returnFocusTo }: { sto
                 <TextareaField id="adjust-note" label={t('inventory::admin_stock.adjust.note')} rows={3} value={note} error={shown('note')} onChange={(event) => setNote(event.target.value)} data-test="adjust-note" />
 
                 {after !== null && after >= 0 ? (
-                    <p className="tw-figure text-copy-14 text-ink" data-test="adjust-becomes">
+                    <p className="tabular-nums text-copy-14 text-foreground" data-test="adjust-becomes">
                         {t('inventory::admin_stock.adjust.becomes', { count: figure(locale, after) })}
                     </p>
                 ) : null}
                 {after !== null && after >= 0 && leavesShort(after, held) ? (
-                    <p className="text-copy-14 text-bad" data-test="adjust-short">
+                    <p className="text-copy-14 text-red-900" data-test="adjust-short">
                         {plural(t, locale, 'inventory::admin_stock.adjust.leaves_short', holdingOrders, { pieces: figure(locale, held) })}
                     </p>
                 ) : null}
@@ -216,7 +217,7 @@ export function ThresholdDialog({
                 dir="ltr"
                 inputMode="numeric"
                 autoComplete="off"
-                inputClassName="tw-figure w-32"
+                inputClassName="tabular-nums w-32"
                 value={value}
                 error={problem}
                 onChange={(event) => setValue(toLatinDigits(event.target.value))}
@@ -273,29 +274,31 @@ export function AddSizeDialog({ store, onOpenChange, returnFocusTo }: { store: s
                     <div className="grid gap-2">
                         <SearchField id="add-size-search" label={t('inventory::admin_stock.add_size.size')} placeholder={t('inventory::admin_stock.add_size.search')} value={query} onValueChange={setQuery} data-test="add-size-search" />
                         {found.failed ? <LoadFailed what="sizes" onRetry={found.retry} /> : null}
-                        {found.loading && found.data === null ? <Spinner aria-label={t('ui.loading')} className="text-ink-muted" /> : null}
+                        {found.loading && found.data === null ? <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" /> : null}
                         <ul className="grid max-h-72 gap-1 overflow-y-auto" data-test="add-size-results">
                             {found.data !== null && found.data.rows.length === 0 && found.data.alreadyListed.length === 0 ? (
-                                <li className="px-2 py-1 text-copy-14 text-ink-muted">
+                                <li className="px-2 py-1 text-copy-14 text-muted-foreground">
                                     {typed.trim() === '' ? t('inventory::admin_stock.add_size.none_at_all') : t('inventory::admin_stock.add_size.none', { query: typed.trim() })}
                                 </li>
                             ) : null}
                             {(found.data?.rows ?? []).map((size) => (
                                 <li key={size.variantId}>
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => setChosen(size)}
-                                        className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-surface-sunken focus-visible:ring-[3px] focus-visible:outline-none"
+                                        variant="ghost"
+                                        size="xs"
+                                        className="flex h-auto w-full justify-start gap-3 rounded-md px-2 py-1.5 text-start whitespace-normal"
                                         data-test={`add-size-${size.variantId}`}
                                     >
                                         <RowPhoto src={size.photo} />
                                         <span className="grid min-w-0">
-                                            <span className="truncate text-copy-14 text-ink">{label(size)}</span>
-                                            <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                                            <span className="truncate text-copy-14 text-foreground">{label(size)}</span>
+                                            <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                                 {size.code}
                                             </span>
                                         </span>
-                                    </button>
+                                    </Button>
                                 </li>
                             ))}
                             {(found.data?.alreadyListed ?? []).map((size) => (
@@ -308,13 +311,13 @@ export function AddSizeDialog({ store, onOpenChange, returnFocusTo }: { store: s
                                             onOpenChange(false);
                                             router.get('/admin/stock', { store, size: size.variantId });
                                         }}
-                                        className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-surface-sunken focus-visible:ring-[3px] focus-visible:outline-none"
+                                        className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-gray-alpha-100 focus-visible:ring-[3px] focus-visible:outline-none"
                                         data-test={`add-size-listed-${size.variantId}`}
                                     >
                                         <RowPhoto src={size.photo} />
                                         <span className="grid min-w-0">
-                                            <span className="truncate text-copy-14 text-ink">{label(size)}</span>
-                                            <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                                            <span className="truncate text-copy-14 text-foreground">{label(size)}</span>
+                                            <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                                 {size.code}
                                             </span>
                                         </span>
@@ -329,8 +332,8 @@ export function AddSizeDialog({ store, onOpenChange, returnFocusTo }: { store: s
                         <div className="flex items-center gap-3" data-test="add-size-chosen">
                             <RowPhoto src={chosen.photo} />
                             <span className="grid">
-                                <span className="text-copy-14 text-ink">{label(chosen)}</span>
-                                <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                                <span className="text-copy-14 text-foreground">{label(chosen)}</span>
+                                <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                     {chosen.code}
                                 </span>
                             </span>
@@ -341,7 +344,7 @@ export function AddSizeDialog({ store, onOpenChange, returnFocusTo }: { store: s
                             dir="ltr"
                             inputMode="numeric"
                             autoComplete="off"
-                            inputClassName="tw-figure w-32"
+                            inputClassName="tabular-nums w-32"
                             value={count}
                             error={problem}
                             onChange={(event) => setCount(toLatinDigits(event.target.value))}

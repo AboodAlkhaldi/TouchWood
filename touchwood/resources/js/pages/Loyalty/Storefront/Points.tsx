@@ -46,23 +46,23 @@ export default function Points({ points, worth, expiring, lots, history, nextAt,
 
                 <Card className="gap-3 py-6" data-test="balance-card">
                     <CardHeader className="px-6">
-                        <CardTitle className="text-copy-14 text-ink-muted">
+                        <CardTitle className="text-copy-14 text-muted-foreground">
                             <h2>{t('loyalty::shop_points.balance')}</h2>
                         </CardTitle>
                         <CardDescription className="grid gap-1">
-                            <PointsFigure value={points} className="text-heading-32 text-ink" />
-                            <span className="text-copy-14 text-ink-muted">
+                            <PointsFigure value={points} className="text-heading-32 text-foreground" />
+                            <span className="text-copy-14 text-muted-foreground">
                                 {t('loyalty::shop_points.worth', { amount: isolate(formatMoney(worth, locale)) })}
                             </span>
                             {/* Held for a payment in progress (§9.6): part of the balance, only when some are. */}
                             {held > 0 ? (
-                                <span className="text-copy-13 text-ink-muted" data-test="held">
+                                <span className="text-copy-13 text-muted-foreground" data-test="held">
                                     {t('loyalty::shop_points.held', { points: figure(locale, held) })}
                                 </span>
                             ) : null}
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-2 px-6 text-copy-14 text-ink-muted">
+                    <CardContent className="grid gap-2 px-6 text-copy-14 text-muted-foreground">
                         <p data-test="expiring">
                             {expiring === null
                                 ? t('loyalty::shop_points.none_expiring')
@@ -77,10 +77,10 @@ export default function Points({ points, worth, expiring, lots, history, nextAt,
                 </Card>
 
                 {nothing ? (
-                    <Empty className="border" data-test="points-empty">
+                    <Empty className="bg-transparent shadow-none" data-test="points-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('loyalty::shop_points.empty_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('loyalty::shop_points.empty_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('loyalty::shop_points.empty_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('loyalty::shop_points.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -88,8 +88,8 @@ export default function Points({ points, worth, expiring, lots, history, nextAt,
                         <LotsTable lots={lots} caption={t('loyalty::shop_points.live')} pointsLabel={t('loyalty::shop_points.columns.points')} expiresLabel={t('loyalty::shop_points.columns.expires')} />
 
                         <section className="grid min-w-0 gap-3" data-test="history">
-                            <h2 className="text-heading-16 text-ink">{t('loyalty::shop_points.history')}</h2>
-                            <div className="max-w-full overflow-x-auto rounded-[var(--tw-radius)] border">
+                            <h2 className="text-heading-16 text-foreground">{t('loyalty::shop_points.history')}</h2>
+                            <div className="max-w-full overflow-x-auto rounded-xl border">
                                 <Table>
                                     <TableCaption className="sr-only">{t('loyalty::shop_points.history')}</TableCaption>
                                     <TableHeader>
@@ -102,7 +102,7 @@ export default function Points({ points, worth, expiring, lots, history, nextAt,
                                     <TableBody>
                                         {list.rows.map((row) => (
                                             <TableRow key={row.id} data-test={`history-${row.id}`}>
-                                                <TableCell className="text-copy-13 whitespace-nowrap text-ink-muted">
+                                                <TableCell className="text-copy-13 whitespace-nowrap text-muted-foreground">
                                                     <Time value={row.occurredAt} />
                                                 </TableCell>
                                                 <TableCell>

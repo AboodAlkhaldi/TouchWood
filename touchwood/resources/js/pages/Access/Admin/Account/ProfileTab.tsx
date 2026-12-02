@@ -7,7 +7,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldDescription, FieldError, FieldGroup, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { initials } from '@/lib/initials';
 import { useTranslator } from '@/lib/t';
 import { useChecks } from '@/lib/use-checks';
@@ -90,7 +89,7 @@ export function ProfileTab({ account }: Props) {
 
     return (
         <div className="grid gap-6">
-            <Card className="material-base gap-0 border-0 py-0">
+            <Card className="gap-0 py-0">
                 <form
                     onSubmit={(event) => {
                         event.preventDefault();
@@ -98,7 +97,7 @@ export function ProfileTab({ account }: Props) {
                     }}
                 >
                     <CardHeader className="px-6 pt-5 pb-4">
-                        <CardTitle className="text-heading-20 text-ink">
+                        <CardTitle className="text-foreground">
                             <h2>{t('access::account.profile_title')}</h2>
                         </CardTitle>
                     </CardHeader>
@@ -109,7 +108,7 @@ export function ProfileTab({ account }: Props) {
                             media id coming back from a browser would let anybody wear any public
                             image we hold. */}
                         <FieldSet className="gap-2" aria-describedby="avatar-hint avatar-status">
-                            <FieldLegend variant="label" className="text-label-14 text-ink">
+                            <FieldLegend variant="label" className="text-label-14 text-foreground">
                                 {t('access::account.picture')}
                             </FieldLegend>
                             <FieldDescription id="avatar-hint">{t('access::account.picture_hint')}</FieldDescription>
@@ -117,7 +116,7 @@ export function ProfileTab({ account }: Props) {
                             <div className="mt-1 flex flex-wrap items-center gap-4">
                                 <Avatar className="size-16" title={name}>
                                     {showImage ? <AvatarImage src={account.avatarUrl ?? undefined} alt="" /> : null}
-                                    <AvatarFallback className="bg-surface-sunken text-heading-20 text-ink-muted">{initials(name)}</AvatarFallback>
+                                    <AvatarFallback className="bg-gray-100 text-heading-20 text-muted-foreground">{initials(name)}</AvatarFallback>
                                 </Avatar>
 
                                 <div className="grid gap-2">
@@ -168,7 +167,7 @@ export function ProfileTab({ account }: Props) {
                                         ) : null}
                                     </div>
 
-                                    <p id="avatar-status" role="status" className="text-copy-13 text-ink-muted">
+                                    <p id="avatar-status" role="status" className="text-copy-13 text-muted-foreground">
                                         {status}
                                     </p>
                                 </div>
@@ -234,13 +233,14 @@ export function ProfileTab({ account }: Props) {
                                 label={t('access::account.communication_language')}
                                 helper={t('access::account.communication_language_hint')}
                                 error={form.errors.locale}
-                                required
+                                aria-required
                                 value={form.data.locale}
-                                onChange={(event) => form.setData('locale', event.target.value)}
-                            >
-                                <NativeSelectOption value="ar">{t('access::account.language.ar')}</NativeSelectOption>
-                                <NativeSelectOption value="en">{t('access::account.language.en')}</NativeSelectOption>
-                            </SelectField>
+                                options={[
+                                    { value: 'ar', label: t('access::account.language.ar') },
+                                    { value: 'en', label: t('access::account.language.en') },
+                                ]}
+                                onValueChange={(value) => form.setData('locale', value)}
+                            />
                         </FieldGroup>
 
                         <TextareaField
@@ -255,7 +255,7 @@ export function ProfileTab({ account }: Props) {
                         />
                     </CardContent>
 
-                    <CardFooter className="justify-end border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                    <CardFooter className="justify-end border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                         <ActionButton type="submit" loading={form.processing} disabledReason={checks.reason} data-test="save-profile">
                             {t('access::account.save')}
                         </ActionButton>

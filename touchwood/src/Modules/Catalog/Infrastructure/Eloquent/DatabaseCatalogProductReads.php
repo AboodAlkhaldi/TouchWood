@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Catalog\Application\Query\Products\AttributeChoice;
 use Modules\Catalog\Application\Query\Products\CatalogProductReads;
 use Modules\Catalog\Application\Query\Products\LabelChoice;
@@ -56,10 +57,10 @@ final readonly class DatabaseCatalogProductReads implements CatalogProductReads
                 'p.category_id', 'k.name_ar as category_ar', 'k.name_en as category_en', 'sp.product_id as chosen', 'sp.not_available_now',
             ])
             ->selectRaw(self::CODES)
-            ->selectRaw('(SELECT ph.media_id FROM catalog.product_photos ph WHERE ph.product_id = p.id ORDER BY ph.position LIMIT 1) as photo')
-            ->selectRaw('(SELECT count(*) FROM catalog.variants v WHERE v.product_id = p.id AND NOT v.is_archived) as variants')
+            ->selectSub($this->db->table('catalog.product_photos as ph')->select('ph.media_id')->whereColumn('ph.product_id', 'p.id')->orderBy('ph.position')->limit(1), 'photo')
+            ->selectSub($this->db->table('catalog.variants as v')->selectRaw('count(*)')->whereColumn('v.product_id', 'p.id')->where('v.is_archived', false), 'variants')
             ->selectRaw("(SELECT coalesce(json_agg(DISTINCT sv.store_id), '[]') FROM catalog.store_variants sv WHERE sv.product_id = p.id AND sv.is_active) as on_in")
-            ->selectRaw('(SELECT count(*) FROM catalog.store_variants sv WHERE sv.product_id = p.id AND sv.store_id = ? AND sv.is_active) as on_here', [$store])
+            ->selectSub($this->switchedOn($store)->selectRaw('count(*)'), 'on_here')
             ->orderByRaw('p.id COLLATE "C" DESC')
             ->limit($perPage + 1);
 
@@ -116,13 +117,11 @@ final readonly class DatabaseCatalogProductReads implements CatalogProductReads
             $query->whereRaw('p.id COLLATE "C" < ?', [$filter->after]);
         }
 
-        $active = 'EXISTS (SELECT 1 FROM catalog.store_variants sv WHERE sv.product_id = p.id AND sv.store_id = ? AND sv.is_active)';
-
         match ($filter->storeId === null ? null : $filter->storeState) {
             ProductFilter::NOT_CHOSEN => $query->whereNull('sp.product_id'),
             ProductFilter::NOT_AVAILABLE => $query->where('sp.not_available_now', true),
-            ProductFilter::ON => $query->whereNotNull('sp.product_id')->where('sp.not_available_now', false)->whereRaw($active, [$store]),
-            ProductFilter::OFF => $query->whereNotNull('sp.product_id')->where('sp.not_available_now', false)->whereRaw('NOT '.$active, [$store]),
+            ProductFilter::ON => $query->whereNotNull('sp.product_id')->where('sp.not_available_now', false)->whereExists($this->switchedOn($store)->selectRaw('1')),
+            ProductFilter::OFF => $query->whereNotNull('sp.product_id')->where('sp.not_available_now', false)->whereNotExists($this->switchedOn($store)->selectRaw('1')),
             default => null,
         };
 
@@ -173,8 +172,8 @@ final readonly class DatabaseCatalogProductReads implements CatalogProductReads
                 'p.category_id', 'p.warranty_id', 'p.unit',
                 'p.description_ar', 'p.description_en', 'p.hidden_by_category', 'p.hidden_by_brand',
             ])
-            ->selectRaw("(SELECT sl.slug FROM catalog.product_slugs sl WHERE sl.product_id = p.id AND sl.locale = 'ar' AND sl.is_current) as slug_ar")
-            ->selectRaw("(SELECT sl.slug FROM catalog.product_slugs sl WHERE sl.product_id = p.id AND sl.locale = 'en' AND sl.is_current) as slug_en")
+            ->selectSub($this->slug('ar'), 'slug_ar')
+            ->selectSub($this->slug('en'), 'slug_en')
             ->selectRaw(self::CODES)
             ->selectRaw("(SELECT coalesce(json_agg(pa.attribute_id ORDER BY pa.position), '[]') FROM catalog.product_attributes pa WHERE pa.product_id = p.id) as variant_attributes")
             ->selectRaw("(SELECT coalesce(json_agg(ph.media_id ORDER BY ph.position), '[]') FROM catalog.product_photos ph WHERE ph.product_id = p.id) as gallery")
@@ -342,15 +341,19 @@ final readonly class DatabaseCatalogProductReads implements CatalogProductReads
 
     public function options(): ProductOptions
     {
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT
-                (SELECT coalesce(json_agg(json_build_object('id', b.id, 'nameAr', b.name_ar, 'nameEn', b.name_en, 'isDefault', b.is_default, 'active', b.is_active)
-                    ORDER BY b.position, b.name_en, b.id), '[]') FROM catalog.brands b) as brands,
-                (SELECT coalesce(json_agg(json_build_object('id', c.id, 'parentId', c.parent_id, 'ar', c.name_ar, 'en', c.name_en, 'active', c.is_active)
-                    ORDER BY c.name_en, c.id), '[]') FROM catalog.categories c) as categories,
-                (SELECT coalesce(json_agg(json_build_object('id', w.id, 'nameAr', w.name_ar, 'nameEn', w.name_en, 'periodMonths', w.period_months, 'active', w.is_active)
-                    ORDER BY w.position, w.name_en, w.id), '[]') FROM catalog.warranties w) as warranties
-            SQL);
+        $row = $this->db->table($this->db->table('catalog.brands as b')->selectRaw(<<<'SQL'
+                coalesce(json_agg(json_build_object('id', b.id, 'nameAr', b.name_ar, 'nameEn', b.name_en, 'isDefault', b.is_default, 'active', b.is_active)
+                    ORDER BY b.position, b.name_en, b.id), '[]') as brands
+                SQL), 'b')
+            ->crossJoinSub($this->db->table('catalog.categories as c')->selectRaw(<<<'SQL'
+                coalesce(json_agg(json_build_object('id', c.id, 'parentId', c.parent_id, 'ar', c.name_ar, 'en', c.name_en, 'active', c.is_active)
+                    ORDER BY c.name_en, c.id), '[]') as categories
+                SQL), 'c')
+            ->crossJoinSub($this->db->table('catalog.warranties as w')->selectRaw(<<<'SQL'
+                coalesce(json_agg(json_build_object('id', w.id, 'nameAr', w.name_ar, 'nameEn', w.name_en, 'periodMonths', w.period_months, 'active', w.is_active)
+                    ORDER BY w.position, w.name_en, w.id), '[]') as warranties
+                SQL), 'w')
+            ->first(['b.brands', 'c.categories', 'w.warranties']);
 
         return new ProductOptions(
             array_map(static fn (array $brand): array => [
@@ -378,11 +381,9 @@ final readonly class DatabaseCatalogProductReads implements CatalogProductReads
         }
 
         $id = strtolower($productId);
-        $row = $this->db->selectOne(<<<'SQL'
-            SELECT
-                (SELECT coalesce(json_agg(w.word ORDER BY w.position), '[]') FROM catalog.product_search_words w WHERE w.product_id = ?) as words,
-                (SELECT coalesce(json_agg(f.value_id ORDER BY f.value_id), '[]') FROM catalog.product_filter_values f WHERE f.product_id = ?) as vals
-            SQL, [$id, $id]);
+        $row = $this->db->table($this->db->table('catalog.product_search_words as w')->selectRaw("coalesce(json_agg(w.word ORDER BY w.position), '[]') as words")->where('w.product_id', $id), 'w')
+            ->crossJoinSub($this->db->table('catalog.product_filter_values as f')->selectRaw("coalesce(json_agg(f.value_id ORDER BY f.value_id), '[]') as vals")->where('f.product_id', $id), 'f')
+            ->first(['w.words', 'f.vals']);
 
         return ['words' => self::strings($row?->words), 'valueIds' => self::strings($row?->vals)];
     }
@@ -419,17 +420,19 @@ final readonly class DatabaseCatalogProductReads implements CatalogProductReads
         }
 
         // Every store that chose it, each with its variants' rows and its labels, in one read.
-        $rows = $this->db->select(<<<'SQL'
-            SELECT sp.store_id, sp.not_available_now, sp.retail_minimum, sp.retail_maximum, sp.wholesale_minimum, sp.wholesale_maximum,
-                (SELECT coalesce(json_agg(x.label_id ORDER BY l.position, l.name_en, l.id), '[]')
-                    FROM catalog.store_product_labels x JOIN catalog.labels l ON l.id = x.label_id
-                    WHERE x.store_id = sp.store_id AND x.product_id = sp.product_id) as labels,
-                (SELECT coalesce(json_agg(json_build_object('variantId', v.variant_id, 'on', v.is_active, 'notAvailable', v.not_available_now,
-                    'retail', v.sells_retail, 'wholesale', v.sells_wholesale)), '[]')
-                    FROM catalog.store_variants v WHERE v.store_id = sp.store_id AND v.product_id = sp.product_id) as variants
-            FROM catalog.store_products sp
-            WHERE sp.product_id = ?
-            SQL, [strtolower($productId)]);
+        $rows = $this->db->table('catalog.store_products as sp')
+            ->select(['sp.store_id', 'sp.not_available_now', 'sp.retail_minimum', 'sp.retail_maximum', 'sp.wholesale_minimum', 'sp.wholesale_maximum'])
+            ->selectSub($this->db->table('catalog.store_product_labels as x')
+                ->join('catalog.labels as l', 'l.id', '=', 'x.label_id')
+                ->selectRaw("coalesce(json_agg(x.label_id ORDER BY l.position, l.name_en, l.id), '[]')")
+                ->whereColumn('x.store_id', 'sp.store_id')
+                ->whereColumn('x.product_id', 'sp.product_id'), 'labels')
+            ->selectSub($this->db->table('catalog.store_variants as v')
+                ->selectRaw("coalesce(json_agg(json_build_object('variantId', v.variant_id, 'on', v.is_active, 'notAvailable', v.not_available_now, 'retail', v.sells_retail, 'wholesale', v.sells_wholesale)), '[]')")
+                ->whereColumn('v.store_id', 'sp.store_id')
+                ->whereColumn('v.product_id', 'sp.product_id'), 'variants')
+            ->where('sp.product_id', strtolower($productId))
+            ->get();
 
         $stores = [];
 
@@ -481,6 +484,16 @@ final readonly class DatabaseCatalogProductReads implements CatalogProductReads
             (string) $row->tone,
             (bool) $row->is_active,
         ))->all());
+    }
+
+    private function switchedOn(string $store): Builder
+    {
+        return $this->db->table('catalog.store_variants as sv')->whereColumn('sv.product_id', 'p.id')->where('sv.store_id', $store)->where('sv.is_active', true);
+    }
+
+    private function slug(string $locale): Builder
+    {
+        return $this->db->table('catalog.product_slugs as sl')->select('sl.slug')->whereColumn('sl.product_id', 'p.id')->where('sl.locale', $locale)->where('sl.is_current', true);
     }
 
     /**

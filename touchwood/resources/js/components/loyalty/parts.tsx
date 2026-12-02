@@ -28,7 +28,7 @@ export function Points({ value, signed = false, className }: { value: number; si
     const text = figure(locale, Math.abs(value));
 
     return (
-        <bdi dir="ltr" className={cn('tw-figure', className)}>
+        <bdi dir="ltr" className={cn('tabular-nums', className)}>
             {signed ? `${value < 0 ? '−' : '+'}${text}` : value < 0 ? `−${text}` : text}
         </bdi>
     );
@@ -39,7 +39,7 @@ export function Amount({ value, className }: { value: Money; className?: string 
     const locale = useLocale();
 
     return (
-        <bdi dir="ltr" className={cn('tw-figure', className)}>
+        <bdi dir="ltr" className={cn('tabular-nums', className)}>
             {formatMoney(value, locale)}
         </bdi>
     );
@@ -57,7 +57,7 @@ export function useDay(): (day: string) => string {
 
 /** A value that is not there: Geist's em dash. */
 export function Unknown() {
-    return <span className="text-ink-subtle">—</span>;
+    return <span className="text-gray-700">—</span>;
 }
 
 /** Above every staff screen of a store whose programme is off (answer 9). */
@@ -91,11 +91,11 @@ export function LotsTable({ lots, caption, pointsLabel, expiresLabel }: { lots: 
 
     return (
         <section className="grid min-w-0 gap-3" data-test="lots">
-            <h2 className="text-heading-16 text-ink">{caption}</h2>
-            <div className="material-base max-w-full overflow-x-auto">
+            <h2 className="text-heading-16 text-foreground">{caption}</h2>
+            <div className="bg-card rounded-xl shadow-border max-w-full overflow-x-auto">
                 <Table>
                     <TableCaption className="sr-only">{caption}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead className="text-end">{pointsLabel}</TableHead>
                             <TableHead>{expiresLabel}</TableHead>
@@ -107,7 +107,7 @@ export function LotsTable({ lots, caption, pointsLabel, expiresLabel }: { lots: 
                                 <TableCell className="text-end">
                                     <Points value={lot.points} />
                                 </TableCell>
-                                <TableCell className="text-copy-13 text-ink-muted">
+                                <TableCell className="text-copy-13 text-muted-foreground">
                                     <Time value={lot.expiresAt} mode="absolute" />
                                 </TableCell>
                             </TableRow>
@@ -121,5 +121,5 @@ export function LotsTable({ lots, caption, pointsLabel, expiresLabel }: { lots: 
 
 /** A history line's points: green when they came in, the plain ink when they went - never red for an ordinary spend. */
 export function SignedPoints({ value }: { value: number }) {
-    return <Points value={value} signed className={value > 0 ? 'text-good' : 'text-ink'} />;
+    return <Points value={value} signed className={value > 0 ? 'text-green-900' : 'text-foreground'} />;
 }

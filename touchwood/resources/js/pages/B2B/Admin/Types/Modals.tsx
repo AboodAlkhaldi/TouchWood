@@ -4,7 +4,6 @@ import { ActionButton } from '@/components/ActionButton';
 import { SelectField, TextField } from '@/components/Fields';
 import { Note } from '@/components/Note';
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Switch } from '@/components/ui/switch';
 import { toLatinDigits } from '@/lib/digits';
@@ -142,7 +141,7 @@ export function TypeFormModal({
                         dir="ltr"
                         inputMode="numeric"
                         className="max-w-40"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         label={t('b2b::admin_types.field.position')}
                         helper={t('b2b::admin_types.field.position_helper')}
                         value={form.data.position}
@@ -156,10 +155,10 @@ export function TypeFormModal({
                 {mode === 'add' && kind === 'document' ? (
                     <Field orientation="horizontal">
                         <FieldContent>
-                            <FieldLabel htmlFor="type-required" className="text-label-14 text-ink">
+                            <FieldLabel htmlFor="type-required" className="text-label-14 text-foreground">
                                 {t('b2b::admin_types.field.required')}
                             </FieldLabel>
-                            <FieldDescription id="type-required-helper" className="text-copy-13 text-ink-muted">
+                            <FieldDescription id="type-required-helper" className="text-copy-13 text-muted-foreground">
                                 {t('b2b::admin_types.field.required_helper')}
                             </FieldDescription>
                         </FieldContent>
@@ -168,7 +167,7 @@ export function TypeFormModal({
                             checked={form.data.required}
                             onCheckedChange={(on) => form.setData('required', on)}
                             aria-describedby="type-required-helper"
-                            className="data-[state=unchecked]:bg-ink-subtle"
+                            className="data-[state=unchecked]:bg-gray-700"
                             data-test="type-required"
                         />
                     </Field>
@@ -209,11 +208,11 @@ function Choices({
 
     return (
         <FieldSet className="gap-3" data-invalid={error ? true : undefined}>
-            <FieldLegend variant="label" className="text-label-14 text-ink">
+            <FieldLegend variant="label" className="text-label-14 text-foreground">
                 {legend}
             </FieldLegend>
             {helper === undefined ? null : (
-                <FieldDescription id={`${name}-helper`} className="text-copy-13 text-ink-muted">
+                <FieldDescription id={`${name}-helper`} className="text-copy-13 text-muted-foreground">
                     {helper}
                 </FieldDescription>
             )}
@@ -221,7 +220,7 @@ function Choices({
                 {options.map((option) => (
                     <Field key={option.value} orientation="horizontal" className="gap-2">
                         <RadioGroupItem id={`${name}-${option.value}`} value={option.value} aria-invalid={error ? true : undefined} />
-                        <FieldLabel htmlFor={`${name}-${option.value}`} className="text-label-14 font-normal text-ink">
+                        <FieldLabel htmlFor={`${name}-${option.value}`} className="text-label-14 font-medium text-foreground">
                             {option.label}
                         </FieldLabel>
                     </Field>
@@ -327,18 +326,10 @@ export function DeactivateModal({
                                 label={t('b2b::admin_types.holders.replacement')}
                                 value={form.data.replacement}
                                 check={checks.box('deactivate-replacement', form.errors.replacement)}
-                                onChange={(event) => form.setData('replacement', event.target.value)}
+                                options={[{ value: '', label: t('b2b::admin_types.list.company.choose'), disabled: true }, ...others.map((other) => ({ value: other.id, label: nameIn(locale, other.nameAr, other.nameEn) }))]}
+                                onValueChange={(value) => form.setData('replacement', value)}
                                 data-test="deactivate-replacement"
-                            >
-                                <NativeSelectOption value="" disabled>
-                                    {t('b2b::admin_types.list.company.choose')}
-                                </NativeSelectOption>
-                                {others.map((other) => (
-                                    <NativeSelectOption key={other.id} value={other.id}>
-                                        {nameIn(locale, other.nameAr, other.nameEn)}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                            />
                         ) : null}
 
                         {form.data.holders === 'new' ? (
@@ -366,7 +357,7 @@ export function DeactivateModal({
                                     dir="ltr"
                                     inputMode="numeric"
                                     className="max-w-40"
-                                    inputClassName="tw-figure"
+                                    inputClassName="tabular-nums"
                                     label={t('b2b::admin_types.field.position')}
                                     helper={t('b2b::admin_types.holders.new_position_helper')}
                                     value={form.data.new_position}
@@ -433,18 +424,10 @@ export function TransferModal({
                     label={t('b2b::admin_types.list.company.transfer_target')}
                     value={form.data.target}
                     check={checks.box('transfer-target', form.errors.target)}
-                    onChange={(event) => form.setData('target', event.target.value)}
+                    options={[{ value: '', label: t('b2b::admin_types.list.company.choose'), disabled: true }, ...others.map((other) => ({ value: other.id, label: nameIn(locale, other.nameAr, other.nameEn) }))]}
+                    onValueChange={(value) => form.setData('target', value)}
                     data-test="transfer-target"
-                >
-                    <NativeSelectOption value="" disabled>
-                        {t('b2b::admin_types.list.company.choose')}
-                    </NativeSelectOption>
-                    {others.map((other) => (
-                        <NativeSelectOption key={other.id} value={other.id}>
-                            {nameIn(locale, other.nameAr, other.nameEn)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                />
                 <Note variant="secondary" size="small">
                     {t('b2b::admin_types.holders.suspended')}
                 </Note>

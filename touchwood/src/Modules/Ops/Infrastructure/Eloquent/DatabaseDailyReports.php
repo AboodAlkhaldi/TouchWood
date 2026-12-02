@@ -7,6 +7,8 @@ namespace Modules\Ops\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use LogicException;
 use Modules\Ops\Domain\Model\DailyReportEmail;
 use Modules\Ops\Domain\Model\DailyReportFile;
 use Modules\Ops\Domain\Repository\DailyReports;
@@ -16,6 +18,8 @@ use stdClass;
 /** `DailyReports` in SQL (ops.md §1.11, §5): `ops.daily_reports` and `ops.daily_report_settings`. */
 final readonly class DatabaseDailyReports implements DailyReports
 {
+    private const int IDS_A_QUERY = 30000;
+
     public function __construct(
         private ConnectionInterface $db,
     ) {}
@@ -37,7 +41,7 @@ final readonly class DatabaseDailyReports implements DailyReports
 
     public function emailMade(string $settingId, DateTimeImmutable $due): bool
     {
-        return $this->db->selectOne('SELECT 1 FROM ops.daily_reports WHERE email_setting_id = ? AND email_due_at = ?::timestamptz', [$settingId, Moment::of($due)]) !== null;
+        return $this->db->table('ops.daily_reports')->where('email_setting_id', $settingId)->where('email_due_at', Moment::of($due))->exists();
     }
 
     /** @return array<string, mixed> */
@@ -59,68 +63,74 @@ final readonly class DatabaseDailyReports implements DailyReports
 
     public function find(string $id): ?DailyReportFile
     {
-        $row = $this->db->selectOne('SELECT * FROM ops.daily_reports WHERE id = ?', [$id]);
+        $row = $this->db->table('ops.daily_reports')->where('id', $id)->first();
 
         return $row instanceof stdClass ? self::report($row) : null;
     }
 
     public function page(?array $stores, bool $allStores, ?string $after, int $limit): array
     {
-        if ($stores === []) {
-            $which = $allStores ? 'store_id IS NULL' : 'false';
-            $bindings = [];
-        } elseif ($stores === null) {
-            $which = $allStores ? 'true' : 'store_id IS NOT NULL';
-            $bindings = [];
-        } else {
-            $marks = implode(', ', array_fill(0, count($stores), '?'));
-            $which = '(store_id IN ('.$marks.')'.($allStores ? ' OR store_id IS NULL' : '').')';
-            $bindings = array_map(static fn (StoreId $store): string => $store->value, $stores);
-        }
+        $which = static function (Builder $seen) use ($stores, $allStores): Builder {
+            if ($stores === []) {
+                return $allStores ? $seen->whereNull('store_id') : $seen->whereIn('store_id', []);
+            }
 
-        $cursor = '';
+            if ($stores === null) {
+                return $allStores ? $seen : $seen->whereNotNull('store_id');
+            }
+
+            $seen->whereIn('store_id', array_map(static fn (StoreId $store): string => $store->value, $stores));
+
+            return $allStores ? $seen->orWhereNull('store_id') : $seen;
+        };
+        $query = $this->db->table('ops.daily_reports')->where($which);
+
         if ($after !== null) {
             // The cursor is a row the reader may see; anything else ends the list.
-            $row = $this->db->selectOne("SELECT made_at, id FROM ops.daily_reports WHERE id = ? AND {$which}", [$after, ...$bindings]);
+            $row = $this->db->table('ops.daily_reports')->where('id', $after)->where($which)->first(['made_at', 'id']);
             if (! $row instanceof stdClass) {
                 return [];
             }
-            $cursor = ' AND (made_at, id) < (?::timestamptz, ?)';
-            $bindings = [...$bindings, (string) $row->made_at, (string) $row->id];
+            $query->whereRowValues(['made_at', 'id'], '<', [(string) $row->made_at, (string) $row->id]);
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select("SELECT * FROM ops.daily_reports WHERE {$which}{$cursor} ORDER BY made_at DESC, id DESC LIMIT ?", [...$bindings, $limit]);
+        $rows = $query->orderByDesc('made_at')->orderByDesc('id')->limit($limit)->get()->all();
 
         return array_map(self::report(...), $rows);
     }
 
     public function markEmailed(string $id, DateTimeImmutable $at): void
     {
+        $report = $this->db->table('ops.daily_reports')->where('id', $id);
         // GREATEST: a clock that steps back never writes a send before the report was made.
-        $this->db->update('UPDATE ops.daily_reports SET emailed_at = GREATEST(made_at, ?::timestamptz) WHERE id = ?', [Moment::of($at), $id]);
+        $report->update(['emailed_at' => Moment::notBefore($report, 'made_at', $at)]);
     }
 
     public function prune(DateTimeImmutable $before): array
     {
-        /** @var list<stdClass> $rows */
-        $rows = $this->db->select('DELETE FROM ops.daily_reports WHERE made_at < ?::timestamptz RETURNING file', [Moment::of($before)]);
+        // The rows read under their locks are the ones deleted: a second prune at once waits, then finds them gone.
+        return $this->db->transaction(function () use ($before): array {
+            $rows = $this->db->table('ops.daily_reports')->where('made_at', '<', Moment::of($before))->lockForUpdate()->get(['id', 'file'])->all();
 
-        return array_map(static fn (stdClass $row): string => (string) $row->file, $rows);
+            foreach (array_chunk(array_map(static fn (stdClass $row): string => (string) $row->id, $rows), self::IDS_A_QUERY) as $ids) {
+                $this->db->table('ops.daily_reports')->whereIn('id', $ids)->delete();
+            }
+
+            return array_values(array_map(static fn (stdClass $row): string => (string) $row->file, $rows));
+        });
     }
 
     public function email(string $staffId, ?StoreId $store): ?DailyReportEmail
     {
-        $row = $store === null
-            ? $this->db->selectOne('SELECT * FROM ops.daily_report_settings WHERE staff_id = ? AND store_id IS NULL', [$staffId])
-            : $this->db->selectOne('SELECT * FROM ops.daily_report_settings WHERE staff_id = ? AND store_id = ?', [$staffId, $store->value]);
+        $row = $this->settingOf($staffId, $store)->first();
 
         return $row instanceof stdClass ? self::setting($row) : null;
     }
 
     public function emailById(string $id): ?DailyReportEmail
     {
-        $row = $this->db->selectOne('SELECT * FROM ops.daily_report_settings WHERE id = ?', [$id]);
+        $row = $this->db->table('ops.daily_report_settings')->where('id', $id)->first();
 
         return $row instanceof stdClass ? self::setting($row) : null;
     }
@@ -128,40 +138,51 @@ final readonly class DatabaseDailyReports implements DailyReports
     public function emailsOf(string $staffId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT * FROM ops.daily_report_settings WHERE staff_id = ? ORDER BY store_id NULLS FIRST', [$staffId]);
+        $rows = $this->db->table('ops.daily_report_settings')->where('staff_id', $staffId)->orderByRaw('store_id NULLS FIRST')->get()->all();
 
         return array_map(self::setting(...), $rows);
     }
 
     public function setEmail(string $newId, string $staffId, ?StoreId $store, bool $isOn, string $sendAt, ?DateTimeImmutable $nextDueAt, DateTimeImmutable $now): DailyReportEmail
     {
-        // One statement: two submits at once both land, one after the other, each a version of its own.
-        $row = $this->db->selectOne(<<<'SQL'
-            INSERT INTO ops.daily_report_settings AS s (id, staff_id, store_id, is_on, send_at, version, next_due_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, 1, ?::timestamptz, ?::timestamptz)
-            ON CONFLICT (staff_id, store_id) DO UPDATE SET
-                is_on = EXCLUDED.is_on, send_at = EXCLUDED.send_at, version = s.version + 1,
-                next_due_at = EXCLUDED.next_due_at, updated_at = EXCLUDED.updated_at
-            RETURNING *
-            SQL, [$newId, $staffId, $store?->value, $isOn, $sendAt, $nextDueAt === null ? null : Moment::of($nextDueAt), Moment::of($now)]);
+        if ($this->db->transactionLevel() === 0) {
+            throw new LogicException('A daily report email is set inside a transaction: the row it makes or changes stays locked, so the row read back is its own.');
+        }
 
-        return self::setting($row instanceof stdClass ? $row : throw new \LogicException('The upsert returned no row.'));
+        $next = $nextDueAt === null ? null : Moment::of($nextDueAt);
+        $updated = Moment::of($now);
+        $made = $this->db->table('ops.daily_report_settings')->insertOrIgnore([
+            'id' => $newId, 'staff_id' => $staffId, 'store_id' => $store?->value, 'is_on' => $isOn, 'send_at' => $sendAt,
+            'version' => 1, 'next_due_at' => $next, 'updated_at' => $updated,
+        ]) === 1;
+
+        if (! $made) {
+            $this->settingOf($staffId, $store)->increment('version', 1, ['is_on' => $isOn, 'send_at' => $sendAt, 'next_due_at' => $next, 'updated_at' => $updated]);
+        }
+
+        $row = $this->settingOf($staffId, $store)->first();
+
+        return self::setting($row instanceof stdClass ? $row : throw new LogicException('The upsert left no row.'));
     }
 
     public function advanceEmail(string $id, int $version, DateTimeImmutable $due, DateTimeImmutable $next): bool
     {
-        return $this->db->update(
-            'UPDATE ops.daily_report_settings SET next_due_at = ?::timestamptz WHERE id = ? AND version = ? AND is_on AND next_due_at = ?::timestamptz',
-            [Moment::of($next), $id, $version, Moment::of($due)],
-        ) === 1;
+        return $this->db->table('ops.daily_report_settings')
+            ->where('id', $id)->where('version', $version)->where('is_on', true)->where('next_due_at', Moment::of($due))
+            ->update(['next_due_at' => Moment::of($next)]) === 1;
     }
 
     public function switchEmailOff(string $id, int $version, DateTimeImmutable $now): void
     {
-        $this->db->update(
-            'UPDATE ops.daily_report_settings SET is_on = false, next_due_at = NULL, version = version + 1, updated_at = ?::timestamptz WHERE id = ? AND version = ?',
-            [Moment::of($now), $id, $version],
-        );
+        $this->db->table('ops.daily_report_settings')->where('id', $id)->where('version', $version)
+            ->increment('version', 1, ['is_on' => false, 'next_due_at' => null, 'updated_at' => Moment::of($now)]);
+    }
+
+    private function settingOf(string $staffId, ?StoreId $store): Builder
+    {
+        $setting = $this->db->table('ops.daily_report_settings')->where('staff_id', $staffId);
+
+        return $store === null ? $setting->whereNull('store_id') : $setting->where('store_id', $store->value);
     }
 
     private static function report(stdClass $row): DailyReportFile

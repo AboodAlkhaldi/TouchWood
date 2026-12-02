@@ -13,11 +13,11 @@ use InvalidArgumentException;
 use Modules\Catalog\Public\Contracts\CatalogApi;
 use Modules\Feedback\Application\FeedbackPermissions;
 use Modules\Feedback\Application\RemovedMeanwhile;
-use Modules\Feedback\Application\Review\ReviewLock;
 use Modules\Feedback\Domain\Exception\AlreadyReviewed;
 use Modules\Feedback\Domain\Exception\InvalidFeedbackAttribute;
 use Modules\Feedback\Domain\Exception\NotAVerifiedPurchase;
 use Modules\Feedback\Domain\Model\FeedbackText;
+use Modules\Feedback\Domain\Repository\FeedbackLocks;
 use Modules\Feedback\Domain\Repository\Reviews;
 use Modules\Feedback\Public\Enums\ReviewMark;
 use Modules\Platform\Public\Contracts\PlatformApi;
@@ -51,7 +51,7 @@ final readonly class WriteReviewHandler
         private CatalogApi $catalog,
         private SalesApi $sales,
         private Reviews $reviews,
-        private ReviewLock $lock,
+        private FeedbackLocks $locks,
         private ConnectionInterface $db,
     ) {}
 
@@ -86,7 +86,7 @@ final readonly class WriteReviewHandler
 
         try {
             return $this->db->transaction(function () use ($customerId, $productId, $store, $rating, $body, $locale): string {
-                $this->lock->take($customerId, $productId);
+                $this->locks->lockReviewOf($customerId, $productId);
 
                 if ($this->reviews->written($customerId, $productId)) {
                     throw new AlreadyReviewed;

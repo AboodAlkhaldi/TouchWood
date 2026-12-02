@@ -36,14 +36,14 @@ final readonly class DatabaseStoreProducts implements StoreProducts
 
     public function endingSoonIn(array $stores, string $productId): array
     {
-        $storeIds = IdArray::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
+        $storeIds = IdChunks::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
 
         if ($storeIds === []) {
             return [];
         }
 
         return array_values(array_map('strval', $this->db->table(self::TABLE)
-            ->whereRaw('store_id = ANY(?::text[])', [IdArray::of($storeIds)])
+            ->whereIn('store_id', $storeIds)
             ->where('product_id', strtolower(trim($productId)))
             ->where('ending_soon', true)
             ->pluck('store_id')

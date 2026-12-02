@@ -19,6 +19,8 @@ use stdClass;
 /** `Reviews` in SQL, no Eloquent model (feedback.md §1.6). */
 final readonly class DatabaseReviews implements Reviews
 {
+    private const string RATINGS = 'feedback.product_ratings';
+
     public function __construct(
         private ConnectionInterface $db,
     ) {}
@@ -92,10 +94,8 @@ final readonly class DatabaseReviews implements Reviews
         // Taken away, the rating was counted when approved: its row is there. An INSERT … ON CONFLICT
         // would be refused here, as PostgreSQL checks the row it would insert (a count of -1) first.
         if ($sign < 0) {
-            $changed = $this->db->update(
-                'UPDATE feedback.product_ratings SET rating_sum = rating_sum - ?, rating_count = rating_count - 1, updated_at = ? WHERE product_id = ?',
-                [$rating, Moment::of($at), $productId],
-            );
+            $changed = $this->db->table(self::RATINGS)->where('product_id', $productId)
+                ->decrementEach(['rating_sum' => $rating, 'rating_count' => 1], ['updated_at' => Moment::of($at)]);
 
             if ($changed !== 1) {
                 throw new LogicException("No rating of product {$productId} counted the approved review taken away.");
@@ -104,14 +104,15 @@ final readonly class DatabaseReviews implements Reviews
             return;
         }
 
-        $this->db->statement(<<<'SQL'
-            INSERT INTO feedback.product_ratings (product_id, rating_sum, rating_count, updated_at)
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT (product_id) DO UPDATE
-                SET rating_sum = feedback.product_ratings.rating_sum + EXCLUDED.rating_sum,
-                    rating_count = feedback.product_ratings.rating_count + EXCLUDED.rating_count,
-                    updated_at = EXCLUDED.updated_at
-            SQL, [$productId, $rating, 1, Moment::of($at)]);
+        $this->db->table(self::RATINGS)->upsert(
+            [['product_id' => $productId, 'rating_sum' => $rating, 'rating_count' => 1, 'updated_at' => Moment::of($at)]],
+            ['product_id'],
+            [
+                'rating_sum' => $this->db->raw('feedback.product_ratings.rating_sum + EXCLUDED.rating_sum'),
+                'rating_count' => $this->db->raw('feedback.product_ratings.rating_count + EXCLUDED.rating_count'),
+                'updated_at',
+            ],
+        );
     }
 
     public function rating(string $productId): array

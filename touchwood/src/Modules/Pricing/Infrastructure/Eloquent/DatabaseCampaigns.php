@@ -36,6 +36,9 @@ final readonly class DatabaseCampaigns implements Campaigns
     /** Rows a statement, far under PostgreSQL's 65,535 parameters. */
     private const int ROWS_A_STATEMENT = 1000;
 
+    /** Ids a query, under PostgreSQL's 65,535 parameters: a whole store's sizes in one. */
+    private const int IDS_A_QUERY = 30000;
+
     public function __construct(
         private ConnectionInterface $db,
     ) {}
@@ -100,12 +103,16 @@ final readonly class DatabaseCampaigns implements Campaigns
         $moment = $at->format('Y-m-d H:i:s.uP');
         $found = ['discounts' => [], 'campaigns' => []];
 
-        foreach ($this->db->select(
-            "SELECT DISTINCT 'discounts' AS kind, store_id FROM pricing.category_discounts WHERE ends_at IS NULL OR ends_at > ?"
-            ." UNION SELECT DISTINCT 'campaigns' AS kind, store_id FROM pricing.campaign_sets WHERE ends_at > ?"
-            .' ORDER BY kind, store_id',
-            [$moment, $moment],
-        ) as $row) {
+        $discounts = $this->db->table('pricing.category_discounts')
+            ->selectRaw("'discounts' AS kind, store_id")
+            ->where(static fn (Builder $end) => $end->whereNull('ends_at')->orWhere('ends_at', '>', $moment));
+
+        foreach ($this->db->table(self::SETS)
+            ->selectRaw("'campaigns' AS kind, store_id")
+            ->where('ends_at', '>', $moment)
+            ->union($discounts)
+            ->orderBy('kind')->orderBy('store_id')
+            ->get() as $row) {
             $found[$row->kind === 'discounts' ? 'discounts' : 'campaigns'][] = (string) $row->store_id;
         }
 
@@ -179,9 +186,13 @@ final readonly class DatabaseCampaigns implements Campaigns
 
         $found = [];
 
-        foreach ($this->db->table(self::SKIPS)->where('store_id', $store->value)->whereRaw('variant_id = ANY(?::text[])', ['{'.implode(',', $ids).'}'])
-            ->orderBy('variant_id')->orderBy('run_id')->get(['variant_id', 'run_id']) as $row) {
-            $found[(string) $row->variant_id][] = (string) $row->run_id;
+        sort($ids, SORT_STRING);
+
+        foreach (array_chunk($ids, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->db->table(self::SKIPS)->where('store_id', $store->value)->whereIn('variant_id', $chunk)
+                ->orderBy('variant_id')->orderBy('run_id')->get(['variant_id', 'run_id']) as $row) {
+                $found[(string) $row->variant_id][] = (string) $row->run_id;
+            }
         }
 
         return $found;

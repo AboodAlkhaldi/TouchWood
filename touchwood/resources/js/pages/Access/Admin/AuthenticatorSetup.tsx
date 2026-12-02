@@ -118,7 +118,7 @@ export default function AuthenticatorSetup({ hasApp, required, qrSvg, manualKey 
                     <Field>
                         <FieldDescription>{t('access::account.setup_manual')}</FieldDescription>
                         {/* Left to right on an Arabic page too, and selectable whole. */}
-                        <code dir="ltr" className="block rounded-md bg-surface-sunken px-3 py-2 text-center font-mono text-label-14 tracking-wide break-all text-ink select-all" data-test="setup-key">
+                        <code dir="ltr" className="block rounded-md bg-gray-100 px-3 py-2 text-center font-mono text-label-14 tracking-wide break-all text-foreground select-all" data-test="setup-key">
                             {manualKey}
                         </code>
                         <FieldDescription>{t('access::account.setup_expires')}</FieldDescription>

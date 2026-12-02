@@ -6,6 +6,8 @@ namespace Modules\Catalog\Infrastructure\Eloquent;
 
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Catalog\Application\Api\ApiReads;
 use Modules\Catalog\Domain\ValueObject\SellingLimits;
 use Modules\Catalog\Public\Dto\BrandDto;
@@ -31,6 +33,9 @@ use stdClass;
  */
 final readonly class DatabaseApiReads implements ApiReads
 {
+    /** Ids a query, under PostgreSQL's 65,535 parameters: a whole store's sizes in one. */
+    private const int IDS_A_QUERY = 30000;
+
     public function __construct(
         private ConnectionInterface $db,
     ) {}
@@ -62,14 +67,16 @@ final readonly class DatabaseApiReads implements ApiReads
         }
 
         $found = [];
+        sort($ids, SORT_STRING);
 
-        // One bound array, never a parameter an id: a thousand products cost what one does.
-        foreach ($this->db->table('catalog.variants')
-            ->whereRaw('product_id = ANY(?::text[])', ['{'.implode(',', $ids).'}'])
-            ->when(! $includeArchived, fn ($query) => $query->where('is_archived', false))
-            ->orderBy('product_id')->orderBy('position')->orderBy('id')
-            ->get(['id', 'product_id']) as $row) {
-            $found[(string) $row->product_id][] = (string) $row->id;
+        foreach (array_chunk($ids, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->db->table('catalog.variants')
+                ->whereIn('product_id', $chunk)
+                ->when(! $includeArchived, fn ($query) => $query->where('is_archived', false))
+                ->orderBy('product_id')->orderBy('position')->orderBy('id')
+                ->get(['id', 'product_id']) as $row) {
+                $found[(string) $row->product_id][] = (string) $row->id;
+            }
         }
 
         return $found;
@@ -126,20 +133,21 @@ final readonly class DatabaseApiReads implements ApiReads
 
         $found = [];
 
-        // One bound array, never a parameter an id: a whole store's sizes cost what one does.
-        foreach ($this->db->table('catalog.variants as v')
-            ->join('catalog.products as p', 'p.id', '=', 'v.product_id')
-            ->whereRaw('v.id = ANY(?::text[])', ['{'.implode(',', $ids).'}'])
-            ->get(['v.id', 'v.product_id', 'p.name_ar', 'p.name_en', 'p.stage', 'v.position', 'v.is_archived']) as $row) {
-            $found[(string) $row->id] = new VariantBriefDto(
-                (string) $row->id,
-                (string) $row->product_id,
-                (string) $row->name_ar,
-                $row->name_en === null ? null : (string) $row->name_en,
-                ProductStage::from((string) $row->stage),
-                (int) $row->position,
-                (bool) $row->is_archived,
-            );
+        foreach (array_chunk($ids, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->db->table('catalog.variants as v')
+                ->join('catalog.products as p', 'p.id', '=', 'v.product_id')
+                ->whereIn('v.id', $chunk)
+                ->get(['v.id', 'v.product_id', 'p.name_ar', 'p.name_en', 'p.stage', 'v.position', 'v.is_archived']) as $row) {
+                $found[(string) $row->id] = new VariantBriefDto(
+                    (string) $row->id,
+                    (string) $row->product_id,
+                    (string) $row->name_ar,
+                    $row->name_en === null ? null : (string) $row->name_en,
+                    ProductStage::from((string) $row->stage),
+                    (int) $row->position,
+                    (bool) $row->is_archived,
+                );
+            }
         }
 
         return $found;
@@ -156,17 +164,14 @@ final readonly class DatabaseApiReads implements ApiReads
         $rows = $this->db->table('catalog.variants')->whereIn('id', $ids)->get()->all();
         $values = [];
 
-        foreach ($this->db->select(
-            'SELECT vv.variant_id, vv.attribute_id, vv.value_id, a.name_ar AS attribute_ar, a.name_en AS attribute_en, av.name_ar AS value_ar, av.name_en AS value_en'
-            .' FROM catalog.variant_values vv'
-            .' JOIN catalog.variants v ON v.id = vv.variant_id'
-            .' JOIN catalog.attributes a ON a.id = vv.attribute_id'
-            .' JOIN catalog.attribute_values av ON av.id = vv.value_id'
-            .' LEFT JOIN catalog.product_attributes pa ON pa.product_id = v.product_id AND pa.attribute_id = vv.attribute_id'
-            .' WHERE vv.variant_id IN ('.implode(',', array_fill(0, count($ids), '?')).')'
-            .' ORDER BY vv.variant_id, pa.position, vv.attribute_id',
-            $ids,
-        ) as $value) {
+        foreach ($this->db->table('catalog.variant_values as vv')
+            ->join('catalog.variants as v', 'v.id', '=', 'vv.variant_id')
+            ->join('catalog.attributes as a', 'a.id', '=', 'vv.attribute_id')
+            ->join('catalog.attribute_values as av', 'av.id', '=', 'vv.value_id')
+            ->leftJoin('catalog.product_attributes as pa', static fn (JoinClause $join) => $join->on('pa.product_id', '=', 'v.product_id')->on('pa.attribute_id', '=', 'vv.attribute_id'))
+            ->whereIn('vv.variant_id', $ids)
+            ->orderBy('vv.variant_id')->orderBy('pa.position')->orderBy('vv.attribute_id')
+            ->get(['vv.variant_id', 'vv.attribute_id', 'vv.value_id', 'a.name_ar as attribute_ar', 'a.name_en as attribute_en', 'av.name_ar as value_ar', 'av.name_en as value_en']) as $value) {
             $values[(string) $value->variant_id][(string) $value->value_id] = new VariantValueDto(
                 (string) $value->attribute_id,
                 new TranslatedTextDto((string) $value->attribute_ar, (string) $value->attribute_en),
@@ -293,16 +298,16 @@ final readonly class DatabaseApiReads implements ApiReads
 
         // The listing's rows, each language alike: one language's are enough. Who sees it as the shop's reads have it (DatabaseShopReader).
         $seen = match ($viewer) {
-            ShopperKind::Individual => 'for_individuals',
-            ShopperKind::Company => 'for_companies',
-            ShopperKind::Guest => '(for_individuals OR for_companies)',
+            ShopperKind::Individual => static fn (Builder $query) => $query->where('for_individuals', true),
+            ShopperKind::Company => static fn (Builder $query) => $query->where('for_companies', true),
+            ShopperKind::Guest => static fn (Builder $query) => $query->where('for_individuals', true)->orWhere('for_companies', true),
         };
 
         return array_values(array_map(strval(...), $this->db->table('catalog.listing')
             ->where('store_id', strtolower($storeId))
             ->where('locale', 'en')
             ->where('orderable', true)
-            ->whereRaw($seen)
+            ->where($seen)
             ->whereIn('product_id', $ids)
             ->pluck('product_id')
             ->all()));
@@ -343,8 +348,8 @@ final readonly class DatabaseApiReads implements ApiReads
             ->whereIn('p.id', $ids)
             ->selectRaw("p.id, coalesce(p.name_{$locale}, p.name_{$other}) as name, s.slug, p.stage, p.unit")
             // The brand's name, as the cart's lines show it (shop-design.md §7, §10.7).
-            ->selectRaw("(SELECT coalesce(b.name_{$locale}, b.name_{$other}) FROM catalog.brands b WHERE b.id = p.brand_id) as brand")
-            ->selectRaw('(SELECT ph.media_id FROM catalog.product_photos ph WHERE ph.product_id = p.id ORDER BY ph.position LIMIT 1) as photo')
+            ->selectSub($this->db->table('catalog.brands as b')->selectRaw("coalesce(b.name_{$locale}, b.name_{$other})")->whereColumn('b.id', 'p.brand_id'), 'brand')
+            ->selectSub($this->db->table('catalog.product_photos as ph')->select('ph.media_id')->whereColumn('ph.product_id', 'p.id')->orderBy('ph.position')->limit(1), 'photo')
             ->get();
         $cards = [];
 
@@ -505,30 +510,48 @@ final readonly class DatabaseApiReads implements ApiReads
         // only sold out or unpriced, whose "Not available now" page answers 200 with no noindex (amendment 39(i)). Its
         // categories as the guest's menu has them, or emptied the same way (in category pages, active: 39(j)); its
         // brands active and shown in the default listings (amendment 5(k)).
-        $retail = 'EXISTS (SELECT 1 FROM catalog.store_variants sv JOIN catalog.variants v ON v.id = sv.variant_id'
-            .' WHERE sv.store_id = l.store_id AND sv.product_id = l.product_id AND sv.is_active AND NOT sv.not_available_now AND NOT v.is_archived AND sv.sells_retail)';
-        $rows = $this->db->select(
-            'WITH listed AS (SELECT l.locale, l.product_id, l.slug, l.category_path, l.in_category_pages, l.brand_id, l.brand_visible_by_default'
-            .' FROM catalog.listing l LEFT JOIN catalog.store_category_audiences a ON a.store_id = l.store_id AND a.category_id = l.category_id'
-            ." WHERE l.store_id = ? AND (COALESCE(a.for_companies, true) OR (COALESCE(a.for_individuals, true) AND {$retail}))),"
-            .' entries AS ('
-            .'SELECT 1 AS rank, c.id::text AS id, c.updated_at FROM catalog.categories c'
-            .' WHERE c.is_active AND c.id::text IN (SELECT unnest(category_path) FROM listed WHERE in_category_pages)'
-            .' UNION ALL SELECT 2, b.id::text, b.updated_at FROM catalog.brands b'
-            .' WHERE b.is_active AND b.id IN (SELECT brand_id FROM listed WHERE brand_visible_by_default)'
-            .' UNION ALL SELECT 3, p.id::text, p.updated_at FROM catalog.products p WHERE p.id IN (SELECT product_id FROM listed))'
-            .' SELECT e.rank, e.id, e.updated_at,'
-            .' CASE e.rank'
-            ." WHEN 1 THEN (SELECT s.slug FROM catalog.category_slugs s WHERE s.category_id = e.id AND s.locale = 'ar' AND s.is_current)"
-            ." WHEN 2 THEN (SELECT s.slug FROM catalog.brand_slugs s WHERE s.brand_id = e.id AND s.locale = 'ar' AND s.is_current)"
-            ." ELSE (SELECT l.slug FROM listed l WHERE l.product_id = e.id AND l.locale = 'ar') END AS slug_ar,"
-            .' CASE e.rank'
-            ." WHEN 1 THEN (SELECT s.slug FROM catalog.category_slugs s WHERE s.category_id = e.id AND s.locale = 'en' AND s.is_current)"
-            ." WHEN 2 THEN (SELECT s.slug FROM catalog.brand_slugs s WHERE s.brand_id = e.id AND s.locale = 'en' AND s.is_current)"
-            ." ELSE (SELECT l.slug FROM listed l WHERE l.product_id = e.id AND l.locale = 'en') END AS slug_en"
-            .' FROM entries e WHERE (e.rank, e.id) > (?, ?) ORDER BY e.rank, e.id LIMIT ?',
-            [strtolower($storeId), $rank, $id, $limit + 1],
-        );
+        $store = strtolower($storeId);
+        $listed = fn (): Builder => $this->db->table('catalog.listing as l')
+            ->leftJoin('catalog.store_category_audiences as a', static fn (JoinClause $join) => $join->on('a.store_id', '=', 'l.store_id')->on('a.category_id', '=', 'l.category_id'))
+            ->where('l.store_id', $store)
+            ->where(static fn (Builder $open) => $open->whereRaw('COALESCE(a.for_companies, true)')->orWhere(static fn (Builder $individuals) => $individuals
+                ->whereRaw('COALESCE(a.for_individuals, true)')
+                ->whereExists(static fn (Builder $retail) => $retail->selectRaw('1')->from('catalog.store_variants as sv')
+                    ->join('catalog.variants as v', 'v.id', '=', 'sv.variant_id')
+                    ->whereColumn('sv.store_id', 'l.store_id')
+                    ->whereColumn('sv.product_id', 'l.product_id')
+                    ->where('sv.is_active', true)
+                    ->where('sv.not_available_now', false)
+                    ->where('v.is_archived', false)
+                    ->where('sv.sells_retail', true))));
+        $slug = fn (string $table, string $owner, string $ownerId, string $locale): Builder => $this->db->table($table.' as s')
+            ->select('s.slug')->whereColumn($owner, $ownerId)->where('s.locale', $locale)->where('s.is_current', true);
+        $listedSlug = static fn (Builder $listed, string $locale): Builder => $listed->select('l.slug')->whereColumn('l.product_id', 'p.id')->where('l.locale', $locale);
+
+        $categories = $this->db->table('catalog.categories as c')
+            ->selectRaw('1 AS rank, c.id::text AS id, c.updated_at')
+            ->selectSub($slug('catalog.category_slugs', 's.category_id', 'c.id', 'ar'), 'slug_ar')
+            ->selectSub($slug('catalog.category_slugs', 's.category_id', 'c.id', 'en'), 'slug_en')
+            ->where('c.is_active', true)
+            ->whereIn($this->db->raw('c.id::text'), $listed()->selectRaw('unnest(l.category_path)')->where('l.in_category_pages', true));
+        $brands = $this->db->table('catalog.brands as b')
+            ->selectRaw('2, b.id::text, b.updated_at')
+            ->selectSub($slug('catalog.brand_slugs', 's.brand_id', 'b.id', 'ar'), 'slug_ar')
+            ->selectSub($slug('catalog.brand_slugs', 's.brand_id', 'b.id', 'en'), 'slug_en')
+            ->where('b.is_active', true)
+            ->whereIn('b.id', $listed()->select('l.brand_id')->where('l.brand_visible_by_default', true));
+        $products = $this->db->table('catalog.products as p')
+            ->selectRaw('3, p.id::text, p.updated_at')
+            ->selectSub($listedSlug($listed(), 'ar'), 'slug_ar')
+            ->selectSub($listedSlug($listed(), 'en'), 'slug_en')
+            ->whereIn('p.id', $listed()->select('l.product_id'));
+
+        $rows = $this->db->table($categories->unionAll($brands)->unionAll($products), 'e')
+            ->select(['e.rank', 'e.id', 'e.updated_at', 'e.slug_ar', 'e.slug_en'])
+            ->whereRowValues(['e.rank', 'e.id'], '>', [$rank, $id])
+            ->orderBy('e.rank')->orderBy('e.id')
+            ->limit($limit + 1)
+            ->get()->all();
 
         $entries = array_map(static fn (stdClass $row): SitemapEntryDto => new SitemapEntryDto(
             $kinds[(int) $row->rank],
@@ -540,7 +563,7 @@ final readonly class DatabaseApiReads implements ApiReads
         $last = $entries === [] ? null : $entries[array_key_last($entries)];
 
         return new SitemapEntriesDto(
-            array_values($entries),
+            $entries,
             count($rows) > $limit && $last !== null ? array_search($last->kind, $kinds, true).':'.$last->id : null,
         );
     }

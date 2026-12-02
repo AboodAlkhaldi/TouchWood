@@ -85,7 +85,7 @@ export function LabelDialog({
                 <TextField id="label-name-en" dir="ltr" label={t('catalog::admin.field.name_en')} helper={t('catalog::admin_labels.name_helper')} value={form.data.name_en} check={checks.box('label-name-en', form.errors.name_en)} onChange={(event) => form.setData('name_en', event.target.value)} data-test="label-name-en" />
 
                 <FieldSet>
-                    <FieldLegend className="text-label-14 text-ink">{t('catalog::admin_labels.column.meaning')}</FieldLegend>
+                    <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin_labels.column.meaning')}</FieldLegend>
                     <RadioGroup value={form.data.meaning} onValueChange={(value) => form.setData('meaning', value as Meaning)} className="grid gap-2 sm:grid-cols-2">
                         {MEANINGS.map(([meaning]) => (
                             <div key={meaning} className="flex items-center gap-2">
@@ -100,7 +100,7 @@ export function LabelDialog({
                 </FieldSet>
 
                 <FieldSet>
-                    <FieldLegend className="text-label-14 text-ink">{t('catalog::admin_labels.strength.title')}</FieldLegend>
+                    <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin_labels.strength.title')}</FieldLegend>
                     <RadioGroup value={form.data.subtle ? 'subtle' : 'strong'} onValueChange={(value) => form.setData('subtle', value === 'subtle')} className="flex gap-4">
                         {(['strong', 'subtle'] as const).map((strength) => (
                             <div key={strength} className="flex items-center gap-2">
@@ -113,7 +113,7 @@ export function LabelDialog({
                     </RadioGroup>
                 </FieldSet>
 
-                <p className="flex items-center gap-2 text-copy-13 text-ink-muted">
+                <p className="flex items-center gap-2 text-copy-13 text-muted-foreground">
                     {t('catalog::admin_labels.preview')}
                     <Badge className={tone(toneOf(form.data.meaning, form.data.subtle))} data-test="label-preview">
                         {preview}

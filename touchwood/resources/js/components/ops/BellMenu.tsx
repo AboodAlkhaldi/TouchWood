@@ -73,7 +73,7 @@ export function BellMenu({ anchor, open, onOpenChange, base, unread, words, many
             <PopoverContent
                 align="end"
                 collisionPadding={16}
-                className="grid w-[min(24rem,calc(100vw-2rem))] gap-2 p-2"
+                className="grid w-[min(var(--spacing)*96,calc(100vw-var(--spacing)*8))] gap-2 p-2"
                 aria-labelledby={headingId}
                 data-test="bell-menu"
                 // The button shuts the menu itself: as an outside press, it would shut it and open it again.
@@ -99,7 +99,7 @@ export function BellMenu({ anchor, open, onOpenChange, base, unread, words, many
                     ) : null}
                 </div>
                 {markFailed ? (
-                    <p role="alert" className="px-2 text-copy-13 text-bad" data-test="bell-mark-failed">
+                    <p role="alert" className="px-2 text-copy-13 text-red-900" data-test="bell-mark-failed">
                         {words.mark_failed}
                     </p>
                 ) : null}
@@ -122,7 +122,7 @@ export function BellMenu({ anchor, open, onOpenChange, base, unread, words, many
                         {words.empty}
                     </p>
                 ) : (
-                    <ScrollArea className="[&>[data-slot=scroll-area-viewport]]:max-h-[min(24rem,60vh)]">
+                    <ScrollArea className="[&>[data-slot=scroll-area-viewport]]:max-h-[min(var(--spacing)*96,60vh)]">
                         <BellRows entries={entries} base={base} words={words} manyStores={manyStores} onGo={() => onOpenChange(false)} />
                     </ScrollArea>
                 )}

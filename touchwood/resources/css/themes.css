@@ -1,216 +1,421 @@
 /*
-| A theme is data, not code (frontend.md §1.8, owner 2026-09-22).
+| Every colour, shadow and backdrop value lives in this file; app.css maps them to Tailwind's names, and no component
+| holds a value of its own (tests/Architecture/ThemeTokensTest). The mode is data-mode on <html>, chosen on the server.
 |
-| Every colour, radius and shadow the interface uses is a custom property here. Light and dark are
-| simply the first two themes; the owner's campaign themes - the shop dressed for National Day,
-| Ramadan, a sale - are Content's data (below), never another block here and never a change to a
-| component.
-|
-| Rules that keep that true:
-|   - No component carries a colour, a font or a radius of its own. A test fails the build when a
-|     hex colour, rgb() or hsl() appears under resources/js (tests/Architecture/ThemeTokensTest).
-|   - Every theme defines every token. A theme that forgets one inherits light's value silently,
-|     which is how a campaign ends up with one wrong button; a test fails instead.
-|   - The theme is chosen on the server and written into <html data-theme>, so there is no flash and
-|     SSR renders the same thing the browser would.
-|
-| The values are the design handoff of 2026-09-22 (docs/design/v2), read from its own token block.
-| Its names there are the hex digits themselves (--k0B3B63); here they say what they are for, so a
-| component never needs to know a value changed. (That a campaign could change what navy means was
-| the plan of 2026-09-22; replaced 2026-11-10, below: a theme changes no colour.)
-|
-| ## A campaign and a mode are two different things (owner, 2026-09-22; partly replaced, below)
-|
-| A **mode** is light or dark. A **campaign** is a dress - National Day, Ramadan, a sale. (That each
-| campaign has its own light and its own dark is replaced: one set of artwork serves both.) What
-| is written here is the look every store wears until a theme dresses it; the owner calls it the
-| base one.
-|
-|     <html data-campaign="national-day" data-mode="dark">
-|
-| That was the plan of 2026-09-22: a campaign written as a pair of blocks of its own values. It is
-| replaced (owner, 2026-11-10): one set of artwork serves light and dark (content.md Q8 (a)), and
-| no block of campaign values is ever written here.
-|
-| A campaign's look is a theme, Content's (docs/modules/content.md §1.8; owner, 2026-11-10), and a
-| theme is 11 parts only: announcement bar, hero artwork, promises row, points band, logos band,
-| product flag and ribbon, product badge, listing banner, cart message, footer artwork, and the
-| page background at the edges only. A Super Admin makes it from artwork and words, so none of
-| them appears in this file: Content's server writes their images into the page as custom
-| properties, --tw-backdrop among them.
-|
-| A theme changes no colour, radius or shadow token here (replacing the owner's note of
-| 2026-09-22 that those three were a campaign's to change). Text and button colours, prices,
-| cards, photo backgrounds, the phone tab bar, stars, hearts and the logo stay as they are in every
-| theme; fonts and spacing stay in app.css.
+| Each scale has ten steps, one job per step: 100 tint, 200/300 hover and pressed on a tint, 400 quiet border, 500/600
+| border on hover and when active, 700 solid fill, 800 its hover, 900 secondary text on a tint, 1000 text. Greys lean to
+| the navy; navy is the primary and copper the logo's second colour. Dark mode swaps every step, so a class never needs
+| a `dark:` twin.
 */
 
 :root,
 [data-mode='light'] {
-    /* Surfaces, from the page backwards to what sits on top of it. */
-    --tw-page: #f7f8f9;
-    --tw-surface: #ffffff;
-    --tw-surface-sunken: #f2f4f5;
-    --tw-surface-raised: #fbfbfa;
-    --tw-overlay: rgba(255, 255, 255, 0.94);
+    --background-100: #ffffff;
+    --background-200: #f9fbfe;
+    --background-raised: #ffffff;
 
-    /* Text. */
-    --tw-ink: #0b2031;
-    --tw-ink-muted: #53626b;
-    --tw-ink-subtle: #87949a;
-    --tw-ink-on-brand: #ffffff;
+    --gray-100: #f1f4f7;
+    --gray-200: #e9edf1;
+    --gray-300: #e3e8ed;
+    --gray-400: #e9edf1;
+    --gray-500: #c3cad1;
+    --gray-600: #9da6b0;
+    --gray-700: #818b96;
+    --gray-800: #6d7783;
+    --gray-900: #5d6874;
+    --gray-1000: #141b22;
 
-    /* Lines. */
-    --tw-line: #dcdfe1;
-    --tw-line-strong: #c7ced2;
+    --navy-100: #eff7fe;
+    --navy-200: #e2f0fc;
+    --navy-300: #d2e7fa;
+    --navy-400: #c0dbf5;
+    --navy-500: #97bfe6;
+    --navy-600: #528bc0;
+    --navy-700: #053863;
+    --navy-800: #032c51;
+    --navy-900: #1d4f7e;
+    --navy-1000: #07233d;
 
-    /* The brand: navy, and the copper it is answered with. */
-    --tw-brand: #02365e;
-    --tw-brand-strong: #002747;
-    --tw-brand-soft: #e7f0f8;
-    --tw-accent: #864720;
-    --tw-accent-soft: #f6efe8;
+    --copper-100: #fdf5ef;
+    --copper-200: #fcece0;
+    --copper-300: #fbe0cf;
+    --copper-400: #f7d0b7;
+    --copper-500: #edb28d;
+    --copper-600: #d48a5c;
+    --copper-700: #88461c;
+    --copper-800: #753b17;
+    --copper-900: #80421a;
+    --copper-1000: #43210e;
 
-    /* The shop's warm parts (shop-design.md §2.7, P1), from the design's own: its warm border (#E7D6C6) and the
-    | newsletter card's sand ground (#F0E2D6) with its dark warm ink (rgba(44,25,17)). */
-    --tw-line-warm: #e7d6c6;
-    --tw-sand: #f0e2d6;
-    --tw-sand-ink: #2c1911;
+    --red-100: #fef6f6;
+    --red-200: #fee8ea;
+    --red-300: #fedcdf;
+    --red-400: #ffcbcf;
+    --red-500: #fea6ae;
+    --red-600: #fd7383;
+    --red-700: #e21e4b;
+    --red-800: #cb1840;
+    --red-900: #ba1d3a;
+    --red-1000: #5a121c;
 
-    /* The logo's tiles (owner, 2026-10-04): navy on dark surfaces, cream on light ones, the frame
-    | in copper. The tile, not the mode, picks them, so they are the same in both modes - a
-    | campaign may change them. */
-    --tw-logo-navy: #02365e;
-    --tw-logo-cream: #f6efe8;
-    --tw-logo-copper-deep: #864720;
-    --tw-logo-copper-light: #dca071;
+    --orange-100: #fff7ed;
+    --orange-200: #fef2e3;
+    --orange-300: #fde8d0;
+    --orange-400: #fcdbb8;
+    --orange-500: #fac38c;
+    --orange-600: #f69f45;
+    --orange-700: #de7505;
+    --orange-800: #cd6805;
+    --orange-900: #8d4c03;
+    --orange-1000: #49270a;
 
-    /* An icon on a white button over a photo (the card's heart, the product page's heart and back): the
-    | button stays white in both modes, so its ink stays dark too (shop-design.md, PR B). */
-    --tw-on-photo-ink: #2c2c2a;
+    --green-100: #eefcf4;
+    --green-200: #e1f9eb;
+    --green-300: #d1f5e0;
+    --green-400: #baf0cf;
+    --green-500: #91e5b3;
+    --green-600: #4dce8b;
+    --green-700: #04a360;
+    --green-800: #008d53;
+    --green-900: #047b45;
+    --green-1000: #063b21;
 
-    /* The admin sidebar, which is dark in both themes by design. */
-    --tw-sidebar: #01233c;
-    --tw-sidebar-ink: #ffffff;
-    --tw-sidebar-ink-muted: #9bbeda;
-    --tw-sidebar-line: rgba(255, 255, 255, 0.12);
-    --tw-sidebar-active: #024f84;
+    --teal-100: #e9fdfb;
+    --teal-200: #dbfaf6;
+    --teal-300: #c9f6f1;
+    --teal-400: #aff2ec;
+    --teal-500: #73e9df;
+    --teal-600: #29cabf;
+    --teal-700: #1b7f7b;
+    --teal-800: #15716d;
+    --teal-900: #1d706f;
+    --teal-1000: #123837;
 
-    /* What the interface says about an outcome. */
-    --tw-good: #1d6546;
-    --tw-good-soft: #e8f1ee;
-    --tw-bad: #982b24;
-    --tw-bad-soft: #fdebe9;
-    --tw-warn: #815d2c; /* 5.94:1 on white, 5.45:1 on warn-soft: small text reads (set B, 2026-10-02). */
-    --tw-warn-soft: #fef4e4;
-    --tw-info: #07779f;
-    --tw-info-soft: #f4f8fc;
+    --blue-100: #f4f8fe;
+    --blue-200: #eef4fe;
+    --blue-300: #e1edfe;
+    --blue-400: #d3e5ff;
+    --blue-500: #b7d4fe;
+    --blue-600: #83b1fd;
+    --blue-700: #3366eb;
+    --blue-800: #2a5ce3;
+    --blue-900: #2345ba;
+    --blue-1000: #172a69;
 
-    /* Shape and depth. */
-    --tw-radius-sm: 6px;
-    --tw-radius: 10px;
-    --tw-radius-lg: 16px;
-    --tw-radius-pill: 999px;
-    --tw-shadow-card: 0 1px 2px rgba(11, 59, 99, 0.05);
-    --tw-shadow-pop: 0 18px 38px -22px rgba(7, 39, 62, 0.45);
-    --tw-ring: rgba(11, 59, 99, 0.14);
+    --purple-100: #faf6fe;
+    --purple-200: #f6effe;
+    --purple-300: #f1e6fe;
+    --purple-400: #ebdcfc;
+    --purple-500: #dec5fa;
+    --purple-600: #c699f5;
+    --purple-700: #8d40d3;
+    --purple-800: #7d33be;
+    --purple-900: #9326de;
+    --purple-1000: #411663;
 
-    /*
-    | Geist's materials (frontend.md 1.10): its own shadow recipes, read from its stylesheet on
-    | 2026-10-02 - a one-pixel ring that draws the edge, then the lift. The material classes in
-    | app.css pair each with its corner; a campaign changes depth here and nowhere else.
-    */
-    --tw-shadow-border: 0 0 0 1px rgba(0, 0, 0, 0.08);
-    --tw-shadow-small: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 2px rgba(0, 0, 0, 0.04);
-    --tw-shadow-medium: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 8px -8px rgba(0, 0, 0, 0.04);
-    --tw-shadow-large: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 2px rgba(0, 0, 0, 0.04), 0 8px 16px -4px rgba(0, 0, 0, 0.04);
-    --tw-shadow-tooltip: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.04);
-    --tw-shadow-menu: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.02), 0 4px 8px -4px rgba(0, 0, 0, 0.04), 0 16px 24px -8px rgba(0, 0, 0, 0.06);
-    --tw-shadow-modal: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.02), 0 8px 16px -4px rgba(0, 0, 0, 0.04), 0 24px 32px -8px rgba(0, 0, 0, 0.06);
+    --sky-100: #f2f9ff;
+    --sky-200: #e8f5ff;
+    --sky-300: #d7efff;
+    --sky-400: #c3e7ff;
+    --sky-500: #9ed7fe;
+    --sky-600: #68b9ec;
+    --sky-700: #2c91c8;
+    --sky-800: #1c7bb1;
+    --sky-900: #246d9c;
+    --sky-1000: #0a344f;
 
-    /*
-    | What the shop sits on (owner, 2026-09-22).
-    |
-    | Held as a whole `background` value rather than a colour, so several images can be layered. (The
-    | plan of 2026-09-22 let a campaign put a colour or a gradient here; since 2026-11-10 a theme puts
-    | artwork only, at the page's edges: content.md §1.8 part 11, Q7 (a).) The example is that plan's:
-    |
-    |     --tw-backdrop: url('/storage/campaigns/national-day/lanterns.png') center / cover no-repeat,
-    |                    linear-gradient(#0b3b63, #07273e);
-    |
-    | Content's server sets it from a theme's artwork; nothing in a component knows or cares what it
-    | holds.
-    */
+    --brown-100: #fdf7f2;
+    --brown-200: #f9f0e7;
+    --brown-300: #f5e6d9;
+    --brown-400: #efdac5;
+    --brown-500: #e1c2a6;
+    --brown-600: #c49d7b;
+    --brown-700: #845d3b;
+    --brown-800: #735031;
+    --brown-900: #6f4e32;
+    --brown-1000: #3a2718;
+
+    --gray-alpha-100: rgb(20 27 34 / 0.057);
+    --gray-alpha-200: rgb(20 27 34 / 0.087);
+    --gray-alpha-300: rgb(20 27 34 / 0.11);
+    --gray-alpha-400: rgb(20 27 34 / 0.087);
+    --gray-alpha-500: rgb(20 27 34 / 0.241);
+    --gray-alpha-600: rgb(20 27 34 / 0.396);
+    --gray-alpha-700: rgb(20 27 34 / 0.515);
+    --gray-alpha-800: rgb(20 27 34 / 0.597);
+    --gray-alpha-900: rgb(20 27 34 / 0.675);
+    --gray-alpha-1000: rgb(20 27 34 / 1);
+
+    --yellow-100: #fffae4;
+    --yellow-700: #e4b125;
+    --yellow-900: #8b5f0d;
+    --cyan-100: #eafbfe;
+    --cyan-700: #2a9db6;
+    --cyan-900: #036f83;
+
+    --focus: var(--blue-700);
+    --link: var(--blue-800);
+    --link-hover: var(--blue-900);
+    --navy-ink: #ffffff;
+
+    --page: #f5f8fc;
+    --table-head: #eff3f7;
+    --switch-on: #35c76b;
+    --border: var(--gray-alpha-400);
+    --sidebar-border: var(--gray-alpha-400);
+
+    --elevation-hairline: 0 0 0 1px rgb(0 0 0 / 0.08);
+    --elevation-surface: 0 0 0 1px var(--background-200);
+    --elevation-small: 0 2px 2px rgb(0 0 0 / 0.04);
+    --elevation-medium: 0 2px 2px rgb(0 0 0 / 0.04), 0 8px 8px -8px rgb(0 0 0 / 0.04);
+    --elevation-large: 0 2px 2px rgb(0 0 0 / 0.04), 0 8px 16px -4px rgb(0 0 0 / 0.04);
+    --elevation-tooltip: 0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px rgb(0 0 0 / 0.04);
+    --elevation-bar: 0 -4px 12px -6px rgb(0 0 0 / 0.08);
+    --elevation-menu: 0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04), 0 16px 24px -8px rgb(0 0 0 / 0.06);
+    --elevation-modal: 0 1px 1px rgb(0 0 0 / 0.02), 0 8px 16px -4px rgb(0 0 0 / 0.04), 0 24px 32px -8px rgb(0 0 0 / 0.06);
+    --elevation-error-input: 0 0 0 3px color-mix(in oklch, var(--red-700) 14%, transparent);
+
+    /* The logo's tiles keep their fixed colours in both modes; an icon on a white button over a photo keeps dark ink. */
+    --logo-navy: #02365e;
+    --logo-cream: #f6efe8;
+    --logo-copper-deep: #864720;
+    --logo-copper-light: #dca071;
+    --on-photo-ink: #2c2c2a;
+
+    --sand: #f1e3d5;
+    --sand-ink: #2b1a12;
+    --line-warm: #e8d5c3;
+
+    /* Content's server writes the shop's theme artwork over these three (Content/Application/Query/Shop/ThemeStyle). */
+    --tw-page: var(--background-100);
+    --tw-overlay: rgb(255 255 255 / 0.94);
     --tw-backdrop: var(--tw-page);
 }
 
 [data-mode='dark'] {
-    --tw-page: #101a23;
-    --tw-surface: #14202c;
-    --tw-surface-sunken: #1e2b38;
-    --tw-surface-raised: #1a2632;
-    --tw-overlay: rgba(14, 25, 34, 0.88);
+    --background-100: #0e1116;
+    --background-200: #07090c;
+    --background-raised: #15191f;
 
-    --tw-ink: #eff5fa;
-    --tw-ink-muted: #a2b1bb;
-    --tw-ink-subtle: #82929d;
-    --tw-ink-on-brand: #0c1a26;
+    --gray-100: #0c0e10;
+    --gray-200: #111416;
+    --gray-300: #17191c;
+    --gray-400: #1c1e20;
+    --gray-500: #2e3033;
+    --gray-600: #808386;
+    --gray-700: #8c8f92;
+    --gray-800: #7a7d80;
+    --gray-900: #a3a6a9;
+    --gray-1000: #f0f3f7;
 
-    --tw-line: #303e49;
-    --tw-line-strong: #3a4955;
+    --navy-100: #05101c;
+    --navy-200: #061625;
+    --navy-300: #081d30;
+    --navy-400: #0a243b;
+    --navy-500: #123554;
+    --navy-600: #3d76a9;
+    --navy-700: #6aaae6;
+    --navy-800: #86bdf2;
+    --navy-900: #8fc3f5;
+    --navy-1000: #e9f3fe;
 
-    --tw-brand: #6aaae3;
-    --tw-brand-strong: #90c2f0;
-    --tw-brand-soft: #17293a;
-    --tw-accent: #dca071;
-    --tw-accent-soft: #131e27;
+    --copper-100: #180c05;
+    --copper-200: #201106;
+    --copper-300: #291709;
+    --copper-400: #331c0c;
+    --copper-500: #492a13;
+    --copper-600: #9a633b;
+    --copper-700: #e1a170;
+    --copper-800: #eab084;
+    --copper-900: #e6a87a;
+    --copper-1000: #f9ece1;
 
-    /* The same roles in the dark: a warm edge, and a deep sand card whose light ink reads on it. */
-    --tw-line-warm: #4a3a2c;
-    --tw-sand: #2e241b;
-    --tw-sand-ink: #f0e2d6;
+    --red-100: #1b0608;
+    --red-200: #24090c;
+    --red-300: #300c10;
+    --red-400: #3c0f15;
+    --red-500: #551921;
+    --red-600: #b93d4f;
+    --red-700: #e21e4b;
+    --red-800: #cb1840;
+    --red-900: #f8848d;
+    --red-1000: #feeff0;
 
-    --tw-logo-navy: #02365e;
-    --tw-logo-cream: #f6efe8;
-    --tw-logo-copper-deep: #864720;
-    --tw-logo-copper-light: #dca071;
+    --orange-100: #180a01;
+    --orange-200: #200e00;
+    --orange-300: #291400;
+    --orange-400: #331a00;
+    --orange-500: #492800;
+    --orange-600: #a15c02;
+    --orange-700: #de7505;
+    --orange-800: #cd6805;
+    --orange-900: #f3a049;
+    --orange-1000: #fef1e3;
 
-    --tw-on-photo-ink: #2c2c2a;
+    --green-100: #011208;
+    --green-200: #01190c;
+    --green-300: #002110;
+    --green-400: #002916;
+    --green-500: #003b22;
+    --green-600: #008550;
+    --green-700: #04a360;
+    --green-800: #008d53;
+    --green-900: #40d088;
+    --green-1000: #dffbea;
 
-    --tw-sidebar: #0a151e;
-    --tw-sidebar-ink: #eaf2f8;
-    --tw-sidebar-ink-muted: #8aacc8;
-    --tw-sidebar-line: rgba(255, 255, 255, 0.1);
-    /* Deeper than set B's #5a9dd9, which held the sidebar's white text at 2.56:1; this is 6.37:1
-    | (review of the Geist move, 2026-10-02). */
-    --tw-sidebar-active: #1d5a8f;
+    --teal-100: #001110;
+    --teal-200: #001816;
+    --teal-300: #001f1d;
+    --teal-400: #022725;
+    --teal-500: #033936;
+    --teal-600: #0f8079;
+    --teal-700: #1b7f7b;
+    --teal-800: #15716d;
+    --teal-900: #43bab8;
+    --teal-1000: #d8fcf8;
 
-    --tw-good: #5ec198;
-    --tw-good-soft: #16302a;
-    --tw-bad: #ed8c81;
-    --tw-bad-soft: #3a201d;
-    --tw-warn: #d3a970;
-    --tw-warn-soft: #33291b;
-    --tw-info: #6cbbdd;
-    --tw-info-soft: #1d2e3d;
+    --blue-100: #060d1c;
+    --blue-200: #081326;
+    --blue-300: #0a1933;
+    --blue-400: #0e2040;
+    --blue-500: #162f5b;
+    --blue-600: #3e6cc2;
+    --blue-700: #3366eb;
+    --blue-800: #2a5ce3;
+    --blue-900: #84aafc;
+    --blue-1000: #edf4fd;
 
-    --tw-radius-sm: 6px;
-    --tw-radius: 10px;
-    --tw-radius-lg: 16px;
-    --tw-radius-pill: 999px;
-    --tw-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --tw-shadow-pop: 0 18px 38px -22px rgba(0, 0, 0, 0.7);
-    --tw-ring: rgba(143, 187, 228, 0.22);
+    --purple-100: #110a18;
+    --purple-200: #170e21;
+    --purple-300: #20132c;
+    --purple-400: #281838;
+    --purple-500: #3b2451;
+    --purple-600: #8553b3;
+    --purple-700: #8d40d3;
+    --purple-800: #7d33be;
+    --purple-900: #c094ed;
+    --purple-1000: #f6f0fc;
 
-    /* Geist's dark recipes: a light ring, a heavier lift. Its stylesheet gives no dark "large",
-    | so large takes medium's dark weights over large's spread (2026-10-02). */
-    --tw-shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.145);
-    --tw-shadow-small: 0 0 0 1px rgba(255, 255, 255, 0.145), 0 1px 2px rgba(0, 0, 0, 0.16);
-    --tw-shadow-medium: 0 0 0 1px rgba(255, 255, 255, 0.145), 0 2px 2px rgba(0, 0, 0, 0.32), 0 8px 8px -8px rgba(0, 0, 0, 0.16);
-    --tw-shadow-large: 0 0 0 1px rgba(255, 255, 255, 0.145), 0 2px 2px rgba(0, 0, 0, 0.32), 0 8px 16px -4px rgba(0, 0, 0, 0.16);
-    --tw-shadow-tooltip: 0 0 0 1px rgba(255, 255, 255, 0.145), 0 1px 1px rgba(0, 0, 0, 0.02), 0 4px 8px rgba(0, 0, 0, 0.04);
-    --tw-shadow-menu: 0 0 0 1px rgba(255, 255, 255, 0.145), 0 1px 1px rgba(0, 0, 0, 0.02), 0 4px 8px -4px rgba(0, 0, 0, 0.04), 0 16px 24px -8px rgba(0, 0, 0, 0.06);
-    --tw-shadow-modal: 0 0 0 1px rgba(255, 255, 255, 0.145), 0 1px 1px rgba(0, 0, 0, 0.02), 0 8px 16px -4px rgba(0, 0, 0, 0.04), 0 24px 32px -8px rgba(0, 0, 0, 0.06);
+    --sky-100: #020f19;
+    --sky-200: #021521;
+    --sky-300: #031c2b;
+    --sky-400: #052435;
+    --sky-500: #0b354c;
+    --sky-600: #2677a4;
+    --sky-700: #2c91c8;
+    --sky-800: #1c7bb1;
+    --sky-900: #6bb5e7;
+    --sky-1000: #e8f5ff;
 
+    --brown-100: #130c07;
+    --brown-200: #1a1109;
+    --brown-300: #23170e;
+    --brown-400: #2b1e12;
+    --brown-500: #3f2c1c;
+    --brown-600: #826248;
+    --brown-700: #845d3b;
+    --brown-800: #735031;
+    --brown-900: #c09f81;
+    --brown-1000: #f7eee6;
+
+    --gray-alpha-100: rgb(252 253 254 / 0.05);
+    --gray-alpha-200: rgb(252 253 254 / 0.08);
+    --gray-alpha-300: rgb(252 253 254 / 0.13);
+    --gray-alpha-400: rgb(252 253 254 / 0.16);
+    --gray-alpha-500: rgb(252 253 254 / 0.24);
+    --gray-alpha-600: rgb(252 253 254 / 0.494);
+    --gray-alpha-700: rgb(252 253 254 / 0.535);
+    --gray-alpha-800: rgb(252 253 254 / 0.449);
+    --gray-alpha-900: rgb(252 253 254 / 0.615);
+    --gray-alpha-1000: rgb(252 253 254 / 0.949);
+
+    --yellow-100: #191001;
+    --yellow-700: #e4b125;
+    --yellow-900: #eec651;
+    --cyan-100: #00151a;
+    --cyan-700: #2a9db6;
+    --cyan-900: #60c8dd;
+
+    --focus: var(--blue-900);
+    --link: color-mix(in srgb, var(--blue-800) 75%, white);
+    --link-hover: color-mix(in srgb, var(--blue-800) 55%, white);
+    --navy-ink: #071727;
+
+    --page: var(--background-200);
+    --table-head: #13171c;
+    --switch-on: #3ad674;
+    --border: var(--gray-alpha-300);
+    --sidebar-border: var(--gray-alpha-300);
+
+    --elevation-hairline: 0 0 0 1px rgb(255 255 255 / 0.145);
+    --elevation-surface: 0 0 0 1px var(--background-200);
+    --elevation-small: 0 1px 2px rgb(0 0 0 / 0.16);
+    --elevation-medium: 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 8px -8px rgb(0 0 0 / 0.24);
+    --elevation-large: 0 1px 2px rgb(0 0 0 / 0.16), 0 8px 16px -4px rgb(0 0 0 / 0.24);
+    --elevation-tooltip: 0 1px 1px rgb(0 0 0 / 0.16), 0 4px 8px rgb(0 0 0 / 0.24);
+    --elevation-bar: 0 -4px 16px -6px rgb(0 0 0 / 0.4);
+    --elevation-menu: 0 1px 1px rgb(0 0 0 / 0.16), 0 4px 8px -4px rgb(0 0 0 / 0.24), 0 16px 24px -8px rgb(0 0 0 / 0.32);
+    --elevation-modal: 0 1px 1px rgb(0 0 0 / 0.16), 0 8px 16px -4px rgb(0 0 0 / 0.24), 0 24px 32px -8px rgb(0 0 0 / 0.32);
+    --elevation-error-input: 0 0 0 3px color-mix(in oklch, var(--red-700) 24%, transparent);
+
+    --logo-navy: #02365e;
+    --logo-cream: #f6efe8;
+    --logo-copper-deep: #864720;
+    --logo-copper-light: #dca071;
+    --on-photo-ink: #2c2c2a;
+
+    --sand: #2f241a;
+    --sand-ink: #f1e3d5;
+    --line-warm: #4b3a2b;
+
+    --tw-page: var(--background-100);
+    --tw-overlay: rgb(10 13 17 / 0.88);
     --tw-backdrop: var(--tw-page);
+}
+
+/* What each part of the interface paints with. Defined wherever data-mode is set, so an element can keep the other
+   mode's palette inside a page, as the shop's footer stays dark in light mode. */
+:root,
+[data-mode] {
+    --background: var(--background-100);
+    --foreground: var(--gray-1000);
+    --card: var(--background-100);
+    --card-foreground: var(--gray-1000);
+    --popover: var(--background-raised);
+    --popover-foreground: var(--gray-1000);
+    --primary: var(--navy-700);
+    --primary-hover: var(--navy-800);
+    --primary-foreground: var(--navy-ink);
+    --secondary: var(--gray-100);
+    --secondary-foreground: var(--gray-1000);
+    --muted: var(--background-200);
+    --muted-foreground: var(--gray-900);
+    --accent: var(--gray-alpha-100);
+    --accent-foreground: var(--gray-1000);
+    --destructive: var(--red-700);
+    --destructive-foreground: #ffffff;
+    --success: var(--green-700);
+    --success-foreground: #ffffff;
+    --warning: var(--orange-700);
+    --warning-foreground: #ffffff;
+    --info: var(--blue-700);
+    --info-foreground: #ffffff;
+    --input: var(--gray-alpha-400);
+    --ring: var(--focus);
+    --chart-1: var(--navy-700);
+    --chart-2: var(--copper-700);
+    --chart-3: var(--blue-700);
+    --chart-4: var(--teal-700);
+    --chart-5: var(--purple-700);
+    --chart-6: var(--sky-700);
+    --chart-7: var(--red-700);
+    --chart-8: var(--green-700);
+    --sidebar: var(--background-100);
+    --sidebar-foreground: var(--gray-1000);
+    --sidebar-primary: var(--navy-700);
+    --sidebar-primary-foreground: var(--navy-ink);
+    --sidebar-accent: var(--gray-alpha-200);
+    --sidebar-accent-foreground: var(--gray-1000);
+    --sidebar-ring: var(--focus);
+    --elevation-focus-input: inset 0 0 0 1px var(--focus);
 }

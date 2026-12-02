@@ -52,10 +52,10 @@ export default function Index({ files, page, more, problems, problemsTotal }: Im
                 <GuideLink />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="imports-empty">
+                    <Empty data-test="imports-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_imports.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_imports.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_imports.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_imports.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" onClick={(event) => upload(event.currentTarget)}>
@@ -65,10 +65,10 @@ export default function Index({ files, page, more, problems, problemsTotal }: Im
                     </Empty>
                 ) : (
                     <div className="grid gap-3">
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_imports.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('catalog::admin_imports.column.file')}</TableHead>
                                         <TableHead>{t('catalog::admin_imports.column.uploaded_by')}</TableHead>
@@ -81,7 +81,7 @@ export default function Index({ files, page, more, problems, problemsTotal }: Im
                                     {list.rows.map((file) => (
                                         <TableRow key={file.id} className="relative" data-test={`import-${file.id}`}>
                                             <TableCell>
-                                                <Link href={`/admin/imports/${file.id}`} className="text-label-14 text-ink after:absolute after:inset-0 focus-visible:after:ring-[3px]">
+                                                <Link href={`/admin/imports/${file.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                                                     <bdi>{file.fileName}</bdi>
                                                 </Link>
                                             </TableCell>
@@ -89,7 +89,7 @@ export default function Index({ files, page, more, problems, problemsTotal }: Im
                                             <TableCell>
                                                 <Time value={file.uploadedAt} />
                                             </TableCell>
-                                            <TableCell className="tw-figure text-end">{figure(locale, file.products)}</TableCell>
+                                            <TableCell className="tabular-nums text-end">{figure(locale, file.products)}</TableCell>
                                             <TableCell>
                                                 <ImportStateBadge state={file.state} />
                                             </TableCell>
@@ -111,7 +111,7 @@ export default function Index({ files, page, more, problems, problemsTotal }: Im
                                         {`${t('catalog::admin_imports.column.uploaded_by')}: ${file.uploadedBy ?? '—'} · `}
                                         <Time value={file.uploadedAt} focusable={false} />
                                     </span>,
-                                    <span key="p" className="tw-figure">{`${t('catalog::admin_imports.column.products')}: ${figure(locale, file.products)}`}</span>,
+                                    <span key="p" className="tabular-nums">{`${t('catalog::admin_imports.column.products')}: ${figure(locale, file.products)}`}</span>,
                                 ],
                             }))}
                         />

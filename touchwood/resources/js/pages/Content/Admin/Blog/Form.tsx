@@ -46,14 +46,16 @@ export default function Form(page: DocumentFormPageData) {
                     <PairFields name="summary" labelAr={t('content::admin_blog.fields.summary_ar')} labelEn={t('content::admin_blog.fields.summary_en')} helper={t('content::admin_blog.fields.summary_rule')} ar={form.data.summary_ar} en={form.data.summary_en} onChange={set('summary')} errors={errors} checks={checks} translation={translation} />
                     <ImageBox id="cover" label={t('content::admin_blog.fields.cover')} helper={t('content::admin_blog.fields.cover_helper')} kind={uploadKind} store={storeId} image={cover} onChange={setCover} size={{ width: 1600, height: 900 }} error={errors.cover} />
                     <PairFields name="cover_alt" labelAr={t('content::admin_blog.fields.cover_alt_ar')} labelEn={t('content::admin_blog.fields.cover_alt_en')} helper={t('content::admin_blog.fields.cover_alt_rule')} ar={form.data.cover_alt_ar} en={form.data.cover_alt_en} onChange={set('cover_alt')} errors={errors} checks={checks} translation={translation} />
-                    <SelectField id="category" className="max-w-sm" label={t('content::admin_blog.fields.category')} error={errors.category} value={form.data.category_id} onChange={(event) => form.setData('category_id', event.target.value)} data-test="category">
-                        <option value="">{t('content::admin_blog.fields.category_none')}</option>
-                        {page.categories.map((category) => (
-                            <option key={category.id} value={category.id}>
-                                {name(category.nameAr, category.nameEn)}
-                            </option>
-                        ))}
-                    </SelectField>
+                    <SelectField
+                        id="category"
+                        className="max-w-sm"
+                        label={t('content::admin_blog.fields.category')}
+                        error={errors.category}
+                        value={form.data.category_id}
+                        onValueChange={(value) => form.setData('category_id', value)}
+                        options={[{ value: '', label: t('content::admin_blog.fields.category_none') }, ...page.categories.map((category) => ({ value: String(category.id), label: name(category.nameAr, category.nameEn) }))]}
+                        data-test="category"
+                    />
                     <ProductsField products={products} onChange={setProducts} max={8} search="/admin/content/blog/products" store={storeId} error={errors.products} />
                 </>
             )}

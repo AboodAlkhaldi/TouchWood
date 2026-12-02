@@ -6,6 +6,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Model\BlogCategory;
 use Modules\Content\Domain\Repository\BlogCategories;
 use stdClass;
@@ -13,7 +14,7 @@ use stdClass;
 /** `BlogCategories` in SQL (content.md §5: `content.blog_categories`). */
 final readonly class DatabaseBlogCategories implements BlogCategories
 {
-    private const string COLUMNS = 'id, store_id, name_ar, name_en, slug_ar, slug_en, position';
+    private const array COLUMNS = ['id', 'store_id', 'name_ar', 'name_en', 'slug_ar', 'slug_en', 'position'];
 
     public function __construct(
         private ConnectionInterface $db,
@@ -21,14 +22,14 @@ final readonly class DatabaseBlogCategories implements BlogCategories
 
     public function find(string $id): ?BlogCategory
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.blog_categories WHERE id = ?', [strtolower($id)]);
+        $row = $this->db->table('content.blog_categories')->where('id', strtolower($id))->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::category($row) : null;
     }
 
     public function lock(string $id): ?BlogCategory
     {
-        $row = $this->db->selectOne('SELECT '.self::COLUMNS.' FROM content.blog_categories WHERE id = ? FOR UPDATE', [strtolower($id)]);
+        $row = $this->db->table('content.blog_categories')->where('id', strtolower($id))->lockForUpdate()->first(self::COLUMNS);
 
         return $row instanceof stdClass ? self::category($row) : null;
     }
@@ -36,7 +37,10 @@ final readonly class DatabaseBlogCategories implements BlogCategories
     public function ofStore(string $storeId, bool $lock = false): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT '.self::COLUMNS.' FROM content.blog_categories WHERE store_id = ? ORDER BY position, id'.($lock ? ' FOR UPDATE' : ''), [strtolower($storeId)]);
+        $rows = $this->db->table('content.blog_categories')->where('store_id', strtolower($storeId))
+            ->orderBy('position')->orderBy('id')
+            ->when($lock, static fn (Builder $rows) => $rows->lockForUpdate())
+            ->get(self::COLUMNS)->all();
 
         return array_map(self::category(...), $rows);
     }

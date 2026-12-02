@@ -67,10 +67,9 @@ final readonly class DatabasePointsAccounts implements PointsAccounts
 
         // Inserted only if absent: two first writes for one customer in one store make one account,
         // and each then waits on the other's lock instead of failing on the unique key (lesson 64).
-        $this->db->statement(
-            'INSERT INTO loyalty.accounts (id, customer_id, store_id, balance, created_at, updated_at) VALUES (?, ?, ?, 0, ?, ?) ON CONFLICT (customer_id, store_id) DO NOTHING',
-            [strtolower((string) Str::ulid()), $customerId, $store->value, $stamp, $stamp],
-        );
+        $this->db->table('loyalty.accounts')->insertOrIgnore([
+            'id' => strtolower((string) Str::ulid()), 'customer_id' => $customerId, 'store_id' => $store->value, 'balance' => 0, 'created_at' => $stamp, 'updated_at' => $stamp,
+        ]);
 
         $account = $this->row($customerId, $store, lock: true)
             ?? throw new LogicException('The points account just made could not be read back.');

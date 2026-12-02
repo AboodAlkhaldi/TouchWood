@@ -1,1 +1,0 @@
-import{n as e}from"./cn-CKFzBO3y.js";import{SectionForm as t}from"./section-form-B_buwCw-.js";var n=e();function r(e){return(0,n.jsx)(t,{...e})}export{r as default};

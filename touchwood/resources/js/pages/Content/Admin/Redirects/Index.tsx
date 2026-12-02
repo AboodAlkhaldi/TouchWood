@@ -118,7 +118,7 @@ export default function Index({ rows, next, q, checkWaits }: RedirectsPageData) 
         >
             <div className="grid min-w-0 grid-cols-1 gap-4">
                 <FormError />
-                <p className="text-copy-13 text-ink-muted">{t('content::admin_redirects.sheet.helper')}</p>
+                <p className="text-copy-13 text-muted-foreground">{t('content::admin_redirects.sheet.helper')}</p>
                 <form
                     className="max-w-md"
                     onSubmit={(event) => {
@@ -131,9 +131,9 @@ export default function Index({ rows, next, q, checkWaits }: RedirectsPageData) 
                 </form>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="redirects-empty">
+                    <Empty data-test="redirects-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_redirects.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_redirects.empty')}</EmptyTitle>
                             <EmptyDescription>{t('content::admin_redirects.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -144,10 +144,10 @@ export default function Index({ rows, next, q, checkWaits }: RedirectsPageData) 
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('content::admin_redirects.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('content::admin_redirects.columns.old')}</TableHead>
                                         <TableHead>{t('content::admin_redirects.columns.new')}</TableHead>
@@ -161,15 +161,15 @@ export default function Index({ rows, next, q, checkWaits }: RedirectsPageData) 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.oldPath} className="cursor-pointer" onClick={() => setAsking({ kind: 'change', row })} data-test={`line-${row.oldPath}`}>
+                                        <TableRow key={row.oldPath} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => setAsking({ kind: 'change', row })} data-test={`line-${row.oldPath}`}>
                                             <TableCell className="max-w-64" dir="ltr">
                                                 <MiddleTruncate value={row.oldPath} className="font-mono text-copy-13" />
                                             </TableCell>
                                             <TableCell className="max-w-64" dir="ltr">
-                                                <MiddleTruncate value={row.newPath} className="font-mono text-copy-13 text-ink-muted" />
+                                                <MiddleTruncate value={row.newPath} className="font-mono text-copy-13 text-muted-foreground" />
                                             </TableCell>
-                                            <TableCell className="tw-figure text-end">{figure('en', row.visits)}</TableCell>
-                                            <TableCell className="whitespace-nowrap text-ink-muted">{row.lastVisitAt === null ? t('content::admin_shared.none') : <Time value={row.lastVisitAt} focusable={false} />}</TableCell>
+                                            <TableCell className="tabular-nums text-end">{figure('en', row.visits)}</TableCell>
+                                            <TableCell className="whitespace-nowrap text-muted-foreground">{row.lastVisitAt === null ? t('content::admin_shared.none') : <Time value={row.lastVisitAt} focusable={false} />}</TableCell>
                                             <TableCell>{check(row)}</TableCell>
                                             <TableCell className="text-end" onClick={(event) => event.stopPropagation()}>
                                                 {menu(row)}
@@ -185,7 +185,7 @@ export default function Index({ rows, next, q, checkWaits }: RedirectsPageData) 
                                 id: row.oldPath,
                                 title: <span dir="ltr" className="font-mono">{row.oldPath}</span>,
                                 badge: row.check === null ? undefined : check(row),
-                                lines: [<span key="new" dir="ltr" className="font-mono">{row.newPath}</span>, <span key="visits" className="tw-figure">{`${t('content::admin_redirects.columns.visits')}: ${row.visits}`}</span>],
+                                lines: [<span key="new" dir="ltr" className="font-mono">{row.newPath}</span>, <span key="visits" className="tabular-nums">{`${t('content::admin_redirects.columns.visits')}: ${row.visits}`}</span>],
                                 menu: menu(row),
                                 onOpen: () => setAsking({ kind: 'change', row }),
                             }))}
@@ -257,7 +257,7 @@ function ConfirmDialog({ kind, row, onClose }: { kind: 'reset' | 'delete'; row: 
                 </ActionButton>
             }
         >
-            <p className="font-mono text-copy-13 break-all text-ink" dir="ltr">
+            <p className="font-mono text-copy-13 break-all text-foreground" dir="ltr">
                 {row.oldPath}
             </p>
         </PanelDialog>

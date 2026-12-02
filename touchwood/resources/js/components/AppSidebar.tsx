@@ -1,22 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronRight, Home } from 'lucide-react';
+import { IconChevronRight, IconHome } from '@tabler/icons-react';
 import { useState } from 'react';
 import { MenuIcon } from '@/components/MenuIcon';
-import { NavUser } from '@/components/NavUser';
 import { PanelHomeLink } from '@/components/PanelHomeLink';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
     Sidebar,
     SidebarContent,
-    SidebarFooter,
     SidebarGroup,
     SidebarHeader,
     SidebarMenu,
@@ -27,7 +17,6 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
     SidebarRail,
-    useSidebar,
 } from '@/components/ui/sidebar';
 import { cn } from '@/lib/cn';
 import { figure } from '@/lib/digits';
@@ -36,26 +25,11 @@ import { useTranslator } from '@/lib/t';
 import type { MenuEntry, MenuGroup, SharedProps } from '@/types/page';
 
 /*
-| The panel's sidebar (frontend.md §2.2): shadcn's `sidebar-07` block, as it writes it (§1.11) -
-| the link to Home in the header, the menu in the content, the person in the footer, and the rail.
-|
-| The menu is sidebar-07's main navigation (the owner's fix list, 2026-10-04, from a screenshot of
-| it): each business area one row with its icon and a chevron, its screens indented under it.
-| **One area open at a time** (owner, 2026-11-15; shop-design.md §8): on each page the one holding the
-| screen being read opens by itself and the screen is lit; opening another closes it without leaving
-| the page, and the folded area keeps its lit mark. Nothing is remembered between pages: the server
-| knows the page, so the first paint is already right.
-|
-| It holds only what this person may do: Platform's menu registry answered that before the page was
-| rendered, entry by entry, through Access's authorizer. What is offered is never what is allowed -
-| every screen behind a link checks its own permission again in its handler (handoff §19).
-|
-| It collapses to a rail of icons rather than sliding away entirely (owner, 2026-09-23), so the
-| person keeps a way into every area at any width: on the rail an area's icon opens its screens as
-| a menu (sidebar-06's "submenus as dropdowns"), since a rail has no room to unfold them.
-|
-| Arabic mirrors the whole thing. The sidebar sits at side="left", which the component writes as
-| start-0 rather than left-0, so the page's own direction decides which edge that is.
+| The panel's sidebar: the link to Home in the header, the menu in the content. Each business area is one row with
+| its icon and a chevron, its screens under it; one area open at a time, the one holding the page opening by itself.
+| Only the current page is navy, with a navy bar at its start edge; the area holding it is set in semibold.
+| It holds only what this person may do (Platform's menu registry asked Access first); every screen still checks its
+| own permission. It collapses to hidden, never to a rail of icons.
 */
 
 /**
@@ -91,7 +65,7 @@ export function AppSidebar() {
     const toggle = (key: string, opened: boolean) => setChoice({ page: here, key: opened ? key : null });
 
     return (
-        <Sidebar collapsible="icon">
+        <Sidebar collapsible="offcanvas">
             <SidebarHeader>
                 <PanelHomeLink />
             </SidebarHeader>
@@ -99,11 +73,10 @@ export function AppSidebar() {
             <SidebarContent>
                 <SidebarGroup>
                     <SidebarMenu>
-                        {/* Home first, a plain link like a one-screen area (the owner's fix list, point 6). */}
                         <SidebarMenuItem>
                             <SidebarMenuButton asChild isActive={here === '/admin'} tooltip={t('admin.home.title')} data-test="menu-home">
                                 <Link href="/admin">
-                                    <Home aria-hidden="true" />
+                                    <IconHome aria-hidden="true" />
                                     <span>{t('admin.home.title')}</span>
                                 </Link>
                             </SidebarMenuButton>
@@ -121,10 +94,6 @@ export function AppSidebar() {
                 </SidebarGroup>
             </SidebarContent>
 
-            <SidebarFooter>
-                <NavUser />
-            </SidebarFooter>
-
             {/* shadcn writes its name in English; the page's language reads it (owner, 2026-10-03). */}
             <SidebarRail aria-label={t('admin.sidebar_toggle')} title={t('admin.sidebar_toggle')} />
         </Sidebar>
@@ -139,14 +108,11 @@ type AreaProps = {
 };
 
 /**
- * One business area: a row that unfolds its screens, or, on the rail, opens them as a menu. An area
- * with a single screen is that screen's link instead, named for where it goes - unfolding it would
- * show one item, often with the area's own name; it folds once a second screen joins it (owner,
- * 2026-10-04).
+ * One business area: a row that unfolds its screens. An area with a single screen is that screen's link instead,
+ * named for where it goes; it folds once a second screen joins it.
  */
 function MenuArea({ group, lit, open, onOpenChange }: AreaProps) {
     const page = usePage<SharedProps>();
-    const { state, isMobile } = useSidebar();
     const t = useTranslator();
     const { locale } = page.props;
     const holdsHere = group.entries.some((entry) => isHere(lit, entry));
@@ -171,63 +137,12 @@ function MenuArea({ group, lit, open, onOpenChange }: AreaProps) {
 
                 {entry.comingSoon ? <SidebarMenuBadge>{t('admin.coming_soon')}</SidebarMenuBadge> : null}
 
-                {/* The number waiting behind it (frontend.md E7); on the rail of icons, where the
-                    number has no room, a dot on the icon, ringed in the sidebar's ink - red alone on
-                    the navy was 2.07:1 (the review, 2026-10-03). */}
                 {waiting > 0 ? (
-                    <>
-                        <SidebarMenuBadge aria-hidden="true" data-test={`count-${entry.module}.${entry.key}`}>
-                            {figure(locale, waiting)}
-                        </SidebarMenuBadge>
-                        <span
-                            aria-hidden="true"
-                            data-test={`dot-${group.key}`}
-                            className="pointer-events-none absolute end-1 top-1 hidden size-2 rounded-full bg-destructive ring-1 ring-sidebar-foreground group-data-[collapsible=icon]:block"
-                        />
-                    </>
+                    <SidebarMenuBadge aria-hidden="true" data-test={`count-${entry.module}.${entry.key}`}>
+                        {figure(locale, waiting)}
+                    </SidebarMenuBadge>
                 ) : null}
             </SidebarMenuItem>
-        );
-    }
-
-    if (state === 'collapsed' && !isMobile) {
-        return (
-            <DropdownMenu>
-                <SidebarMenuItem>
-                    <DropdownMenuTrigger asChild>
-                        <SidebarMenuButton tooltip={group.label} isActive={holdsHere} data-test={`area-${group.key}`}>
-                            <MenuIcon name={group.key} />
-                            <span>
-                                {group.label}
-                                {waitingWords}
-                            </span>
-                        </SidebarMenuButton>
-                    </DropdownMenuTrigger>
-                    {/* Something waits in the area: a dot on its icon, ringed in the sidebar's ink -
-                        red alone on the navy was 2.07:1 (the review, 2026-10-03). */}
-                    {waiting > 0 ? (
-                        <span
-                            aria-hidden="true"
-                            data-test={`dot-${group.key}`}
-                            className="pointer-events-none absolute end-1 top-1 size-2 rounded-full bg-destructive ring-1 ring-sidebar-foreground"
-                        />
-                    ) : null}
-                    <DropdownMenuContent side="right" align="start" className="min-w-56">
-                        <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        {group.entries.map((entry) => (
-                            <DropdownMenuItem key={`${entry.module}.${entry.key}`} asChild>
-                                <Link href={entry.href} aria-current={isHere(lit, entry) ? 'page' : undefined}>
-                                    <MenuIcon name={entry.icon} />
-                                    <span className="flex-1">{entry.label}</span>
-                                    {entry.count !== null && entry.count > 0 ? <span className="tabular-nums">{figure(locale, entry.count)}</span> : null}
-                                    {entry.comingSoon ? <span className="text-ink-muted">{t('admin.coming_soon')}</span> : null}
-                                </Link>
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </SidebarMenuItem>
-            </DropdownMenu>
         );
     }
 
@@ -235,9 +150,7 @@ function MenuArea({ group, lit, open, onOpenChange }: AreaProps) {
         <Collapsible asChild open={open} onOpenChange={onOpenChange} className="group/collapsible">
             <SidebarMenuItem>
                 <CollapsibleTrigger asChild>
-                    {/* Folded around the screen being read, the area itself is lit, so the person
-                        still sees where they are. */}
-                    <SidebarMenuButton tooltip={group.label} isActive={holdsHere && !open} data-test={`area-${group.key}`}>
+                    <SidebarMenuButton tooltip={group.label} className={holdsHere ? 'font-semibold text-gray-1000' : undefined} data-here={holdsHere ? 'true' : undefined} data-test={`area-${group.key}`}>
                         <MenuIcon name={group.key} />
                         <span>
                             {group.label}
@@ -245,14 +158,14 @@ function MenuArea({ group, lit, open, onOpenChange }: AreaProps) {
                         </span>
                         {/* Folded, the area carries what waits in it, so nothing waiting is hidden. */}
                         {!open && waiting > 0 ? (
-                            <span aria-hidden="true" data-test={`area-waiting-${group.key}`} className="ms-auto text-xs font-medium tabular-nums">
+                            <span aria-hidden="true" data-test={`area-waiting-${group.key}`} className="ms-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-red-100 px-1.5 text-label-11 font-semibold text-red-900 tabular-nums">
                                 {figure(locale, waiting)}
                             </span>
                         ) : null}
-                        <ChevronRight
+                        <IconChevronRight
                             aria-hidden="true"
                             className={cn(
-                                'transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90',
+                                'transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 motion-reduce:transition-none',
                                 !open && waiting > 0 ? null : 'ms-auto',
                                 // Pointing the way the page reads; open, down in both languages.
                                 page.props.direction === 'rtl' ? 'rotate-180' : null,

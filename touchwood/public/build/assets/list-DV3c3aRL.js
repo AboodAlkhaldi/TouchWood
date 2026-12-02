@@ -1,1 +1,0 @@
-import{y as e}from"./app-D9oujeW1.js";function t(){let{locale:t}=e().props,n=t===`ar`?`، `:`, `;return e=>e.join(n)}export{t};

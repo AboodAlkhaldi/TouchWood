@@ -7,6 +7,7 @@ namespace Modules\Sales\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Sales\Domain\Model\Quote;
 use Modules\Sales\Domain\Repository\Quotes;
 use stdClass;
@@ -91,14 +92,10 @@ final readonly class DatabaseQuotes implements Quotes
     {
         // A placed quote stays with its order: placing again answers the order placed from it (§1.3). One
         // being placed now is locked and left alone, so its order is never missed for a deleted quote.
-        return $this->db->delete(<<<'SQL'
-            DELETE FROM sales.quotes WHERE id IN (
-                SELECT q.id FROM sales.quotes q
-                WHERE q.expires_at < ?
-                    AND NOT EXISTS (SELECT 1 FROM sales.orders o WHERE o.quote_id = q.id)
-                    AND NOT EXISTS (SELECT 1 FROM sales.checkout_tries t WHERE t.quote_id = q.id AND t.state <> 'RELEASED')
-                FOR UPDATE SKIP LOCKED
-            )
-            SQL, [Moment::of($at)]);
+        return $this->db->table('sales.quotes')->whereIn('id', $this->db->table('sales.quotes AS q')->select('q.id')
+            ->where('q.expires_at', '<', Moment::of($at))
+            ->whereNotExists(fn (Builder $orders) => $orders->selectRaw('1')->from('sales.orders AS o')->whereColumn('o.quote_id', 'q.id'))
+            ->whereNotExists(fn (Builder $tries) => $tries->selectRaw('1')->from('sales.checkout_tries AS t')->whereColumn('t.quote_id', 'q.id')->where('t.state', '<>', 'RELEASED'))
+            ->lock('FOR UPDATE SKIP LOCKED'))->delete();
     }
 }

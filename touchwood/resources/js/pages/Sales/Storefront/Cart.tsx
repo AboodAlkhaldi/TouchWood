@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Minus, Plus } from 'lucide-react';
+import { IconMinus, IconPlus } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { ThemeCartMessage } from '@/components/content/ThemeMarks';
 import { TextField } from '@/components/Fields';
@@ -58,10 +58,10 @@ export default function Cart(cart: CartPage) {
 
     return (
         <StorefrontLayout title={t(`${C}.title`)} compact={{ back: home }} tabBar={cart.lines.length === 0}>
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-sm:-mx-4 max-sm:-my-6 max-sm:bg-surface-sunken max-sm:px-4 max-sm:py-5">
-                <h1 className="flex flex-wrap items-baseline gap-x-3 text-[26px] leading-tight font-semibold text-ink sm:text-[34px]" data-test="cart-heading">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 max-sm:-mx-4 max-sm:-my-6 max-sm:bg-gray-100 max-sm:px-4 max-sm:py-5">
+                <h1 className="flex flex-wrap items-baseline gap-x-3 text-heading-24 text-foreground sm:text-heading-32" data-test="cart-heading">
                     {t(`${C}.title`)}
-                    {cart.lines.length > 0 ? <span className="tw-figure text-copy-16 font-normal text-ink-muted">{plural(t, locale, `${C}.products`, cart.lines.length)}</span> : null}
+                    {cart.lines.length > 0 ? <span className="tabular-nums text-copy-16 font-medium text-muted-foreground">{plural(t, locale, `${C}.products`, cart.lines.length)}</span> : null}
                 </h1>
                 {/* A live theme's cart message (content.md §1.8 part 9), from the frame. */}
                 <ThemeCartMessage />
@@ -75,9 +75,9 @@ export default function Cart(cart: CartPage) {
                 {cart.skipped.length > 0 ? <Skipped lines={cart.skipped as unknown as BuyAgainSkippedData[]} /> : null}
 
                 {cart.lines.length === 0 ? (
-                    <Empty className="material-base" data-test="cart-empty">
+                    <Empty className="bg-transparent shadow-none" data-test="cart-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(`${C}.empty`)}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(`${C}.empty`)}</EmptyTitle>
                             <EmptyDescription className="sr-only">{t(`${C}.empty`)}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -93,12 +93,12 @@ export default function Cart(cart: CartPage) {
                 {cart.lines.length === 0 ? null : (
                     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_392px] lg:gap-8">
                         <div className="grid min-w-0 content-start gap-4">
-                            <ul className="grid min-w-0 content-start divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface" aria-label={t(`${C}.line.lines`)} data-test="cart-lines">
+                            <ul className="grid min-w-0 content-start divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" aria-label={t(`${C}.line.lines`)} data-test="cart-lines">
                                 {cart.lines.map((line) => (
                                     <Line key={`${line.variantId}-${line.mode}`} line={line} />
                                 ))}
                             </ul>
-                            <Link href={home} className="w-fit text-label-14 text-brand underline-offset-4 hover:underline" data-test="continue-shopping">
+                            <Link href={home} className="w-fit text-label-14 text-primary underline-offset-4 hover:underline" data-test="continue-shopping">
                                 {t(`${C}.continue`)}
                             </Link>
                         </div>
@@ -137,34 +137,34 @@ function Line({ line }: { line: CartLineData }) {
 
     return (
         <li className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3 p-3 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-4 sm:p-4" data-test={`cart-line-${line.code}`}>
-            <ShopPhoto photo={line.photo as PhotoSizes | null} size="thumb" alt="" className="aspect-square w-full rounded-lg bg-surface-sunken object-contain" />
+            <ShopPhoto photo={line.photo as PhotoSizes | null} size="thumb" alt="" className="aspect-square w-full rounded-lg bg-gray-100 object-contain" />
             <div className="grid min-w-0 gap-2">
                 <div className="flex min-w-0 items-start justify-between gap-3">
                     <div className="grid min-w-0 gap-1">
-                        {line.brand ? <span className="text-label-12 text-ink-muted" data-test="line-brand">{line.brand}</span> : null}
+                        {line.brand ? <span className="text-label-12 text-muted-foreground" data-test="line-brand">{line.brand}</span> : null}
                         {line.slug === null ? (
-                            <span className="text-label-14 text-ink">{line.name}</span>
+                            <span className="text-label-14 text-foreground">{line.name}</span>
                         ) : (
-                            <Link href={link('storefront.catalog.product', { slug: line.slug })} className="text-label-14 text-ink underline-offset-2 hover:underline">
+                            <Link href={link('storefront.catalog.product', { slug: line.slug })} className="text-label-14 text-foreground underline-offset-2 hover:underline">
                                 {line.name}
                             </Link>
                         )}
                         {/* A chip for each chosen value and for the way of buying (§7). */}
                         <span className="flex flex-wrap items-center gap-1.5" data-test="line-chips">
                             {chosen.map((value) => (
-                                <span key={value} className="rounded-full bg-surface-sunken px-2.5 py-0.5 text-label-12 text-ink">
+                                <span key={value} className="rounded-full bg-gray-100 px-2.5 py-0.5 text-label-12 text-foreground">
                                     {value}
                                 </span>
                             ))}
-                            <span className={`rounded-full px-2.5 py-0.5 text-label-12 ${line.mode === 'WHOLESALE' ? 'bg-accent/10 text-accent' : 'bg-brand/10 text-brand'}`} data-test="line-mode">
+                            <span className={`rounded-full px-2.5 py-0.5 text-label-12 ${line.mode === 'WHOLESALE' ? 'bg-copper-100 text-copper-900' : 'bg-navy-100 text-navy-900'}`} data-test="line-mode">
                                 {t(`${C}.mode.${line.mode}`)}
                             </span>
                         </span>
                     </div>
                     <div className="grid justify-items-end gap-0.5 text-end">
-                        {line.total === null ? <span className="text-copy-14 text-ink-muted">{t(`${C}.line.no_price`)}</span> : <Money value={line.total} className="text-label-16 font-semibold text-ink" />}
+                        {line.total === null ? <span className="text-copy-14 text-muted-foreground">{t(`${C}.line.no_price`)}</span> : <Money value={line.total} className="text-label-18 font-semibold text-foreground" />}
                         {line.unit === null ? null : (
-                            <span className="text-copy-13 text-ink-muted">
+                            <span className="text-copy-13 text-muted-foreground">
                                 <Price now={line.unit} before={line.before} /> · {t(`catalog::shop.unit.${line.saleUnit}`)}
                             </span>
                         )}
@@ -173,29 +173,29 @@ function Line({ line }: { line: CartLineData }) {
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     {/* One stepper box (§7). */}
-                    <div className="flex h-10 items-center rounded-md border border-line" role="group" aria-label={t(`${C}.line.quantity`, { name: line.name })}>
+                    <div className="flex h-10 items-center rounded-md border border-border" role="group" aria-label={t(`${C}.line.quantity`, { name: line.name })}>
                         <Button type="button" variant="ghost" size="icon" className="h-full w-9 rounded-none" disabled={busy || line.quantity <= fewest} onClick={() => set(line.quantity - 1)} aria-label={t(`${C}.line.less`)} data-test="less">
-                            <Minus aria-hidden="true" />
+                            <IconMinus aria-hidden="true" />
                         </Button>
-                        <output className="tw-figure grid h-full min-w-11 place-items-center border-x border-line text-label-14 text-ink" aria-live="polite" data-test="quantity">
+                        <output className="tabular-nums grid h-full min-w-11 place-items-center border-x border-border text-label-14 text-foreground" aria-live="polite" data-test="quantity">
                             {figure(locale, line.quantity)}
                         </output>
                         <Button type="button" variant="ghost" size="icon" className="h-full w-9 rounded-none" disabled={busy || (most !== null && line.quantity >= most)} onClick={() => set(line.quantity + 1)} aria-label={t(`${C}.line.more`)} data-test="more">
-                            <Plus aria-hidden="true" />
+                            <IconPlus aria-hidden="true" />
                         </Button>
                     </div>
-                    <Button type="button" variant="link" className="h-auto p-0 text-copy-14 text-ink-muted hover:text-bad" disabled={busy} onClick={remove} aria-label={`${t(`${C}.line.remove`)}: ${line.name}`} data-test="remove-line">
+                    <Button type="button" variant="link" className="h-auto p-0 text-copy-14 text-muted-foreground hover:text-red-900" disabled={busy} onClick={remove} aria-label={`${t(`${C}.line.remove`)}: ${line.name}`} data-test="remove-line">
                         {t(`${C}.line.remove`)}
                     </Button>
                 </div>
 
-                <p className="text-copy-13 text-ink-muted">
+                <p className="text-copy-13 text-muted-foreground">
                     {most === null ? t(`${C}.line.from`, { minimum: figure(locale, fewest) }) : t(`${C}.line.limits`, { minimum: figure(locale, fewest), maximum: figure(locale, most) })}
                 </p>
 
                 {problem === null ? null : (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-sunken px-3 py-2" role="status" data-test="line-problem">
-                        <span className="text-copy-13 text-ink">{t(`${C}.problem.${problem}`, { minimum: figure(locale, line.minimum), maximum: most === null ? '' : figure(locale, most) })}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-gray-100 px-3 py-2" role="status" data-test="line-problem">
+                        <span className="text-copy-13 text-foreground">{t(`${C}.problem.${problem}`, { minimum: figure(locale, line.minimum), maximum: most === null ? '' : figure(locale, most) })}</span>
                         {fixTo === null ? (
                             <ActionButton type="button" size="sm" variant="outline" loading={busy} onClick={remove} data-test="fix-remove">
                                 {t(`${C}.line.remove`)}
@@ -240,7 +240,7 @@ function Notice({ cart }: { cart: CartPage }) {
                 <ul className="grid gap-1">
                     {cart.notice.map((line) => (
                         <li key={`${line.variantId}-${line.mode}`}>
-                            <span className="text-ink">{line.name}</span>
+                            <span className="text-foreground">{line.name}</span>
                             {line.values === '' ? null : ` · ${line.values}`} · {plural(t, locale, `${C}.pieces`, line.quantity)} — {t(`${C}.notice.${line.reason}`)}
                         </li>
                     ))}
@@ -262,7 +262,7 @@ function Skipped({ lines }: { lines: BuyAgainSkippedData[] }) {
                 <ul className="grid gap-1">
                     {lines.map((line, index) => (
                         <li key={`${line.name}-${index}`}>
-                            <span className="text-ink">{line.name}</span> · {plural(t, locale, `${C}.pieces`, line.quantity)} — {t(`${C}.skipped.${line.reason}`)}
+                            <span className="text-foreground">{line.name}</span> · {plural(t, locale, `${C}.pieces`, line.quantity)} — {t(`${C}.skipped.${line.reason}`)}
                         </li>
                     ))}
                 </ul>
@@ -280,7 +280,7 @@ function Coupon({ code }: { code: string | null }) {
     const { busy, post } = usePost();
 
     return (
-        <div className="grid gap-3 border-t border-line pt-4" data-test="coupon">
+        <div className="grid gap-3 border-t border-border pt-4" data-test="coupon">
             {shopper ? (
                 <form
                     className="flex items-end gap-2"
@@ -295,14 +295,14 @@ function Coupon({ code }: { code: string | null }) {
                     </ActionButton>
                 </form>
             ) : (
-                <Link href={link('storefront.sales.cart.sign-in')} className="text-copy-14 text-ink underline underline-offset-4" data-test="coupon-sign-in">
+                <Link href={link('storefront.sales.cart.sign-in')} className="text-copy-14 text-foreground underline underline-offset-4" data-test="coupon-sign-in">
                     {t(`${C}.coupon.sign_in`)}
                 </Link>
             )}
             {code === null ? null : (
-                <p className="flex flex-wrap items-center justify-between gap-2 text-copy-13 text-ink-muted">
+                <p className="flex flex-wrap items-center justify-between gap-2 text-copy-13 text-muted-foreground">
                     <span>
-                        <bdi className="text-label-14 text-ink">{code}</bdi> · {t(`${C}.coupon.kept_for`)}
+                        <bdi className="text-label-14 text-foreground">{code}</bdi> · {t(`${C}.coupon.kept_for`)}
                     </span>
                     <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => post('storefront.sales.cart.coupon', { code: '' })} data-test="remove-coupon">
                         {t(`${C}.coupon.remove`)}
@@ -331,15 +331,15 @@ function Summary({ cart, checkout }: { cart: CartPage; checkout: string }) {
     const free = cart.freeAbove !== null;
 
     return (
-        <section className="grid min-w-0 content-start gap-4 self-start rounded-xl border border-line bg-surface p-4 sm:p-5 lg:sticky lg:top-36" aria-labelledby="cart-summary-title" data-test="cart-summary">
-            <h2 id="cart-summary-title" className="text-heading-16 text-ink">
+        <section className="grid min-w-0 content-start gap-4 self-start rounded-xl border border-border bg-card p-4 sm:p-5 lg:sticky lg:top-36" aria-labelledby="cart-summary-title" data-test="cart-summary">
+            <h2 id="cart-summary-title" className="text-heading-16 text-foreground">
                 {t(`${C}.summary.title`)}
             </h2>
 
             {free || cart.nextGift !== null || cart.pointsToEarn > 0 ? (
-                <div className="grid gap-3 text-copy-14 text-ink" data-test="cart-extras">
+                <div className="grid gap-3 text-copy-14 text-foreground" data-test="cart-extras">
                     {free ? (
-                        <div className="grid gap-2 rounded-lg bg-surface-sunken p-3" data-test="free-shipping">
+                        <div className="grid gap-2 rounded-lg bg-gray-100 p-3" data-test="free-shipping">
                             <p>
                                 {cart.freeShare >= 100 || cart.freeMissing === null ? (
                                     t(`${C}.extras.ships_free`)
@@ -363,42 +363,42 @@ function Summary({ cart, checkout }: { cart: CartPage; checkout: string }) {
 
             <dl className="grid gap-2 text-copy-14">
                 <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-ink-muted">
+                    <dt className="text-muted-foreground">
                         {t(`${C}.summary.subtotal`)} <span className="text-copy-13">({plural(t, locale, `${C}.pieces`, cart.pieces)})</span>
                     </dt>
-                    <dd>{cart.subtotal === null ? '—' : <Money value={cart.subtotal} className="text-[22px] font-semibold text-ink sm:text-[25px]" />}</dd>
+                    <dd>{cart.subtotal === null ? '—' : <Money value={cart.subtotal} className="text-copy-24 font-semibold text-foreground" />}</dd>
                 </div>
                 {/* The fee needs the address: worked out at checkout (gap 6.6). */}
                 <div className="flex items-baseline justify-between gap-3" data-test="summary-shipping">
-                    <dt className="text-ink-muted">{t(`${C}.summary.shipping`)}</dt>
-                    <dd className="text-copy-13 text-ink-muted">{t(`${C}.summary.shipping_later`)}</dd>
+                    <dt className="text-muted-foreground">{t(`${C}.summary.shipping`)}</dt>
+                    <dd className="text-copy-13 text-muted-foreground">{t(`${C}.summary.shipping_later`)}</dd>
                 </div>
             </dl>
-            <p className="text-copy-13 text-ink-muted">{t(`${C}.summary.later`)}</p>
+            <p className="text-copy-13 text-muted-foreground">{t(`${C}.summary.later`)}</p>
 
             {/* A computer's Checkout; on a phone the same row is pinned to the bottom with the subtotal before VAT. */}
-            <div className={`grid gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-40 ${cart.subtotal === null ? '' : 'max-sm:grid-cols-[auto_minmax(0,1fr)]'} max-sm:items-center max-sm:gap-3 max-sm:border-t max-sm:border-line max-sm:bg-surface max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))]`} data-test="checkout-row">
+            <div className={`grid gap-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-40 ${cart.subtotal === null ? '' : 'max-sm:grid-cols-[auto_minmax(0,1fr)]'} max-sm:items-center max-sm:gap-3 max-sm:border-t max-sm:border-border max-sm:bg-card max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom))]`} data-test="checkout-row">
                 {cart.subtotal === null ? null : (
                     <span className="grid leading-tight sm:hidden" data-test="checkout-bar-subtotal">
-                        <Money value={cart.subtotal} className="text-label-16 font-semibold text-ink" />
-                        <span className="text-label-12 text-ink-muted">{t(`${C}.summary.before_vat`)}</span>
+                        <Money value={cart.subtotal} className="text-label-16 font-semibold text-foreground" />
+                        <span className="text-label-12 text-muted-foreground">{t(`${C}.summary.before_vat`)}</span>
                     </span>
                 )}
                 {shopper ? (
-                    <ActionButton className="h-12 w-full text-label-16 sm:h-[50px]" disabledReason={reason} onClick={() => router.get(link('storefront.sales.checkout'))} data-test="checkout">
+                    <ActionButton className="h-12 w-full text-label-16 sm:h-12.5" disabledReason={reason} onClick={() => router.get(link('storefront.sales.checkout'))} data-test="checkout">
                         {t(`${C}.summary.checkout`)}
                     </ActionButton>
                 ) : (
-                    <Button asChild className="h-12 w-full text-label-16 sm:h-[50px]">
+                    <Button asChild className="h-12 w-full text-label-16 sm:h-12.5">
                         <Link href={checkout} data-test="checkout">
                             {t(`${C}.summary.checkout`)}
                         </Link>
                     </Button>
                 )}
             </div>
-            {shopper ? null : <p className="text-copy-13 text-ink-muted">{t(`${C}.summary.sign_in_first`)}</p>}
+            {shopper ? null : <p className="text-copy-13 text-muted-foreground">{t(`${C}.summary.sign_in_first`)}</p>}
             {block === null ? null : (
-                <p className="grid gap-1 text-copy-13 text-ink" role="note" data-test="may-not-order">
+                <p className="grid gap-1 text-copy-13 text-foreground" role="note" data-test="may-not-order">
                     <span>{t(`${C}.block.${block}`)}</span>
                     {fix === null ? null : (
                         <Link href={fix} className="w-fit underline underline-offset-4" data-test="finish-account">
@@ -420,7 +420,7 @@ function BestSellers({ cards, facts }: { cards: ShopCardData[]; facts: CardFacts
 
     return (
         <section className="grid gap-4" data-test="best-sellers">
-            <h2 className="text-heading-20 text-ink">{t(`${C}.best_sellers`)}</h2>
+            <h2 className="text-heading-20 text-foreground">{t(`${C}.best_sellers`)}</h2>
             <ProductCards cards={cards} facts={all} />
         </section>
     );

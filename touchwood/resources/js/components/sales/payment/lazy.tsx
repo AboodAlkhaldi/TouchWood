@@ -22,7 +22,7 @@ function FormUnavailable({ number, onState }: { number?: string; onState: (state
 
     return (
         <div className="grid justify-items-start gap-2" data-test="payment-unavailable">
-            <p className="text-copy-14 text-ink">{t(number === undefined ? `${P}.form_failed` : `${P}.request.form_failed`)}</p>
+            <p className="text-copy-14 text-foreground">{t(number === undefined ? `${P}.form_failed` : `${P}.request.form_failed`)}</p>
             {/* A file that didn't load isn't asked for again without one. */}
             <ActionButton variant="outline" onClick={() => window.location.reload()} data-test="payment-reload">
                 {t(`${P}.try_again`)}
@@ -43,10 +43,10 @@ function ClosedUnavailable({ view }: { view: CheckoutTryData }) {
     return (
         <StorefrontLayout title={t(`${P}.closed.title`)}>
             <div className="grid justify-items-center gap-3 text-center" data-test="payment-store-closed">
-                <h1 className="text-heading-24 text-ink">{t(`${P}.closed.title`)}</h1>
-                {view.orderNumber === null ? null : <p className="text-copy-14 text-ink">{t(`${P}.closed.paid`, { number: isolate(view.orderNumber) })}</p>}
+                <h1 className="text-heading-24 text-foreground">{t(`${P}.closed.title`)}</h1>
+                {view.orderNumber === null ? null : <p className="text-copy-14 text-foreground">{t(`${P}.closed.paid`, { number: isolate(view.orderNumber) })}</p>}
                 {view.mainStoreUrl === null ? null : (
-                    <a href={view.mainStoreUrl} className="text-copy-14 text-ink underline underline-offset-4">
+                    <a href={view.mainStoreUrl} className="text-copy-14 text-foreground underline underline-offset-4">
                         {t(`${P}.closed.main`)}
                     </a>
                 )}

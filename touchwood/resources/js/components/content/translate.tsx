@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { usePage } from '@inertiajs/react';
-import { Languages } from 'lucide-react';
+import { IconLanguage } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
@@ -150,7 +150,7 @@ export function TranslateButton({ translation, pair }: { translation: Translatio
 
     return (
         <ActionButton type="button" variant="outline" size="sm" loading={translation.busy === pair.name} disabledReason={reason} onClick={() => translation.one(pair)} data-test={`translate-${pair.name}`}>
-            <Languages aria-hidden />
+            <IconLanguage aria-hidden />
             {t('content::admin_shared.translate.button')}
         </ActionButton>
     );
@@ -170,7 +170,7 @@ export function TranslateAllButton({ translation, pairs }: { translation: Transl
     return (
         <div>
             <ActionButton type="button" variant="outline" loading={translation.busy === 'all'} disabledReason={reason} onClick={() => translation.all(pairs)} data-test="translate-all">
-                <Languages aria-hidden />
+                <IconLanguage aria-hidden />
                 {t('content::admin_shared.translate.all')}
             </ActionButton>
         </div>

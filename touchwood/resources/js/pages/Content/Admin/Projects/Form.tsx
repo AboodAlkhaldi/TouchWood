@@ -1,5 +1,5 @@
 import { type ComponentProps, type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { DocumentForm } from '@/components/content/document-form';
 import { ImageBox } from '@/components/content/image-box';
 import { httpsLinkRule, PairFields } from '@/components/content/parts';
@@ -123,7 +123,7 @@ function Photos({ photos, onChange, kind, store, error }: { photos: ContentImage
             <FieldLegend variant="label">{t('content::admin_projects.fields.photos')}</FieldLegend>
             <FieldDescription>{t('content::admin_projects.fields.photos_helper')}</FieldDescription>
             {photos.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted">{t('content::admin_projects.fields.no_photos')}</p>
+                <p className="text-copy-14 text-muted-foreground">{t('content::admin_projects.fields.no_photos')}</p>
             ) : (
                 <SortableList
                     layout="grid"
@@ -131,10 +131,10 @@ function Photos({ photos, onChange, kind, store, error }: { photos: ContentImage
                     items={photos.map((photo, index) => ({
                         id: photo.id,
                         label: t('content::admin_projects.fields.photo', { number: index + 1 }),
-                        content: photo.thumbnail ? <img src={photo.thumbnail} alt="" className="aspect-square w-full rounded-md object-cover" /> : <span className="text-copy-13 break-all text-ink-muted">{photo.name}</span>,
+                        content: photo.thumbnail ? <img src={photo.thumbnail} alt="" className="aspect-square w-full rounded-md object-cover" /> : <span className="text-copy-13 break-all text-muted-foreground">{photo.name}</span>,
                         extra: (
                             <Button type="button" variant="ghost" size="icon-sm" aria-label={t('content::admin_documents.fields.remove_named', { name: t('content::admin_projects.fields.photo', { number: index + 1 }) })} onClick={() => onChange(photos.filter((each) => each.id !== photo.id))} data-test={`remove-photo-${index}`}>
-                                <X aria-hidden="true" />
+                                <IconX aria-hidden="true" />
                             </Button>
                         ),
                     }))}
@@ -143,7 +143,7 @@ function Photos({ photos, onChange, kind, store, error }: { photos: ContentImage
             )}
             {error ? <FieldError>{error}</FieldError> : null}
             {photos.length >= 20 ? (
-                <p className="text-copy-14 text-ink-muted">{t('content::admin_projects.fields.photos_full')}</p>
+                <p className="text-copy-14 text-muted-foreground">{t('content::admin_projects.fields.photos_full')}</p>
             ) : (
                 <ImageBox
                     key={round}

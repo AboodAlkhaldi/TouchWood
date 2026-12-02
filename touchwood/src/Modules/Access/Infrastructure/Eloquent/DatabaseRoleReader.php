@@ -82,8 +82,8 @@ final readonly class DatabaseRoleReader implements RoleReader
         return $this->db->table('access.roles as r')
             ->where('r.kind', RoleKind::Saved->value)
             ->select('r.id', 'r.name', 'r.level')
-            ->selectRaw('(SELECT count(*) FROM access.role_permissions p WHERE p.role_id = r.id) AS permission_count')
-            ->selectRaw('(SELECT count(*) FROM access.role_assignments a WHERE a.role_id = r.id) AS holder_count');
+            ->selectSub($this->db->table('access.role_permissions as p')->selectRaw('count(*)')->whereColumn('p.role_id', 'r.id'), 'permission_count')
+            ->selectSub($this->db->table('access.role_assignments as a')->selectRaw('count(*)')->whereColumn('a.role_id', 'r.id'), 'holder_count');
     }
 
     /**

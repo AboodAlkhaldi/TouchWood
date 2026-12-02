@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Pagination, PaginationContent, PaginationItem } from '@/components/ui/pagination';
 import { intlLocale } from '@/lib/digits';
@@ -19,12 +19,12 @@ export function Pager({ from, to, total, previousHref, nextHref }: { from: numbe
 
     return (
         <Pagination aria-label={t('ui.pages')} className="justify-between">
-            <p className="tw-figure self-center text-copy-13 text-ink-muted">{t('ui.range', { from: figure.format(from), to: figure.format(to), total: figure.format(total) })}</p>
+            <p className="tabular-nums self-center text-copy-13 text-muted-foreground">{t('ui.range', { from: figure.format(from), to: figure.format(to), total: figure.format(total) })}</p>
             <PaginationContent>
                 {previousHref === null ? null : (
                     <PaginationItem>
                         <Link href={previousHref} rel="prev" className={buttonVariants({ variant: 'ghost', size: 'default' })} data-test="previous-page">
-                            <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
+                            <IconChevronLeft aria-hidden="true" className="rtl:rotate-180" />
                             {t('ui.previous')}
                         </Link>
                     </PaginationItem>
@@ -33,7 +33,7 @@ export function Pager({ from, to, total, previousHref, nextHref }: { from: numbe
                     <PaginationItem>
                         <Link href={nextHref} rel="next" className={buttonVariants({ variant: 'ghost', size: 'default' })} data-test="next-page">
                             {t('ui.next')}
-                            <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
+                            <IconChevronRight aria-hidden="true" className="rtl:rotate-180" />
                         </Link>
                     </PaginationItem>
                 )}

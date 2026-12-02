@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Catalog\Application\Search\SearchLog;
 use Modules\Catalog\Public\Dto\SearchSummaryDto;
 use Modules\Catalog\Public\Dto\SearchSummaryRowDto;
@@ -43,40 +44,29 @@ final readonly class DatabaseSearchLog implements SearchLog
             return new SearchSummaryDto([], null);
         }
 
-        $bindings = [self::moment($from), self::moment($to)];
-        $store = '';
-
-        if ($storeId !== null) {
-            $store = 'AND store_id = ?';
-            $bindings[] = strtolower($storeId);
-        }
-
+        $phrases = $this->db->table(self::TABLE)
+            ->select(['query', 'store_id', 'locale'])
+            ->selectRaw('count(*) AS searches, count(*) FILTER (WHERE results = 0) AS no_results')
+            ->where('searched_at', '>=', self::moment($from))
+            ->where('searched_at', '<', self::moment($to))
+            ->when($storeId !== null, static fn (Builder $query) => $query->where('store_id', strtolower((string) $storeId)))
+            ->groupBy('query', 'store_id', 'locale');
         $keys = self::cursor($after);
-        $past = '';
 
-        if ($keys !== null) {
-            $past = 'WHERE (-searches, query COLLATE "C", store_id COLLATE "C", locale COLLATE "C") > (?, ? COLLATE "C", ? COLLATE "C", ? COLLATE "C")';
-            array_push($bindings, ...$keys);
-        }
-
-        $bindings[] = $limit + 1;
-
-        $rows = $this->db->select(<<<SQL
-            WITH phrases AS (
-                SELECT query, store_id, locale, count(*) AS searches, count(*) FILTER (WHERE results = 0) AS no_results
-                FROM catalog.search_log
-                WHERE searched_at >= ? AND searched_at < ? {$store}
-                GROUP BY query, store_id, locale
-            )
-            SELECT query, store_id, locale, searches, no_results FROM phrases {$past}
-            ORDER BY -searches, query COLLATE "C", store_id COLLATE "C", locale COLLATE "C"
-            LIMIT ?
-            SQL, $bindings);
+        $rows = $this->db->table($phrases, 'phrases')
+            ->select(['query', 'store_id', 'locale', 'searches', 'no_results'])
+            ->when($keys !== null, static fn (Builder $query) => $query->whereRaw(
+                '(-searches, query COLLATE "C", store_id COLLATE "C", locale COLLATE "C") > (?, ? COLLATE "C", ? COLLATE "C", ? COLLATE "C")',
+                (array) $keys,
+            ))
+            ->orderByRaw('-searches, query COLLATE "C", store_id COLLATE "C", locale COLLATE "C"')
+            ->limit($limit + 1)
+            ->get()->all();
 
         $more = count($rows) > $limit;
-        $rows = array_values(array_map(static fn (stdClass $row): SearchSummaryRowDto => new SearchSummaryRowDto(
+        $rows = array_map(static fn (stdClass $row): SearchSummaryRowDto => new SearchSummaryRowDto(
             (string) $row->query, (string) $row->store_id, (string) $row->locale, (int) $row->searches, (int) $row->no_results,
-        ), array_slice($rows, 0, $limit)));
+        ), array_slice($rows, 0, $limit));
         $last = $rows === [] ? null : $rows[count($rows) - 1];
 
         return new SearchSummaryDto($rows, $more && $last !== null ? self::encode([-$last->searches, $last->query, $last->storeId, $last->locale]) : null);

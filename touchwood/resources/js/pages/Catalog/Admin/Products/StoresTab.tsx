@@ -41,9 +41,9 @@ export function StoresTab({ page }: { page: ProductPage }) {
     const stores = page.stores ?? [];
 
     return stores.length === 0 ? (
-        <Empty className="material-base" data-test="stores-empty">
+        <Empty data-test="stores-empty">
             <EmptyHeader>
-                <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_products.stores.none')}</EmptyTitle>
+                <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_products.stores.none')}</EmptyTitle>
             </EmptyHeader>
         </Empty>
     ) : (
@@ -91,17 +91,17 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
           ].filter((reason): reason is string => reason !== null);
 
     return (
-        <Card className="material-base border-0" data-test={`store-${store.code}`}>
+        <Card data-test={`store-${store.code}`}>
             <CardHeader className="flex flex-wrap items-center justify-between gap-3">
                 <div className="grid gap-1">
-                    <CardTitle className="flex flex-wrap items-center gap-2 text-heading-16 text-ink">
+                    <CardTitle className="flex flex-wrap items-center gap-2 text-heading-16 text-foreground">
                         {store.name}
-                        <span className="font-mono text-copy-13 text-ink-muted" dir="ltr">
+                        <span className="font-mono text-copy-13 text-muted-foreground" dir="ltr">
                             {store.code}
                         </span>
                         {!store.active ? <Badge className={tone('gray-subtle')}>{t('catalog::admin_products.stores.off')}</Badge> : null}
                     </CardTitle>
-                    {!store.active ? <CardDescription className="text-copy-13 text-ink-muted">{t('catalog::admin_products.stores.off_hint')}</CardDescription> : null}
+                    {!store.active ? <CardDescription className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.stores.off_hint')}</CardDescription> : null}
                 </div>
                 {!store.chosen ? (
                     <ActionButton
@@ -128,16 +128,16 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                 ) : null}
 
                 {!store.chosen ? (
-                    <p className="text-copy-14 text-ink-muted">{t('catalog::admin_products.stores.never')}</p>
+                    <p className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.stores.never')}</p>
                 ) : (
                     <>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <Field orientation="horizontal">
                                 <FieldContent>
-                                    <FieldLabel htmlFor={`on-${store.code}`} className="text-label-14 text-ink">
+                                    <FieldLabel htmlFor={`on-${store.code}`} className="text-label-14 text-foreground">
                                         {t('catalog::admin_products.stores.on')}
                                     </FieldLabel>
-                                    <FieldDescription id={`on-${store.code}-count`} className="tw-figure text-copy-13 text-ink-muted">
+                                    <FieldDescription id={`on-${store.code}-count`} className="tabular-nums text-copy-13 text-muted-foreground">
                                         {t('catalog::admin_products.stores.on_count', { on: figure(locale, onCount), total: figure(locale, variants.length) })}
                                         {!ready && onCount < variants.length ? ` ${t('catalog::admin_products.stores.ready_only')}` : null}
                                     </FieldDescription>
@@ -148,16 +148,16 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                     disabled={busy || !store.mayChoose || (!ready && onCount < variants.length)}
                                     onCheckedChange={(on) => send('choose', { active: on })}
                                     aria-describedby={`on-${store.code}-count`}
-                                    className="data-[state=unchecked]:bg-ink-subtle"
+                                    className="data-[state=unchecked]:bg-gray-700"
                                     data-test={`store-on-${store.code}`}
                                 />
                             </Field>
                             <Field orientation="horizontal">
                                 <FieldContent>
-                                    <FieldLabel htmlFor={`unavailable-${store.code}`} className="text-label-14 text-ink">
+                                    <FieldLabel htmlFor={`unavailable-${store.code}`} className="text-label-14 text-foreground">
                                         {t('catalog::admin_products.stores.not_available')}
                                     </FieldLabel>
-                                    <FieldDescription id={`unavailable-${store.code}-help`} className="text-copy-13 text-ink-muted">
+                                    <FieldDescription id={`unavailable-${store.code}-help`} className="text-copy-13 text-muted-foreground">
                                         {t('catalog::admin_products.stores.not_available_help')}
                                     </FieldDescription>
                                 </FieldContent>
@@ -167,7 +167,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                     disabled={busy || !store.mayUnavailable}
                                     onCheckedChange={(on) => send('unavailable', { unavailable: on })}
                                     aria-describedby={`unavailable-${store.code}-help`}
-                                    className="data-[state=unchecked]:bg-ink-subtle"
+                                    className="data-[state=unchecked]:bg-gray-700"
                                     data-test={`store-unavailable-${store.code}`}
                                 />
                             </Field>
@@ -177,7 +177,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                         <div className="overflow-x-auto">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_products.stores.variants_caption', { store: store.name })}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('catalog::admin_products.stores.column.variant')}</TableHead>
                                         <TableHead>{t('catalog::admin_products.stores.column.on')}</TableHead>
@@ -198,10 +198,10 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                             <TableRow key={variant.id} data-test={`store-${store.code}-variant-${variant.id}`}>
                                                 <TableCell>
                                                     <span className="grid">
-                                                        <span className="tw-figure font-mono text-copy-13 text-ink" dir="ltr">
+                                                        <span className="tabular-nums font-mono text-copy-13 text-foreground" dir="ltr">
                                                             {variant.code}
                                                         </span>
-                                                        <span className="text-copy-13 text-ink-muted">{variant.values.map((value) => nameIn(locale, value.nameAr, value.nameEn)).join(' · ')}</span>
+                                                        <span className="text-copy-13 text-muted-foreground">{variant.values.map((value) => nameIn(locale, value.nameAr, value.nameEn)).join(' · ')}</span>
                                                     </span>
                                                 </TableCell>
                                                 <TableCell>
@@ -210,7 +210,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                                         disabled={busy || !store.mayChoose || (!ready && row?.on !== true)}
                                                         onCheckedChange={(on) => send('choose', { active: on, variant_ids: [variant.id] })}
                                                         aria-label={named('on')}
-                                                        className="data-[state=unchecked]:bg-ink-subtle"
+                                                        className="data-[state=unchecked]:bg-gray-700"
                                                         data-test="variant-on"
                                                     />
                                                 </TableCell>
@@ -221,7 +221,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                                         onCheckedChange={(on) => selling('retail', on)}
                                                         aria-label={named('retail')}
                                                         aria-describedby={row === undefined ? `row-help-${store.code}` : undefined}
-                                                        className="data-[state=unchecked]:bg-ink-subtle"
+                                                        className="data-[state=unchecked]:bg-gray-700"
                                                         data-test="variant-retail"
                                                     />
                                                 </TableCell>
@@ -232,7 +232,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                                         onCheckedChange={(on) => selling('wholesale', on)}
                                                         aria-label={named('wholesale')}
                                                         aria-describedby={row === undefined ? `row-help-${store.code}` : undefined}
-                                                        className="data-[state=unchecked]:bg-ink-subtle"
+                                                        className="data-[state=unchecked]:bg-gray-700"
                                                         data-test="variant-wholesale"
                                                     />
                                                 </TableCell>
@@ -243,7 +243,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                                         onCheckedChange={(on) => send('unavailable', { unavailable: on, variant_id: variant.id })}
                                                         aria-label={named('not_available')}
                                                         aria-describedby={row === undefined ? `row-help-${store.code}` : undefined}
-                                                        className="data-[state=unchecked]:bg-ink-subtle"
+                                                        className="data-[state=unchecked]:bg-gray-700"
                                                         data-test="variant-unavailable"
                                                     />
                                                 </TableCell>
@@ -255,7 +255,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                         </div>
                         {/* Why a variant's other switches wait: they are its row in the store, made once it is on. */}
                         {onCount < variants.length ? (
-                            <p id={`row-help-${store.code}`} className="text-copy-13 text-ink-muted">
+                            <p id={`row-help-${store.code}`} className="text-copy-13 text-muted-foreground">
                                 {t('catalog::admin_products.stores.row_help')}
                             </p>
                         ) : null}
@@ -265,7 +265,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
 
                         <div className="grid gap-2">
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h3 className="text-label-14 text-ink">{t('catalog::admin_products.stores.labels')}</h3>
+                                <h3 className="text-label-14 text-foreground">{t('catalog::admin_products.stores.labels')}</h3>
                                 {store.mayLabel ? (
                                     <ActionButton
                                         type="button"
@@ -282,13 +282,13 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
                                 ) : null}
                             </div>
                             {labels.length === 0 ? (
-                                <p className="text-copy-14 text-ink-muted">{t('catalog::admin_products.stores.labels_none')}</p>
+                                <p className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.stores.labels_none')}</p>
                             ) : (
                                 <ul className="flex flex-wrap gap-2" data-test={`store-labels-${store.code}`}>
                                     {labels.map((label) => (
                                         <li key={label.id} className="flex items-center gap-1">
                                             <Badge className={tone(label.tone as Tone)}>{nameIn(locale, label.nameAr, label.nameEn)}</Badge>
-                                            {label.active ? null : <span className="text-label-12 text-ink-muted">{t('catalog::admin.state.inactive')}</span>}
+                                            {label.active ? null : <span className="text-label-12 text-muted-foreground">{t('catalog::admin.state.inactive')}</span>}
                                         </li>
                                     ))}
                                 </ul>
@@ -300,7 +300,7 @@ function StoreCard({ page, store }: { page: ProductPage; store: StoreCardData })
             </CardContent>
             {store.sections.length === 0 ? (
                 <CardFooter>
-                    <p className="text-copy-13 text-ink-muted">{t('catalog::admin_products.stores.prices_note')}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.stores.prices_note')}</p>
                 </CardFooter>
             ) : null}
 
@@ -334,7 +334,7 @@ function Quantities({ store, url }: { store: StoreCardData; url: string }) {
             id={`${key}-${store.code}`}
             dir="ltr"
             inputMode="numeric"
-            inputClassName="tw-figure"
+            inputClassName="tabular-nums"
             disabled={!store.maySell}
             label={t(`catalog::admin_products.stores.${key}`)}
             value={form.data[key]}
@@ -352,14 +352,14 @@ function Quantities({ store, url }: { store: StoreCardData; url: string }) {
             }}
         >
             <FieldSet>
-                <FieldLegend className="text-label-14 text-ink">{t('catalog::admin_products.stores.quantities')}</FieldLegend>
+                <FieldLegend className="text-label-14 text-foreground">{t('catalog::admin_products.stores.quantities')}</FieldLegend>
                 <div className="grid gap-4 sm:grid-cols-4">
                     {field('retail_minimum')}
                     {field('retail_maximum')}
                     {field('wholesale_minimum')}
                     {field('wholesale_maximum')}
                 </div>
-                <FieldDescription className="text-copy-13 text-ink-muted">{t('catalog::admin_products.stores.quantities_helper')}</FieldDescription>
+                <FieldDescription className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.stores.quantities_helper')}</FieldDescription>
                 {store.maySell ? (
                     <div className="flex justify-end">
                         <ActionButton type="submit" loading={form.processing} disabledReason={!form.isDirty ? t('catalog::admin_products.details.no_changes') : undefined} data-test={`save-quantities-${store.code}`}>
@@ -421,7 +421,7 @@ function LabelsDialog({
             }
         >
             {labels.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted">{t('catalog::admin_products.stores.labels_empty')}</p>
+                <p className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.stores.labels_empty')}</p>
             ) : (
                 <FieldSet>
                     <FieldLegend className="sr-only">{t('catalog::admin_products.stores.labels')}</FieldLegend>
@@ -444,7 +444,7 @@ function LabelsDialog({
                                             <Badge className={tone(label.tone as Tone)}>{nameIn(locale, label.nameAr, label.nameEn)}</Badge>
                                         </Label>
                                         {label.active ? null : (
-                                            <span id={`label-${label.id}-off`} className="text-copy-13 text-ink-muted">
+                                            <span id={`label-${label.id}-off`} className="text-copy-13 text-muted-foreground">
                                                 {t('catalog::admin_products.stores.labels_off')}
                                             </span>
                                         )}
@@ -453,7 +453,7 @@ function LabelsDialog({
                             );
                         })}
                     </div>
-                    {full ? <FieldDescription className="text-copy-13 text-ink-muted">{t('catalog::admin_products.stores.labels_max', { max: LABELS_MAX })}</FieldDescription> : null}
+                    {full ? <FieldDescription className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.stores.labels_max', { max: LABELS_MAX })}</FieldDescription> : null}
                     {sent && errors.labels ? <FieldError>{errors.labels}</FieldError> : null}
                 </FieldSet>
             )}

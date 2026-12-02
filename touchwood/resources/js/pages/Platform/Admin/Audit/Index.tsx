@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from '@/components/ui/item';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { useTranslator } from '@/lib/t';
 import { useLoadMore } from '@/lib/use-load-more';
 import type { AuditLogPage, AuditRow } from '@/types/generated/Modules/Platform/Presentation/Http/Resource';
@@ -72,7 +71,7 @@ export default function Index({ entries, actions, actionLabels, sources, filters
             <div className="grid gap-4">
                 <FormError />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <form
                         aria-labelledby="filters-title"
                         onSubmit={(event) => {
@@ -82,7 +81,7 @@ export default function Index({ entries, actions, actionLabels, sources, filters
                     >
                         <CardHeader className="px-5 pt-4 pb-3">
                             <CardTitle>
-                                <h2 id="filters-title" className="text-heading-14 text-ink">
+                                <h2 id="filters-title" className="text-heading-14 text-foreground">
                                     {t('platform::admin_audit.filters')}
                                 </h2>
                             </CardTitle>
@@ -123,16 +122,15 @@ export default function Index({ entries, actions, actionLabels, sources, filters
                                 }}
                             />
 
-                            <SelectField id="source" label={t('platform::admin_audit.source')} value={form.source} onChange={(event) => setForm({ ...form, source: event.target.value })}>
-                                <NativeSelectOption value="">{t('platform::admin_audit.any')}</NativeSelectOption>
-                                {sources.map((source) => (
-                                    <NativeSelectOption key={source} value={source}>
-                                        {sourceLabel(source, t)}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                            <SelectField
+                                id="source"
+                                label={t('platform::admin_audit.source')}
+                                options={[{ value: '', label: t('platform::admin_audit.any') }, ...sources.map((source) => ({ value: source, label: sourceLabel(source, t) }))]}
+                                value={form.source}
+                                onValueChange={(source) => setForm({ ...form, source })}
+                            />
                         </CardContent>
-                        <CardFooter className="justify-end gap-2 border-t border-line bg-surface-sunken px-5 py-3 [.border-t]:pt-3">
+                        <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-5 py-3 [.border-t]:pt-3">
                             <Button type="button" variant="outline" onClick={clear} data-test="clear">
                                 {t('platform::admin_audit.clear')}
                             </Button>
@@ -144,10 +142,10 @@ export default function Index({ entries, actions, actionLabels, sources, filters
                 </Card>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" aria-live="polite">
+                    <Empty aria-live="polite">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{filtered ? t('platform::admin_audit.none_match_title') : t('platform::admin_audit.none_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{filtered ? t('platform::admin_audit.none_match') : t('platform::admin_audit.none')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{filtered ? t('platform::admin_audit.none_match_title') : t('platform::admin_audit.none_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{filtered ? t('platform::admin_audit.none_match') : t('platform::admin_audit.none')}</EmptyDescription>
                         </EmptyHeader>
                         {filtered ? (
                             <EmptyContent>
@@ -158,7 +156,7 @@ export default function Index({ entries, actions, actionLabels, sources, filters
                         ) : null}
                     </Empty>
                 ) : (
-                    <ItemGroup className="material-base overflow-hidden" aria-label={t('platform::admin_audit.title')}>
+                    <ItemGroup className="bg-card rounded-xl shadow-border overflow-hidden" aria-label={t('platform::admin_audit.title')}>
                         {list.rows.map((entry, index) => (
                             <div key={entry.id} role="listitem">
                                 {index === 0 ? null : <ItemSeparator className="my-0" />}
@@ -215,18 +213,18 @@ function Entry({ entry }: { entry: AuditRow }) {
         <Item size="sm" className="items-start rounded-none px-5 py-3" data-test={`entry-${entry.id}`}>
             <ItemContent className="min-w-0 gap-1.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <ItemTitle className="text-label-14 text-ink">{entry.actionLabel}</ItemTitle>
-                    <span className="text-copy-13 text-ink-muted">
+                    <ItemTitle className="text-label-14 text-foreground">{entry.actionLabel}</ItemTitle>
+                    <span className="text-copy-13 text-muted-foreground">
                         <Time value={entry.occurredAt} />
                     </span>
                 </div>
 
-                <ItemDescription className="line-clamp-none text-copy-13 text-ink-muted">
+                <ItemDescription className="line-clamp-none text-copy-13 text-muted-foreground">
                     {t(`platform::admin_audit.actor_${entry.actorType.toLowerCase()}`)}
                     {/* Named by Access (amendment 54): a Super Admin reads "System administrator", with
                         no id, to anyone but another Super Admin; the id stays for everyone else. */}
                     {entry.actorName === null ? null : <bdi> {entry.actorName}</bdi>}
-                    {entry.actorId === null ? null : <bdi className="tw-figure"> {entry.actorId}</bdi>}
+                    {entry.actorId === null ? null : <bdi className="tabular-nums"> {entry.actorId}</bdi>}
                     {entry.requestedById === null && entry.requestedByName === null ? null : (
                         <> · {t('platform::admin_audit.requested_by', { who: entry.requestedByName ?? entry.requestedById ?? '' })}</>
                     )}
@@ -237,7 +235,7 @@ function Entry({ entry }: { entry: AuditRow }) {
                     {entry.ipAddress === null ? null : (
                         <>
                             {' · '}
-                            <bdi dir="ltr" className="tw-figure">
+                            <bdi dir="ltr" className="tabular-nums">
                                 {entry.ipAddress}
                             </bdi>
                         </>
@@ -246,14 +244,14 @@ function Entry({ entry }: { entry: AuditRow }) {
 
                 {/* A private file's entry, for somebody who may not see private files: what was
                     done, when and by whom, but not which file nor what changed (amendment 8(c)). */}
-                <ItemDescription className="line-clamp-none text-copy-13 text-ink-muted" data-test={entry.withheld ? `withheld-${entry.id}` : undefined}>
+                <ItemDescription className="line-clamp-none text-copy-13 text-muted-foreground" data-test={entry.withheld ? `withheld-${entry.id}` : undefined}>
                     {t('platform::admin_audit.subject')}:{' '}
                     {entry.withheld ? (
                         t('platform::admin_audit.private_file')
                     ) : (
                         <>
-                            <bdi className="tw-figure">{entry.subjectType}</bdi> {entry.subjectName === null ? null : <bdi>{entry.subjectName} </bdi>}
-                            <bdi className="tw-figure">{entry.subjectId}</bdi>
+                            <bdi className="tabular-nums">{entry.subjectType}</bdi> {entry.subjectName === null ? null : <bdi>{entry.subjectName} </bdi>}
+                            <bdi className="tabular-nums">{entry.subjectId}</bdi>
                         </>
                     )}
                 </ItemDescription>
@@ -261,7 +259,7 @@ function Entry({ entry }: { entry: AuditRow }) {
                 {entry.changes.length === 0 ? null : (
                     // What changed, as Geist's Description: the attribute, then its value - "from →
                     // to", or only "changed" for a personal field, whose values were never recorded.
-                    <div className="border-t border-line pt-2">
+                    <div className="border-t border-border pt-2">
                         <Description
                             columns={2}
                             items={entry.changes.map((change) => ({

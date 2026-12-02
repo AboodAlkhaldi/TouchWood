@@ -64,10 +64,10 @@ export function AttributesPanel({ page, reason }: { page: ProductPage; reason: s
                     data-test="has-variants-switch"
                 />
                 <div className="grid gap-0.5">
-                    <label htmlFor="has-variants" className="text-label-14 text-ink">
+                    <label htmlFor="has-variants" className="text-label-14 text-foreground">
                         {t('catalog::admin_products.variants.has_variants')}
                     </label>
-                    <p id="has-variants-sentence" className="text-copy-13 text-ink-muted">
+                    <p id="has-variants-sentence" className="text-copy-13 text-muted-foreground">
                         {yes ? t('catalog::admin_products.variants.has_variants_yes') : t('catalog::admin_products.variants.has_variants_no')}
                         {yes && offReason !== undefined && reason === undefined ? ` ${offReason}` : null}
                         {!yes && addReason !== undefined && reason === undefined ? ` ${addReason}` : null}
@@ -78,7 +78,7 @@ export function AttributesPanel({ page, reason }: { page: ProductPage; reason: s
             {yes ? (
                 <div className="grid gap-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-label-14 text-ink">{t('catalog::admin_products.variants.attributes')}</span>
+                        <span className="text-label-14 text-foreground">{t('catalog::admin_products.variants.attributes')}</span>
                         <ActionButton
                             type="button"
                             variant="secondary"
@@ -139,7 +139,7 @@ export function AttributesPanel({ page, reason }: { page: ProductPage; reason: s
                                 ) : undefined,
                         }))}
                     />
-                    <p className="text-copy-13 text-ink-muted">{t('catalog::admin_products.variants.attributes_helper')}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('catalog::admin_products.variants.attributes_helper')}</p>
                 </div>
             ) : null}
 

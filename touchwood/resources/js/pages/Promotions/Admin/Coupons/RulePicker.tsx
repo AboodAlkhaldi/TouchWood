@@ -88,7 +88,7 @@ export function RulePicker({
         <div role="list" className="grid max-h-80 gap-1 overflow-y-auto" data-test={`choices-${target}`}>
             {/* A status, so a screen reader hears "Searching…" and what the search found. */}
             {choices.length === 0 ? (
-                <p role="status" className="py-6 text-center text-copy-14 text-ink-muted">
+                <p role="status" className="py-6 text-center text-copy-14 text-muted-foreground">
                     {empty}
                 </p>
             ) : null}
@@ -96,10 +96,10 @@ export function RulePicker({
                 const already = taken.has(`${target}:${choice.id}`);
 
                 return (
-                    <div key={choice.id} role="listitem" className="flex items-center justify-between gap-3 rounded-[var(--tw-radius)] px-2 py-1.5 hover:bg-surface-sunken">
+                    <div key={choice.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100">
                         <span className="min-w-0">
-                            <span className="block truncate text-label-14 text-ink">{choice.name}</span>
-                            {choice.detail === null ? null : <span className="block truncate text-copy-13 text-ink-muted">{choice.detail}</span>}
+                            <span className="block truncate text-label-14 text-foreground">{choice.name}</span>
+                            {choice.detail === null ? null : <span className="block truncate text-copy-13 text-muted-foreground">{choice.detail}</span>}
                         </span>
                         {/* Out of reach once added, yet still focusable: the keyboard keeps its place in the list. */}
                         <ActionButton
@@ -135,14 +135,14 @@ export function RulePicker({
         >
             <Tabs value={tab} onValueChange={(next) => (next === 'product' || next === 'category' || next === 'brand' ? setTab(next) : undefined)}>
                 {/* Underlined as every tab now (round 3 #11); no count, since a tab here chooses what to pick from (K1). */}
-                <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t('promotions::admin_coupons.picker.tabs_label')}>
-                    <TabsTrigger value="category" data-test="picker-category" className="flex-none px-3 text-label-14">
+                <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t('promotions::admin_coupons.picker.tabs_label')}>
+                    <TabsTrigger value="category" data-test="picker-category" className="flex-none px-3">
                         {t('promotions::admin_coupons.target.category')}
                     </TabsTrigger>
-                    <TabsTrigger value="brand" data-test="picker-brand" className="flex-none px-3 text-label-14">
+                    <TabsTrigger value="brand" data-test="picker-brand" className="flex-none px-3">
                         {t('promotions::admin_coupons.target.brand')}
                     </TabsTrigger>
-                    <TabsTrigger value="product" data-test="picker-product" className="flex-none px-3 text-label-14">
+                    <TabsTrigger value="product" data-test="picker-product" className="flex-none px-3">
                         {t('promotions::admin_coupons.target.product')}
                     </TabsTrigger>
                 </TabsList>
@@ -158,7 +158,7 @@ export function RulePicker({
                 <TabsContent value="product" className="grid gap-3 pt-3">
                     <SearchField id="search-product" label={t('promotions::admin_coupons.picker.search_product')} placeholder={t('promotions::admin_coupons.picker.search_product')} value={search} onValueChange={setSearch} />
                     {search.trim().length < 2 ? (
-                        <p className="text-copy-13 text-ink-muted">{t('promotions::admin_coupons.picker.type_two')}</p>
+                        <p className="text-copy-13 text-muted-foreground">{t('promotions::admin_coupons.picker.type_two')}</p>
                     ) : (
                         list('product', searching ? [] : products, searching ? t('promotions::admin_coupons.picker.searching') : t('promotions::admin_coupons.picker.none'))
                     )}

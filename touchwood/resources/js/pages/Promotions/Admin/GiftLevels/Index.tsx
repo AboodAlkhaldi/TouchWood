@@ -69,19 +69,19 @@ export default function Index(page: GiftLevelsPage) {
                 </div>
 
                 {page.levels.length === 0 ? (
-                    <Empty className="material-base" data-test="levels-empty">
+                    <Empty data-test="levels-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('promotions::admin_gifts.list.empty_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('promotions::admin_gifts.list.empty_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('promotions::admin_gifts.list.empty_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('promotions::admin_gifts.list.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         {page.mayManage ? <EmptyContent>{newButton(`empty-new-level`)}</EmptyContent> : null}
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('promotions::admin_gifts.list.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('promotions::admin_gifts.columns.from')}</TableHead>
                                         <TableHead>{t('promotions::admin_gifts.columns.gift')}</TableHead>
@@ -98,10 +98,10 @@ export default function Index(page: GiftLevelsPage) {
                                                 <Amount value={level.amount} />
                                             </TableCell>
                                             <TableCell className="min-w-40">
-                                                <span className="block text-label-14 text-ink">{level.productName ?? t('promotions::admin_gifts.list.gone')}</span>
+                                                <span className="block text-label-14 text-foreground">{level.productName ?? t('promotions::admin_gifts.list.gone')}</span>
                                                 <span className="flex flex-wrap items-center gap-2">
                                                     {level.variantCode === null ? null : (
-                                                        <bdi dir="ltr" className="font-mono text-copy-13 text-ink-muted">
+                                                        <bdi dir="ltr" className="font-mono text-copy-13 text-muted-foreground">
                                                             {level.variantCode}
                                                         </bdi>
                                                     )}
@@ -112,8 +112,8 @@ export default function Index(page: GiftLevelsPage) {
                                                     ) : null}
                                                 </span>
                                             </TableCell>
-                                            <TableCell className="text-ink-muted">{t(`promotions::admin_gifts.who.${level.forPublic && level.forCompany ? 'both' : level.forPublic ? 'individuals' : 'companies'}`)}</TableCell>
-                                            <TableCell className="text-copy-13 text-ink-muted">
+                                            <TableCell className="text-muted-foreground">{t(`promotions::admin_gifts.who.${level.forPublic && level.forCompany ? 'both' : level.forPublic ? 'individuals' : 'companies'}`)}</TableCell>
+                                            <TableCell className="text-copy-13 text-muted-foreground">
                                                 {level.startsAt === null && level.endsAt === null ? (
                                                     t('promotions::admin_gifts.list.always')
                                                 ) : (
@@ -176,7 +176,7 @@ export default function Index(page: GiftLevelsPage) {
                                 menu: page.mayManage ? buttons(level, 'card-') : undefined,
                             }))}
                         />
-                        <p className="text-copy-13 text-ink-muted" data-test="levels-rule">
+                        <p className="text-copy-13 text-muted-foreground" data-test="levels-rule">
                             {t('promotions::admin_gifts.list.rule')}
                         </p>
                     </>

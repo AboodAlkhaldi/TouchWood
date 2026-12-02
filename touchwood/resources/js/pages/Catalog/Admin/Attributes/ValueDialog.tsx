@@ -117,7 +117,7 @@ export function ValueDialog({
                             <Input
                                 id="value-swatch"
                                 dir="ltr"
-                                className="tw-figure max-w-32"
+                                className="tabular-nums max-w-32"
                                 value={form.data.swatch}
                                 {...checked<HTMLInputElement>(swatch, {})}
                                 aria-invalid={swatch.message ? true : undefined}

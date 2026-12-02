@@ -1,5 +1,6 @@
 import { LoadMoreButton } from '@/components/LoadMoreButton';
-import { ProductCards, ProductRows, useCardFacts, useShopView, ViewSwitch } from '@/components/shop/ProductCards';
+import { ProductCards, useCardFacts, useShopView, ViewSwitch } from '@/components/shop/ProductCards';
+import { ProductRows } from '@/components/shop/ProductRows';
 import { RichText } from '@/components/shop/RichText';
 import { ShopPhoto } from '@/components/shop/ShopPhoto';
 import { ShopTrail } from '@/components/shop/ShopTrail';
@@ -31,10 +32,10 @@ export default function Brand({ name, slug, logo, description, products, next, a
                 <div className="max-sm:hidden">
                     <ShopTrail path={[]} current={name} />
                 </div>
-                <header className="grid gap-3 border-b border-line pb-5" data-test="brand-head">
+                <header className="grid gap-3 border-b border-border pb-5" data-test="brand-head">
                     <div className="flex flex-wrap items-center gap-4">
-                        {logo !== null ? <ShopPhoto photo={logo} size="thumb" alt="" className="size-16 rounded-md bg-surface object-contain" /> : null}
-                        <h1 className="text-[26px] leading-tight font-semibold text-ink sm:text-[34px]">{name}</h1>
+                        {logo !== null ? <ShopPhoto photo={logo} size="thumb" alt="" className="size-16 rounded-md bg-card object-contain" /> : null}
+                        <h1 className="text-heading-24 text-foreground sm:text-heading-32">{name}</h1>
                     </div>
                     <RichText document={description} className="max-w-3xl" />
                 </header>
@@ -46,9 +47,9 @@ export default function Brand({ name, slug, logo, description, products, next, a
                 <ListingSlots slots={slots} />
 
                 {list.rows.length === 0 ? (
-                    <Empty className="py-12">
+                    <Empty className="bg-transparent py-12 shadow-none">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(soldOut ? 'catalog::shop.nothing_now' : 'catalog::shop.empty')}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(soldOut ? 'catalog::shop.nothing_now' : 'catalog::shop.empty')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : view === 'list' ? (

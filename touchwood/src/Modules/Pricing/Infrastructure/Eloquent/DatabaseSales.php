@@ -21,6 +21,9 @@ use stdClass;
  */
 final readonly class DatabaseSales implements Sales
 {
+    /** Ids a query, under PostgreSQL's 65,535 parameters: a whole store's sizes in one. */
+    private const int IDS_A_QUERY = 30000;
+
     public function __construct(
         private ConnectionInterface $db,
     ) {}
@@ -49,8 +52,10 @@ final readonly class DatabaseSales implements Sales
 
         $found = [];
 
-        foreach ($this->sales($this->db->table('pricing.sales')->whereRaw('id = ANY(?::text[])', [self::array($ids)])->get()->values()->all()) as $sale) {
-            $found[$sale->id] = $sale;
+        foreach (array_chunk($ids, self::IDS_A_QUERY) as $chunk) {
+            foreach ($this->sales($this->db->table('pricing.sales')->whereIn('id', $chunk)->get()->values()->all()) as $sale) {
+                $found[$sale->id] = $sale;
+            }
         }
 
         return $found;
@@ -153,15 +158,6 @@ final readonly class DatabaseSales implements Sales
             ->where(fn (Builder $query) => $query->whereNull('s.ends_at')->orWhere('s.ends_at', '>', $at->format('Y-m-d H:i:s.uP')))
             ->orderBy('s.starts_at')->orderBy('s.id')
             ->select('s.*');
-    }
-
-    /**
-     * @param  list<string>  $ids
-     */
-    private static function array(array $ids): string
-    {
-        // Ids are letters and digits: nothing in them needs quoting inside the array literal.
-        return '{'.implode(',', array_filter($ids, static fn (string $id): bool => preg_match('/\A[0-9a-z]{1,64}\z/', $id) === 1)).'}';
     }
 
     /**

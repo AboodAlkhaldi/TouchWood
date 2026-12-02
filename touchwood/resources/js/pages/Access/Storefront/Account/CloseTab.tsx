@@ -71,15 +71,15 @@ export function CloseTab({ account }: Props) {
     };
 
     return (
-        <Card className="material-base gap-0 border-0 py-0">
+        <Card className="gap-0 py-0">
             <CardHeader className="px-6 pt-5 pb-5">
-                <CardTitle className="text-heading-20 text-ink">
+                <CardTitle className="text-foreground">
                     <h2>{t('access::account.shop_tab.close')}</h2>
                 </CardTitle>
-                <CardDescription className="text-copy-14 text-ink-muted">{t('access::account.close_account_body', { count: account.deletionDays })}</CardDescription>
+                <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.close_account_body', { count: account.deletionDays })}</CardDescription>
             </CardHeader>
 
-            <CardFooter className="justify-end border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+            <CardFooter className="justify-end border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                 <AlertDialog open={confirming} onOpenChange={openChange}>
                     <AlertDialogTrigger asChild>
                         {/* Its own words, ending in "…" because it opens a dialog (frontend.md 1.10). */}
@@ -88,7 +88,7 @@ export function CloseTab({ account }: Props) {
                         </Button>
                     </AlertDialogTrigger>
 
-                    <AlertDialogContent className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+                    <AlertDialogContent className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                         {/* The form holds the footer too, so Enter in the password sends it. */}
                         <form
                             onSubmit={(event) => {
@@ -98,8 +98,8 @@ export function CloseTab({ account }: Props) {
                         >
                             <div className="grid gap-4 p-6">
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle className="text-heading-20 text-ink">{t('access::account.close_account')}</AlertDialogTitle>
-                                    <AlertDialogDescription className="text-copy-14 text-ink-muted">
+                                    <AlertDialogTitle className="text-foreground">{t('access::account.close_account')}</AlertDialogTitle>
+                                    <AlertDialogDescription className="text-copy-14 text-muted-foreground">
                                         {t('access::account.close_account_signs_out')}
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
@@ -120,7 +120,7 @@ export function CloseTab({ account }: Props) {
                                 />
                             </div>
 
-                            <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                            <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                                 <AlertDialogCancel disabled={form.processing} data-test="modal-cancel">
                                     {t('ui.cancel')}
                                 </AlertDialogCancel>

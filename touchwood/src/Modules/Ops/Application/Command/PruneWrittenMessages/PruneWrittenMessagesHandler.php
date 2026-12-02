@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Modules\Ops\Application\Command\PruneWrittenMessages;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\ConnectionInterface;
 use Modules\Ops\Application\Newsletter\NewsletterSignUps;
 use Modules\Ops\Application\OpsPermissions;
+use Modules\Ops\Domain\Repository\OpsLog;
 use Shared\Application\Authorizer;
 use Shared\Application\PermissionScope;
 use Shared\Application\Unauthorized;
@@ -28,7 +28,7 @@ final readonly class PruneWrittenMessagesHandler
 
     public function __construct(
         private Authorizer $authorizer,
-        private ConnectionInterface $db,
+        private OpsLog $log,
     ) {}
 
     /**
@@ -41,13 +41,10 @@ final readonly class PruneWrittenMessagesHandler
         $this->authorizer->authorize(self::PERMISSION, PermissionScope::global());
 
         $now = CarbonImmutable::now();
-        $year = $now->subMonthsNoOverflow(self::MONTHS)->utc()->format('Y-m-d H:i:s.uP');
-        $week = $now->subDays(NewsletterSignUps::DAYS)->utc()->format('Y-m-d H:i:s.uP');
 
-        return $this->db->transaction(fn (): array => [
-            'staff_messages' => $this->db->delete("DELETE FROM ops.staff_messages WHERE created_at < ?::timestamptz AND status IN ('SENT', 'FAILED')", [$year]),
-            'notices' => $this->db->delete("DELETE FROM ops.notices WHERE created_at < ?::timestamptz AND status IN ('SENT', 'CANCELLED', 'FAILED')", [$year]),
-            'unconfirmed_guests' => $this->db->delete("DELETE FROM ops.subscribers WHERE confirmed_at IS NULL AND kind = 'GUEST' AND created_at < ?::timestamptz", [$week]),
-        ]);
+        return $this->log->pruneWritten(
+            $now->subMonthsNoOverflow(self::MONTHS)->toDateTimeImmutable(),
+            $now->subDays(NewsletterSignUps::DAYS)->toDateTimeImmutable(),
+        );
     }
 }

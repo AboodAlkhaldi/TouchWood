@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { CalendarIcon } from 'lucide-react';
+import { IconCalendar } from '@tabler/icons-react';
 import { describedBy, Messages } from '@/components/Fields';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -105,7 +105,7 @@ export function DateTimeField({ id, label, kind, value, onChange, zone, after = 
 
     return (
         <FieldSet className="gap-3" data-test={id}>
-            <FieldLegend variant="label" className="text-label-14 text-ink">
+            <FieldLegend variant="label" className="text-label-14 text-foreground">
                 {label}
             </FieldLegend>
             {required ? null : (
@@ -117,7 +117,7 @@ export function DateTimeField({ id, label, kind, value, onChange, zone, after = 
                         onCheckedChange={(on) => change({ none: on === true })}
                         data-test={`${id}-none`}
                     />
-                    <FieldLabel htmlFor={`${id}-none`} className="font-normal">
+                    <FieldLabel htmlFor={`${id}-none`} className="font-medium">
                         {kind === 'start' ? t('ui.moment.now') : t('ui.moment.no_end')}
                     </FieldLabel>
                 </Field>
@@ -140,11 +140,11 @@ export function DateTimeField({ id, label, kind, value, onChange, zone, after = 
                                     aria-labelledby={`${id}-date-label ${id}-date-value`}
                                     aria-invalid={shown && onDate ? true : undefined}
                                     aria-describedby={errorIds}
-                                    className="min-w-40 justify-start font-normal"
+                                    className="min-w-40 justify-start font-medium"
                                     data-test={`${id}-date`}
                                 >
-                                    <CalendarIcon aria-hidden="true" className="opacity-60" />
-                                    <span id={`${id}-date-value`} className={day === undefined ? 'truncate' : 'tw-figure truncate'}>
+                                    <IconCalendar aria-hidden="true" className="opacity-60" />
+                                    <span id={`${id}-date-value`} className={day === undefined ? 'truncate' : 'tabular-nums truncate'}>
                                         {day === undefined
                                             ? t('ui.moment.pick_date')
                                             : new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(day)}
@@ -155,7 +155,7 @@ export function DateTimeField({ id, label, kind, value, onChange, zone, after = 
                                 <Suspense
                                     fallback={
                                         <div className="grid min-h-72 min-w-64 place-items-center">
-                                            <Spinner className="text-ink-muted" aria-label={t('ui.loading')} />
+                                            <Spinner className="text-muted-foreground" aria-label={t('ui.loading')} />
                                         </div>
                                     }
                                 >
@@ -184,7 +184,7 @@ export function DateTimeField({ id, label, kind, value, onChange, zone, after = 
                             autoComplete="off"
                             maxLength={5}
                             placeholder="14:30"
-                            className="tw-figure"
+                            className="tabular-nums"
                             disabled={disabled}
                             value={value.time}
                             onChange={(event) => change({ time: toLatinDigits(event.target.value) })}
@@ -195,7 +195,7 @@ export function DateTimeField({ id, label, kind, value, onChange, zone, after = 
                             data-test={timeId}
                         />
                     </Field>
-                    <span id={zoneId} className="pb-2 text-copy-13 text-ink-muted" data-test={zoneId}>
+                    <span id={zoneId} className="pb-2 text-copy-13 text-muted-foreground" data-test={zoneId}>
                         {zoneName(zone, locale)}
                     </span>
                 </div>
@@ -203,7 +203,7 @@ export function DateTimeField({ id, label, kind, value, onChange, zone, after = 
 
             <Messages id={timeId} error={shown} check={check} />
             {passed ? (
-                <FieldDescription className="text-copy-13 text-ink-muted" data-test={`${id}-passed`}>
+                <FieldDescription className="text-copy-13 text-muted-foreground" data-test={`${id}-passed`}>
                     {t('ui.moment.passed')}
                 </FieldDescription>
             ) : null}

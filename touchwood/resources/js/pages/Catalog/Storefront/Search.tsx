@@ -28,17 +28,17 @@ export default function Search({ query, total, products, next, address, cardFact
     return (
         <StorefrontLayout title={heading} address={address}>
             <div className="grid gap-6">
-                <h1 className="text-heading-24 text-ink" data-test="search-heading">
+                <h1 className="text-heading-24 text-foreground" data-test="search-heading">
                     {heading}
                 </h1>
                 <ListingSlots slots={slots} />
 
                 {short ? (
-                    <p className="text-copy-14 text-ink-muted">{t('catalog::shop.search.short')}</p>
+                    <p className="text-copy-14 text-muted-foreground">{t('catalog::shop.search.short')}</p>
                 ) : list.rows.length === 0 ? (
                     <div className="grid gap-3" data-test="search-none">
-                        <p className="text-copy-16 text-ink">{t('catalog::shop.search.none', { query })}</p>
-                        <p className="text-copy-14 text-ink-muted">{t('catalog::shop.search.browse')}</p>
+                        <p className="text-copy-16 text-foreground">{t('catalog::shop.search.none', { query })}</p>
+                        <p className="text-copy-14 text-muted-foreground">{t('catalog::shop.search.browse')}</p>
                         <nav className="flex flex-wrap gap-2">
                             {(frame?.catalog?.menu ?? []).map((top) => (
                                 <Button key={top.id} variant="outline" size="sm" asChild>

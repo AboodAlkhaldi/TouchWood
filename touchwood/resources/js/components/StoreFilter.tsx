@@ -1,6 +1,5 @@
 import { router } from '@inertiajs/react';
 import { SelectField } from '@/components/Fields';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { useTranslator } from '@/lib/t';
 
 /*
@@ -56,16 +55,13 @@ export function StoreFilter({ stores, value, all = false, drop = [], className }
             id="store-filter"
             label={t('admin.store.label')}
             value={value ?? ''}
-            onChange={(event) => choose(event.target.value)}
+            onValueChange={choose}
             className={className}
             data-test="store-filter"
-        >
-            {all ? <NativeSelectOption value="">{t('admin.store.all')}</NativeSelectOption> : null}
-            {stores.map((store) => (
-                <NativeSelectOption key={store.code} value={store.code}>
-                    {store.isActive ? store.name : t('admin.store.option_off', { store: store.name })}
-                </NativeSelectOption>
-            ))}
-        </SelectField>
+            options={[
+                ...(all ? [{ value: '', label: t('admin.store.all') }] : []),
+                ...stores.map((store) => ({ value: store.code, label: store.isActive ? store.name : t('admin.store.option_off', { store: store.name }) })),
+            ]}
+        />
     );
 }

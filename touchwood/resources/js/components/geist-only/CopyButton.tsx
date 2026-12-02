@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, X } from 'lucide-react';
+import { IconCheck, IconCopy, IconX } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { useTranslator } from '@/lib/t';
 
@@ -58,7 +58,7 @@ export function CopyButton({ text, label, className }: Props) {
     return (
         <>
             <Button type="button" variant="ghost" size="icon-sm" aria-label={label} title={label} onClick={copy} className={className} data-test="copy-button">
-                {said === 'copied' ? <Check aria-hidden="true" /> : said === 'failed' ? <X aria-hidden="true" className="text-bad" /> : <Copy aria-hidden="true" />}
+                {said === 'copied' ? <IconCheck aria-hidden="true" /> : said === 'failed' ? <IconX aria-hidden="true" className="text-red-900" /> : <IconCopy aria-hidden="true" />}
             </Button>
             <span role="status" className="sr-only">
                 {said === 'copied' ? t('ui.copied') : said === 'failed' ? t('ui.copy_failed') : ''}

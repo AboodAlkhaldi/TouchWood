@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sync\Infrastructure\Eloquent;
 
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Modules\Sync\Application\Report\SyncLog;
 use Shared\Domain\ValueObject\StoreId;
 use stdClass;
@@ -17,15 +17,19 @@ use stdClass;
 final readonly class DatabaseSyncLog implements SyncLog
 {
     public function __construct(
-        private ConnectionInterface $db,
+        private Connection $db,
     ) {}
 
     public function openEntries(StoreId $store, ?string $kind, ?array $after, int $limit): array
     {
-        $rows = $this->db->table('sync.report_entries')->where('store_id', $store->value)->whereNull('closed_at')
-            ->when($kind !== null, static fn ($query) => $query->where('kind', $kind))
-            ->when($after !== null, static fn ($query) => $query->whereRaw('(seen_at, id) < (?::timestamptz, ?::bigint)', $after))
-            ->orderByDesc('seen_at')->orderByDesc('id')->limit($limit)->get()->all();
+        $query = $this->db->table('sync.report_entries')->where('store_id', $store->value)->whereNull('closed_at')
+            ->when($kind !== null, static fn ($query) => $query->where('kind', $kind));
+
+        if ($after !== null) {
+            $query->whereRowValues(['seen_at', 'id'], '<', $after);
+        }
+
+        $rows = $query->orderByDesc('seen_at')->orderByDesc('id')->limit($limit)->get()->all();
 
         return array_values(array_map(self::entry(...), $rows));
     }
@@ -59,9 +63,13 @@ final readonly class DatabaseSyncLog implements SyncLog
 
     public function reads(StoreId $store, ?array $after, int $limit): array
     {
-        $rows = $this->db->table('sync.reads')->where('store_id', $store->value)
-            ->when($after !== null, static fn ($query) => $query->whereRaw('(queued_at, id) < (?::timestamptz, ?)', $after))
-            ->orderByDesc('queued_at')->orderByDesc('id')->limit($limit)->get()->all();
+        $query = $this->db->table('sync.reads')->where('store_id', $store->value);
+
+        if ($after !== null) {
+            $query->whereRowValues(['queued_at', 'id'], '<', $after);
+        }
+
+        $rows = $query->orderByDesc('queued_at')->orderByDesc('id')->limit($limit)->get()->all();
 
         return array_values(array_map(self::readRow(...), $rows));
     }
@@ -91,16 +99,16 @@ final readonly class DatabaseSyncLog implements SyncLog
             return [];
         }
 
-        $marks = implode(', ', array_fill(0, count($readIds), '?'));
-        $rows = $this->db->select(
-            'SELECT r.id,'
-            ." (SELECT count(*) FROM sync.read_lines l WHERE l.read_id = r.id AND l.kind = 'PRICE') AS prices,"
-            ." (SELECT count(*) FROM sync.read_lines l WHERE l.read_id = r.id AND l.kind = 'STOCK') AS stock,"
+        $rows = $this->db->table('sync.reads as r')
+            ->select('r.id')
+            ->selectSub($this->db->table('sync.read_lines as l')->selectRaw('count(*)')->whereColumn('l.read_id', 'r.id')->where('l.kind', 'PRICE'), 'prices')
+            ->selectSub($this->db->table('sync.read_lines as l')->selectRaw('count(*)')->whereColumn('l.read_id', 'r.id')->where('l.kind', 'STOCK'), 'stock')
             // As a finished read counts them (DatabaseReadReports::skipped): each unknown code, each size skipped.
-            ." (SELECT count(*) FILTER (WHERE p.kind = 'UNKNOWN_CODE') + count(DISTINCT p.variant_id) FILTER (WHERE p.kind IN ('ARCHIVED_SKIPPED', 'BAD_VALUE')) FROM sync.read_reports p WHERE p.read_id = r.id) AS skipped"
-            ." FROM sync.reads r WHERE r.id IN ({$marks})",
-            $readIds,
-        );
+            ->selectSub($this->db->table('sync.read_reports as p')
+                ->selectRaw("count(*) FILTER (WHERE p.kind = 'UNKNOWN_CODE') + count(DISTINCT p.variant_id) FILTER (WHERE p.kind IN ('ARCHIVED_SKIPPED', 'BAD_VALUE'))")
+                ->whereColumn('p.read_id', 'r.id'), 'skipped')
+            ->whereIn('r.id', $readIds)
+            ->get();
         $counts = [];
 
         foreach ($rows as $row) {
@@ -112,12 +120,12 @@ final readonly class DatabaseSyncLog implements SyncLog
 
     public function sections(string $readId): array
     {
-        $row = $this->db->selectOne(
-            "SELECT (SELECT count(*) FROM sync.read_lines WHERE read_id = ? AND kind = 'PRICE') AS prices,"
-            ." (SELECT count(*) FROM sync.read_lines WHERE read_id = ? AND kind = 'STOCK') AS stock,"
-            .' (SELECT count(*) FROM sync.read_reports WHERE read_id = ?) AS reported',
-            [$readId, $readId, $readId],
-        );
+        $row = $this->db->table('sync.read_reports')
+            ->where('read_id', $readId)
+            ->selectRaw('count(*) AS reported')
+            ->selectSub($this->db->table('sync.read_lines')->selectRaw('count(*)')->where('read_id', $readId)->where('kind', 'PRICE'), 'prices')
+            ->selectSub($this->db->table('sync.read_lines')->selectRaw('count(*)')->where('read_id', $readId)->where('kind', 'STOCK'), 'stock')
+            ->first();
 
         return ['prices' => (int) ($row->prices ?? 0), 'stock' => (int) ($row->stock ?? 0), 'reported' => (int) ($row->reported ?? 0)];
     }
@@ -145,14 +153,15 @@ final readonly class DatabaseSyncLog implements SyncLog
 
     public function status(StoreId $store): array
     {
-        $row = $this->db->selectOne(
-            'SELECT c.provider, c.state, c.last_error, c.last_full_read_at,'
-            ." (SELECT finished_at FROM sync.reads WHERE store_id = s.id AND state = 'DONE' ORDER BY finished_at DESC LIMIT 1) AS last_read_at,"
-            ." (SELECT kind || ' ' || started_at FROM sync.reads WHERE store_id = s.id AND state = 'RUNNING' LIMIT 1) AS running,"
-            ." (SELECT kind || ' ' || queued_at FROM sync.reads WHERE store_id = s.id AND state = 'QUEUED' ORDER BY queued_at, id LIMIT 1) AS waiting"
-            .' FROM (SELECT ?::text AS id) s LEFT JOIN sync.connections c ON c.store_id = s.id',
-            [$store->value],
-        );
+        // From the store itself, so the row is there with no connection yet.
+        $row = $this->db->query()
+            ->fromSub($this->db->query()->selectRaw('?::text AS id', [$store->value]), 's')
+            ->leftJoin('sync.connections as c', 'c.store_id', '=', 's.id')
+            ->select('c.provider', 'c.state', 'c.last_error', 'c.last_full_read_at')
+            ->selectSub($this->db->table('sync.reads')->select('finished_at')->whereColumn('store_id', 's.id')->where('state', 'DONE')->orderByDesc('finished_at')->limit(1), 'last_read_at')
+            ->selectSub($this->db->table('sync.reads')->selectRaw("kind || ' ' || started_at")->whereColumn('store_id', 's.id')->where('state', 'RUNNING')->limit(1), 'running')
+            ->selectSub($this->db->table('sync.reads')->selectRaw("kind || ' ' || queued_at")->whereColumn('store_id', 's.id')->where('state', 'QUEUED')->orderBy('queued_at')->orderBy('id')->limit(1), 'waiting')
+            ->first();
         $moment = static function (mixed $value): ?array {
             if ($value === null) {
                 return null;
@@ -178,10 +187,10 @@ final readonly class DatabaseSyncLog implements SyncLog
     {
         $glance = ['wired' => [], 'nowWaiting' => []];
 
-        foreach ($this->db->select(
-            "SELECT 'wired' AS what, store_id FROM sync.connections"
-            ." UNION SELECT 'nowWaiting' AS what, store_id FROM sync.reads WHERE state = 'QUEUED' AND kind = 'NOW'"
-        ) as $row) {
+        foreach ($this->db->table('sync.connections')
+            ->selectRaw("'wired' AS what, store_id")
+            ->union($this->db->table('sync.reads')->selectRaw("'nowWaiting' AS what, store_id")->where('state', 'QUEUED')->where('kind', 'NOW'))
+            ->get() as $row) {
             $glance[$row->what === 'wired' ? 'wired' : 'nowWaiting'][] = (string) $row->store_id;
         }
 

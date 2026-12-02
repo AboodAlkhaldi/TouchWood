@@ -16,7 +16,7 @@ import type { SharedProps } from '@/types/page';
 | read-back dialog, Refresh while something sends. Nothing here reads the server by itself on a clock (Q7, Q15).
 */
 
-const LOOKS: Record<string, Tone> = { DRAFT: 'gray-subtle', SCHEDULED: 'blue-subtle', SENDING: 'amber-subtle', SENT: 'green-subtle', CANCELLED: 'gray-subtle', FAILED: 'red-subtle' };
+const LOOKS: Record<string, Tone> = { DRAFT: 'gray', SCHEDULED: 'yellow', SENDING: 'amber', SENT: 'blue', CANCELLED: 'black', FAILED: 'red' };
 
 export function WrittenStatus({ status }: { status: string }) {
     const t = useTranslator();
@@ -38,10 +38,10 @@ export function Reached({ row }: { row: { bellCount: number; emailCount: number;
     const { locale } = usePage<SharedProps>().props;
 
     return (
-        <span className="grid gap-0.5 whitespace-nowrap text-copy-13 text-ink-muted" data-test="reached">
+        <span className="grid gap-0.5 whitespace-nowrap text-copy-13 text-muted-foreground" data-test="reached">
             <span>{t('ops::admin_written.reached.bell', { count: figure(locale, row.bellCount) })}</span>
             <span>{t('ops::admin_written.reached.email', { count: figure(locale, row.emailCount) })}</span>
-            {row.failedCount > 0 ? <span className="text-bad">{t('ops::admin_written.reached.failed', { count: figure(locale, row.failedCount) })}</span> : null}
+            {row.failedCount > 0 ? <span className="text-red-900">{t('ops::admin_written.reached.failed', { count: figure(locale, row.failedCount) })}</span> : null}
         </span>
     );
 }
@@ -67,8 +67,8 @@ export function RefreshWhileSending({ rows, only }: { rows: { status: string }[]
 function Line({ label, dir, children }: { label: string; /** The text's own direction: its label stays the page's. */ dir?: 'rtl' | 'ltr'; children: ReactNode }) {
     return (
         <div className="grid gap-1">
-            <dt className="text-label-13 text-ink-muted">{label}</dt>
-            <dd dir={dir} className="text-copy-14 wrap-anywhere whitespace-pre-line text-ink">
+            <dt className="text-label-13 text-muted-foreground">{label}</dt>
+            <dd dir={dir} className="text-copy-14 wrap-anywhere whitespace-pre-line text-foreground">
                 {children}
             </dd>
         </div>
@@ -115,7 +115,7 @@ export function ReadBackDialog({ open, onClose }: { open: ReadBack; onClose: () 
                 <Line label={t('ops::admin_written.read_back.to')}>
                     {open.audience}
                     {open.holds === null ? null : (
-                        <span className="block text-copy-13 text-ink-muted" data-test="holds">
+                        <span className="block text-copy-13 text-muted-foreground" data-test="holds">
                             {open.holds === 1 ? t('ops::admin_written.audience.holds_one') : t('ops::admin_written.audience.holds', { count: figure(locale, open.holds) })}
                         </span>
                     )}

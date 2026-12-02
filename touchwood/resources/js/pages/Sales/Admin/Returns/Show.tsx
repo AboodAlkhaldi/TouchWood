@@ -84,10 +84,10 @@ export default function Show(item: ReturnPage) {
                         {t(`${W}.return_status.${item.status}`)}
                     </Badge>
                     {item.store.isActive ? null : <Badge className={tone('gray')}>{t(`${W}.off`)}</Badge>}
-                    <Link href={`/admin/orders/${item.orderId}`} className="text-copy-14 text-ink underline underline-offset-4" data-test="return-order">
+                    <Link href={`/admin/orders/${item.orderId}`} className="text-copy-14 text-foreground underline underline-offset-4" data-test="return-order">
                         {t(`${R}.show.order`, { number: item.orderNumber })}
                     </Link>
-                    <span className="text-copy-13 text-ink-muted">
+                    <span className="text-copy-13 text-muted-foreground">
                         <CustomerName customer={item.customer} />
                     </span>
                 </div>
@@ -96,7 +96,7 @@ export default function Show(item: ReturnPage) {
                     <div className="grid min-w-0 content-start gap-4">
                         <Card className="min-w-0 gap-3 py-4" data-test="return-lines">
                             <CardHeader className="px-5">
-                                <CardTitle className="text-heading-16 text-ink">{t(`${R}.show.lines`)}</CardTitle>
+                                <CardTitle className="text-heading-16 text-foreground">{t(`${R}.show.lines`)}</CardTitle>
                             </CardHeader>
                             <CardContent className="overflow-x-auto px-5">
                                 <Table>
@@ -112,19 +112,19 @@ export default function Show(item: ReturnPage) {
                                         {item.lines.map((line) => (
                                             <TableRow key={line.orderLineId}>
                                                 <TableCell className="grid gap-0.5">
-                                                    <span className="text-label-14 text-ink">
+                                                    <span className="text-label-14 text-foreground">
                                                         {line.gift ? `${t(`${W}.show.gift`)}: ` : ''}
                                                         {line.name}
                                                     </span>
-                                                    <span className="text-copy-13 text-ink-muted">
+                                                    <span className="text-copy-13 text-muted-foreground">
                                                         {line.values}
                                                         {line.values === '' ? '' : ' · '}
                                                         <bdi dir="ltr">{line.code}</bdi>
                                                     </span>
                                                 </TableCell>
-                                                <TableCell className="tw-figure text-end">{figure('en', line.asked)}</TableCell>
-                                                <TableCell className="tw-figure text-end">{line.received === null ? '—' : figure('en', line.received)}</TableCell>
-                                                <TableCell className="tw-figure text-end">{line.restocked === null ? '—' : figure('en', line.restocked)}</TableCell>
+                                                <TableCell className="tabular-nums text-end">{figure('en', line.asked)}</TableCell>
+                                                <TableCell className="tabular-nums text-end">{line.received === null ? '—' : figure('en', line.received)}</TableCell>
+                                                <TableCell className="tabular-nums text-end">{line.restocked === null ? '—' : figure('en', line.restocked)}</TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
@@ -135,11 +135,11 @@ export default function Show(item: ReturnPage) {
                         {item.photos.length > 0 ? (
                             <Card className="min-w-0 gap-3 py-4" data-test="return-photos">
                                 <CardHeader className="px-5">
-                                    <CardTitle className="text-heading-16 text-ink">{t(`${R}.show.photos`)}</CardTitle>
+                                    <CardTitle className="text-heading-16 text-foreground">{t(`${R}.show.photos`)}</CardTitle>
                                 </CardHeader>
                                 <CardContent className="flex flex-wrap gap-2 px-5">
                                     {item.photos.map((photo) => (
-                                        <a key={photo.mediaId} href={`/admin/orders/files/${photo.mediaId}`} target="_blank" rel="noreferrer" className="text-copy-14 text-ink underline underline-offset-4" data-test="photo">
+                                        <a key={photo.mediaId} href={`/admin/orders/files/${photo.mediaId}`} target="_blank" rel="noreferrer" className="text-copy-14 text-foreground underline underline-offset-4" data-test="photo">
                                             {t(`${R}.show.photo`, { position: figure('en', photo.position) })}
                                         </a>
                                     ))}
@@ -150,19 +150,19 @@ export default function Show(item: ReturnPage) {
 
                     <Card className="min-w-0 content-start gap-3 py-4" data-test="return-facts">
                         <CardHeader className="px-5">
-                            <CardTitle className="text-heading-16 text-ink">{t(`${R}.show.why`)}</CardTitle>
+                            <CardTitle className="text-heading-16 text-foreground">{t(`${R}.show.why`)}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-3 px-5 text-copy-14">
                             <p>
                                 {t(`${R}.reason.${item.reason}`)}
                                 {item.reasonOther === null ? null : (
-                                    <span className="block text-ink-muted" dir="auto">
+                                    <span className="block text-muted-foreground" dir="auto">
                                         {item.reasonOther}
                                     </span>
                                 )}
                             </p>
-                            {item.staffReason === null ? null : <p className="text-ink-muted">{t(`${R}.show.staff_reason`, { reason: item.staffReason })}</p>}
-                            {item.decidedBy === null ? null : <p className="text-copy-13 text-ink-muted">{t(`${R}.show.decided`, { name: item.decidedBy })}</p>}
+                            {item.staffReason === null ? null : <p className="text-muted-foreground">{t(`${R}.show.staff_reason`, { reason: item.staffReason })}</p>}
+                            {item.decidedBy === null ? null : <p className="text-copy-13 text-muted-foreground">{t(`${R}.show.decided`, { name: item.decidedBy })}</p>}
                             <dl className="grid gap-1 text-copy-13">
                                 {(
                                     [
@@ -176,7 +176,7 @@ export default function Show(item: ReturnPage) {
                                     .filter(([, at]) => at !== null)
                                     .map(([key, at]) => (
                                         <div key={key} className="flex justify-between gap-3">
-                                            <dt className="text-ink-muted">{t(key)}</dt>
+                                            <dt className="text-muted-foreground">{t(key)}</dt>
                                             <dd>
                                                 <Time value={at as string} />
                                             </dd>
@@ -189,7 +189,7 @@ export default function Show(item: ReturnPage) {
                                     <Money value={item.refundDue} />
                                 </p>
                             )}
-                            {item.shippingRefunded ? <p className="text-copy-13 text-ink-muted">{t(`${R}.show.shipping_refunded`)}</p> : null}
+                            {item.shippingRefunded ? <p className="text-copy-13 text-muted-foreground">{t(`${R}.show.shipping_refunded`)}</p> : null}
                         </CardContent>
                     </Card>
                 </div>
@@ -270,7 +270,7 @@ function ReceiveDialog({ item, url, onOpenChange }: { item: ReturnPage; url: str
 
                     return (
                         <fieldset key={line.orderLineId} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_7rem] sm:items-end">
-                            <legend className="mb-1 text-label-14 text-ink">
+                            <legend className="mb-1 text-label-14 text-foreground">
                                 {line.gift ? `${t(`${W}.show.gift`)}: ` : ''}
                                 {line.name}
                                 {line.values === '' ? '' : ` · ${line.values}`}
@@ -282,7 +282,7 @@ function ReceiveDialog({ item, url, onOpenChange }: { item: ReturnPage; url: str
                                 inputMode="numeric"
                                 min={0}
                                 max={line.asked}
-                                inputClassName="tw-figure"
+                                inputClassName="tabular-nums"
                                 label={t(`${R}.dialog.came`)}
                                 value={String(cameNow)}
                                 onChange={(event) => {
@@ -298,7 +298,7 @@ function ReceiveDialog({ item, url, onOpenChange }: { item: ReturnPage; url: str
                                 inputMode="numeric"
                                 min={0}
                                 max={cameNow}
-                                inputClassName="tw-figure"
+                                inputClassName="tabular-nums"
                                 label={t(`${R}.dialog.back`)}
                                 value={String(Math.min(back[line.orderLineId] ?? 0, cameNow))}
                                 onChange={(event) => setBack({ ...back, [line.orderLineId]: Math.max(0, Math.min(cameNow, Number(event.target.value) || 0)) })}
@@ -342,16 +342,16 @@ function CompleteDialog({ url, preview, onOpenChange }: { url: string; preview: 
                         .filter(([, value, always]) => always || value.minor > 0)
                         .map(([key, value]) => (
                             <div key={key} className="flex items-baseline justify-between gap-3">
-                                <dt className="text-ink-muted">{t(`${R}.dialog.${key}`)}</dt>
+                                <dt className="text-muted-foreground">{t(`${R}.dialog.${key}`)}</dt>
                                 <dd>
                                     <Money value={value} />
                                 </dd>
                             </div>
                         ))}
-                    <div className="flex items-baseline justify-between gap-3 border-t border-line pt-2">
-                        <dt className="text-label-14 text-ink">{t(`${R}.dialog.preview_total`)}</dt>
+                    <div className="flex items-baseline justify-between gap-3 border-t border-border pt-2">
+                        <dt className="text-label-14 text-foreground">{t(`${R}.dialog.preview_total`)}</dt>
                         <dd>
-                            <Money value={preview.total} className="text-label-14 text-ink" />
+                            <Money value={preview.total} className="text-label-14 text-foreground" />
                         </dd>
                     </div>
                 </dl>

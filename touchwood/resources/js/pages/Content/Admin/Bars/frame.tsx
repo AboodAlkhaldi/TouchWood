@@ -22,13 +22,13 @@ export function BarsFrame({ page, action, children }: { page: BarsPageData; acti
                 <StoreFilter stores={page.stores.map((each) => ({ code: each.code, name: each.name, isActive: each.isOn }))} value={page.storeCode} className="max-w-xs" />
                 <div className="min-w-0 max-w-full overflow-x-auto" data-test="tabs-row">
                     <Tabs value={page.tab} onValueChange={(next) => router.get('/admin/content/bars', { store: page.storeCode, tab: next }, { preserveScroll: true })}>
-                        <TabsList variant="line" className="max-w-full overflow-x-auto">
+                        <TabsList className="max-w-full overflow-x-auto">
                             <TabsTrigger value="announcement" data-test="tab-announcement">
                                 {t('content::admin_bars.tabs.announcement')}
                             </TabsTrigger>
                             <TabsTrigger value="smart" data-test="tab-smart">
                                 {t('content::admin_bars.tabs.smart')}
-                                <span className="tw-figure text-ink-muted">{page.smartBars.length}</span>
+                                <span className="tabular-nums text-muted-foreground">{page.smartBars.length}</span>
                             </TabsTrigger>
                         </TabsList>
                     </Tabs>

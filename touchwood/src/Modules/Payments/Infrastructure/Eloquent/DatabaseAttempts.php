@@ -116,7 +116,7 @@ final readonly class DatabaseAttempts implements Attempts
                 ->where('a.order_id', $orderId)
                 ->orderBy('a.id')
                 ->select(['a.id', 'a.owner_id', 'a.owner_kind', 'a.order_id', 'a.state', 'a.amount_minor', 'a.currency_code', 'a.mode', 'a.needs_attention', 'a.created_at'])
-                ->selectRaw('(SELECT t.method FROM payments.transactions t WHERE t.attempt_id = a.id AND t.succeeded ORDER BY t.id LIMIT 1) AS method')
+                ->selectSub($this->db->table('payments.transactions AS t')->select('t.method')->whereColumn('t.attempt_id', 'a.id')->where('t.succeeded', true)->orderBy('t.id')->limit(1), 'method')
                 ->get()
                 ->all(),
         ));

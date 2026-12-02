@@ -61,10 +61,10 @@ export default function Index({ labels, mayChange }: LabelsPage) {
             <div className="grid gap-4">
                 <FormError />
                 {labels.length === 0 ? (
-                    <Empty className="material-base" data-test="labels-empty">
+                    <Empty data-test="labels-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_labels.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_labels.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_labels.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_labels.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" onClick={add} disabledReason={reason}>
@@ -74,10 +74,10 @@ export default function Index({ labels, mayChange }: LabelsPage) {
                     </Empty>
                 ) : (
                     <SortableGroups groups={{ labels: order }} labelOf={(id) => nameIn(locale, byId.get(id)?.nameAr ?? null, byId.get(id)?.nameEn ?? null)} onMove={(_, ids) => move(ids)}>
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_labels.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <span className="sr-only">{t('catalog::admin.order.column')}</span>
@@ -124,7 +124,7 @@ export default function Index({ labels, mayChange }: LabelsPage) {
                                     <span key="o" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
                                         {locale === 'ar' ? label.nameEn : label.nameAr}
                                     </span>,
-                                    <span key="p" className="tw-figure">{`${t('catalog::admin.column.products')}: ${figure(locale, label.products)}`}</span>,
+                                    <span key="p" className="tabular-nums">{`${t('catalog::admin.column.products')}: ${figure(locale, label.products)}`}</span>,
                                 ],
                                 menu: (
                                     <LabelMenu
@@ -200,7 +200,7 @@ function Row({
             <TableCell>
                 {t(`catalog::admin_labels.meaning.${meaning}`)} · {subtle ? t('catalog::admin_labels.strength.subtle') : t('catalog::admin_labels.strength.strong')}
             </TableCell>
-            <TableCell className="tw-figure text-end">{figure(locale, label.products)}</TableCell>
+            <TableCell className="tabular-nums text-end">{figure(locale, label.products)}</TableCell>
             <TableCell>
                 <StateBadge active={label.active} />
             </TableCell>
@@ -275,7 +275,7 @@ function LabelMenu({
                 >
                     <span className="grid gap-0.5">
                         <span className={deleteReason !== null ? 'opacity-60' : undefined}>{t('catalog::admin_labels.delete')}</span>
-                        {deleteReason !== null ? <span className="text-copy-13 text-ink-muted">{deleteReason}</span> : null}
+                        {deleteReason !== null ? <span className="text-copy-13 text-muted-foreground">{deleteReason}</span> : null}
                     </span>
                 </DropdownMenuItem>
             </DropdownMenuContent>

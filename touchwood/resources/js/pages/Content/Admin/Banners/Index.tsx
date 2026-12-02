@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { ImageIcon } from 'lucide-react';
+import { IconPhoto } from '@tabler/icons-react';
 import { StateBadge } from '@/components/content/list';
 import { PhoneCards } from '@/components/PhoneCards';
 import { ScheduleMenu, type ScheduleWords } from '@/components/content/schedule-menu';
@@ -115,11 +115,11 @@ export default function Index({ stores, storeCode, placement, counts, banners, c
                 <div className="min-w-0 max-w-full overflow-x-auto" data-test="tabs-row">
                     <Tabs value={placement} onValueChange={(next) => router.get(LIST, { store: storeCode, placement: next }, { preserveScroll: true })}>
                         <div className="max-w-full overflow-x-auto">
-                            <TabsList variant="line">
+                            <TabsList>
                                 {PLACEMENTS.map((each) => (
                                     <TabsTrigger key={each} value={each} data-test={`tab-${each}`}>
                                         {names[each]}
-                                        <span className="tw-figure text-ink-muted">{counts[each] ?? 0}</span>
+                                        <span className="tabular-nums text-muted-foreground">{counts[each] ?? 0}</span>
                                     </TabsTrigger>
                                 ))}
                             </TabsList>
@@ -131,9 +131,9 @@ export default function Index({ stores, storeCode, placement, counts, banners, c
                 </Note>
 
                 {rows.length === 0 ? (
-                    <Empty className="material-base" data-test="banners-empty">
+                    <Empty data-test="banners-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('content::admin_banners.empty')}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('content::admin_banners.empty')}</EmptyTitle>
                             <EmptyDescription>{t('content::admin_banners.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
@@ -145,10 +145,10 @@ export default function Index({ stores, storeCode, placement, counts, banners, c
                 ) : (
                     <>
                         <SortableGroups groups={{ banners: order }} labelOf={(id) => byId.get(id)?.name ?? ''} onMove={(_, ids) => save(ids)}>
-                            <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+                            <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                                 <Table>
                                     <TableCaption className="sr-only">{names[placement]}</TableCaption>
-                                    <TableHeader className="bg-surface-sunken">
+                                    <TableHeader>
                                         <TableRow>
                                             <TableHead className="w-10">
                                                 <span className="sr-only">{t('content::admin_banners.columns.order')}</span>
@@ -211,21 +211,21 @@ function BannerRow({ row, shownOn, menu }: { row: BannerRowData; shownOn: string
                 <DragHandle handle={sortable.handle} label={row.name} test={`drag-${row.id}`} />
             </TableCell>
             <TableCell>
-                <div className="material-small flex h-10 w-14 items-center justify-center overflow-hidden bg-surface-sunken">
-                    {row.thumbnail === null ? <ImageIcon className="size-4 text-ink-muted" aria-hidden /> : <img src={row.thumbnail} alt="" className="size-full object-cover" />}
+                <div className="bg-card rounded-xl shadow-border-small flex h-10 w-14 items-center justify-center overflow-hidden bg-gray-100">
+                    {row.thumbnail === null ? <IconPhoto className="size-4 text-muted-foreground" aria-hidden /> : <img src={row.thumbnail} alt="" className="size-full object-cover" />}
                 </div>
             </TableCell>
-            <TableCell className="max-w-64 truncate text-label-14 text-ink">
+            <TableCell className="max-w-64 truncate text-label-14 text-foreground">
                 <Link href={`${LIST}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                     {row.name}
                 </Link>
             </TableCell>
-            <TableCell className="max-w-56 truncate text-ink-muted">{shownOn}</TableCell>
+            <TableCell className="max-w-56 truncate text-muted-foreground">{shownOn}</TableCell>
             <TableCell>
                 <StateBadge state={row.state} />
             </TableCell>
-            <TableCell className="whitespace-nowrap text-ink-muted">{row.startsAt === null ? t('content::admin_banners.now') : <Time value={row.startsAt} mode="absolute" focusable={false} />}</TableCell>
-            <TableCell className="whitespace-nowrap text-ink-muted">{row.endsAt === null ? t('content::admin_banners.no_end') : <Time value={row.endsAt} mode="absolute" focusable={false} />}</TableCell>
+            <TableCell className="whitespace-nowrap text-muted-foreground">{row.startsAt === null ? t('content::admin_banners.now') : <Time value={row.startsAt} mode="absolute" focusable={false} />}</TableCell>
+            <TableCell className="whitespace-nowrap text-muted-foreground">{row.endsAt === null ? t('content::admin_banners.no_end') : <Time value={row.endsAt} mode="absolute" focusable={false} />}</TableCell>
             <TableCell className="text-end" onClick={(event) => event.stopPropagation()}>
                 {menu}
             </TableCell>

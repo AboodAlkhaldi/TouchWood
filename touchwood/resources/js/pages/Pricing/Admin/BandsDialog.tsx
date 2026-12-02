@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { router } from '@inertiajs/react';
-import { Trash2 } from 'lucide-react';
+import { IconTrash } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { Money } from '@/components/Money';
 import { PanelDialog } from '@/components/PanelDialog';
@@ -98,7 +98,6 @@ export function BandsDialog({ store, size, facts: given = null, adding = false, 
     const title = adding ? t('pricing::admin.bands_dialog.add_title') : t('pricing::admin.bands_dialog.title');
     const change = (index: number, field: keyof Row, value: string) => {
         setRows((before) => before.map((row, at) => (at === index ? { ...row, [field]: toLatinDigits(value) } : row)));
-        setTouched((before) => new Set(before).add(`${rows[index]?.key ?? ''}-${field}`));
     };
 
     function save() {
@@ -132,20 +131,20 @@ export function BandsDialog({ store, size, facts: given = null, adding = false, 
             }
         >
             {facts === null ? (
-                failed ? <LoadFailed what="bands" onRetry={() => setAttempt((count) => count + 1)} /> : <Spinner aria-label={t('ui.loading')} className="text-ink-muted" />
+                failed ? <LoadFailed what="bands" onRetry={() => setAttempt((count) => count + 1)} /> : <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" />
             ) : (
                 <div className="grid gap-4" data-test="bands-dialog">
-                    <ul className="flex flex-wrap gap-x-6 gap-y-1 text-copy-13 text-ink-muted">
+                    <ul className="flex flex-wrap gap-x-6 gap-y-1 text-copy-13 text-muted-foreground">
                         {facts.retail !== null ? (
                             <li>
                                 {t('pricing::admin.bands_dialog.retail')} <Money value={facts.retail} />
                             </li>
                         ) : null}
-                        {facts.minimum !== null ? <li className="tw-figure">{t('pricing::admin.bands_dialog.minimum', { minimum: figure(locale, facts.minimum) })}</li> : null}
-                        {facts.maximum !== null ? <li className="tw-figure">{t('pricing::admin.bands_dialog.maximum', { maximum: figure(locale, facts.maximum) })}</li> : null}
+                        {facts.minimum !== null ? <li className="tabular-nums">{t('pricing::admin.bands_dialog.minimum', { minimum: figure(locale, facts.minimum) })}</li> : null}
+                        {facts.maximum !== null ? <li className="tabular-nums">{t('pricing::admin.bands_dialog.maximum', { maximum: figure(locale, facts.maximum) })}</li> : null}
                     </ul>
                     {removing ? (
-                        <p className="text-copy-14 text-ink-muted" data-test="bands-none">
+                        <p className="text-copy-14 text-muted-foreground" data-test="bands-none">
                             {t('pricing::admin.bands_dialog.none')}
                         </p>
                     ) : (
@@ -174,7 +173,7 @@ export function BandsDialog({ store, size, facts: given = null, adding = false, 
                                                     dir="ltr"
                                                     inputMode="numeric"
                                                     autoComplete="off"
-                                                    className="tw-figure w-24"
+                                                    className="tabular-nums w-24"
                                                     aria-label={`${band}: ${t('pricing::admin.bands_dialog.from')}`}
                                                     aria-invalid={fromError ? true : undefined}
                                                     aria-describedby={fromError ? `band-${row.key}-from-error` : undefined}
@@ -195,7 +194,7 @@ export function BandsDialog({ store, size, facts: given = null, adding = false, 
                                                         dir="ltr"
                                                         inputMode="decimal"
                                                         autoComplete="off"
-                                                        className="tw-figure"
+                                                        className="tabular-nums"
                                                         aria-label={`${band}: ${t('pricing::admin.bands_dialog.price')}`}
                                                         aria-invalid={priceError ? true : undefined}
                                                         aria-describedby={priceError ? `band-${row.key}-price-error` : undefined}
@@ -223,7 +222,7 @@ export function BandsDialog({ store, size, facts: given = null, adding = false, 
                                                     onClick={() => setRows((before) => before.filter((each) => each.key !== row.key))}
                                                     data-test={`band-${index}-remove`}
                                                 >
-                                                    <Trash2 aria-hidden="true" />
+                                                    <IconTrash aria-hidden="true" />
                                                 </Button>
                                             </TableCell>
                                         </TableRow>

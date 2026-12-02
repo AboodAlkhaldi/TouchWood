@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Content\Infrastructure\Media;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Application\ContentAudit;
 use Modules\Content\Application\ContentCache;
 use Modules\Content\Application\ContentPermissions;
@@ -49,6 +50,8 @@ final readonly class ContentMediaUsage implements MediaUsage
         'post' => ['content.blog_posts', ContentPermissions::BLOG_MANAGE, 'content.post'],
         'project' => ['content.projects', ContentPermissions::PROJECT_MANAGE, 'content.project'],
     ];
+
+    private const string LIVE = '(is_scheduled AND (ends_at IS NULL OR ends_at > ?)) AS blocks';
 
     public function __construct(
         private ConnectionInterface $db,
@@ -129,24 +132,75 @@ final readonly class ContentMediaUsage implements MediaUsage
     private function uses(string $mediaId): array
     {
         $now = Rows::at(Moments::now());
-        $live = '(is_scheduled AND (ends_at IS NULL OR ends_at > ?::timestamptz))';
-        $sql = [
-            "SELECT DISTINCT 'content.home_section' AS subject, s.id, s.store_id, s.is_visible AS blocks FROM content.home_section_media m JOIN content.home_sections s ON s.id = m.section_id WHERE m.media_id = ?",
-            "SELECT DISTINCT 'content.banner', b.id, b.store_id, {$live} FROM content.banner_images i JOIN content.banners b ON b.id = i.banner_id WHERE i.media_id = ?",
-            "SELECT 'content.popup', id, store_id, {$live} FROM content.popups WHERE media_id = ?",
-            "SELECT 'content.page', id, store_id, status = 'PUBLISHED' FROM content.pages WHERE ? IN (share_media_ar, share_media_en) OR id IN (SELECT page_id FROM content.page_images WHERE media_id = ?)",
-            "SELECT 'content.post', id, store_id, status = 'PUBLISHED' FROM content.blog_posts WHERE ? IN (share_media_ar, share_media_en, cover_media_id) OR id IN (SELECT post_id FROM content.post_images WHERE media_id = ?)",
-            "SELECT 'content.project', id, store_id, status = 'PUBLISHED' FROM content.projects WHERE ? IN (share_media_ar, share_media_en, client_logo_media) OR id IN (SELECT project_id FROM content.project_images WHERE media_id = ?) OR id IN (SELECT project_id FROM content.project_photos WHERE media_id = ?)",
-            // PR 4: a store's SEO defaults are live from the moment they are saved, so their share image always blocks.
-            "SELECT 'content.seo', store_id, store_id, true FROM content.seo_defaults WHERE share_media_id = ?",
-            // PR 6: a theme's artwork blocks while the theme is scheduled and has not ended in every store; it is filed
-            // under its first store, where its reserved job is checked.
-            "SELECT DISTINCT 'content.theme', t.id, (SELECT min(s.store_id) FROM content.theme_stores s WHERE s.theme_id = t.id), t.is_scheduled AND EXISTS (SELECT 1 FROM content.theme_stores s WHERE s.theme_id = t.id AND s.ends_at > ?::timestamptz) FROM content.theme_part_images i JOIN content.themes t ON t.id = i.theme_id WHERE i.media_id = ?",
-        ];
-        $bindings = [$mediaId, $now, $mediaId, $now, $mediaId, $mediaId, $mediaId, $mediaId, $mediaId, $mediaId, $mediaId, $mediaId, $mediaId, $now, $mediaId];
+        /**
+         * @param  list<string>  $columns
+         * @param  array<string, string>  $parts  table => owner column
+         */
+        $document = function (string $kind, string $items, array $columns, array $parts) use ($mediaId): Builder {
+            $query = $this->db->table($items)
+                ->selectRaw('?::text AS subject', ["content.{$kind}"])
+                ->addSelect(['id', 'store_id'])
+                ->selectRaw('status = ? AS blocks', ['PUBLISHED'])
+                ->where(static function (Builder $named) use ($columns, $mediaId): void {
+                    foreach ($columns as $column) {
+                        $named->orWhere($column, $mediaId);
+                    }
+                });
+
+            foreach ($parts as $table => $owner) {
+                $query->orWhereIn('id', $this->db->table($table)->select($owner)->where('media_id', $mediaId));
+            }
+
+            return $query;
+        };
+
+        $sections = $this->db->table('content.home_section_media', 'm')
+            ->join('content.home_sections as s', 's.id', '=', 'm.section_id')
+            ->distinct()
+            ->selectRaw("'content.home_section' AS subject")
+            ->addSelect(['s.id', 's.store_id', 's.is_visible as blocks'])
+            ->where('m.media_id', $mediaId);
+        $banners = $this->db->table('content.banner_images', 'i')
+            ->join('content.banners as b', 'b.id', '=', 'i.banner_id')
+            ->distinct()
+            ->selectRaw("'content.banner' AS subject")
+            ->addSelect(['b.id', 'b.store_id'])
+            ->selectRaw(self::LIVE, [$now])
+            ->where('i.media_id', $mediaId);
+        $popups = $this->db->table('content.popups')
+            ->selectRaw("'content.popup' AS subject")
+            ->addSelect(['id', 'store_id'])
+            ->selectRaw(self::LIVE, [$now])
+            ->where('media_id', $mediaId);
+        // PR 4: a store's SEO defaults are live from the moment they are saved, so their share image always blocks.
+        $seo = $this->db->table('content.seo_defaults')
+            ->selectRaw("'content.seo' AS subject")
+            ->addSelect(['store_id as id', 'store_id'])
+            ->selectRaw('true AS blocks')
+            ->where('share_media_id', $mediaId);
+        // PR 6: a theme's artwork blocks while the theme is scheduled and has not ended in every store; it is filed
+        // under its first store, where its reserved job is checked.
+        $themes = $this->db->table('content.theme_part_images', 'i')
+            ->join('content.themes as t', 't.id', '=', 'i.theme_id')
+            ->distinct()
+            ->selectRaw("'content.theme' AS subject")
+            ->addSelect('t.id')
+            ->selectSub($this->db->table('content.theme_stores', 's')->selectRaw('min(s.store_id)')->whereColumn('s.theme_id', 't.id'), 'store_id')
+            // count(*) over no store still running is 0: false, as EXISTS would give.
+            ->selectSub($this->db->table('content.theme_stores', 's')->selectRaw('t.is_scheduled AND count(*) > 0')->whereColumn('s.theme_id', 't.id')->where('s.ends_at', '>', $now), 'blocks')
+            ->where('i.media_id', $mediaId);
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(implode(' UNION ALL ', $sql).' ORDER BY 1, 2', $bindings);
+        $rows = $sections
+            ->unionAll($banners)
+            ->unionAll($popups)
+            ->unionAll($document('page', 'content.pages', ['share_media_ar', 'share_media_en'], ['content.page_images' => 'page_id']))
+            ->unionAll($document('post', 'content.blog_posts', ['share_media_ar', 'share_media_en', 'cover_media_id'], ['content.post_images' => 'post_id']))
+            ->unionAll($document('project', 'content.projects', ['share_media_ar', 'share_media_en', 'client_logo_media'], ['content.project_images' => 'project_id', 'content.project_photos' => 'project_id']))
+            ->unionAll($seo)
+            ->unionAll($themes)
+            ->orderBy('subject')->orderBy('id')
+            ->get()->all();
 
         $uses = array_map(static fn (stdClass $row): array => [
             'subject' => (string) $row->subject,
@@ -248,7 +302,7 @@ final readonly class ContentMediaUsage implements MediaUsage
         }
 
         if ($kind === 'project') {
-            $photos = array_map(static fn (stdClass $row): string => (string) $row->media_id, $this->db->select('SELECT media_id FROM content.project_photos WHERE project_id = ? ORDER BY position', [$id]));
+            $photos = array_map(static fn (stdClass $row): string => (string) $row->media_id, $this->db->table('content.project_photos')->where('project_id', $id)->orderBy('position')->get(['media_id'])->all());
             $this->db->table('content.project_photos')->where('project_id', $id)->delete();
 
             foreach (array_values(array_filter($photos, static fn (string $photo): bool => $photo !== $mediaId)) as $position => $photo) {
@@ -257,11 +311,11 @@ final readonly class ContentMediaUsage implements MediaUsage
         }
 
         /** @var list<stdClass> $refs */
-        $refs = $this->db->select("SELECT locale, ref FROM {$images} WHERE {$owner} = ? AND media_id = ?", [$id, $mediaId]);
+        $refs = $this->db->table($images)->where($owner, $id)->where('media_id', $mediaId)->get(['locale', 'ref'])->all();
 
         foreach ($refs as $ref) {
             $locale = (string) $ref->locale;
-            $row = $this->db->selectOne("SELECT body FROM {$texts} WHERE {$owner} = ? AND locale = ?", [$id, $locale]);
+            $row = $this->db->table($texts)->where($owner, $id)->where('locale', $locale)->first(['body']);
 
             if ($row instanceof stdClass) {
                 // The image's block goes with it (§1.1 rule 10), and the text is checked again as it is kept.

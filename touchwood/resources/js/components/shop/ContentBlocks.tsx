@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Block, Run } from '@/components/content/marks';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 /*
 | A page's, post's or project's body drawn from its blocks (content.md §1.2) - never `dangerouslySetInnerHTML`: the
@@ -27,7 +28,7 @@ export function ContentBlocks({ blocks, image, href, dir, lang, className }: Pro
     const runs = (line: Run[]) => <Runs runs={line} href={href} />;
 
     return (
-        <div dir={dir} lang={lang} className={['grid min-w-0 gap-3 text-copy-16 break-words text-ink', className].filter(Boolean).join(' ')}>
+        <div dir={dir} lang={lang} className={['grid min-w-0 gap-3 text-copy-16 break-words text-foreground', className].filter(Boolean).join(' ')}>
             {blocks.map((block, index): ReactNode => {
                 switch (block.type) {
                     case 'heading':
@@ -59,37 +60,35 @@ export function ContentBlocks({ blocks, image, href, dir, lang, className }: Pro
                         return file?.src ? (
                             <img key={index} src={file.src} alt={block.alt} width={file.width ?? undefined} height={file.height ?? undefined} loading="lazy" className="h-auto w-full rounded-md" />
                         ) : (
-                            <p key={index} className="material-small p-3 text-copy-13 text-ink-muted">
+                            <p key={index} className="bg-card rounded-xl shadow-border-small p-3 text-copy-13 text-muted-foreground">
                                 {block.alt}
                             </p>
                         );
                     }
                     case 'table':
                         return (
-                            <div key={index} className="max-w-full overflow-x-auto rounded-md border border-line">
-                                <table className="w-full text-copy-14">
-                                    <thead className="bg-surface-sunken">
-                                        <tr>
-                                            {block.head.map((cell, at) => (
-                                                <th key={at} className="px-3 py-2 text-start font-semibold">
-                                                    {runs(cell)}
-                                                </th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {block.rows.map((row, at) => (
-                                            <tr key={at} className="border-t border-line">
-                                                {row.map((cell, column) => (
-                                                    <td key={column} className="px-3 py-2">
-                                                        {runs(cell)}
-                                                    </td>
-                                                ))}
-                                            </tr>
+                            <Table key={index} containerClassName="max-w-full rounded-md border border-border" className="text-copy-14 normal-nums">
+                                <TableHeader className="bg-gray-100">
+                                    <TableRow className="border-border">
+                                        {block.head.map((cell, at) => (
+                                            <TableHead key={at} className="h-auto bg-transparent py-2 text-copy-14 whitespace-normal text-foreground">
+                                                {runs(cell)}
+                                            </TableHead>
                                         ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {block.rows.map((row, at) => (
+                                        <TableRow key={at} className="border-border">
+                                            {row.map((cell, column) => (
+                                                <TableCell key={column} className="py-2 whitespace-normal">
+                                                    {runs(cell)}
+                                                </TableCell>
+                                            ))}
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
                         );
                     default:
                         return <p key={index}>{runs(block.runs)}</p>;
@@ -114,7 +113,7 @@ function Runs({ runs, href }: { runs: Run[]; href: (link: string) => string | nu
                 const away = run.link.toLowerCase().startsWith('https://');
 
                 return (
-                    <a key={index} href={to} className="text-brand-strong underline" {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                    <a key={index} href={to} className="text-primary-hover underline" {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                         {words}
                     </a>
                 );

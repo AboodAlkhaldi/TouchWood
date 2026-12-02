@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { Bell as BellIcon } from 'lucide-react';
+import { IconBell as BellIcon } from '@tabler/icons-react';
 import type { BellMenu } from '@/components/ops/BellMenu';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -86,7 +86,7 @@ export function Bell({ base, unread: fromServer, words, manyStores = false, rech
             <Button ref={button} type="button" variant="ghost" size="icon" className="relative" aria-label={name} aria-haspopup="dialog" aria-expanded={open} onClick={press} data-test="bell">
                 <BellIcon aria-hidden="true" />
                 {unread > 0 ? (
-                    <Badge className="tw-figure absolute -end-1 -top-1 h-5 min-w-5 rounded-full px-1 text-[11px] leading-none" aria-hidden="true" data-test="bell-number">
+                    <Badge className="tabular-nums absolute -end-1 -top-1 h-5 min-w-5 rounded-full px-1 leading-none" aria-hidden="true" data-test="bell-number">
                         {unread > 99 ? '99+' : figure(locale, unread)}
                     </Badge>
                 ) : null}

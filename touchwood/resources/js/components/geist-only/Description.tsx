@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { CircleAlert } from 'lucide-react';
+import { IconAlertCircle } from '@tabler/icons-react';
 import { cn } from 'cn';
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 /*
@@ -29,22 +30,22 @@ export function Description({ items, columns = 2 }: { items: DescriptionItem[]; 
         <dl className={cn('grid gap-x-6 gap-y-4', columns === 1 ? 'grid-cols-1' : columns === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
             {items.map((item, index) => (
                 <div key={index} className="grid content-start gap-1" data-test={item['data-test']}>
-                    <dt className="flex items-center gap-1 text-label-13 text-ink-muted">
+                    <dt className="flex items-center gap-1 text-label-13 text-muted-foreground">
                         {item.title}
                         {item.tooltip === undefined ? null : (
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                    <button type="button" aria-label={item.tooltip} className="text-ink-subtle">
-                                        <CircleAlert aria-hidden="true" className="size-3.5" />
-                                    </button>
+                                    <Button type="button" variant="ghost" size="icon-xs" aria-label={item.tooltip} className="size-auto rounded-sm text-gray-700 hover:bg-transparent">
+                                        <IconAlertCircle aria-hidden="true" className="size-3.5" />
+                                    </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>{item.tooltip}</TooltipContent>
                             </Tooltip>
                         )}
                     </dt>
-                    <dd className="text-label-14 text-ink">
+                    <dd className="text-label-14 text-foreground">
                         {item.content === null || item.content === undefined || item.content === '' ? (
-                            <span className="text-ink-subtle">—</span>
+                            <span className="text-gray-700">—</span>
                         ) : (
                             item.content
                         )}

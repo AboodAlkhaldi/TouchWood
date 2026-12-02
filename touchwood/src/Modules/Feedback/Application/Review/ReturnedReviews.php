@@ -6,6 +6,7 @@ namespace Modules\Feedback\Application\Review;
 
 use Illuminate\Database\ConnectionInterface;
 use LogicException;
+use Modules\Feedback\Domain\Repository\FeedbackLocks;
 use Modules\Feedback\Domain\Repository\Reviews;
 use Modules\Sales\Public\Contracts\SalesApi;
 
@@ -20,7 +21,7 @@ final readonly class ReturnedReviews
     public function __construct(
         private SalesApi $sales,
         private Reviews $reviews,
-        private ReviewLock $lock,
+        private FeedbackLocks $locks,
         private ConnectionInterface $db,
     ) {}
 
@@ -38,7 +39,7 @@ final readonly class ReturnedReviews
 
         foreach (array_values(array_unique(array_map(strtolower(...), $returned->productIds))) as $productId) {
             $this->db->transaction(function () use ($returned, $productId): void {
-                $this->lock->take(strtolower($returned->customerId), $productId);
+                $this->locks->lockReviewOf(strtolower($returned->customerId), $productId);
                 $this->reviews->markReturned(strtolower($returned->customerId), $productId);
             });
         }

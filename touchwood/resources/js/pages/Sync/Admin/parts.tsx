@@ -163,7 +163,7 @@ export function Showing({ shown, total }: { shown: number; total: number }) {
     const locale = useLocale();
 
     return (
-        <p className="tw-figure text-copy-13 text-ink-muted" aria-live="polite" data-test="showing">
+        <p className="tabular-nums text-copy-13 text-muted-foreground" aria-live="polite" data-test="showing">
             {t(`${R}.showing`, { shown: figure(locale, shown), total: figure(locale, total) })}
         </p>
     );
@@ -172,10 +172,10 @@ export function Showing({ shown, total }: { shown: number; total: number }) {
 /** A list's empty state (shadcn's Empty, as every list's). */
 export function EmptyState({ title, body, test }: { title: string; body: string; test: string }) {
     return (
-        <Empty className="material-base" data-test={test}>
+        <Empty data-test={test}>
             <EmptyHeader>
-                <EmptyTitle className="text-heading-16 text-ink">{title}</EmptyTitle>
-                <EmptyDescription className="text-copy-14 text-ink-muted">{body}</EmptyDescription>
+                <EmptyTitle className="text-heading-16 text-foreground">{title}</EmptyTitle>
+                <EmptyDescription className="text-copy-14 text-muted-foreground">{body}</EmptyDescription>
             </EmptyHeader>
         </Empty>
     );
@@ -195,7 +195,7 @@ export function sent(t: Translate, value: unknown): string {
 /** What links an entry may carry: to the product's Stores tab, an offer on Offers, a discount, a read. */
 export type Links = { store: string; mayViewProducts: boolean; mayViewOffers: boolean };
 
-const LINK = 'text-label-14 text-ink underline-offset-4 hover:underline';
+const LINK = 'text-label-14 text-foreground underline-offset-4 hover:underline';
 
 /**
  * **What** (Y1): the product and size with its code - the product a link to its page's Stores tab when the
@@ -206,19 +206,19 @@ export function What({ about, links }: { about: ReportedData; links: Links }) {
     const locale = useLocale();
     const code =
         about.code === null ? null : (
-            <span className="tw-figure font-mono text-copy-13 text-ink-muted" dir="ltr" data-test="what-code">
+            <span className="tabular-nums font-mono text-copy-13 text-muted-foreground" dir="ltr" data-test="what-code">
                 {about.code}
             </span>
         );
 
     if (about.variantId === null) {
-        return code ?? <span className="text-ink-subtle">—</span>;
+        return code ?? <span className="text-gray-700">—</span>;
     }
 
     if (about.sizeExists !== true || about.productId === null) {
         return (
             <span className="grid gap-0.5">
-                <span className="text-copy-14 text-ink-muted" data-test="size-gone">
+                <span className="text-copy-14 text-muted-foreground" data-test="size-gone">
                     {t(`${R}.problems.size_gone`)}
                 </span>
                 {code}
@@ -235,11 +235,11 @@ export function What({ about, links }: { about: ReportedData; links: Links }) {
                     {name}
                 </Link>
             ) : (
-                <span className="text-label-14 text-ink" data-test="what-product">
+                <span className="text-label-14 text-foreground" data-test="what-product">
                     {name}
                 </span>
             )}
-            <span className="flex flex-wrap items-center gap-2 text-copy-13 text-ink-muted">
+            <span className="flex flex-wrap items-center gap-2 text-copy-13 text-muted-foreground">
                 <span>{sizeName(t, about.values)}</span>
                 {code}
             </span>
@@ -268,7 +268,7 @@ export function Detail({ about, links }: { about: ReportedData; links: Links }) 
             return (
                 <span className="grid gap-0.5">
                     {about.offer === null || !about.offer.exists ? (
-                        <span className="text-ink-muted" data-test="offer-removed">
+                        <span className="text-muted-foreground" data-test="offer-removed">
                             {t(`${D}.offer_removed`)}
                         </span>
                     ) : links.mayViewOffers ? (
@@ -309,7 +309,7 @@ export function Detail({ about, links }: { about: ReportedData; links: Links }) 
                         </Link>
                     )}
                     {about.failure === null ? null : (
-                        <span className="text-copy-13 text-ink-muted">
+                        <span className="text-copy-13 text-muted-foreground">
                             <FailureText failure={about.failure} />
                         </span>
                     )}
@@ -321,7 +321,7 @@ export function Detail({ about, links }: { about: ReportedData; links: Links }) 
             return (
                 <span className="grid gap-0.5">
                     {about.discount === null ? null : !about.discount.exists ? (
-                        <span className="text-ink-muted" data-test="discount-removed">
+                        <span className="text-muted-foreground" data-test="discount-removed">
                             {t(`${D}.discount_removed`)}
                         </span>
                     ) : about.discount.description !== null ? (

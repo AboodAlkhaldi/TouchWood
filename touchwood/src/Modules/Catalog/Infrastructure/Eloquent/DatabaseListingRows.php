@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use LogicException;
 use Modules\Catalog\Application\Listing\ListingRows;
 use Modules\Catalog\Application\Search\SearchTerms;
@@ -121,40 +122,42 @@ final readonly class DatabaseListingRows implements ListingRows
     private function write(array $productIds, array $rows): void
     {
         $json = json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $ids = '{'.implode(',', $productIds).'}';
+        $records = fn (): Builder => $this->db->table(self::TABLE)->fromRaw('jsonb_to_recordset(?::jsonb) AS r('.self::RECORD.')', [$json]);
 
-        $this->db->delete(
-            'DELETE FROM '.self::TABLE.' AS l WHERE l.product_id = ANY(?::bpchar[]) AND NOT EXISTS ('
-            .'SELECT 1 FROM jsonb_to_recordset(?::jsonb) AS r('.self::RECORD.')'
-            .' WHERE r.store_id = l.store_id AND r.locale = l.locale AND r.product_id = l.product_id)',
-            [$ids, $json],
-        );
+        $this->db->table(self::TABLE.' as l')
+            ->whereIn('l.product_id', $productIds)
+            ->whereNotExists($records()->selectRaw('1')->whereColumn('r.store_id', 'l.store_id')->whereColumn('r.locale', 'l.locale')->whereColumn('r.product_id', 'l.product_id'))
+            ->delete();
 
         if ($rows === []) {
             return;
         }
 
-        $document = "setweight(to_tsvector('simple', r.words_a), 'A') || setweight(to_tsvector('simple', r.words_b), 'B')"
-            ." || setweight(to_tsvector('simple', r.words_c), 'C')";
-        $list = static fn (string $format): string => implode(', ', array_map(static fn (string $column): string => sprintf($format, $column), self::COLUMNS));
+        $written = [];
 
-        $this->db->insert(
-            'INSERT INTO '.self::TABLE.' AS l ('.$list('%s').')'
-            .' SELECT r.store_id, r.locale, r.product_id, r.name, r.slug, r.brand_id, r.brand_visible_by_default,'
-            .' r.category_id, r.category_path, r.in_category_pages, r.value_ids, r.label_ids, r.card_media_id, r.card_photo,'
-            // The rank Sales pushed for the store (amendment 30), none when it has none — cast, so the ranks' key is used.
-            .' r.orderable, r.price_minor, (SELECT sr.rank FROM catalog.sales_ranks AS sr WHERE sr.store_id = r.store_id::bpchar AND sr.product_id = r.product_id::bpchar),'
-            ." r.search_text, {$document},"
-            .' r.for_individuals, r.for_companies, r.sells_retail, r.sells_wholesale, r.card_variant_id, r.retail_card_variant_id,'
-            .' r.ending_soon_companies, r.ending_soon_individuals, r.price_before_minor, r.retail_price_minor, r.retail_price_before_minor,'
-            .' r.retail_from_minor, r.wholesale_from_minor, r.wholesale_from_before_minor,'
-            .' r.brand_name, r.unit, r.sizes_individuals, r.sizes_companies, r.one_size_individuals, r.one_size_companies, r.more_photos, r.listed_at'
-            .' FROM jsonb_to_recordset(?::jsonb) AS r('.self::RECORD.')'
-            .' ON CONFLICT (store_id, locale, product_id) DO UPDATE SET '.$list('%1$s = EXCLUDED.%1$s')
-            // Unchanged, it is not written at all.
-            .' WHERE ('.$list('l.%s').') IS DISTINCT FROM ('.$list('EXCLUDED.%s').')',
-            [$json],
-        );
+        foreach (self::COLUMNS as $column) {
+            $written[$column] = match ($column) {
+                // The rank Sales pushed for the store (amendment 30), none when it has none — cast, so the ranks' key is used.
+                'sales_rank' => '(SELECT sr.rank FROM catalog.sales_ranks AS sr WHERE sr.store_id = r.store_id::bpchar AND sr.product_id = r.product_id::bpchar)',
+                'search_document' => "setweight(to_tsvector('simple', r.words_a), 'A') || setweight(to_tsvector('simple', r.words_b), 'B')"
+                    ." || setweight(to_tsvector('simple', r.words_c), 'C')",
+                default => "r.{$column}",
+            };
+        }
+
+        $values = array_map($this->db->raw(...), $written);
+
+        // Two statements, safe under the products' lock that every write of the listing holds: no other change
+        // adds or rewrites these rows in between. A row that stays is written only where it changed.
+        $this->db->table(self::TABLE.' as l')
+            // The ids sit in the join, not a where: updateFrom binds a where's values before the joined rows' JSON.
+            ->joinSub($records()->select('r.*'), 'r', static function ($join) use ($productIds): void {
+                $join->on('r.store_id', '=', 'l.store_id')->on('r.locale', '=', 'l.locale')->on('r.product_id', '=', 'l.product_id')->whereIn('l.product_id', $productIds);
+            })
+            ->whereRaw('(l.'.implode(', l.', self::COLUMNS).') IS DISTINCT FROM ('.implode(', ', $written).')')
+            ->updateFrom($values);
+
+        $this->db->table(self::TABLE)->insertOrIgnoreUsing(self::COLUMNS, $records()->select(array_values($values)));
     }
 
     /**
@@ -402,21 +405,27 @@ final readonly class DatabaseListingRows implements ListingRows
      */
     private function categoryPaths(array $categoryIds): array
     {
-        $rows = $this->db->select(
-            'WITH RECURSIVE up (start_id, id, parent_id, name_ar, name_en, depth) AS ('
-            .' SELECT id, id, parent_id, name_ar, name_en, 0 FROM catalog.categories WHERE id = ANY(?::bpchar[])'
-            .' UNION ALL SELECT up.start_id, c.id, c.parent_id, c.name_ar, c.name_en, up.depth + 1 FROM catalog.categories c JOIN up ON c.id = up.parent_id'
-            .') SELECT start_id, id, name_ar, name_en FROM up ORDER BY start_id, depth DESC',
-            ['{'.implode(',', $categoryIds).'}'],
-        );
+        $words = [];
+        $parents = [];
+
+        foreach ($this->db->table('catalog.categories')->get(['id', 'parent_id', 'name_ar', 'name_en']) as $row) {
+            $words[(string) $row->id] = ArabicText::normalize((string) $row->name_ar).' '.ArabicText::normalize((string) $row->name_en);
+            $parents[(string) $row->id] = $row->parent_id === null ? null : (string) $row->parent_id;
+        }
 
         $paths = [];
 
-        foreach ($rows as $row) {
-            $path = $paths[(string) $row->start_id] ?? ['ids' => [], 'words' => ''];
-            $path['ids'][] = (string) $row->id;
-            $path['words'] = trim($path['words'].' '.ArabicText::normalize((string) $row->name_ar).' '.ArabicText::normalize((string) $row->name_en));
-            $paths[(string) $row->start_id] = $path;
+        foreach ($categoryIds as $categoryId) {
+            $path = ['ids' => [], 'words' => ''];
+
+            foreach (CategoryAncestors::of($parents, $categoryId) as $id) {
+                $path['ids'][] = $id;
+                $path['words'] = trim($path['words'].' '.$words[$id]);
+            }
+
+            if ($path['ids'] !== []) {
+                $paths[$categoryId] = $path;
+            }
         }
 
         return $paths;

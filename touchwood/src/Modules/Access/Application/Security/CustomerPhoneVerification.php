@@ -18,6 +18,7 @@ use Modules\Access\Domain\ValueObject\Language;
 use Modules\Access\Domain\ValueObject\PhoneNumber;
 use Modules\Access\Public\Contracts\SecurityMessages;
 use Shared\Application\StoreContext;
+use Throwable;
 
 /**
  * Verifying a customer's phone by SMS code (spec §1.3, §4.2), with that store's numbers: a code of
@@ -87,8 +88,17 @@ final readonly class CustomerPhoneVerification
             $now,
         ));
 
-        // The code never enters an event or a queued job (spec §2.3).
-        $this->db->afterCommit(fn () => $this->messages->phoneCode($phone->value, $language->value, $code));
+        // The code never enters an event or a queued job (spec §2.3). One that could not be sent is removed, so asking
+        // again is not refused as too soon; the hour's count keeps the try (amendment 101).
+        $this->db->afterCommit(function () use ($customerId, $phone, $language, $code): void {
+            try {
+                $this->messages->phoneCode($phone->value, $language->value, $code);
+            } catch (Throwable $failed) {
+                $this->tokens->deletePhoneCode($customerId);
+
+                throw $failed;
+            }
+        });
     }
 
     /**

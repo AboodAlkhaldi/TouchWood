@@ -48,9 +48,9 @@ export default function Questions(page: SupportListPage) {
                 <FormError />
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:items-end">
                     <Tabs value={status} onValueChange={(next) => router.get(LIST, { store: page.storeCode, status: next }, { preserveState: true })}>
-                        <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t(`${W}.questions.tabs_label`)} data-test="status-tabs">
+                        <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t(`${W}.questions.tabs_label`)} data-test="status-tabs">
                             {TABS.map((each) => (
-                                <TabsTrigger key={each} value={each} data-test={`status-${each}`} className="flex-none gap-2 px-3 text-label-14">
+                                <TabsTrigger key={each} value={each} data-test={`status-${each}`} className="flex-none gap-2 px-3">
                                     {t(`${W}.question_status.${each}`)}
                                     <TabCount count={page.counts[each]} test={`count-${each}`} />
                                 </TabsTrigger>
@@ -65,9 +65,9 @@ export default function Questions(page: SupportListPage) {
                 ) : null}
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="questions-empty">
+                    <Empty data-test="questions-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${W}.questions.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${W}.questions.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -111,33 +111,33 @@ function QuestionCard({
     const answering = dialog === 'answer' || dialog === 'correct';
 
     return (
-        <Card className="material-base border-0 py-4" data-test={`question-${question.id}`}>
+        <Card className="py-4" data-test={`question-${question.id}`}>
             <CardContent className="grid gap-3 px-5">
                 <div className="flex items-start gap-3">
                     {selectable ? <SelectBox checked={selected} full={full} onChange={onSelect} name={`${question.product.name}, ${authorName(question.author)}`} test={`select-${question.id}`} /> : null}
                     <ProductCell product={question.product} />
                 </div>
-                <p dir="auto" className="text-label-14 whitespace-pre-line text-ink">
+                <p dir="auto" className="text-label-14 whitespace-pre-line text-foreground">
                     {question.body}
                 </p>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-copy-13 text-ink-muted">
-                    <span className="text-label-13 text-ink">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-copy-13 text-muted-foreground">
+                    <span className="text-label-13 text-foreground">
                         <Author author={question.author} />
                     </span>
                     <Time value={question.askedAt} />
                 </div>
                 {question.answer === null ? null : (
-                    <div className="grid gap-1 rounded-[var(--tw-radius)] bg-surface-sunken p-3">
-                        <p dir="auto" className="text-copy-14 whitespace-pre-line text-ink">
+                    <div className="grid gap-1 rounded-xl bg-gray-100 p-3">
+                        <p dir="auto" className="text-copy-14 whitespace-pre-line text-foreground">
                             {question.answer}
                         </p>
-                        <p className="flex flex-wrap gap-x-3 text-copy-13 text-ink-muted">
+                        <p className="flex flex-wrap gap-x-3 text-copy-13 text-muted-foreground">
                             {question.answeredBy === null ? null : <span>{t(`${W}.item.answered_by`, { name: question.answeredBy })}</span>}
                             {question.answeredAt === null ? null : <Time value={question.answeredAt} />}
                         </p>
                     </div>
                 )}
-                {question.reason === null ? null : <p className="text-copy-13 text-ink-muted">{t(`${W}.item.reason`, { reason: question.reason })}</p>}
+                {question.reason === null ? null : <p className="text-copy-13 text-muted-foreground">{t(`${W}.item.reason`, { reason: question.reason })}</p>}
 
                 {mayAct && (question.status === 'PENDING' || question.status === 'ANSWERED') ? (
                     <div className="flex flex-wrap justify-end gap-2">

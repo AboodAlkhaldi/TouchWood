@@ -122,8 +122,8 @@ export function CarrierDialog({
         >
             <div className="grid gap-4">
                 <div className="grid gap-1">
-                    <span className="text-label-14 text-ink">{t(`${C}.field.country`)}</span>
-                    <span className="text-copy-14 text-ink-muted" data-test="carrier-country">
+                    <span className="text-label-14 text-foreground">{t(`${C}.field.country`)}</span>
+                    <span className="text-copy-14 text-muted-foreground" data-test="carrier-country">
                         {countryName}
                     </span>
                 </div>
@@ -150,7 +150,7 @@ export function CarrierDialog({
                         type="tel"
                         dir="ltr"
                         autoComplete="off"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         label={t(`${C}.field.phone`)}
                         helper={t(`${C}.field.phone_hint`)}
                         value={form.data.phone}
@@ -179,7 +179,7 @@ export function CarrierDialog({
                         <>
                             {t(`${C}.field.tracking_hint`)}
                             {example !== null ? (
-                                <span className="mt-1 block break-all text-ink" data-test="carrier-tracking-example">
+                                <span className="mt-1 block break-all text-foreground" data-test="carrier-tracking-example">
                                     {t(`${C}.tracking.example`, { url: example })}
                                 </span>
                             ) : null}
@@ -195,10 +195,10 @@ export function CarrierDialog({
                     // One setting on its own is a switch, its sentence tied to it (Geist's Toggle).
                     <Field orientation="horizontal">
                         <FieldContent>
-                            <FieldLabel htmlFor="carrier-active" className="text-label-14 text-ink">
+                            <FieldLabel htmlFor="carrier-active" className="text-label-14 text-foreground">
                                 {t(`${C}.field.active`)}
                             </FieldLabel>
-                            <FieldDescription id="carrier-active-helper" className="text-copy-13 text-ink-muted">
+                            <FieldDescription id="carrier-active-helper" className="text-copy-13 text-muted-foreground">
                                 {t(`${C}.field.active_hint`)}
                             </FieldDescription>
                         </FieldContent>
@@ -207,7 +207,7 @@ export function CarrierDialog({
                             checked={form.data.active}
                             onCheckedChange={(on) => form.setData('active', on)}
                             aria-describedby="carrier-active-helper"
-                            className="data-[state=unchecked]:bg-ink-subtle"
+                            className="data-[state=unchecked]:bg-gray-700"
                             data-test="carrier-active"
                         />
                     </Field>

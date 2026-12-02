@@ -86,13 +86,13 @@ export default function Show({ attribute, values, mayChange }: AttributePage) {
         >
             <div className="grid gap-6">
                 <FormError />
-                <Card className="material-base border-0" data-test="attribute-details">
+                <Card data-test="attribute-details">
                     <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-heading-16 text-ink">
+                        <CardTitle className="flex items-center gap-2 text-heading-16 text-foreground">
                             {t('catalog::admin_attributes.details')}
                             <StateBadge active={attribute.active} />
                         </CardTitle>
-                        <CardDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_attributes.edit_body')}</CardDescription>
+                        <CardDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_attributes.edit_body')}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <AttributeFields form={form} checks={checks} attribute={attribute} off={reason !== undefined} />
@@ -112,10 +112,10 @@ export default function Show({ attribute, values, mayChange }: AttributePage) {
                 {!hasValues ? (
                     <Note data-test="no-values">{t('catalog::admin_attributes.value.none_kind')}</Note>
                 ) : values.length === 0 ? (
-                    <Empty className="material-base" data-test="values-empty">
+                    <Empty data-test="values-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_attributes.value.empty_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_attributes.value.empty_body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_attributes.value.empty_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_attributes.value.empty_body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" disabledReason={reason} onClick={() => setDialog({ action: 'add-value', value: null })}>
@@ -125,10 +125,10 @@ export default function Show({ attribute, values, mayChange }: AttributePage) {
                     </Empty>
                 ) : (
                     <SortableGroups groups={{ values: order }} labelOf={(id) => nameIn(locale, byId.get(id)?.nameAr ?? null, byId.get(id)?.nameEn ?? null)} onMove={(_, ids) => move(ids)}>
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_attributes.value.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <span className="sr-only">{t('catalog::admin.order.column')}</span>
@@ -179,7 +179,7 @@ export default function Show({ attribute, values, mayChange }: AttributePage) {
                                         ? [
                                               <span key="s">
                                                   {`${t('catalog::admin_attributes.value.swatch')}: `}
-                                                  <bdi dir="ltr" className="tw-figure">
+                                                  <bdi dir="ltr" className="tabular-nums">
                                                       {value.swatch ?? '—'}
                                                   </bdi>
                                               </span>,
@@ -265,8 +265,8 @@ function ValueRow({
                     {value.swatch !== null ? (
                         <span className="flex items-center gap-2">
                             {/* The swatch is data, the colour staff chose, drawn as it is. */}
-                            <span className="size-5 rounded-sm border border-line" style={{ backgroundColor: value.swatch }} aria-hidden="true" />
-                            <span className="tw-figure text-copy-13" dir="ltr">
+                            <span className="size-5 rounded-sm border border-border" style={{ backgroundColor: value.swatch }} aria-hidden="true" />
+                            <span className="tabular-nums text-copy-13" dir="ltr">
                                 {value.swatch}
                             </span>
                         </span>
@@ -351,7 +351,7 @@ function ValueMenu({
                 >
                     <span className="grid gap-0.5">
                         <span className={deleteReason !== null ? 'opacity-60' : undefined}>{t('catalog::admin_attributes.value.delete')}</span>
-                        {deleteReason !== null ? <span className="text-copy-13 text-ink-muted">{deleteReason}</span> : null}
+                        {deleteReason !== null ? <span className="text-copy-13 text-muted-foreground">{deleteReason}</span> : null}
                     </span>
                 </DropdownMenuItem>
             </DropdownMenuContent>

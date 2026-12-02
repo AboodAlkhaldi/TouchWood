@@ -25,19 +25,19 @@ export function EmailLinkLayout({ title, text, children }: Props) {
                 <meta name="robots" content="noindex" />
             </Head>
 
-            <div className="flex min-h-svh items-center justify-center bg-backdrop p-4 text-ink">
+            <div className="flex min-h-svh items-center justify-center p-4 [background:var(--tw-backdrop)] text-foreground">
                 <main className="flex w-full max-w-sm flex-col items-center gap-6">
                     <span className="flex items-center gap-2 text-heading-16">
                         <Logo tone="auto" decorative className="size-7" />
                         TouchWood
                     </span>
 
-                    <Card className="material-base w-full gap-4 border-0">
+                    <Card className="w-full gap-4">
                         <CardHeader>
-                            <CardTitle className="text-heading-20 text-ink">
+                            <CardTitle className="text-foreground">
                                 <h1>{title}</h1>
                             </CardTitle>
-                            <CardDescription className="text-copy-14 text-ink-muted">{text}</CardDescription>
+                            <CardDescription className="text-copy-14 text-muted-foreground">{text}</CardDescription>
                         </CardHeader>
                         <CardContent>{children}</CardContent>
                     </Card>

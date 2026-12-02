@@ -31,15 +31,15 @@ export default function Campaign(props: ShopCampaignPageData) {
         <StorefrontLayout title={props.head.title} address={props.address} head={props.head}>
             <div className="grid gap-6" data-test="campaign">
                 <header className="grid gap-1">
-                    <h1 className="text-heading-32 text-ink">{props.name}</h1>
-                    <p className="text-copy-14 text-ink-muted" data-test="campaign-ends">
+                    <h1 className="text-heading-32 text-foreground">{props.name}</h1>
+                    <p className="text-copy-14 text-muted-foreground" data-test="campaign-ends">
                         {t('content::shop.campaign.ends', { date: ends })}
                     </p>
                 </header>
                 {list.rows.length === 0 ? (
-                    <Empty className="py-12">
+                    <Empty className="bg-transparent py-12 shadow-none">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('content::shop.campaign.empty')}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('content::shop.campaign.empty')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (

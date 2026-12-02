@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Clock, Flame, Heart, LayoutGrid, List, Plus } from 'lucide-react';
+import { IconClock, IconFlame, IconHeart, IconLayoutGrid, IconList, IconPlus } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import { ActionButton } from '@/components/ActionButton';
 import { ShopStars } from '@/components/feedback/shop';
@@ -72,7 +72,7 @@ type Columns = 4 | 5;
 
 export function ProductCards({ cards, test = 'card', facts, columns = 4 }: { cards: ShopCardData[]; test?: string; /** Present where the page carries `cardFacts`: the hearts are drawn. */ facts?: CardFacts; columns?: Columns }) {
     return (
-        <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-[18px] ${columns === 5 ? 'lg:grid-cols-4 xl:grid-cols-5' : 'lg:grid-cols-4'}`}>
+        <ul className={`grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4.5 ${columns === 5 ? 'lg:grid-cols-4 xl:grid-cols-5' : 'lg:grid-cols-4'}`}>
             {cards.map((card) => (
                 <li key={card.productId} className="relative">
                     <ProductCard card={card} test={test} />
@@ -91,10 +91,10 @@ export function flagsOf(card: Pick<ShopCardData, 'lastPieces' | 'bestSeller' | '
     const soft = 'ring-1 ring-white/90';
 
     return [
-        ...(reduced && themeWord ? [{ key: 'theme', text: themeWord, className: 'bg-brand text-ink-on-brand', test: 'theme-badge' }] : []),
-        ...(card.lastPieces ? [{ key: 'last', text: t('catalog::shop.last_pieces'), className: 'bg-accent text-ink-on-brand', icon: 'clock' as const, test: 'last-pieces' }] : []),
-        ...(card.bestSeller ? [{ key: 'best', text: t('catalog::shop.flag.best_seller'), className: `bg-warn-soft text-warn ${soft}`, icon: 'flame' as const, test: 'flag-best-seller' }] : []),
-        ...(card.newArrival ? [{ key: 'new', text: t('catalog::shop.flag.new_arrival'), className: `bg-good-soft text-good ${soft}`, test: 'flag-new-arrival' }] : []),
+        ...(reduced && themeWord ? [{ key: 'theme', text: themeWord, className: `bg-navy-100 text-navy-900 ${soft}`, test: 'theme-badge' }] : []),
+        ...(card.lastPieces ? [{ key: 'last', text: t('catalog::shop.last_pieces'), className: `bg-copper-100 text-copper-900 ${soft}`, icon: 'clock' as const, test: 'last-pieces' }] : []),
+        ...(card.bestSeller ? [{ key: 'best', text: t('catalog::shop.flag.best_seller'), className: `bg-orange-100 text-orange-900 ${soft}`, icon: 'flame' as const, test: 'flag-best-seller' }] : []),
+        ...(card.newArrival ? [{ key: 'new', text: t('catalog::shop.flag.new_arrival'), className: `bg-green-100 text-green-900 ${soft}`, test: 'flag-new-arrival' }] : []),
         // A label keeps the tone staff chose (P18); a subtle one gets the white edge too.
         ...card.labels.map((label, index) => ({ key: `label${index}`, text: label.name, className: `${tone(label.tone as Tone)} ${label.tone.endsWith('-subtle') ? soft : ''}`, test: 'card-label' })),
     ];
@@ -103,9 +103,9 @@ export function flagsOf(card: Pick<ShopCardData, 'lastPieces' | 'bestSeller' | '
 /** One flag; `large` on the product page. */
 export function FlagBadge({ flag, className = '', large = false }: { flag: Flag; className?: string; large?: boolean }) {
     return (
-        <span className={`inline-flex items-center gap-1 rounded-md font-semibold ${large ? 'px-2 py-0.5 text-label-12' : 'px-1.5 py-0.5 text-[11px] leading-4'} ${flag.className} ${className}`} data-test={flag.test}>
-            {flag.icon === 'clock' ? <Clock aria-hidden="true" className="size-3" /> : null}
-            {flag.icon === 'flame' ? <Flame aria-hidden="true" className="size-3" /> : null}
+        <span className={`inline-flex items-center gap-1 rounded-md font-semibold ${large ? 'px-2 py-0.5 text-label-12' : 'px-1.5 py-0.5 text-label-11 leading-4'} ${flag.className} ${className}`} data-test={flag.test}>
+            {flag.icon === 'clock' ? <IconClock aria-hidden="true" className="size-3" /> : null}
+            {flag.icon === 'flame' ? <IconFlame aria-hidden="true" className="size-3" /> : null}
             {flag.text}
         </span>
     );
@@ -126,10 +126,10 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
     const many = photos.length > 1;
 
     return (
-        <article className="group grid h-full content-start overflow-hidden sm:rounded-xl sm:border sm:border-line sm:bg-surface sm:hover:shadow-[0_0_0_1px_var(--tw-line-strong)]" data-test={test}>
+        <article className="group grid h-full content-start overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-card sm:hover:border-gray-alpha-500" data-test={test}>
             <Link
                 href={href}
-                className="relative block aspect-square overflow-hidden rounded-xl bg-surface-sunken sm:rounded-none"
+                className="relative block aspect-square overflow-hidden rounded-xl bg-gray-100 sm:rounded-none"
                 // The name's link below is the card's one for a screen reader and the keyboard: this one repeats it.
                 aria-hidden="true"
                 tabIndex={-1}
@@ -158,23 +158,23 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
                 ) : null}
                 {/* The sale's percent at the photo's bottom corner, outside the flags' cap (§4.3). */}
                 {off > 0 ? (
-                    <span className="absolute start-2 bottom-2 rounded-md bg-bad px-1.5 py-0.5 text-label-13 font-semibold text-ink-on-brand" data-test="card-off">
+                    <span className="absolute start-2 bottom-2 rounded-md bg-red-100 px-1.5 py-0.5 text-label-13 font-semibold text-red-900" data-test="card-off">
                         {t('catalog::shop.price.off', { percent: figure(locale, off) })}
                     </span>
                 ) : null}
                 {many ? (
                     <span aria-hidden="true" className="absolute inset-x-3 bottom-1.5 hidden gap-1 group-hover:flex max-sm:!hidden" data-test="card-photo-bars">
                         {photos.map((_, index) => (
-                            <i key={index} className={`h-0.5 flex-1 rounded-full ${index === shown ? 'bg-ink' : 'bg-ink/20'}`} />
+                            <i key={index} className={`h-0.5 flex-1 rounded-full ${index === shown ? 'bg-foreground' : 'bg-gray-alpha-400'}`} />
                         ))}
                     </span>
                 ) : null}
             </Link>
 
             <div className="grid content-start gap-1 pt-2 sm:p-3">
-                {card.brand ? <span className="truncate text-label-12 text-ink-muted" data-test="card-brand">{card.brand}</span> : null}
+                {card.brand ? <span className="truncate text-label-12 text-muted-foreground" data-test="card-brand">{card.brand}</span> : null}
                 {/* Two lines kept, so cards line up. */}
-                <Link href={href} className="line-clamp-2 min-h-[2lh] text-[12px] leading-snug text-ink hover:underline sm:text-label-14" data-test="card-name">
+                <Link href={href} className="line-clamp-2 min-h-[2lh] text-label-12 leading-snug text-foreground hover:underline sm:text-label-14" data-test="card-name">
                     {card.name}
                     {/* The flags and the percent off, read with the card (shop-design.md §4.3): drawn over the photo, hidden there. */}
                     {flags.length > 0 || off > 0 ? <span className="sr-only">{[...flags.map((flag) => flag.text), ...(off > 0 ? [t('catalog::shop.price.off', { percent: figure(locale, off) })] : [])].map((text) => `, ${text}`).join('')}</span> : null}
@@ -199,7 +199,7 @@ export function CardRating({ card }: { card: ShopCardData }) {
     return (
         <span className="inline-flex items-center gap-1.5" data-test="card-rating">
             <ShopStars rating={card.rating} className="size-3.5" label={t(`catalog::shop.card_rating.${new Intl.PluralRules(intlLocale(locale)).select(card.ratingCount)}`, { rating: new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1 }).format(card.rating), count: figure(locale, card.ratingCount) })} />
-            <span className="tw-figure text-copy-13 text-ink-muted" aria-hidden="true">
+            <span className="tabular-nums text-copy-13 text-muted-foreground" aria-hidden="true">
                 ({figure(locale, card.ratingCount)})
             </span>
         </span>
@@ -207,7 +207,7 @@ export function CardRating({ card }: { card: ShopCardData }) {
 }
 
 /**
- * The price with its unit (shop-design.md §4.1, §4.2): 19 px; on a sale the price in red at 21 px, the old price under it,
+ * The price with its unit (shop-design.md §4.1, §4.2): 20 px; on a sale the price in red at 24 px, the old price under it,
  * readable, and «وفّر» what a piece saves. Then the wholesale line, always given its row so cards line up. The favourites'
  * tiles show it too (flags-2026-11.md S2.2).
  */
@@ -221,33 +221,33 @@ export function CardPriceLine({ card }: { card: ShopCardData }) {
         <span className="grid gap-0.5" data-test="card-price">
             {price === null ? null : price.from !== null ? (
                 <span className="flex flex-wrap items-baseline gap-x-1.5" data-test="price-from">
-                    <span className="text-copy-13 text-ink-muted">{t('catalog::shop.price.from')}</span>
-                    <Money value={price.from} className="text-[14.5px] font-semibold text-brand sm:text-[19px]" />
-                    <span className="text-copy-13 text-ink-muted">/ {unit}</span>
+                    <span className="text-copy-13 text-muted-foreground">{t('catalog::shop.price.from')}</span>
+                    <Money value={price.from} className="text-label-16 font-semibold text-primary sm:text-label-20" />
+                    <span className="text-copy-13 text-muted-foreground">/ {unit}</span>
                 </span>
             ) : price.now !== null && price.saving !== null && price.before !== null ? (
                 <>
                     <span className="flex flex-wrap items-baseline gap-x-1.5" data-test="price-now">
-                        <Money value={price.now} className="text-[16px] font-semibold text-bad sm:text-[21px]" />
-                        <span className="text-copy-13 text-ink-muted">/ {unit}</span>
+                        <Money value={price.now} className="text-label-18 font-semibold text-red-900 sm:text-copy-24" />
+                        <span className="text-copy-13 text-muted-foreground">/ {unit}</span>
                     </span>
                     <span className="flex flex-wrap items-baseline gap-x-2">
-                        <s className="text-[13px] text-ink-muted decoration-[1.5px] sm:text-[15px]" data-test="price-before">
+                        <s className="text-copy-13 text-muted-foreground decoration-[1.5px] sm:text-copy-14" data-test="price-before">
                             <Money value={price.before} />
                         </s>
                         {/* Left off a phone's card, where it does not fit (P5). */}
-                        <span className="text-copy-13 font-medium text-good max-sm:hidden" data-test="price-saving">
+                        <span className="text-copy-13 font-medium text-green-900 max-sm:hidden" data-test="price-saving">
                             {t('catalog::shop.saving', { amount: price.saving.text })}
                         </span>
                     </span>
                 </>
             ) : price.now !== null ? (
                 <span className="flex flex-wrap items-baseline gap-x-1.5" data-test="price-now">
-                    <Money value={price.now} className="text-[14.5px] font-semibold text-brand sm:text-[19px]" />
-                    <span className="text-copy-13 text-ink-muted">/ {unit}</span>
+                    <Money value={price.now} className="text-label-16 font-semibold text-primary sm:text-label-20" />
+                    <span className="text-copy-13 text-muted-foreground">/ {unit}</span>
                 </span>
             ) : null}
-            <span className="min-h-[1lh] text-copy-13 text-ink-muted" data-test="card-wholesale">
+            <span className="min-h-[1lh] text-copy-13 text-muted-foreground" data-test="card-wholesale">
                 {price?.wholesaleFrom ? (
                     <span className="flex flex-wrap items-center gap-x-1.5" data-test="wholesale-from">
                         <span>{t('catalog::shop.price.wholesale_from')}</span>
@@ -266,7 +266,7 @@ export function CardPriceLine({ card }: { card: ShopCardData }) {
  * Add to cart, what the product page would start with (D3); several - Choose options, the product page. A staff view,
  * which orders nothing, opens the page (P20). On a phone a 32 px «+».
  */
-function CardButton({ card, href, staffView }: { card: ShopCardData; href: string; staffView: boolean }) {
+export function CardButton({ card, href, staffView }: { card: ShopCardData; href: string; staffView: boolean }) {
     const t = useTranslator();
     const link = useLink();
     const [busy, setBusy] = useState(false);
@@ -275,14 +275,14 @@ function CardButton({ card, href, staffView }: { card: ShopCardData; href: strin
     if (one === null) {
         return (
             <>
-                <Button asChild variant="outline" className="mt-1 hidden h-10 border-brand sm:inline-flex">
+                <Button asChild variant="outline" className="mt-1 hidden h-10 border-primary sm:inline-flex">
                     <Link href={href} data-test="card-choose">
                         {t('catalog::shop.card.choose')}
                     </Link>
                 </Button>
                 <Button asChild variant="outline" size="icon" className="mt-1 size-8 justify-self-end rounded-full sm:hidden" aria-label={t('catalog::shop.card.choose_name', { name: card.name })}>
                     <Link href={href}>
-                        <Plus aria-hidden="true" />
+                        <IconPlus aria-hidden="true" />
                     </Link>
                 </Button>
             </>
@@ -310,7 +310,7 @@ function CardButton({ card, href, staffView }: { card: ShopCardData; href: strin
                 {t('catalog::shop.card.add')}
             </ActionButton>
             <ActionButton type="button" size="icon" loading={busy} onClick={add} className="mt-1 size-8 justify-self-end rounded-full sm:hidden" aria-label={t('catalog::shop.card.add_name', { name: card.name })} data-test="card-add-phone">
-                <Plus aria-hidden="true" />
+                <IconPlus aria-hidden="true" />
             </ActionButton>
         </>
     );
@@ -365,16 +365,18 @@ function CardHeart({ productId, name, saved }: { productId: string; name: string
     }
 
     return (
-        <button
+        <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             aria-pressed={on}
             aria-label={on ? t('catalog::shop.card_save.remove', { name }) : t('catalog::shop.card_save.add', { name })}
             onClick={press}
-            className="absolute end-2 top-2 grid size-8 place-items-center rounded-full bg-white shadow-sm hover:bg-white/90"
+            className="absolute end-2 top-2 grid size-8 place-items-center rounded-full bg-white shadow-border-small hover:bg-white/90"
             data-test="card-heart"
         >
-            <Heart aria-hidden="true" className={`size-4 ${on ? 'fill-red-500 text-red-500' : 'text-on-photo-ink'}`} />
-        </button>
+            <IconHeart aria-hidden="true" className={`size-4 ${on ? 'fill-red-700 text-red-700' : 'text-on-photo-ink'}`} />
+        </Button>
     );
 }
 
@@ -415,92 +417,23 @@ export function ViewSwitch({ view, onChange }: { view: ShopView; onChange: (view
     const t = useTranslator();
 
     return (
-        <span className="hidden items-center rounded-md border border-line p-0.5 md:inline-flex" role="group" aria-label={t('catalog::shop.view.label')} data-test="view-switch">
+        <span className="hidden items-center rounded-md border border-border p-0.5 md:inline-flex" role="group" aria-label={t('catalog::shop.view.label')} data-test="view-switch">
             {(['grid', 'list'] as const).map((each) => (
                 <Button
                     key={each}
                     type="button"
                     variant="ghost"
-                    size="icon"
-                    className={`size-8 ${view === each ? 'bg-surface-sunken text-ink' : 'text-ink-muted'}`}
+                    size="icon-xs"
+                    className={`size-9.5 rounded-md ${view === each ? 'bg-gray-100 text-foreground' : 'text-muted-foreground'}`}
                     aria-pressed={view === each}
                     aria-label={t(`catalog::shop.view.${each}`)}
                     onClick={() => onChange(each)}
                     data-test={`view-${each}`}
                 >
-                    {each === 'grid' ? <LayoutGrid aria-hidden="true" /> : <List aria-hidden="true" />}
+                    {each === 'grid' ? <IconLayoutGrid aria-hidden="true" /> : <IconList aria-hidden="true" />}
                 </Button>
             ))}
         </span>
-    );
-}
-
-/**
- * The technical list for contractors (shop-design.md §5.3, C7): photo · product and brand · size · how sold · price · the
- * card's button. No code, no stock. Drawn from a tablet up; on a phone the page shows the grid.
- */
-export function ProductRows({ cards, test = 'card-row' }: { cards: ShopCardData[]; test?: string }) {
-    const t = useTranslator();
-    const link = useLink();
-    const { locale, staffView } = usePage<SharedProps>().props;
-    const head = 'border-b border-line px-3 py-2 text-start font-medium';
-    const cell = 'border-b border-line px-3 py-3';
-
-    return (
-        <table className="w-full border-separate border-spacing-0 text-start" data-test="product-rows">
-            <thead>
-                <tr className="text-label-12 text-ink-muted">
-                    <th scope="col" className={`w-20 ${head} ps-0`}>
-                        <span className="sr-only">{t('catalog::shop.view.photo')}</span>
-                    </th>
-                    <th scope="col" className={head}>{t('catalog::shop.view.product')}</th>
-                    <th scope="col" className={`w-28 ${head}`}>{t('catalog::shop.view.size')}</th>
-                    <th scope="col" className={`w-36 ${head}`}>{t('catalog::shop.filters.sides')}</th>
-                    <th scope="col" className={`w-48 ${head}`}>{t('catalog::shop.view.price')}</th>
-                    <th scope="col" className={`w-44 ${head} pe-0`}>
-                        <span className="sr-only">{t('catalog::shop.view.buy')}</span>
-                    </th>
-                </tr>
-            </thead>
-            <tbody>
-                {cards.map((card) => {
-                    const href = link('storefront.catalog.product', { slug: card.slug });
-                    // How it is sold to this viewer: an individual's wholesale line is not theirs to buy (the card says so).
-                    const retail = card.price !== null && (card.price.now !== null || card.price.from !== null);
-                    const wholesale = card.price !== null && card.price.wholesaleFrom !== null;
-
-                    return (
-                        <tr key={card.productId} className="align-middle" data-test={test}>
-                            <td className={`${cell} ps-0`}>
-                                <Link href={href} className="block size-16 overflow-hidden rounded-md bg-surface-sunken" aria-label={card.name} tabIndex={-1}>
-                                    <ShopPhoto photo={card.photo} size="card" alt="" className="size-full object-contain" />
-                                </Link>
-                            </td>
-                            <td className={cell}>
-                                {card.brand ? <span className="block text-label-12 text-ink-muted">{card.brand}</span> : null}
-                                <Link href={href} className="line-clamp-2 text-label-14 text-ink hover:underline" data-test="card-name">
-                                    {card.name}
-                                </Link>
-                            </td>
-                            <td className={`tw-figure ${cell} text-copy-13 text-ink`} data-test="row-sizes">
-                                {card.sizes <= 1 ? t('catalog::shop.view.one_size') : t('catalog::shop.view.sizes', { count: figure(locale, card.sizes) })}
-                            </td>
-                            <td className={`${cell} text-copy-13 text-ink`} data-test="row-sold">
-                                {[retail ? t('catalog::shop.filters.retail') : null, wholesale ? t('catalog::shop.filters.wholesale') : null].filter(Boolean).join(' · ')}
-                            </td>
-                            <td className={cell}>
-                                <CardPriceLine card={card} />
-                            </td>
-                            <td className={`${cell} pe-0`}>
-                                <span className="grid">
-                                    <CardButton card={card} href={href} staffView={Boolean(staffView)} />
-                                </span>
-                            </td>
-                        </tr>
-                    );
-                })}
-            </tbody>
-        </table>
     );
 }
 
@@ -518,12 +451,12 @@ export function CompactRows({ cards, test = 'card' }: { cards: ShopCardData[]; t
                 const href = link('storefront.catalog.product', { slug: card.slug });
 
                 return (
-                    <li key={card.productId} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-line bg-surface p-2.5" data-test={test}>
-                        <Link href={href} className="block size-18 overflow-hidden rounded-md bg-surface-sunken" aria-label={card.name} tabIndex={-1}>
+                    <li key={card.productId} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card p-2.5" data-test={test}>
+                        <Link href={href} className="block size-18 overflow-hidden rounded-md bg-gray-100" aria-label={card.name} tabIndex={-1}>
                             <ShopPhoto photo={card.photo} size="card" alt="" className="size-full object-contain" />
                         </Link>
                         <span className="grid min-w-0 gap-0.5">
-                            <Link href={href} className="line-clamp-2 text-label-14 text-ink hover:underline" data-test="card-name">
+                            <Link href={href} className="line-clamp-2 text-label-14 text-foreground hover:underline" data-test="card-name">
                                 {card.name}
                             </Link>
                             <CardPriceLine card={card} />

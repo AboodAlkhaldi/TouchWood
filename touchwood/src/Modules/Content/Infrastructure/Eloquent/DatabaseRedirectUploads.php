@@ -6,6 +6,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Repository\RedirectUploads;
 use stdClass;
 
@@ -29,7 +30,9 @@ final readonly class DatabaseRedirectUploads implements RedirectUploads
 
     public function find(string $id, DateTimeImmutable $since, bool $lock = false): ?array
     {
-        $row = $this->db->selectOne('SELECT * FROM content.redirect_uploads WHERE id = ? AND created_at >= ?'.($lock ? ' FOR UPDATE' : ''), [$id, Rows::at($since)]);
+        $row = $this->db->table('content.redirect_uploads')->where('id', $id)->where('created_at', '>=', Rows::at($since))
+            ->when($lock, static fn (Builder $row) => $row->lockForUpdate())
+            ->first();
 
         if (! $row instanceof stdClass) {
             return null;

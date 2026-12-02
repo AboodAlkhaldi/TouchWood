@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronDown, ExternalLink } from 'lucide-react';
+import { IconChevronDown, IconExternalLink } from '@tabler/icons-react';
 import { Description } from '@/components/geist-only/Description';
 import { Time } from '@/components/Time';
 import { Badge } from '@/components/ui/badge';
@@ -37,7 +37,7 @@ export function CompanyHistory({ history, documentTypes }: { history: CompanyApp
 
     return (
         <Card title={t('b2b::company.section.history')} test="history">
-            <div className="grid divide-y divide-line">
+            <div className="grid divide-y divide-border">
                 {history.map((application, index) => (
                     <SentApplication key={application.id} application={application} previous={history[index + 1] ?? null} documentTypes={documentTypes} />
                 ))}
@@ -76,10 +76,10 @@ export function SentApplication({
     return (
         <Collapsible className="group/collapse py-1" data-test={`application-${application.reference}`}>
             <CollapsibleTrigger asChild>
-                <button type="button" className="flex w-full items-center justify-between gap-3 rounded-[var(--tw-radius-sm)] py-3 text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                <Button type="button" variant="ghost" size="xs" className="flex h-auto w-full justify-between gap-3 rounded-md px-0 py-3 text-start text-copy whitespace-normal hover:bg-transparent">
                     {line}
-                    <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-muted transition-transform group-data-[state=open]/collapse:rotate-180" />
-                </button>
+                    <IconChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/collapse:rotate-180" />
+                </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="pb-4">{body}</CollapsibleContent>
         </Collapsible>
@@ -92,14 +92,14 @@ function Line({ application, inControl }: { application: CompanyApplicationData;
 
     return (
         <span className="inline-flex flex-wrap items-center gap-2">
-            <bdi dir="ltr" className="text-label-14-mono text-ink">
+            <bdi dir="ltr" className="text-label-14 tabular-nums text-foreground">
                 {application.reference}
             </bdi>
             <Badge className={tone(applicationStateTone(application.state))} data-test="application-state">
                 {t(`b2b::company.state.${application.state}`)}
             </Badge>
             {application.submittedAt === null ? null : (
-                <span className="text-copy-13 text-ink-muted">
+                <span className="text-copy-13 text-muted-foreground">
                     <Phrase text={t('b2b::company.sent_at', { date: MARK })} moment={<Time value={application.submittedAt} focusable={!inControl} inSentence />} />
                 </span>
             )}
@@ -136,7 +136,7 @@ function Body({ application, previous, documentTypes }: { application: CompanyAp
         // A new tab, so the page stays where it is; the link lasts 30 minutes (§1.4).
         <Button asChild variant="outline" size="sm">
             <a href={link('storefront.company.file', { file: mediaId })} target="_blank" rel="noopener noreferrer" data-test={test}>
-                <ExternalLink aria-hidden="true" />
+                <IconExternalLink aria-hidden="true" />
                 {t('b2b::company.open')}
             </a>
         </Button>
@@ -158,7 +158,7 @@ function Body({ application, previous, documentTypes }: { application: CompanyAp
             ) : null}
 
             <div className="grid gap-3">
-                <h3 className="text-heading-14 text-ink">{t('b2b::company.sent_values')}</h3>
+                <h3 className="text-heading-14 text-foreground">{t('b2b::company.sent_values')}</h3>
                 <Description
                     items={[
                         ...FIELDS.map((field) => ({ title: t(`b2b::company.field.${field}`), content: valueOf[field] })),
@@ -169,17 +169,17 @@ function Body({ application, previous, documentTypes }: { application: CompanyAp
 
             {application.documents.length > 0 ? (
                 <div className="grid gap-3">
-                    <h3 className="text-heading-14 text-ink">{t('b2b::company.documents_sent')}</h3>
-                    <ItemGroup className="material-base overflow-hidden">
+                    <h3 className="text-heading-14 text-foreground">{t('b2b::company.documents_sent')}</h3>
+                    <ItemGroup className="bg-card rounded-xl shadow-border overflow-hidden">
                         {application.documents.map((document, index) => (
                             <div key={document.documentTypeId} role="listitem">
                                 {index === 0 ? null : <ItemSeparator className="my-0" />}
                                 <Item size="sm" className="rounded-none px-4" data-test={`sent-paper-${document.documentTypeId}`}>
                                     <ItemContent className="min-w-0">
-                                        <ItemTitle className="text-label-14 text-ink">
+                                        <ItemTitle className="text-label-14 text-foreground">
                                             {(locale === 'ar' ? document.documentTypeNameAr : document.documentTypeNameEn) ?? typeName(document.documentTypeId)}
                                         </ItemTitle>
-                                        <ItemDescription className="text-copy-13 text-ink-muted">
+                                        <ItemDescription className="text-copy-13 text-muted-foreground">
                                             <bdi>{document.fileName}</bdi>
                                         </ItemDescription>
                                     </ItemContent>
@@ -194,17 +194,17 @@ function Body({ application, previous, documentTypes }: { application: CompanyAp
             {/* What it answered: the requests of the application rejected before it (§1.2). */}
             {application.answers.length > 0 ? (
                 <div className="grid gap-3">
-                    <h3 className="text-heading-14 text-ink">{t('b2b::company.answers_sent')}</h3>
+                    <h3 className="text-heading-14 text-foreground">{t('b2b::company.answers_sent')}</h3>
                     {/* A written answer is read whole (Geist's Description), never cut to a line. */}
                     {written.length === 0 ? null : <Description columns={1} items={written.map((answer) => ({ title: asked(answer.requestId), content: writtenOr(answer.text) }))} />}
                     {files.length === 0 ? null : (
-                        <ItemGroup className="material-base overflow-hidden">
+                        <ItemGroup className="bg-card rounded-xl shadow-border overflow-hidden">
                             {files.map((answer, index) => (
                                 <div key={answer.requestId} role="listitem">
                                     {index === 0 ? null : <ItemSeparator className="my-0" />}
                                     <Item size="sm" className="rounded-none px-4">
                                         <ItemContent className="min-w-0">
-                                            <ItemTitle className="text-label-14 text-ink">{asked(answer.requestId)}</ItemTitle>
+                                            <ItemTitle className="text-label-14 text-foreground">{asked(answer.requestId)}</ItemTitle>
                                         </ItemContent>
                                         <ItemActions>{answer.mediaId === null ? null : open(answer.mediaId, `open-answer-${answer.requestId}`)}</ItemActions>
                                     </Item>
@@ -217,8 +217,8 @@ function Body({ application, previous, documentTypes }: { application: CompanyAp
 
             {application.flags.length > 0 ? (
                 <div className="grid gap-2">
-                    <h3 className="text-heading-14 text-ink">{t('b2b::company.asked_flagged')}</h3>
-                    <ul className="ms-5 list-disc text-copy-14 text-ink [&>li]:mt-1">
+                    <h3 className="text-heading-14 text-foreground">{t('b2b::company.asked_flagged')}</h3>
+                    <ul className="ms-5 list-disc text-copy-14 text-foreground [&>li]:mt-1">
                         {application.flags.map((flag) => (
                             <li key={flag.field ?? flag.documentTypeId ?? ''}>{flag.field !== null ? t(`b2b::company.field.${flag.field}`) : typeName(flag.documentTypeId)}</li>
                         ))}
@@ -228,8 +228,8 @@ function Body({ application, previous, documentTypes }: { application: CompanyAp
 
             {application.requests.length > 0 ? (
                 <div className="grid gap-2">
-                    <h3 className="text-heading-14 text-ink">{t('b2b::company.asked_requests')}</h3>
-                    <ul className="ms-5 list-disc text-copy-14 text-ink [&>li]:mt-1">
+                    <h3 className="text-heading-14 text-foreground">{t('b2b::company.asked_requests')}</h3>
+                    <ul className="ms-5 list-disc text-copy-14 text-foreground [&>li]:mt-1">
                         {application.requests.map((request) => (
                             <li key={request.id}>{request.label}</li>
                         ))}

@@ -5,6 +5,7 @@ import { DateTimeField } from '@/components/DateTimeField';
 import { Money } from '@/components/Money';
 import { PanelDialog } from '@/components/PanelDialog';
 import { SearchField } from '@/components/SearchField';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/components/ui/input-group';
@@ -200,8 +201,8 @@ export function OfferDialog({ mode, store, sale = null, product: preset = null, 
                     <ProductPicker store={store.code} product={product} onChoose={setProduct} error={shown('product')} />
                 ) : (
                     <div className="grid gap-1">
-                        <p className="text-label-14 text-ink">{t('pricing::admin.offer.product')}</p>
-                        <p className="text-copy-14 text-ink" data-test="offer-product-name">
+                        <p className="text-label-14 text-foreground">{t('pricing::admin.offer.product')}</p>
+                        <p className="text-copy-14 text-foreground" data-test="offer-product-name">
                             {productName}
                         </p>
                     </div>
@@ -213,16 +214,16 @@ export function OfferDialog({ mode, store, sale = null, product: preset = null, 
                         {sizeChoices.failed ? (
                             <LoadFailed what="sizes" onRetry={sizeChoices.retry} />
                         ) : sizeChoices.loading && sizeChoices.data === null ? (
-                            <Spinner aria-label={t('ui.loading')} className="text-ink-muted" />
+                            <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" />
                         ) : choices.length === 0 ? (
-                            <p className="text-copy-14 text-ink-muted">{t('pricing::admin.offer.no_sizes')}</p>
+                            <p className="text-copy-14 text-muted-foreground">{t('pricing::admin.offer.no_sizes')}</p>
                         ) : (
                             <>
                                 <RadioGroup value={all ? 'all' : 'some'} onValueChange={(value) => setAll(value === 'all')}>
                                     <Field orientation="horizontal">
                                         <RadioGroupItem value="all" id="offer-all-sizes" data-test="offer-all-sizes" />
                                         <FieldContent>
-                                            <FieldLabel htmlFor="offer-all-sizes" className="font-normal">
+                                            <FieldLabel htmlFor="offer-all-sizes" className="font-medium">
                                                 {t('pricing::admin.offer.all_sizes')}
                                             </FieldLabel>
                                             <FieldDescription>{t('pricing::admin.offer.all_sizes_helper')}</FieldDescription>
@@ -230,7 +231,7 @@ export function OfferDialog({ mode, store, sale = null, product: preset = null, 
                                     </Field>
                                     <Field orientation="horizontal">
                                         <RadioGroupItem value="some" id="offer-some-sizes" data-test="offer-some-sizes" />
-                                        <FieldLabel htmlFor="offer-some-sizes" className="font-normal">
+                                        <FieldLabel htmlFor="offer-some-sizes" className="font-medium">
                                             {t('pricing::admin.offer.some_sizes')}
                                         </FieldLabel>
                                     </Field>
@@ -247,12 +248,12 @@ export function OfferDialog({ mode, store, sale = null, product: preset = null, 
                                                     data-test={`offer-size-${size.variantId}`}
                                                 />
                                                 <FieldContent>
-                                                    <FieldLabel htmlFor={`offer-size-${size.variantId}`} className="font-normal">
+                                                    <FieldLabel htmlFor={`offer-size-${size.variantId}`} className="font-medium">
                                                         <span>{size.name}</span>
-                                                        <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                                                        <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                                             {size.code}
                                                         </span>
-                                                        {size.retail !== null ? <Money value={size.retail} className="text-copy-13 text-ink-muted" /> : null}
+                                                        {size.retail !== null ? <Money value={size.retail} className="text-copy-13 text-muted-foreground" /> : null}
                                                     </FieldLabel>
                                                     {size.retail === null ? <FieldDescription>{t('pricing::admin.offer.no_price_yet')}</FieldDescription> : null}
                                                 </FieldContent>
@@ -266,8 +267,8 @@ export function OfferDialog({ mode, store, sale = null, product: preset = null, 
                     </FieldSet>
                 ) : !adding && sale !== null ? (
                     <div className="grid gap-1">
-                        <p className="text-label-14 text-ink">{t('pricing::admin.offer.sizes')}</p>
-                        <p className="text-copy-14 text-ink">{sale.allSizes ? t('pricing::admin.offer.all_sizes') : sale.sizeNames.join(t('pricing::admin.list_separator'))}</p>
+                        <p className="text-label-14 text-foreground">{t('pricing::admin.offer.sizes')}</p>
+                        <p className="text-copy-14 text-foreground">{sale.allSizes ? t('pricing::admin.offer.all_sizes') : sale.sizeNames.join(t('pricing::admin.list_separator'))}</p>
                     </div>
                 ) : null}
 
@@ -307,7 +308,7 @@ export function OfferDialog({ mode, store, sale = null, product: preset = null, 
                                             dir="ltr"
                                             inputMode="decimal"
                                             autoComplete="off"
-                                            className="tw-figure"
+                                            className="tabular-nums"
                                             disabled={mode === 'change_end'}
                                             value={amount}
                                             aria-invalid={shown('amount') || errors.percent || errors.price ? true : undefined}
@@ -367,14 +368,14 @@ function ProductPicker({ store, product, onChoose, error }: { store: string; pro
     if (product !== null) {
         return (
             <div className="grid gap-2">
-                <p className="text-label-14 text-ink">{t('pricing::admin.offer.product')}</p>
+                <p className="text-label-14 text-foreground">{t('pricing::admin.offer.product')}</p>
                 <div className="flex flex-wrap items-center gap-3">
                     <RowPhoto src={product.photo} />
                     <span className="grid">
-                        <span className="text-copy-14 text-ink" data-test="offer-product-name">
+                        <span className="text-copy-14 text-foreground" data-test="offer-product-name">
                             {nameIn(locale, product.nameAr, product.nameEn)}
                         </span>
-                        <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                        <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                             {product.codes.join(' · ')}
                         </span>
                     </span>
@@ -395,23 +396,25 @@ function ProductPicker({ store, product, onChoose, error }: { store: string; pro
             {error ? <FieldError>{error}</FieldError> : null}
             {found.failed ? <LoadFailed what="search" onRetry={found.retry} /> : null}
             <ul className="grid max-h-60 gap-1 overflow-y-auto" aria-busy={found.loading || undefined} data-test="offer-products">
-                {rows.length === 0 && !found.loading && found.data !== null ? <li className="px-2 py-1 text-copy-14 text-ink-muted">{t('pricing::admin.offer.product_none', { query: typed })}</li> : null}
+                {rows.length === 0 && !found.loading && found.data !== null ? <li className="px-2 py-1 text-copy-14 text-muted-foreground">{t('pricing::admin.offer.product_none', { query: typed })}</li> : null}
                 {rows.map((row) => (
                     <li key={row.productId}>
-                        <button
+                        <Button
                             type="button"
                             onClick={() => onChoose(row)}
-                            className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-surface-sunken focus-visible:ring-[3px] focus-visible:outline-none"
+                            variant="ghost"
+                            size="xs"
+                            className="flex h-auto w-full justify-start gap-3 rounded-md px-2 py-1.5 text-start whitespace-normal"
                             data-test={`offer-product-${row.productId}`}
                         >
                             <RowPhoto src={row.photo} />
                             <span className="grid min-w-0">
-                                <span className="truncate text-copy-14 text-ink">{nameIn(locale, row.nameAr, row.nameEn)}</span>
-                                <span className="tw-figure truncate text-label-12-mono text-ink-muted" dir="ltr">
+                                <span className="truncate text-copy-14 text-foreground">{nameIn(locale, row.nameAr, row.nameEn)}</span>
+                                <span className="tabular-nums truncate text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                     {row.codes.join(' · ')}
                                 </span>
                             </span>
-                        </button>
+                        </Button>
                     </li>
                 ))}
             </ul>
@@ -432,13 +435,13 @@ function OfferNote({ note, loading, zone }: { note: OverlapNoteData | null; load
     const overlaps = [...note.sales, ...note.discounts, ...note.campaigns];
 
     return (
-        <section aria-labelledby="offer-note-title" aria-busy={loading || undefined} className="grid gap-3 rounded-[var(--tw-radius)] bg-surface-sunken p-4" data-test="offer-note">
-            <h3 id="offer-note-title" className="flex items-center gap-2 text-heading-14 text-ink">
+        <section aria-labelledby="offer-note-title" aria-busy={loading || undefined} className="grid gap-3 rounded-xl bg-gray-100 p-4" data-test="offer-note">
+            <h3 id="offer-note-title" className="flex items-center gap-2 text-heading-14 text-foreground">
                 {t('pricing::admin.note.title')}
-                {loading ? <Spinner aria-label={t('ui.loading')} className="text-ink-muted" /> : null}
+                {loading ? <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" /> : null}
             </h3>
             <div className={loading ? 'grid gap-3 opacity-60' : 'grid gap-3'}>
-                {note.ceilingPercent !== null ? <p className="text-copy-13 text-ink-muted">{t('pricing::admin.ceiling', { percent: note.ceilingPercent })}</p> : null}
+                {note.ceilingPercent !== null ? <p className="text-copy-13 text-muted-foreground">{t('pricing::admin.ceiling', { percent: note.ceilingPercent })}</p> : null}
                 {note.sizes.length > 0 ? (
                     <Table>
                         <TableCaption className="sr-only">{t('pricing::admin.note.title')}</TableCaption>
@@ -456,7 +459,7 @@ function OfferNote({ note, loading, zone }: { note: OverlapNoteData | null; load
                                 <TableRow key={size.variantId} data-test={`note-size-${size.variantId}`}>
                                     <TableCell>{size.name}</TableCell>
                                     <TableCell className="whitespace-nowrap">
-                                        {size.retail !== null ? <Money value={size.retail} className="text-ink-muted" /> : '—'}
+                                        {size.retail !== null ? <Money value={size.retail} className="text-muted-foreground" /> : '—'}
                                         {size.newPrice !== null ? (
                                             <>
                                                 {' '}
@@ -466,9 +469,9 @@ function OfferNote({ note, loading, zone }: { note: OverlapNoteData | null; load
                                     </TableCell>
                                     <TableCell className="text-copy-13">
                                         {size.wins ? (
-                                            <span className="text-good">{note.atStart ? t('pricing::admin.note.wins_at_start') : t('pricing::admin.note.wins_today')}</span>
+                                            <span className="text-green-900">{note.atStart ? t('pricing::admin.note.wins_at_start') : t('pricing::admin.note.wins_today')}</span>
                                         ) : size.notWinning !== null ? (
-                                            <span className="text-ink-muted">{t(`pricing::admin.note.why.${size.notWinning}`)}</span>
+                                            <span className="text-muted-foreground">{t(`pricing::admin.note.why.${size.notWinning}`)}</span>
                                         ) : null}
                                     </TableCell>
                                 </TableRow>
@@ -477,14 +480,14 @@ function OfferNote({ note, loading, zone }: { note: OverlapNoteData | null; load
                     </Table>
                 ) : null}
                 {deep.map((size) => (
-                    <p key={size.variantId} className="text-copy-13 text-warn" data-test="note-over-ceiling">
+                    <p key={size.variantId} className="text-copy-13 text-orange-900" data-test="note-over-ceiling">
                         {t('pricing::admin.note.over_ceiling', { size: size.name, percent: percentOf(locale, size.depthBasisPoints ?? 0), ceiling: note.ceilingPercent ?? 0 })}
                     </p>
                 ))}
                 {overlaps.length > 0 ? (
                     <div className="grid gap-1" data-test="note-overlaps">
-                        <p className="text-label-13 text-ink">{t('pricing::admin.note.overlaps')}</p>
-                        <ul className="grid gap-1 text-copy-13 text-ink-muted">
+                        <p className="text-label-13 text-foreground">{t('pricing::admin.note.overlaps')}</p>
+                        <ul className="grid gap-1 text-copy-13 text-muted-foreground">
                             {overlaps.map((other) => (
                                 <li key={other.id}>
                                     <OverlapLine description={other.description} startsAt={other.startsAt} endsAt={other.endsAt} alwaysWins={other.alwaysWins} zone={zone} />
@@ -507,23 +510,23 @@ function ViewFields({ sale, view, failed, zone }: { sale: SaleRowData; view: Sal
     return (
         <div className="grid gap-4" data-test="offer-view">
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-copy-14">
-                <dt className="text-ink-muted">{t('pricing::admin.column.price')}</dt>
+                <dt className="text-muted-foreground">{t('pricing::admin.column.price')}</dt>
                 <dd>
                     <Off percentBasisPoints={sale.percentBasisPoints} money={sale.salePrice} />
                 </dd>
-                <dt className="text-ink-muted">{t('pricing::admin.column.starts')}</dt>
-                <dd className="tw-figure">{date(sale.startsAt)}</dd>
-                <dt className="text-ink-muted">{t('pricing::admin.column.ends')}</dt>
-                <dd className="tw-figure">{sale.endsAt === null ? t('pricing::admin.no_end') : date(sale.endsAt)}</dd>
-                <dt className="text-ink-muted">{t('pricing::admin.column.state')}</dt>
+                <dt className="text-muted-foreground">{t('pricing::admin.column.starts')}</dt>
+                <dd className="tabular-nums">{date(sale.startsAt)}</dd>
+                <dt className="text-muted-foreground">{t('pricing::admin.column.ends')}</dt>
+                <dd className="tabular-nums">{sale.endsAt === null ? t('pricing::admin.no_end') : date(sale.endsAt)}</dd>
+                <dt className="text-muted-foreground">{t('pricing::admin.column.state')}</dt>
                 <dd>
                     <StateBadge state={sale.state} />
                 </dd>
-                <dt className="text-ink-muted">{t('pricing::admin.column.always_wins')}</dt>
+                <dt className="text-muted-foreground">{t('pricing::admin.column.always_wins')}</dt>
                 <dd>{sale.alwaysWins ? <Mark tone="amber-subtle">{t('pricing::admin.badge.always_wins')}</Mark> : '—'}</dd>
             </dl>
             {view === null ? (
-                failed ? null : <Spinner aria-label={t('ui.loading')} className="text-ink-muted" />
+                failed ? null : <Spinner aria-label={t('ui.loading')} className="text-muted-foreground" />
             ) : (
                 <Table>
                     <TableCaption className="sr-only">{t('pricing::admin.offer.sizes')}</TableCaption>
@@ -544,7 +547,7 @@ function ViewFields({ sale, view, failed, zone }: { sale: SaleRowData; view: Sal
                                         {size.archived ? <Mark tone="amber-subtle">{t('pricing::admin.badge.archived')}</Mark> : null}
                                     </span>
                                 </TableCell>
-                                <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                                <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                     {size.code}
                                 </TableCell>
                                 <TableCell>{size.retail !== null ? <Money value={size.retail} /> : '—'}</TableCell>

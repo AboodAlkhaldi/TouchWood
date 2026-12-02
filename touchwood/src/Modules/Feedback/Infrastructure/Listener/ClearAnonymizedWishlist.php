@@ -7,6 +7,7 @@ namespace Modules\Feedback\Infrastructure\Listener;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\ConnectionInterface;
 use Modules\Access\Public\Events\CustomerAnonymized;
+use Modules\Feedback\Domain\Repository\FeedbackLocks;
 use Modules\Feedback\Domain\Repository\Wishlist;
 
 /**
@@ -25,6 +26,7 @@ final class ClearAnonymizedWishlist implements ShouldQueue
 
     public function __construct(
         private readonly Wishlist $wishlist,
+        private readonly FeedbackLocks $locks,
         private readonly ConnectionInterface $db,
     ) {}
 
@@ -33,7 +35,7 @@ final class ClearAnonymizedWishlist implements ShouldQueue
         $customerId = strtolower($event->customerId);
 
         $this->db->transaction(function () use ($customerId): void {
-            $this->db->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["feedback:wishlist:{$customerId}"], false);
+            $this->locks->lockWishlistOf($customerId);
             $this->wishlist->clear($customerId);
         });
     }

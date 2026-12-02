@@ -88,7 +88,7 @@ export default function Checkout(page: CheckoutPage) {
     return (
         <StorefrontLayout title={t(`${W}.title`)}>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-                <h1 className="text-heading-24 text-ink">{t(`${W}.title`)}</h1>
+                <h1 className="text-heading-24 text-foreground">{t(`${W}.title`)}</h1>
                 <FormError />
                 {page.testMode ? (
                     <Note variant="warning" label={t(`${P}.test_label`)} data-test="payment-test-note">
@@ -134,10 +134,10 @@ function shownTermsOf(page: CheckoutPage): { key: string; sent: ShownTerms } {
 
 function Section({ title, test, children }: { title: string; test: string; children: ReactNode }) {
     return (
-        <Card className="material-base gap-3 border-0 py-4" data-test={test}>
+        <Card className="gap-3 py-4" data-test={test}>
             <CardHeader className="px-4">
                 <CardTitle>
-                    <h2 className="text-heading-16 text-ink">{title}</h2>
+                    <h2 className="text-heading-16 text-foreground">{title}</h2>
                 </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 px-4">{children}</CardContent>
@@ -153,22 +153,22 @@ function Addresses({ page, busy, choose }: Part) {
     return (
         <Section title={t(`${W}.address.title`)} test="checkout-address">
             {page.addresses.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted">{t(`${W}.address.none`)}</p>
+                <p className="text-copy-14 text-muted-foreground">{t(`${W}.address.none`)}</p>
             ) : (
                 <RadioGroup value={page.addressId ?? ''} onValueChange={(address) => choose({ address })} disabled={busy} className="grid gap-2" aria-label={t(`${W}.address.title`)}>
                     {page.addresses.map((address) => (
-                        <Label key={address.id} htmlFor={`address-${address.id}`} className="material-small flex cursor-pointer items-start gap-3 p-3 font-normal has-[[data-disabled]]:cursor-not-allowed" data-test={`address-${address.id}`}>
+                        <Label key={address.id} htmlFor={`address-${address.id}`} className="bg-card rounded-xl shadow-border-small flex cursor-pointer items-start gap-3 p-3 font-medium has-[[data-disabled]]:cursor-not-allowed" data-test={`address-${address.id}`}>
                             <RadioGroupItem id={`address-${address.id}`} value={address.id} disabled={!address.isComplete} className="mt-0.5" />
                             <span className="grid min-w-0 gap-0.5">
-                                <span className="flex flex-wrap items-center gap-2 text-label-14 text-ink">
+                                <span className="flex flex-wrap items-center gap-2 text-label-14 text-foreground">
                                     <bdi>{address.label}</bdi>
                                     {address.isDefault ? <Badge variant="outline">{t(`${W}.address.default`)}</Badge> : null}
                                 </span>
-                                <span className="text-copy-13 text-ink-muted">
+                                <span className="text-copy-13 text-muted-foreground">
                                     <bdi>{address.recipientName}</bdi>
                                 </span>
-                                <span className="text-copy-13 whitespace-pre-line text-ink-muted">{address.formatted}</span>
-                                {address.isComplete ? null : <span className="text-copy-13 text-ink">{t(`${W}.address.incomplete`)}</span>}
+                                <span className="text-copy-13 whitespace-pre-line text-muted-foreground">{address.formatted}</span>
+                                {address.isComplete ? null : <span className="text-copy-13 text-foreground">{t(`${W}.address.incomplete`)}</span>}
                             </span>
                         </Label>
                     ))}
@@ -176,23 +176,23 @@ function Addresses({ page, busy, choose }: Part) {
             )}
             {/* The courier calls the account's verified phone, whichever address is chosen (access.md amendment 89). */}
             {page.phone === null ? null : (
-                <p className="text-copy-13 text-ink-muted" data-test="checkout-phone">
+                <p className="text-copy-13 text-muted-foreground" data-test="checkout-phone">
                     {t(`${W}.address.account_phone`)}:{' '}
-                    <bdi dir="ltr" className="tw-figure">
+                    <bdi dir="ltr" className="tabular-nums">
                         {page.phone}
                     </bdi>
                 </p>
             )}
             {page.otherStore === null ? null : (
-                <div className="grid gap-1 rounded-md bg-surface-sunken p-3 text-copy-14" data-test="other-store">
-                    <p className="text-ink">{t(`${W}.delivery.other_store`, { store: isolate(page.otherStore.name) })}</p>
-                    <a href={page.otherStore.url} className="w-fit text-ink underline underline-offset-4" data-test="other-store-link">
+                <div className="grid gap-1 rounded-md bg-gray-100 p-3 text-copy-14" data-test="other-store">
+                    <p className="text-foreground">{t(`${W}.delivery.other_store`, { store: isolate(page.otherStore.name) })}</p>
+                    <a href={page.otherStore.url} className="w-fit text-foreground underline underline-offset-4" data-test="other-store-link">
                         {t(`${W}.delivery.other_link`, { store: isolate(page.otherStore.name) })}
                     </a>
-                    <p className="text-copy-13 text-ink-muted">{t(`${W}.delivery.other_cart`)}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t(`${W}.delivery.other_cart`)}</p>
                 </div>
             )}
-            <Link href={manage} className="text-copy-14 text-ink underline underline-offset-4" data-test="manage-addresses">
+            <Link href={manage} className="text-copy-14 text-foreground underline underline-offset-4" data-test="manage-addresses">
                 {page.addresses.length === 0 ? t(`${W}.address.add`) : t(`${W}.address.manage`)}
             </Link>
         </Section>
@@ -207,9 +207,9 @@ function CarrierLine({ carrier }: { carrier: CheckoutCarrierData }) {
         <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
             <span className="flex min-w-0 items-center gap-2">
                 {carrier.logoUrl === null ? null : <img src={carrier.logoUrl} alt="" loading="lazy" className="h-6 w-auto max-w-16 shrink-0 object-contain" />}
-                <bdi className="min-w-0 text-copy-14 break-words text-ink">{carrier.name}</bdi>
+                <bdi className="min-w-0 text-copy-14 break-words text-foreground">{carrier.name}</bdi>
             </span>
-            {carrier.free || carrier.fee.minor === 0 ? <span className="shrink-0 text-label-14 text-ink">{t(`${W}.delivery.free`)}</span> : <Money value={carrier.fee} className="shrink-0 text-label-14 text-ink" />}
+            {carrier.free || carrier.fee.minor === 0 ? <span className="shrink-0 text-label-14 text-foreground">{t(`${W}.delivery.free`)}</span> : <Money value={carrier.fee} className="shrink-0 text-label-14 text-foreground" />}
         </span>
     );
 }
@@ -226,22 +226,22 @@ function Delivery({ page, busy, choose }: Part) {
     return (
         <Section title={t(`${W}.delivery.title`)} test="checkout-delivery">
             {page.carrierChanged ? (
-                <p role="status" className="text-copy-13 text-ink" data-test="carrier-changed">
+                <p role="status" className="text-copy-13 text-foreground" data-test="carrier-changed">
                     {t(`${W}.delivery.changed`)}
                 </p>
             ) : null}
             {page.shippingPending ? (
-                <p className="text-copy-14 text-ink" data-test="delivery-pending">
+                <p className="text-copy-14 text-foreground" data-test="delivery-pending">
                     {t(`${W}.delivery.none`)}
                 </p>
             ) : page.carriers.length === 1 && only !== undefined ? (
-                <div className="material-small flex items-center p-3" data-test={`carrier-${only.id}`}>
+                <div className="bg-card rounded-xl shadow-border-small flex items-center p-3" data-test={`carrier-${only.id}`}>
                     <CarrierLine carrier={only} />
                 </div>
             ) : (
                 <RadioGroup value={page.carrierId ?? ''} onValueChange={(carrier) => choose({ carrier })} disabled={busy} className="grid gap-2" aria-label={t(`${W}.delivery.title`)}>
                     {page.carriers.map((carrier) => (
-                        <Label key={carrier.id} htmlFor={`carrier-${carrier.id}`} className="material-small flex cursor-pointer items-center gap-3 p-3 font-normal" data-test={`carrier-${carrier.id}`}>
+                        <Label key={carrier.id} htmlFor={`carrier-${carrier.id}`} className="bg-card rounded-xl shadow-border-small flex cursor-pointer items-center gap-3 p-3 font-medium" data-test={`carrier-${carrier.id}`}>
                             <RadioGroupItem id={`carrier-${carrier.id}`} value={carrier.id} />
                             <CarrierLine carrier={carrier} />
                         </Label>
@@ -262,35 +262,35 @@ function CouponAndPoints({ page, busy, choose }: Part) {
         <Section title={`${t(`${W}.coupon.title`)} · ${t(`${W}.points.title`)}`} test="checkout-discounts">
             <div className="grid gap-1 text-copy-14" data-test="checkout-coupon">
                 {page.couponCode === null ? (
-                    <p className="text-ink-muted">{t(`${W}.coupon.none`)}</p>
+                    <p className="text-muted-foreground">{t(`${W}.coupon.none`)}</p>
                 ) : page.couponRefusal === null ? (
-                    <p className="text-ink">
+                    <p className="text-foreground">
                         <bdi className="text-label-14">{page.couponCode}</bdi> · {t(`${W}.coupon.applied_short`)}
-                        {page.couponName === null ? null : <span className="text-ink-muted"> · {page.couponName}</span>}
+                        {page.couponName === null ? null : <span className="text-muted-foreground"> · {page.couponName}</span>}
                     </p>
                 ) : (
-                    <p className="text-ink">
+                    <p className="text-foreground">
                         <bdi className="text-label-14">{page.couponCode}</bdi> · {t(`${W}.coupon.refused_why`)} {t(`${W}.coupon.refusal.${page.couponRefusal}`)}
                     </p>
                 )}
                 {page.couponCode === null ? null : (
-                    <Link href={link('storefront.sales.cart')} className="w-fit text-copy-13 text-ink-muted underline underline-offset-4">
+                    <Link href={link('storefront.sales.cart')} className="w-fit text-copy-13 text-muted-foreground underline underline-offset-4">
                         {t(`${W}.coupon.change`)}
                     </Link>
                 )}
             </div>
 
-            <div className="grid gap-2 border-t border-line pt-3" data-test="checkout-points">
-                <Label className="flex items-center gap-2 font-normal">
+            <div className="grid gap-2 border-t border-border pt-3" data-test="checkout-points">
+                <Label className="flex items-center gap-2 font-medium">
                     <Checkbox checked={page.usePoints} disabled={busy} onCheckedChange={(on) => choose({ points: on === true, asked: null })} data-test="use-points" />
-                    <span className="text-copy-14 text-ink">{t(`${W}.points.use`)}</span>
+                    <span className="text-copy-14 text-foreground">{t(`${W}.points.use`)}</span>
                 </Label>
                 {page.usePoints && page.pointsRefusal !== null ? (
-                    <p className="text-copy-13 text-ink">
+                    <p className="text-copy-13 text-foreground">
                         {t(`${W}.points.refused`)} {t(`${W}.points.refusal.${page.pointsRefusal}`)}
                     </p>
                 ) : null}
-                {page.usePoints && page.pointsUsed > 0 ? <p className="text-copy-13 text-ink-muted">{t(`${W}.points.used`, { points: figure(locale, page.pointsUsed) })}</p> : null}
+                {page.usePoints && page.pointsUsed > 0 ? <p className="text-copy-13 text-muted-foreground">{t(`${W}.points.used`, { points: figure(locale, page.pointsUsed) })}</p> : null}
                 {page.usePoints && page.pointsMode === 'PARTIAL' && page.pointsMostUsable > 0 ? (
                     <form
                         className="flex items-end gap-2"
@@ -306,7 +306,7 @@ function CouponAndPoints({ page, busy, choose }: Part) {
                             className="min-w-0 flex-1"
                             inputMode="numeric"
                             dir="ltr"
-                            inputClassName="tw-figure"
+                            inputClassName="tabular-nums"
                             label={t(`${W}.points.fewer`)}
                             helper={t(`${W}.points.fewer_helper`, { most: figure(locale, page.pointsMostUsable) })}
                             value={asked}
@@ -338,13 +338,13 @@ function WayToPay({
     return (
         <Section title={t(`${W}.way.title`)} test="checkout-way">
             {page.ways.length <= 1 ? (
-                <p className="text-copy-14 text-ink">{t(`${W}.way.contact`)}</p>
+                <p className="text-copy-14 text-foreground">{t(`${W}.way.contact`)}</p>
             ) : (
                 <RadioGroup value={page.way ?? ''} onValueChange={(way) => choose({ way })} disabled={busy} className="grid gap-2" aria-label={t(`${W}.way.choose`)}>
                     {page.ways.map((way) => (
-                        <Label key={way} htmlFor={`way-${way}`} className="material-small flex cursor-pointer items-center gap-3 p-3 font-normal" data-test={`way-${way}`}>
+                        <Label key={way} htmlFor={`way-${way}`} className="bg-card rounded-xl shadow-border-small flex cursor-pointer items-center gap-3 p-3 font-medium" data-test={`way-${way}`}>
                             <RadioGroupItem id={`way-${way}`} value={way} />
-                            <span className="text-copy-14 text-ink">{t(`${W}.way.${way}`)}</span>
+                            <span className="text-copy-14 text-foreground">{t(`${W}.way.${way}`)}</span>
                         </Label>
                     ))}
                 </RadioGroup>
@@ -352,7 +352,7 @@ function WayToPay({
             {page.way === 'BANK_TRANSFER' && page.bank !== null ? <Bank bank={page.bank} /> : null}
             {/* No form while the store takes no orders: it has no published terms (S3.3). */}
             {page.way === 'ONLINE' && page.payment === null && page.quoteId !== null && page.terms !== null ? (
-                <Suspense fallback={<p className="text-copy-14 text-ink-muted">{t(`${P}.loading`)}</p>}>
+                <Suspense fallback={<p className="text-copy-14 text-muted-foreground">{t(`${P}.loading`)}</p>}>
                     <PaymentBlock quoteId={page.quoteId} press={press} agreed={agreed} shown={shown} onState={onOnline} onClosed={onClosed} />
                 </Suspense>
             ) : null}
@@ -369,14 +369,14 @@ export function Bank({ bank }: { bank: NonNullable<CheckoutPage['bank']> }) {
     ];
 
     return (
-        <div className="grid gap-2 rounded-md bg-surface-sunken p-3" data-test="bank-details">
-            <p className="text-label-13 text-ink">{t(`${W}.way.bank`)}</p>
+        <div className="grid gap-2 rounded-md bg-gray-100 p-3" data-test="bank-details">
+            <p className="text-label-13 text-foreground">{t(`${W}.way.bank`)}</p>
             <dl className="grid gap-1.5 text-copy-14">
                 {rows.map(([label, value, latin]) => (
                     <div key={label} className="flex min-w-0 items-center justify-between gap-2">
-                        <dt className="shrink-0 text-ink-muted">{label}</dt>
+                        <dt className="shrink-0 text-muted-foreground">{label}</dt>
                         <dd className="flex min-w-0 items-center gap-1">
-                            <bdi dir={latin ? 'ltr' : undefined} className={latin ? 'tw-figure break-all' : 'break-words'}>
+                            <bdi dir={latin ? 'ltr' : undefined} className={latin ? 'tabular-nums break-all' : 'break-words'}>
                                 {value}
                             </bdi>
                             <CopyButton text={value} label={t(`${W}.way.copy`, { what: label })} />
@@ -435,10 +435,10 @@ function Summary({
                   : undefined;
 
     return (
-        <Card className="material-base h-fit gap-3 border-0 py-4 lg:sticky lg:top-4" data-test="checkout-summary">
+        <Card className="h-fit gap-3 py-4 lg:sticky lg:top-4" data-test="checkout-summary">
             <CardHeader className="px-4">
                 <CardTitle>
-                    <h2 className="text-heading-16 text-ink">{t(`${W}.summary.title`)}</h2>
+                    <h2 className="text-heading-16 text-foreground">{t(`${W}.summary.title`)}</h2>
                 </CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 px-4">
@@ -447,8 +447,8 @@ function Summary({
                         .filter(([, value]) => value !== null)
                         .map(([label, value, minus]) => (
                             <div key={label} className="flex items-baseline justify-between gap-3">
-                                <dt className="text-ink-muted">{label}</dt>
-                                <dd className="text-ink">
+                                <dt className="text-muted-foreground">{label}</dt>
+                                <dd className="text-foreground">
                                     {minus ? <span aria-hidden="true">− </span> : null}
                                     {typeof value === 'string' ? value : <Money value={value as MoneyData} />}
                                 </dd>
@@ -456,28 +456,28 @@ function Summary({
                         ))}
                     {page.gift === null || page.giftPrice === null ? null : (
                         <div className="flex items-baseline justify-between gap-3" data-test="summary-gift">
-                            <dt className="text-ink-muted">{t(`${W}.summary.gift`, { name: page.gift })}</dt>
-                            <dd className="text-ink">
+                            <dt className="text-muted-foreground">{t(`${W}.summary.gift`, { name: page.gift })}</dt>
+                            <dd className="text-foreground">
                                 <Money value={page.giftPrice} />
                             </dd>
                         </div>
                     )}
                     {page.total === null ? null : (
-                        <div className="flex items-baseline justify-between gap-3 border-t border-line pt-2">
-                            <dt className="text-label-14 text-ink" data-test="summary-total-label">
+                        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-2">
+                            <dt className="text-label-14 text-foreground" data-test="summary-total-label">
                                 {page.shippingPending ? t(`${W}.summary.total_before`) : t(`${W}.summary.total`)}
                             </dt>
                             <dd>
-                                <Money value={page.total} className="text-heading-16 text-ink" />
+                                <Money value={page.total} className="text-heading-16 text-foreground" />
                             </dd>
                         </div>
                     )}
                 </dl>
-                {page.earns > 0 ? <p className="text-copy-13 text-ink-muted">{plural(t, locale, `${W}.summary.earns`, page.earns)}</p> : null}
-                <p className="text-copy-13 text-ink-muted">{t(`${W}.summary.vat_note`)}</p>
+                {page.earns > 0 ? <p className="text-copy-13 text-muted-foreground">{plural(t, locale, `${W}.summary.earns`, page.earns)}</p> : null}
+                <p className="text-copy-13 text-muted-foreground">{t(`${W}.summary.vat_note`)}</p>
                 {page.terms === null ? (
                     // No published terms: no order, said where the button would be (S3.3).
-                    <p role="status" className="rounded-md bg-surface-sunken p-3 text-copy-14 text-ink" data-test="terms-missing">
+                    <p role="status" className="rounded-md bg-gray-100 p-3 text-copy-14 text-foreground" data-test="terms-missing">
                         {t(`${W}.terms.missing`)}
                     </p>
                 ) : (
@@ -495,9 +495,9 @@ function Summary({
                                 }}
                                 aria-invalid={untickedPress ? true : undefined}
                                 aria-describedby={untickedPress ? 'terms-error' : undefined}
-                                className="border-ink-subtle"
+                                className="border-gray-700"
                             />
-                            <FieldLabel htmlFor="terms" className="block text-copy-14 font-normal text-ink" data-test="terms-sentence">
+                            <FieldLabel htmlFor="terms" className="block text-copy-14 font-medium text-foreground" data-test="terms-sentence">
                                 <PolicySentence
                                     text={page.returns === null ? t(`${W}.terms.agree_terms`) : t(`${W}.terms.agree_both`)}
                                     names={{

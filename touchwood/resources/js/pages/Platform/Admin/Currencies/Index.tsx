@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import type { Rules } from '@/lib/checks';
 import { figure, toLatinDigits } from '@/lib/digits';
 import { useList } from '@/lib/list';
@@ -76,10 +75,10 @@ export default function Index({ currencies, exponents }: Props) {
                 {adding ? <AddForm exponents={exponents} onDone={() => setAdding(false)} /> : null}
 
                 {currencies.length === 0 ? (
-                    <Empty className="material-base">
+                    <Empty>
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('platform::admin_currencies.none_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('platform::admin_currencies.none')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('platform::admin_currencies.none_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('platform::admin_currencies.none')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -110,7 +109,7 @@ function SignPreview({ sign, abbreviation }: { sign: string; abbreviation: strin
                 {
                     title: t('platform::admin_currencies.sign_preview'),
                     content: (
-                        <span className="tw-figure text-label-18 text-ink">
+                        <span className="tabular-nums text-label-18 text-foreground">
                             <bdi dir="ltr">1,234.50 {shown}</bdi>
                         </span>
                     ),
@@ -171,15 +170,15 @@ function CurrencyCard({ currency, exponents, open, onOpenChange }: CardProps) {
 
     return (
         <Collapsible open={open} onOpenChange={onOpenChange} asChild>
-            <Card className="material-base gap-0 overflow-hidden border-0 py-0" data-test={`currency-${currency.code}`}>
+            <Card className="gap-0 overflow-hidden py-0" data-test={`currency-${currency.code}`}>
                 <CardHeader className="px-5 py-4">
                     <CardTitle>
-                        <h2 className="text-heading-16 text-ink">
-                            <span className="tw-figure">{currency.code}</span> · {currency.name}
+                        <h2 className="text-heading-16 text-foreground">
+                            <span className="tabular-nums">{currency.code}</span> · {currency.name}
                         </h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-13 text-ink-muted">
-                        <bdi dir="ltr" className="tw-figure">
+                    <CardDescription className="text-copy-13 text-muted-foreground">
+                        <bdi dir="ltr" className="tabular-nums">
                             {currency.sign ?? currency.abbreviationEn}
                         </bdi>{' '}
                         · {t('platform::admin_currencies.exponent')}: {figure(locale, currency.exponent)} ·{' '}
@@ -206,7 +205,7 @@ function CurrencyCard({ currency, exponents, open, onOpenChange }: CardProps) {
                             event.preventDefault();
                             checks.submit(save);
                         }}
-                        className="border-t border-line"
+                        className="border-t border-border"
                     >
                         <CardContent className="grid gap-5 p-5 sm:grid-cols-2">
                             <Names form={form} prefix={currency.code} checks={checks} autoFocus />
@@ -230,22 +229,17 @@ function CurrencyCard({ currency, exponents, open, onOpenChange }: CardProps) {
                                 }
                                 error={form.errors.exponent}
                                 disabled={currency.exponentLocked}
+                                options={exponents.map((places) => ({ value: String(places), label: figure(locale, places) }))}
                                 value={form.data.exponent}
-                                onChange={(event) => form.setData('exponent', event.target.value)}
-                            >
-                                {exponents.map((places) => (
-                                    <NativeSelectOption key={places} value={String(places)}>
-                                        {figure(locale, places)}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                                onValueChange={(value) => form.setData('exponent', value)}
+                            />
 
                             <div className="sm:col-span-2">
                                 <SignPreview sign={form.data.sign} abbreviation={form.data.abbreviation_en} />
                             </div>
                         </CardContent>
 
-                        <CardFooter className="flex-wrap justify-between gap-2 border-t border-line bg-surface-sunken px-5 py-3 [.border-t]:pt-3">
+                        <CardFooter className="flex-wrap justify-between gap-2 border-t border-border bg-gray-100 px-5 py-3 [.border-t]:pt-3">
                             {/* Destructive, so apart from Save, on the start side; only for a currency no
                                 store uses (platform.md §9.7) - one in use says so on its line. */}
                             {currency.deletable ? (
@@ -253,7 +247,7 @@ function CurrencyCard({ currency, exponents, open, onOpenChange }: CardProps) {
                                     ref={deleteButton}
                                     type="button"
                                     variant="outline"
-                                    className="text-bad"
+                                    className="text-red-900"
                                     data-test={`delete-${currency.code}`}
                                     onClick={() => setDeleting(true)}
                                 >
@@ -315,7 +309,7 @@ function AddForm({ exponents, onDone }: { exponents: number[]; onDone: () => voi
     ]);
 
     return (
-        <Card className="material-base gap-0 border-0 py-0">
+        <Card className="gap-0 py-0">
             <form
                 id="add-currency-form"
                 aria-labelledby="add-currency-title"
@@ -326,7 +320,7 @@ function AddForm({ exponents, onDone }: { exponents: number[]; onDone: () => voi
             >
                 <CardHeader className="px-5 pt-5 pb-4">
                     <CardTitle>
-                        <h2 id="add-currency-title" className="text-heading-16 text-ink">
+                        <h2 id="add-currency-title" className="text-heading-16 text-foreground">
                             {t('platform::admin_currencies.add')}
                         </h2>
                     </CardTitle>
@@ -342,7 +336,7 @@ function AddForm({ exponents, onDone }: { exponents: number[]; onDone: () => voi
                         // The form appears because Add Currency was pressed: its first field takes the focus.
                         autoFocus
                         dir="ltr"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         value={form.data.code}
                         // Upper case as it is typed: a currency code has no other form.
                         onChange={(event) => form.setData('code', event.target.value.toUpperCase())}
@@ -353,15 +347,10 @@ function AddForm({ exponents, onDone }: { exponents: number[]; onDone: () => voi
                         label={t('platform::admin_currencies.exponent')}
                         helper={t('platform::admin_currencies.exponent_hint', { two: figure(locale, 2), zero: figure(locale, 0) })}
                         error={form.errors.exponent}
+                        options={exponents.map((places) => ({ value: String(places), label: figure(locale, places) }))}
                         value={form.data.exponent}
-                        onChange={(event) => form.setData('exponent', toLatinDigits(event.target.value))}
-                    >
-                        {exponents.map((places) => (
-                            <NativeSelectOption key={places} value={String(places)}>
-                                {figure(locale, places)}
-                            </NativeSelectOption>
-                        ))}
-                    </SelectField>
+                        onValueChange={(value) => form.setData('exponent', toLatinDigits(value))}
+                    />
 
                     <Names form={form} prefix="new" checks={checks} />
 
@@ -379,7 +368,7 @@ function AddForm({ exponents, onDone }: { exponents: number[]; onDone: () => voi
                     </div>
                 </CardContent>
 
-                <CardFooter className="justify-end gap-2 border-t border-line bg-surface-sunken px-5 py-3 [.border-t]:pt-3">
+                <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-5 py-3 [.border-t]:pt-3">
                     <Button type="button" variant="outline" disabled={form.processing} data-test="cancel-add-currency" onClick={onDone}>
                         {t('platform::admin_currencies.cancel')}
                     </Button>

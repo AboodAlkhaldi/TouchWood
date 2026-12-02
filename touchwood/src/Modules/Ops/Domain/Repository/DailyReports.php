@@ -51,8 +51,8 @@ interface DailyReports
     public function emailsOf(string $staffId): array;
 
     /**
-     * Switches the person's email for the store (null: every store's) on or off, or moves its time - in
-     * one statement: the row made or changed, its version one more, its next moment set (null when off).
+     * Switches the person's email for the store (null: every store's) on or off, or moves its time - inside
+     * the caller's transaction: the row made or changed, its version one more, its next moment set (null when off).
      */
     public function setEmail(string $newId, string $staffId, ?StoreId $store, bool $isOn, string $sendAt, ?DateTimeImmutable $nextDueAt, DateTimeImmutable $now): DailyReportEmail;
 

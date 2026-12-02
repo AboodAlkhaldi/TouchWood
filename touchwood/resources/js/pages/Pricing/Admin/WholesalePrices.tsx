@@ -82,7 +82,7 @@ export default function WholesalePrices(page: WholesalePage) {
                 <FormError />
                 <StoreFrame frame={frame} />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-wrap items-end gap-4 px-5 py-4">
                         <SearchField id="wholesale-search" label={t('pricing::admin_prices.filters.search')} placeholder={t('pricing::admin.search_sizes')} value={query} onValueChange={setQuery} className="max-w-sm" data-test="wholesale-search" />
                         {search !== '' ? (
@@ -101,20 +101,20 @@ export default function WholesalePrices(page: WholesalePage) {
                 </Card>
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="wholesale-empty">
+                    <Empty data-test="wholesale-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(search !== '' ? 'pricing::admin_wholesale.empty.filtered_title' : 'pricing::admin_wholesale.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(search !== '' ? 'pricing::admin_wholesale.empty.filtered_body' : 'pricing::admin_wholesale.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(search !== '' ? 'pricing::admin_wholesale.empty.filtered_title' : 'pricing::admin_wholesale.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(search !== '' ? 'pricing::admin_wholesale.empty.filtered_body' : 'pricing::admin_wholesale.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         {search === '' && add !== undefined ? <EmptyContent>{cloneElement(add, { 'data-test': 'add-wholesale-empty' })}</EmptyContent> : null}
                     </Empty>
                 ) : (
                     <>
                         <Showing shown={list.rows.length} total={total} />
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('pricing::admin_wholesale.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-14">
                                             <span className="sr-only">{t('pricing::admin.column.photo')}</span>
@@ -153,16 +153,16 @@ export default function WholesalePrices(page: WholesalePage) {
                                 lines: [
                                     <span key="s">
                                         {`${t('pricing::admin.column.size')}: ${sizeName(t, row.size.values)} · `}
-                                        <bdi dir="ltr" className="tw-figure font-mono">
+                                        <bdi dir="ltr" className="tabular-nums font-mono">
                                             {row.size.code}
                                         </bdi>
                                     </span>,
-                                    <span key="r" className="tw-figure">
+                                    <span key="r" className="tabular-nums">
                                         {`${t('pricing::admin.column.retail_price')}: `}
                                         {row.retail !== null ? <Money value={row.retail.price} /> : '—'}
                                         {` · ${t('pricing::admin_wholesale.column.minimum')}: ${row.minimum === null ? '—' : figure(locale, row.minimum)}`}
                                     </span>,
-                                    <span key="b" className="tw-figure">
+                                    <span key="b" className="tabular-nums">
                                         {`${t('pricing::admin_wholesale.column.bands')}: ${row.bands.map((band) => t('pricing::admin_wholesale.band_line', { from: figure(locale, band.fromQuantity), price: ltr(band.price.text) })).join(' · ')}`}
                                     </span>,
                                 ],
@@ -205,7 +205,7 @@ function Row({ row, frame, onOpen }: { row: WholesaleRowData; frame: PricingFram
             <TableCell>
                 <RowPhoto src={row.size.photo} />
             </TableCell>
-            <TableCell className="text-label-14 text-ink">{nameIn(locale, row.size.productNameAr, row.size.productNameEn)}</TableCell>
+            <TableCell className="text-label-14 text-foreground">{nameIn(locale, row.size.productNameAr, row.size.productNameEn)}</TableCell>
             <TableCell>
                 <span className="grid gap-1">
                     <span>{sizeName(t, row.size.values)}</span>
@@ -214,20 +214,20 @@ function Row({ row, frame, onOpen }: { row: WholesaleRowData; frame: PricingFram
                         {row.noRetailPrice ? <Mark tone="amber-subtle">{t('pricing::admin_wholesale.mark.no_retail')}</Mark> : null}
                         {row.minimumChanged ? <Mark tone="amber-subtle">{t('pricing::admin_wholesale.mark.minimum_changed')}</Mark> : null}
                     </span>
-                    {row.noRetailPrice ? <span className="text-copy-13 text-ink-muted">{t('pricing::admin_wholesale.mark.no_retail_reason')}</span> : null}
+                    {row.noRetailPrice ? <span className="text-copy-13 text-muted-foreground">{t('pricing::admin_wholesale.mark.no_retail_reason')}</span> : null}
                     {row.minimumChanged && row.minimum !== null ? (
-                        <span className="text-copy-13 text-ink-muted">{t('pricing::admin_wholesale.mark.minimum_changed_reason', { minimum: figure(locale, row.minimum), first: figure(locale, row.bands[0]?.fromQuantity ?? 0) })}</span>
+                        <span className="text-copy-13 text-muted-foreground">{t('pricing::admin_wholesale.mark.minimum_changed_reason', { minimum: figure(locale, row.minimum), first: figure(locale, row.bands[0]?.fromQuantity ?? 0) })}</span>
                     ) : null}
                 </span>
             </TableCell>
-            <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+            <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                 {row.size.code}
             </TableCell>
             <TableCell>{row.retail !== null ? <Money value={row.retail.price} /> : '—'}</TableCell>
-            <TableCell className="tw-figure" data-test="bands">
+            <TableCell className="tabular-nums" data-test="bands">
                 {row.bands.map((band) => t('pricing::admin_wholesale.band_line', { from: figure(locale, band.fromQuantity), price: ltr(band.price.text) })).join(' · ')}
             </TableCell>
-            <TableCell className="tw-figure">{row.minimum === null ? '—' : figure(locale, row.minimum)}</TableCell>
+            <TableCell className="tabular-nums">{row.minimum === null ? '—' : figure(locale, row.minimum)}</TableCell>
             <TableCell className="text-end">{frame.mayEditWholesale ? <WholesaleMenu name={name} onOpen={onOpen} test={`wholesale-actions-${row.size.variantId}`} /> : null}</TableCell>
         </TableRow>
     );
@@ -286,7 +286,7 @@ function PickSize({ frame, onChoose, onOpenChange, returnFocusTo }: { frame: Pri
                         <RowPhoto src={size.photo} />
                         <span className="grid min-w-0">
                             <span className="truncate">{label(size)}</span>
-                            <span className="tw-figure text-label-12-mono text-ink-muted" dir="ltr">
+                            <span className="tabular-nums text-label-12 tabular-nums text-muted-foreground" dir="ltr">
                                 {size.code}
                             </span>
                         </span>

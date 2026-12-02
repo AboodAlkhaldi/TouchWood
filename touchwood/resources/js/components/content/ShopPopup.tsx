@@ -74,7 +74,7 @@ export default function ShopPopup({ popup }: { popup: Popup }) {
                 <SheetContent side="bottom" className="max-h-[40vh] gap-3 overflow-y-auto rounded-t-xl" data-test="popup" data-kind="sheet">
                     <SheetHeader className="pe-10">
                         <SheetTitle>{popup.title}</SheetTitle>
-                        <SheetDescription className="text-copy-14 whitespace-pre-line text-ink">{popup.text}</SheetDescription>
+                        <SheetDescription className="text-copy-14 whitespace-pre-line text-foreground">{popup.text}</SheetDescription>
                     </SheetHeader>
                     {button === null ? null : <SheetFooter className="pt-0">{button}</SheetFooter>}
                 </SheetContent>
@@ -84,11 +84,11 @@ export default function ShopPopup({ popup }: { popup: Popup }) {
 
     return (
         <Dialog open onOpenChange={setOpen}>
-            <DialogContent className="max-w-[420px] sm:max-w-[420px]" data-test="popup" data-kind="dialog">
+            <DialogContent className="max-w-105 sm:max-w-105" data-test="popup" data-kind="dialog">
                 {Object.keys(popup.image).length === 0 ? null : <ShopPhoto photo={popup.image} size="card" alt="" className="aspect-video w-full rounded-md" />}
                 <DialogHeader>
                     <DialogTitle>{popup.title}</DialogTitle>
-                    <DialogDescription className="text-copy-14 whitespace-pre-line text-ink">{popup.text}</DialogDescription>
+                    <DialogDescription className="text-copy-14 whitespace-pre-line text-foreground">{popup.text}</DialogDescription>
                 </DialogHeader>
                 {button === null ? null : <DialogFooter>{button}</DialogFooter>}
             </DialogContent>

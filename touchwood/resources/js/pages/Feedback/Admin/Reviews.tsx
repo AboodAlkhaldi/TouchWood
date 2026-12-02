@@ -49,9 +49,9 @@ export default function Reviews(page: SupportListPage) {
                 <FormError />
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] sm:items-end">
                     <Tabs value={status} onValueChange={(next) => router.get(LIST, { store: page.storeCode, status: next }, { preserveState: true })}>
-                        <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t(`${W}.reviews.tabs_label`)} data-test="status-tabs">
+                        <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t(`${W}.reviews.tabs_label`)} data-test="status-tabs">
                             {TABS.map((each) => (
-                                <TabsTrigger key={each} value={each} data-test={`status-${each}`} className="flex-none gap-2 px-3 text-label-14">
+                                <TabsTrigger key={each} value={each} data-test={`status-${each}`} className="flex-none gap-2 px-3">
                                     {t(`${W}.review_status.${each}`)}
                                     <TabCount count={page.counts[each]} test={`count-${each}`} />
                                 </TabsTrigger>
@@ -66,9 +66,9 @@ export default function Reviews(page: SupportListPage) {
                 ) : null}
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base" data-test="reviews-empty">
+                    <Empty data-test="reviews-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${W}.reviews.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${W}.reviews.empty`)}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -115,7 +115,7 @@ function ReviewCard({
     const size = review.variant.map((value) => `${value.attribute}: ${value.value}`).join(' · ');
 
     return (
-        <Card className="material-base border-0 py-4" data-test={`review-${review.id}`}>
+        <Card className="py-4" data-test={`review-${review.id}`}>
             <CardContent className="grid gap-3 px-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
@@ -127,17 +127,17 @@ function ReviewCard({
                         <Badge className={tone(review.mark === 'RETURNED' ? 'amber-subtle' : 'green-subtle')}>{t(`${W}.mark.${review.mark}`)}</Badge>
                     </div>
                 </div>
-                {size === '' ? null : <p className="text-copy-13 text-ink-muted">{size}</p>}
+                {size === '' ? null : <p className="text-copy-13 text-muted-foreground">{size}</p>}
                 <ClippedText text={review.body} />
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-copy-13 text-ink-muted">
-                    <span className="text-label-13 text-ink">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-copy-13 text-muted-foreground">
+                    <span className="text-label-13 text-foreground">
                         <Author author={review.author} />
                     </span>
                     <Time value={review.writtenAt} />
                     {review.decidedBy === null ? null : <span>{t(`${W}.item.decided`, { name: review.decidedBy })}</span>}
                     {review.decidedAt === null ? null : <Time value={review.decidedAt} />}
                 </div>
-                {review.reason === null ? null : <p className="text-copy-13 text-ink-muted">{t(`${W}.item.reason`, { reason: review.reason })}</p>}
+                {review.reason === null ? null : <p className="text-copy-13 text-muted-foreground">{t(`${W}.item.reason`, { reason: review.reason })}</p>}
 
                 {mayAct && review.status === 'PENDING' ? <LanguageBox id={`language-${review.id}`} value={language} onChange={setLanguage} /> : null}
 

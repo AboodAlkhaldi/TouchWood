@@ -57,7 +57,7 @@ export default function Show(page: CouponPage) {
                     </div>
                 )}
                 {coupon === null ? null : (
-                    <div className="flex flex-wrap items-center gap-3 text-copy-14 text-ink-muted" data-test="coupon-facts">
+                    <div className="flex flex-wrap items-center gap-3 text-copy-14 text-muted-foreground" data-test="coupon-facts">
                         <CouponStateBadge state={coupon.state} />
                         <span>{t('promotions::admin_coupons.show.used', { count: figure(locale, coupon.usesTotal) })}</span>
                     </div>
@@ -70,9 +70,9 @@ export default function Show(page: CouponPage) {
                     // Products' tabs). The page keeps its state, so the focus stays on the tab and Details keeps
                     // what was typed while another tab is read.
                     <Tabs value={tab} activationMode="manual" onValueChange={(next) => router.get(`${LIST}/${coupon?.id}`, { tab: next }, { preserveScroll: true, preserveState: true, replace: true })}>
-                        <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t('promotions::admin_coupons.show.tabs_label')}>
+                        <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t('promotions::admin_coupons.show.tabs_label')}>
                             {tabs.map((each) => (
-                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none px-3 text-label-14">
+                                <TabsTrigger key={each} value={each} data-test={`tab-${each}`} className="flex-none px-3">
                                     {t(`promotions::admin_coupons.show.tab_${each}`)}
                                 </TabsTrigger>
                             ))}
@@ -122,7 +122,7 @@ function HeaderActions({ coupon }: { coupon: CouponFormData }) {
             >
                 {coupon.active ? t('promotions::admin_coupons.show.turn_off') : t('promotions::admin_coupons.show.turn_on')}
             </ActionButton>
-            <ActionButton ref={deleteButton} type="button" variant="outline" className="text-bad" disabledReason={used ? t('promotions::admin_coupons.show.delete_used') : undefined} onClick={() => setDeleting(true)} data-test="delete-coupon">
+            <ActionButton ref={deleteButton} type="button" variant="outline" className="text-red-900" disabledReason={used ? t('promotions::admin_coupons.show.delete_used') : undefined} onClick={() => setDeleting(true)} data-test="delete-coupon">
                 {`${t('promotions::admin_coupons.show.delete')}…`}
             </ActionButton>
             <DestructiveActionDialog

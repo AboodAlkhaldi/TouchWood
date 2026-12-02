@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { defaultFilter } from 'cmdk';
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { IconCheck, IconSelector } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -74,10 +74,10 @@ export function CountryCombobox({ id, label, countries, value, onChange, error, 
             ) : (
                 <span className="grid gap-0.5">
                     <span>{country.name}</span>
-                    <span className="text-copy-13 text-ink-muted">{country.reason}</span>
+                    <span className="text-copy-13 text-muted-foreground">{country.reason}</span>
                 </span>
             )}
-            <Check aria-hidden="true" className={cn('ms-auto', value === country.code ? 'opacity-100' : 'opacity-0')} />
+            <IconCheck aria-hidden="true" className={cn('ms-auto', value === country.code ? 'opacity-100' : 'opacity-0')} />
         </CommandItem>
     );
 
@@ -98,11 +98,11 @@ export function CountryCombobox({ id, label, countries, value, onChange, error, 
                         aria-labelledby={`${id}-label ${id}-value`}
                         aria-invalid={error ? true : undefined}
                         aria-describedby={error ? `${id}-error` : undefined}
-                        className="w-full justify-between font-normal"
+                        className="w-full justify-between font-medium"
                         data-test={id}
                     >
                         <span id={`${id}-value`}>{chosen?.name ?? ''}</span>
-                        <ChevronsUpDown aria-hidden="true" className="opacity-50" />
+                        <IconSelector aria-hidden="true" className="opacity-50" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">

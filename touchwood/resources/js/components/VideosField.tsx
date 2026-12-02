@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { SortableList } from '@/components/content/sortable';
 import { TextField } from '@/components/Fields';
@@ -110,7 +110,7 @@ export function VideosField({
             <FieldLegend variant="label">{words.legend}</FieldLegend>
             <FieldDescription>{words.helper}</FieldDescription>
             {videos.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted" data-test={`${testPrefix}s-none`}>
+                <p className="text-copy-14 text-muted-foreground" data-test={`${testPrefix}s-none`}>
                     {words.none}
                 </p>
             ) : (
@@ -122,7 +122,7 @@ export function VideosField({
                         label: words.video(index + 1),
                         content: (
                             <div className="grid min-w-0 flex-1 gap-3 py-1 sm:grid-cols-[7rem_minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
-                                <img src={youTubeThumbnail(video.videoId)} alt="" loading="lazy" className="aspect-video w-28 rounded-md bg-surface-sunken object-cover" data-test={`${testPrefix}-thumb`} />
+                                <img src={youTubeThumbnail(video.videoId)} alt="" loading="lazy" className="aspect-video w-28 rounded-md bg-gray-100 object-cover" data-test={`${testPrefix}-thumb`} />
                                 {(['ar', 'en'] as const).map((language) => (
                                     <TextField
                                         key={language}
@@ -151,7 +151,7 @@ export function VideosField({
                                     onClick={() => onChange(videos.filter((each) => each.videoId !== video.videoId), 'removed')}
                                     data-test={`${testPrefix}-remove-${index}`}
                                 >
-                                    <X aria-hidden="true" />
+                                    <IconX aria-hidden="true" />
                                 </Button>
                             ) : undefined,
                     }))}
@@ -160,7 +160,7 @@ export function VideosField({
             )}
             {serverError ? <FieldError data-test={`${testPrefix}s-error`}>{serverError}</FieldError> : null}
             {reason !== undefined ? null : full ? (
-                <p className="text-copy-14 text-ink-muted" data-test={`${testPrefix}s-full`}>
+                <p className="text-copy-14 text-muted-foreground" data-test={`${testPrefix}s-full`}>
                     {words.max}
                 </p>
             ) : (

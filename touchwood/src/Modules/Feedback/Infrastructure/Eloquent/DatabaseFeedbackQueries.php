@@ -6,7 +6,7 @@ namespace Modules\Feedback\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Modules\Feedback\Application\Query\FeedbackQueries;
 use Modules\Feedback\Application\Query\WishlistItem;
@@ -25,7 +25,7 @@ use stdClass;
 final readonly class DatabaseFeedbackQueries implements FeedbackQueries
 {
     public function __construct(
-        private ConnectionInterface $db,
+        private Connection $db,
     ) {}
 
     public function reviewsBy(string $customerId, ?string $afterId, int $limit): array
@@ -147,13 +147,14 @@ final readonly class DatabaseFeedbackQueries implements FeedbackQueries
 
     public function counts(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): array
     {
-        $range = [$store->value, Moment::of($from), Moment::of($to)];
-        $row = $this->db->selectOne(
-            'SELECT (SELECT count(*) FROM feedback.reviews WHERE store_id = ? AND created_at >= ? AND created_at < ?) AS reviews,'
-            .' (SELECT count(*) FROM feedback.questions WHERE store_id = ? AND created_at >= ? AND created_at < ?) AS questions,'
-            .' (SELECT count(*) FROM feedback.questions WHERE store_id = ? AND status = ?) AS waiting',
-            [...$range, ...$range, $store->value, QuestionStatus::Pending->value],
-        );
+        $created = fn (string $table): Builder => $this->db->table($table)->selectRaw('count(*)')->where('store_id', $store->value)
+            ->where('created_at', '>=', Moment::of($from))->where('created_at', '<', Moment::of($to));
+
+        $row = $this->db->query()
+            ->selectSub($created('feedback.reviews'), 'reviews')
+            ->selectSub($created('feedback.questions'), 'questions')
+            ->selectSub($this->db->table('feedback.questions')->selectRaw('count(*)')->where('store_id', $store->value)->where('status', QuestionStatus::Pending->value), 'waiting')
+            ->first();
 
         return $row instanceof stdClass ? [(int) $row->reviews, (int) $row->questions, (int) $row->waiting] : [0, 0, 0];
     }
@@ -172,7 +173,7 @@ final readonly class DatabaseFeedbackQueries implements FeedbackQueries
                 return [];
             }
 
-            $query->whereRaw('(created_at, id) '.($newestFirst ? '<' : '>').' (?::timestamptz, ?)', [(string) $after->created_at, (string) $after->id]);
+            $query->whereRowValues(['created_at', 'id'], $newestFirst ? '<' : '>', [(string) $after->created_at, (string) $after->id]);
         }
 
         $direction = $newestFirst ? 'desc' : 'asc';

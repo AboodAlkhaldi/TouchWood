@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { FormError } from '@/components/FormError';
@@ -55,7 +55,7 @@ export default function Show({ job, error }: FailedJobPage) {
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button ref={more} type="button" variant="outline" size="icon" aria-label={t('ui.more_actions')} title={t('ui.more_actions')} data-test="more-actions">
-                                <MoreHorizontal aria-hidden="true" />
+                                <IconDots aria-hidden="true" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="min-w-48">
@@ -70,13 +70,13 @@ export default function Show({ job, error }: FailedJobPage) {
             <div className="grid gap-4">
                 <FormError />
 
-                <Card className="material-base border-0 py-0">
+                <Card className="py-0">
                     <CardContent className="p-5">
                         <Description
                             columns={3}
                             items={[
                                 { title: t('platform::admin_failed_jobs.failed_at'), content: <Time value={job.failedAt} mode="absolute" /> },
-                                { title: t('platform::admin_failed_jobs.tries'), content: <span className="tw-figure">{triesLabel(job.triesAllowed, t)}</span> },
+                                { title: t('platform::admin_failed_jobs.tries'), content: <span className="tabular-nums">{triesLabel(job.triesAllowed, t)}</span> },
                                 { title: t('platform::admin_failed_jobs.queue'), content: <bdi dir="ltr">{job.queue}</bdi> },
                             ]}
                         />
@@ -85,15 +85,15 @@ export default function Show({ job, error }: FailedJobPage) {
 
                 <section className="grid gap-2" aria-labelledby="error-title">
                     <div className="flex items-center justify-between gap-2">
-                        <h2 id="error-title" className="text-heading-14 text-ink">
+                        <h2 id="error-title" className="text-heading-14 text-foreground">
                             {t('platform::admin_failed_jobs.error')}
                         </h2>
                         <CopyButton text={error} label={t('platform::admin_failed_jobs.copy_error')} />
                     </div>
                     {/* The height is capped on the viewport: Radix scrolls its viewport, and a cap on the root alone
                         would let the viewport grow with the text and never scroll. */}
-                    <ScrollArea className="rounded-[var(--tw-radius)] border border-line bg-surface-sunken [&>[data-slot=scroll-area-viewport]]:max-h-[32rem]">
-                        <pre dir="ltr" data-test="error" className="p-4 text-copy-13-mono whitespace-pre-wrap break-all text-ink">
+                    <ScrollArea className="rounded-xl border border-border bg-gray-100 [&>[data-slot=scroll-area-viewport]]:max-h-128">
+                        <pre dir="ltr" data-test="error" className="p-4 text-copy-13 tabular-nums whitespace-pre-wrap break-all text-foreground">
                             {error}
                         </pre>
                     </ScrollArea>

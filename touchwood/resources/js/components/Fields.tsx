@@ -1,7 +1,7 @@
 import type { ComponentProps, FocusEvent, ReactNode } from 'react';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import { StaticSelect } from '@/components/StaticSelect';
 import { Textarea } from '@/components/ui/textarea';
 import type { BoxCheck } from '@/lib/use-checks';
 
@@ -101,7 +101,7 @@ export function TextField({
     alsoDescribedBy,
     check,
     ...input
-}: Common & Omit<ComponentProps<typeof Input>, 'id' | 'className'> & { /** For the input itself: `tw-figure` on a number. */ inputClassName?: string }) {
+}: Common & Omit<ComponentProps<typeof Input>, 'id' | 'className'> & { /** For the input itself: `tabular-nums` on a number. */ inputClassName?: string }) {
     const shown = check === undefined ? error : check.message;
 
     return (
@@ -146,27 +146,24 @@ export function TextareaField({ id, label, helper, error, className, alsoDescrib
     );
 }
 
-export function SelectField({ id, label, helper, error, className, alsoDescribedBy, check, children, ...select }: Common & Omit<ComponentProps<typeof NativeSelect>, 'id' | 'className'>) {
+export function SelectField({ id, label, helper, error, className, alsoDescribedBy, check, onValueChange, ...select }: Common & Omit<ComponentProps<typeof StaticSelect>, 'id' | 'className'>) {
     const shown = check === undefined ? error : check.message;
 
     return (
         <Field className={className}>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            {/* As wide as its field: shadcn's Field stretches its children (`[&>*]:w-full`), the
-                select's own wrapper included, and the select fills that. */}
-            <NativeSelect
+            <StaticSelect
                 {...select}
-                {...checked(check, select)}
-                onChange={(event) => {
-                    select.onChange?.(event);
+                onValueChange={(value) => {
+                    onValueChange(value);
                     check?.onType();
                 }}
+                onBlur={() => check?.onLeave()}
                 id={id}
+                aria-required={check !== undefined && (check.required || select['aria-required'] === true) ? true : select['aria-required']}
                 aria-invalid={shown ? true : undefined}
                 aria-describedby={describedBy(id, helper, shown, alsoDescribedBy)}
-            >
-                {children}
-            </NativeSelect>
+            />
             <Messages id={id} helper={helper} error={shown} check={check} />
         </Field>
     );

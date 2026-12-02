@@ -99,7 +99,7 @@ export function BoxDialog({
             id={id}
             dir="ltr"
             inputMode="numeric"
-            inputClassName="tw-figure"
+            inputClassName="tabular-nums"
             label={`${t(`${B}.dialog.${key}`)} (${t(`${B}.dialog.mm`)})`}
             value={form.data[key]}
             check={checks.box(id, error)}
@@ -130,7 +130,7 @@ export function BoxDialog({
                     {number('height', 'box-height', errors.height_mm)}
                 </div>
                 {room !== undefined ? (
-                    <p className="text-copy-13 text-ink-muted" role="status" data-test="box-inside">
+                    <p className="text-copy-13 text-muted-foreground" role="status" data-test="box-inside">
                         {room === null ? t(`${B}.list.too_small`) : t(`${B}.dialog.inside`, { mm: paddingMm, l: room[0], w: room[1], h: room[2] })}
                     </p>
                 ) : null}
@@ -138,7 +138,7 @@ export function BoxDialog({
                     id="box-weight"
                     dir="ltr"
                     inputMode="decimal"
-                    inputClassName="tw-figure"
+                    inputClassName="tabular-nums"
                     label={`${t(`${B}.dialog.weight`)} (${t(`${B}.dialog.kg`)})`}
                     helper={t(`${B}.dialog.weight_hint`)}
                     value={form.data.weight}
@@ -149,14 +149,14 @@ export function BoxDialog({
                 {box === null ? (
                     <Field orientation="horizontal">
                         <FieldContent>
-                            <FieldLabel htmlFor="box-active" className="text-label-14 text-ink">
+                            <FieldLabel htmlFor="box-active" className="text-label-14 text-foreground">
                                 {t(`${B}.dialog.active`)}
                             </FieldLabel>
-                            <FieldDescription id="box-active-helper" className="text-copy-13 text-ink-muted">
+                            <FieldDescription id="box-active-helper" className="text-copy-13 text-muted-foreground">
                                 {t(`${B}.dialog.active_hint`)}
                             </FieldDescription>
                         </FieldContent>
-                        <Switch id="box-active" checked={form.data.active} onCheckedChange={(on) => form.setData('active', on)} aria-describedby="box-active-helper" className="data-[state=unchecked]:bg-ink-subtle" data-test="box-active" />
+                        <Switch id="box-active" checked={form.data.active} onCheckedChange={(on) => form.setData('active', on)} aria-describedby="box-active-helper" className="data-[state=unchecked]:bg-gray-700" data-test="box-active" />
                     </Field>
                 ) : null}
             </div>

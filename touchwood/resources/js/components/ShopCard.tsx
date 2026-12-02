@@ -22,12 +22,12 @@ type Props = {
 export function ShopCard({ title, subtitle, children }: Props) {
     return (
         <div className="mx-auto w-full max-w-sm py-6">
-            <Card className="material-small gap-6 border-0 py-6">
+            <Card className="gap-6 py-6">
                 <CardHeader className="px-6">
-                    <CardTitle className="text-heading-24 text-ink">
+                    <CardTitle className="text-foreground">
                         <h1>{title}</h1>
                     </CardTitle>
-                    {subtitle === undefined ? null : <CardDescription className="text-copy-14 text-ink-muted">{subtitle}</CardDescription>}
+                    {subtitle === undefined ? null : <CardDescription className="text-copy-14 text-muted-foreground">{subtitle}</CardDescription>}
                 </CardHeader>
                 <CardContent className="px-6">{children}</CardContent>
             </Card>

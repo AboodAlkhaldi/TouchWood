@@ -54,14 +54,14 @@ export default function Reasons({ reasons, mayEdit }: ReasonsPage) {
             <div className="grid gap-4">
                 <FormError />
                 {mayEdit ? null : (
-                    <p className="text-copy-13 text-ink-muted" data-test="reasons-read-only">
+                    <p className="text-copy-13 text-muted-foreground" data-test="reasons-read-only">
                         {t(`${W}.read_only`)}
                     </p>
                 )}
                 {reasons.length === 0 ? (
-                    <Empty className="material-base" data-test="reasons-empty">
+                    <Empty data-test="reasons-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(`${W}.empty`)}</EmptyTitle>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(`${W}.empty`)}</EmptyTitle>
                         </EmptyHeader>
                     </Empty>
                 ) : (
@@ -82,8 +82,8 @@ export default function Reasons({ reasons, mayEdit }: ReasonsPage) {
                                     label: textOf(reason),
                                     content: (
                                         <span className="grid gap-0.5" data-test={`reason-${id}`}>
-                                            <span className="text-copy-14 text-ink">{textOf(reason)}</span>
-                                            <span className="text-copy-13 text-ink-muted" dir={locale === 'en' ? 'rtl' : 'ltr'}>
+                                            <span className="text-copy-14 text-foreground">{textOf(reason)}</span>
+                                            <span className="text-copy-13 text-muted-foreground" dir={locale === 'en' ? 'rtl' : 'ltr'}>
                                                 {locale === 'en' ? reason.textAr : reason.textEn}
                                             </span>
                                         </span>

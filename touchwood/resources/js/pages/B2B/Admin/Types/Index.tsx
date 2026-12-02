@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
@@ -93,12 +93,12 @@ export default function Index({ kind: listed, storeName, storeCode, stores, copi
             ) : null}
 
             {types.length === 0 ? (
-                <Empty className="material-base" data-test="types-empty">
+                <Empty data-test="types-empty">
                     <EmptyHeader>
-                        <EmptyTitle className="text-heading-16 text-ink">
+                        <EmptyTitle className="text-heading-16 text-foreground">
                             {kind === 'company' ? t('b2b::admin_types.empty.company') : t('b2b::admin_types.empty.document')}
                         </EmptyTitle>
-                        <EmptyDescription className="text-copy-14 text-ink-muted">
+                        <EmptyDescription className="text-copy-14 text-muted-foreground">
                             {actions.mayAdd ? t('b2b::admin_types.empty.add') : t('b2b::admin_types.empty.none')}
                         </EmptyDescription>
                     </EmptyHeader>
@@ -113,10 +113,10 @@ export default function Index({ kind: listed, storeName, storeCode, stores, copi
                 </Empty>
             ) : (
                 <>
-                    <div className="material-base hidden overflow-hidden sm:block">
+                    <div className="bg-card rounded-xl shadow-border hidden overflow-hidden sm:block">
                         <Table>
                             <TableCaption className="sr-only">{t(`b2b::admin_types.title.${kind}`)}</TableCaption>
-                            <TableHeader className="bg-surface-sunken">
+                            <TableHeader>
                                 <TableRow>
                                     {/* The position, a narrow column of its own: aligned to its far edge
                                         it read as part of the name beside it (b2b.md amendment 25). */}
@@ -178,7 +178,7 @@ export default function Index({ kind: listed, storeName, storeCode, stores, copi
                                 <span key="n" dir={locale === 'ar' ? 'ltr' : 'rtl'}>
                                     {locale === 'ar' ? type.nameEn : type.nameAr}
                                 </span>,
-                                <span key="p" className="tw-figure">
+                                <span key="p" className="tabular-nums">
                                     {`${t('b2b::admin_types.column.position')}: ${figure(locale, type.position)} · `}
                                     {kind === 'company'
                                         ? `${t('b2b::admin_types.column.holders')}: ${figure(locale, type.holders ?? 0)}`
@@ -218,9 +218,9 @@ export default function Index({ kind: listed, storeName, storeCode, stores, copi
         >
             {tabs.length > 1 ? (
                 <Tabs value={kind} activationMode="manual" className="gap-6">
-                    <TabsList variant="line" aria-label={t('b2b::admin_types.tabs')} className="h-10 w-full justify-start overflow-x-auto border-b border-line p-0">
+                    <TabsList aria-label={t('b2b::admin_types.tabs')} className="overflow-x-auto">
                         {tabs.map((tab) => (
-                            <TabsTrigger key={tab.kind} value={tab.kind} asChild className="flex-none px-3 text-label-14">
+                            <TabsTrigger key={tab.kind} value={tab.kind} asChild className="flex-none px-3">
                                 <Link
                                     href={href(tab.kind)}
                                     data-test={`tab-${tab.kind}`}
@@ -281,7 +281,7 @@ function Row({
 
     return (
         <TableRow data-test={`type-${type.id}`}>
-            <TableCell className="tw-figure text-ink-muted" data-test="type-position">
+            <TableCell className="tabular-nums text-muted-foreground" data-test="type-position">
                 {figure(locale, type.position)}
             </TableCell>
             {locale === 'ar' ? (
@@ -309,7 +309,7 @@ function Row({
                 </Badge>
             </TableCell>
             {kind === 'company' ? (
-                <TableCell className="tw-figure text-end" data-test="type-holders">
+                <TableCell className="tabular-nums text-end" data-test="type-holders">
                     {figure(locale, type.holders ?? 0)}
                 </TableCell>
             ) : (
@@ -373,7 +373,7 @@ function TypeMenu({
                     data-test={test}
                 >
                     {/* Busy, the spinner stands in for the dots, as Geist's loading button does. */}
-                    {busy ? <Spinner aria-hidden="true" role={undefined} aria-label={undefined} /> : <MoreHorizontal aria-hidden="true" />}
+                    {busy ? <Spinner aria-hidden="true" role={undefined} aria-label={undefined} /> : <IconDots aria-hidden="true" />}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-56">
@@ -411,7 +411,7 @@ function TypeMenu({
                         <span className="grid gap-0.5">
                             {/* The name dimmed; the reason in full ink, as on the roles page. */}
                             <span className={nobodyToMove ? 'opacity-60' : undefined}>{t('b2b::admin_types.list.company.transfer')}</span>
-                            {nobodyToMove ? <span className="text-copy-13 text-ink-muted">{t('b2b::admin_types.list.company.transfer_none')}</span> : null}
+                            {nobodyToMove ? <span className="text-copy-13 text-muted-foreground">{t('b2b::admin_types.list.company.transfer_none')}</span> : null}
                         </span>
                     </DropdownMenuItem>
                 ) : null}

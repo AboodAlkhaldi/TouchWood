@@ -7,7 +7,6 @@ import { PanelDialog } from '@/components/PanelDialog';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { useTranslator } from '@/lib/t';
 import { useChecks } from '@/lib/use-checks';
@@ -133,21 +132,23 @@ export function BrandDialog({
                     <TextField id="brand-name-en" dir="ltr" label={t('catalog::admin.field.name_en')} value={form.data.name_en} check={checks.box('brand-name-en', form.errors.name_en)} onChange={(event) => form.setData('name_en', event.target.value)} data-test="brand-name-en" />
                 </div>
 
-                <SelectField id="brand-agency" label={t('catalog::admin_brands.field.agency')} value={form.data.agency_type} error={form.errors.agency_type} onChange={(event) => form.setData('agency_type', event.target.value)} data-test="brand-agency">
-                    {AGENCIES.map((agency) => (
-                        <NativeSelectOption key={agency} value={agency}>
-                            {t(`catalog::admin_brands.agency.${agency}`)}
-                        </NativeSelectOption>
-                    ))}
-                </SelectField>
+                <SelectField
+                    id="brand-agency"
+                    label={t('catalog::admin_brands.field.agency')}
+                    options={AGENCIES.map((agency) => ({ value: agency, label: t(`catalog::admin_brands.agency.${agency}`) }))}
+                    value={form.data.agency_type}
+                    error={form.errors.agency_type}
+                    onValueChange={(value) => form.setData('agency_type', value)}
+                    data-test="brand-agency"
+                />
 
                 {/* One setting on its own is a switch, its sentence tied to it (Geist's Toggle). */}
                 <Field orientation="horizontal">
                     <FieldContent>
-                        <FieldLabel htmlFor="brand-listings" className="text-label-14 text-ink">
+                        <FieldLabel htmlFor="brand-listings" className="text-label-14 text-foreground">
                             {t('catalog::admin_brands.field.listings')}
                         </FieldLabel>
-                        <FieldDescription id="brand-listings-helper" className="text-copy-13 text-ink-muted">
+                        <FieldDescription id="brand-listings-helper" className="text-copy-13 text-muted-foreground">
                             {t('catalog::admin_brands.field.listings_helper')}
                         </FieldDescription>
                     </FieldContent>
@@ -156,7 +157,7 @@ export function BrandDialog({
                         checked={form.data.show_in_default_listings}
                         onCheckedChange={(on) => form.setData('show_in_default_listings', on)}
                         aria-describedby="brand-listings-helper"
-                        className="data-[state=unchecked]:bg-ink-subtle"
+                        className="data-[state=unchecked]:bg-gray-700"
                         data-test="brand-listings"
                     />
                 </Field>

@@ -70,24 +70,24 @@ export default function Index({ groups, storeName, storeCode, stores }: Props) {
                 <StoreFilter stores={stores} value={storeCode} className="max-w-xs" />
 
                 {groups.length === 0 ? (
-                    <Empty className="material-base">
+                    <Empty>
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('platform::admin_settings.none_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('platform::admin_settings.none')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('platform::admin_settings.none_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('platform::admin_settings.none')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : (
                     groups.map((group) => (
-                        <Card key={group.module} id={`settings-${group.module}`} className="material-base scroll-mt-6 gap-0 overflow-hidden border-0 py-0" data-test={`settings-${group.module}`}>
-                            <CardHeader className="border-b border-line px-6 py-4 [.border-b]:pb-4">
+                        <Card key={group.module} id={`settings-${group.module}`} className="scroll-mt-6 gap-0 overflow-hidden py-0" data-test={`settings-${group.module}`}>
+                            <CardHeader className="border-b border-border px-6 py-4 [.border-b]:pb-4">
                                 <CardTitle>
-                                    <h2 className="text-heading-16 text-ink">{group.label}</h2>
+                                    <h2 className="text-heading-16 text-foreground">{group.label}</h2>
                                 </CardTitle>
                                 {/* What the module's settings add up to in this store (platform.md §1.3). */}
-                                {group.line === null ? null : <CardDescription className="text-copy-13 text-ink-muted">{group.line}</CardDescription>}
+                                {group.line === null ? null : <CardDescription className="text-copy-13 text-muted-foreground">{group.line}</CardDescription>}
                             </CardHeader>
                             <CardContent className="px-0">
-                                <ul className="divide-y divide-line">
+                                <ul className="divide-y divide-border">
                                     {group.settings.map((setting) => (
                                         <li key={setting.key} className="px-6 py-4">
                                             {setting.type === 'BOOLEAN' ? <Toggle setting={setting} store={store} /> : <Value setting={setting} store={store} />}
@@ -160,10 +160,10 @@ function Toggle({ setting, store }: { setting: SettingRowData; store: Store }) {
     return (
         <Field orientation="horizontal" data-invalid={error ? true : undefined}>
             <FieldContent>
-                <FieldLabel htmlFor={id} className="text-label-14 text-ink">
+                <FieldLabel htmlFor={id} className="text-label-14 text-foreground">
                     {setting.label}
                 </FieldLabel>
-                <FieldDescription id={`${id}-scope`} className="text-copy-13 text-ink-muted">
+                <FieldDescription id={`${id}-scope`} className="text-copy-13 text-muted-foreground">
                     <Scope setting={setting} store={store} />
                 </FieldDescription>
                 {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
@@ -180,7 +180,7 @@ function Toggle({ setting, store }: { setting: SettingRowData; store: Store }) {
                             aria-disabled={busy === undefined ? undefined : true}
                             aria-describedby={[`${id}-scope`, error ? `${id}-error` : null, busy === undefined ? null : `${id}-busy`].filter(Boolean).join(' ')}
                             onCheckedChange={flip}
-                            className="data-[state=unchecked]:bg-ink-subtle aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                            className="data-[state=unchecked]:bg-gray-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                             data-test={`switch-${setting.key}`}
                         />
                     </span>
@@ -249,10 +249,10 @@ function Value({ setting, store }: { setting: SettingRowData; store: Store }) {
                 <Field orientation="responsive" data-invalid={check.message ? true : undefined}>
                     <FieldContent>
                         {/* The key has dots in it, so the field is found by attribute, not "#id". */}
-                        <FieldLabel htmlFor={setting.key} className="text-label-14 text-ink">
+                        <FieldLabel htmlFor={setting.key} className="text-label-14 text-foreground">
                             {setting.label}
                         </FieldLabel>
-                        <FieldDescription id={`${setting.key}-scope`} className="text-copy-13 text-ink-muted">
+                        <FieldDescription id={`${setting.key}-scope`} className="text-copy-13 text-muted-foreground">
                             <Scope setting={setting} store={store} />
                         </FieldDescription>
                     </FieldContent>
@@ -262,7 +262,7 @@ function Value({ setting, store }: { setting: SettingRowData; store: Store }) {
                         <Input
                             id={setting.key}
                             dir="ltr"
-                            className={isNumber ? 'tw-figure w-full @md/field-group:w-40' : 'w-full @md/field-group:w-64'}
+                            className={isNumber ? 'tabular-nums w-full @md/field-group:w-40' : 'w-full @md/field-group:w-64'}
                             inputMode={isNumber ? 'numeric' : undefined}
                             // The bounds the module itself declared, so the field never offers a number
                             // the save would refuse.
@@ -284,7 +284,7 @@ function Value({ setting, store }: { setting: SettingRowData; store: Store }) {
                 </Field>
                 {/* An instruction is helper text in Geist, never a placeholder. */}
                 {helper === undefined ? null : (
-                    <FieldDescription id={`${setting.key}-helper`} className="text-copy-13 text-ink-muted">
+                    <FieldDescription id={`${setting.key}-helper`} className="text-copy-13 text-muted-foreground">
                         {helper}
                     </FieldDescription>
                 )}

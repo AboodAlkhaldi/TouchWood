@@ -4,7 +4,7 @@ import { closestCenter, DndContext, KeyboardSensor, MouseSensor, TouchSensor, us
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, MoreHorizontal } from 'lucide-react';
+import { IconDots, IconGripVertical } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { checked, describedBy, Messages, SelectField, TextField } from '@/components/Fields';
@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toLatinDigits } from '@/lib/digits';
@@ -105,12 +104,12 @@ export default function Index({ stores, storeId, exists, fields, displayTemplate
     return (
         <AdminLayout title={t('access::address_formats.title')} subtitle={t('access::address_formats.subtitle')}>
             <div className="grid gap-4">
-                <p className="text-copy-14 text-ink-muted">{t('access::address_formats.intro')}</p>
+                <p className="text-copy-14 text-muted-foreground">{t('access::address_formats.intro')}</p>
 
                 <FormError />
 
                 {stores.length === 0 ? (
-                    <Empty className="material-base">
+                    <Empty>
                         <EmptyHeader>
                             <EmptyTitle>{t('access::address_formats.no_stores_title')}</EmptyTitle>
                             <EmptyDescription>{t('access::address_formats.no_stores')}</EmptyDescription>
@@ -124,20 +123,14 @@ export default function Index({ stores, storeId, exists, fields, displayTemplate
                             label={t('access::address_formats.store')}
                             className="max-w-xs"
                             value={storeId}
-                            onChange={(event) =>
+                            // An off store is listed only to a Super Admin preparing it, marked Off (access.md amendment 58(a)).
+                            options={stores.map((store) => ({ value: store.id, label: store.isActive ? store.name : `${store.name} · ${t('admin.store.off')}` }))}
+                            onValueChange={(value) =>
                                 router.get('/admin/address-formats', {
-                                    store: stores.find((store) => store.id === event.target.value)?.code ?? '',
+                                    store: stores.find((store) => store.id === value)?.code ?? '',
                                 })
                             }
-                        >
-                            {/* An off store is listed only to a Super Admin preparing it, marked Off
-                                (access.md amendment 58(a)); an option holds text only. */}
-                            {stores.map((store) => (
-                                <NativeSelectOption key={store.id} value={store.id}>
-                                    {store.isActive ? store.name : `${store.name} · ${t('admin.store.off')}`}
-                                </NativeSelectOption>
-                            ))}
-                        </SelectField>
+                        />
 
                         {exists ? null : <Note variant="warning">{t('access::address_formats.no_format')}</Note>}
 
@@ -252,14 +245,14 @@ function Editor({
         >
             <section className="grid gap-4" aria-labelledby="fields-title">
                 <div className="grid gap-1">
-                    <h2 id="fields-title" className="text-heading-16 text-ink">
+                    <h2 id="fields-title" className="text-heading-16 text-foreground">
                         {t('access::address_formats.fields')}
                     </h2>
-                    <p className="text-copy-13 text-ink-muted">{t('access::address_formats.fields_hint', { count: maxFields })}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('access::address_formats.fields_hint', { count: maxFields })}</p>
                 </div>
 
                 {items.length === 0 ? (
-                    <Empty className="material-base">
+                    <Empty>
                         <EmptyHeader>
                             <EmptyTitle>{t('access::address_formats.no_fields_title')}</EmptyTitle>
                             <EmptyDescription>{t('access::address_formats.no_fields')}</EmptyDescription>
@@ -328,8 +321,8 @@ function Editor({
                 </ActionButton>
             </section>
 
-            <FieldSet className="material-base gap-3 p-5">
-                <FieldLegend id="template-title" className="mb-0 text-heading-16 text-ink">
+            <FieldSet className="bg-card rounded-xl shadow-border gap-3 p-5">
+                <FieldLegend id="template-title" className="mb-0 text-heading-16 text-foreground">
                     {t('access::address_formats.template')}
                 </FieldLegend>
                 <Field>
@@ -354,13 +347,13 @@ function Editor({
                     <Messages id="display_template" helper={t('access::address_formats.template_hint')} error={template.message} check={template} />
                 </Field>
 
-                <p className="text-copy-13 text-ink-muted" dir="ltr">
+                <p className="text-copy-13 text-muted-foreground" dir="ltr">
                     <Keys text={t('access::address_formats.template_fields', { keys: MARK })} keys={items.map((item) => item.key).filter((key) => key !== '')} />
                 </p>
             </FieldSet>
 
             <div className="grid gap-3">
-                <p className="text-copy-13 text-ink-muted">{t('access::address_formats.existing_addresses')}</p>
+                <p className="text-copy-13 text-muted-foreground">{t('access::address_formats.existing_addresses')}</p>
 
                 <ActionButton type="submit" loading={form.processing} disabledReason={checks.reason} data-test="save" className="w-fit">
                     {t('access::address_formats.save')}
@@ -413,7 +406,7 @@ function FieldItem({
         >
             {/* Named through aria-labelledby: the legend shares a row with the handle and the menu,
                 and a fieldset takes its name only from a legend that is its own first child. */}
-            <FieldSet className="material-base gap-4 p-5" aria-labelledby={`field-${index}-legend`}>
+            <FieldSet className="bg-card rounded-xl shadow-border gap-4 p-5" aria-labelledby={`field-${index}-legend`}>
                 <div className="flex items-center gap-2">
                     <Button
                         ref={setActivatorNodeRef}
@@ -427,16 +420,16 @@ function FieldItem({
                         className="cursor-grab text-muted-foreground hover:bg-transparent active:cursor-grabbing"
                         data-test={`drag-${index}`}
                     >
-                        <GripVertical aria-hidden="true" />
+                        <IconGripVertical aria-hidden="true" />
                     </Button>
-                    <FieldLegend id={`field-${index}-legend`} className="mb-0 text-heading-14 text-ink">
+                    <FieldLegend id={`field-${index}-legend`} className="mb-0 text-heading-14 text-foreground">
                         {label}
                     </FieldLegend>
                     <div className="ms-auto">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button type="button" variant="ghost" size="icon-sm" aria-label={`${t('ui.more_actions')}: ${label}`} title={t('ui.more_actions')} data-test={`menu-${index}`}>
-                                    <MoreHorizontal aria-hidden="true" />
+                                    <IconDots aria-hidden="true" />
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="min-w-48">
@@ -469,7 +462,7 @@ function FieldItem({
                         helper={t('access::address_formats.max_length_hint', { count: maxLength })}
                         check={checks.box(`length-${index}`, fieldError(errors, index, 'max_length'))}
                         dir="ltr"
-                        inputClassName="tw-figure"
+                        inputClassName="tabular-nums"
                         required
                         value={item.max_length}
                         onChange={(event) => onEdit({ max_length: toLatinDigits(event.target.value) })}
@@ -496,15 +489,15 @@ function FieldItem({
                     />
                 </FieldGroup>
 
-                <div className="border-t border-line pt-4">
+                <div className="border-t border-border pt-4">
                     <Field orientation="horizontal" className="w-fit">
                         <Switch
                             id={`required-${index}`}
                             checked={item.required}
                             onCheckedChange={(on) => onEdit({ required: on })}
-                            className="data-[state=unchecked]:bg-ink-subtle"
+                            className="data-[state=unchecked]:bg-gray-700"
                         />
-                        <FieldLabel htmlFor={`required-${index}`} className="text-label-14 font-normal text-ink">
+                        <FieldLabel htmlFor={`required-${index}`} className="text-label-14 font-medium text-foreground">
                             {t('access::address_formats.required')}
                         </FieldLabel>
                     </Field>
@@ -527,7 +520,7 @@ function Keys({ text, keys }: { text: string; keys: string[] }) {
             {keys.map((key, at) => (
                 <span key={`${key}-${at}`}>
                     {at === 0 ? null : ' '}
-                    <code className="relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-label-13 font-semibold">{`{${key}}`}</code>
+                    <code className="relative rounded bg-muted px-1 py-0.5 font-mono text-label-13 font-semibold">{`{${key}}`}</code>
                 </span>
             ))}
             {after}

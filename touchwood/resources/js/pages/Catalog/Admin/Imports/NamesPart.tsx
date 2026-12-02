@@ -94,14 +94,14 @@ function Names({ page }: { page: ImportPage }) {
     const shown = dialog === null ? [] : names.filter((name) => dialog.ids.includes(name.id));
 
     if (names.length === 0) {
-        return <p className="text-copy-14 text-ink-muted" data-test="names-empty">{t('catalog::admin_imports.names.empty')}</p>;
+        return <p className="text-copy-14 text-muted-foreground" data-test="names-empty">{t('catalog::admin_imports.names.empty')}</p>;
     }
 
     return (
         <div className="grid gap-4">
             {deciding ? (
                 <div className="flex flex-wrap items-center gap-3">
-                    <span className="tw-figure text-copy-14 text-ink-muted">{t('catalog::admin_imports.selected', { count: figure(locale, ticked.length) })}</span>
+                    <span className="tabular-nums text-copy-14 text-muted-foreground">{t('catalog::admin_imports.selected', { count: figure(locale, ticked.length) })}</span>
                     <ActionButton
                         type="button"
                         variant="secondary"
@@ -123,10 +123,10 @@ function Names({ page }: { page: ImportPage }) {
                 </div>
             ) : null}
 
-            <div className="material-base hidden overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('catalog::admin_imports.part.names')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             {deciding ? (
                                 <TableHead className="w-10">
@@ -148,8 +148,8 @@ function Names({ page }: { page: ImportPage }) {
 
                         return rows.length === 0 ? null : (
                             <TableBody key={kind} data-test={`names-${kind}`}>
-                                <TableRow className="bg-surface-sunken/50 hover:bg-surface-sunken/50">
-                                    <TableCell colSpan={deciding ? 5 : 3} className="text-label-13 text-ink-muted">
+                                <TableRow className="bg-gray-100/50 hover:bg-gray-alpha-100/50">
+                                    <TableCell colSpan={deciding ? 5 : 3} className="text-label-13 text-muted-foreground">
                                         {t(`catalog::admin_imports.names.kind.${kind}`)}
                                     </TableCell>
                                 </TableRow>
@@ -165,21 +165,21 @@ function Names({ page }: { page: ImportPage }) {
                                             ) : null}
                                             <TableCell>
                                                 <span className="grid gap-0.5">
-                                                    <bdi className="text-label-14 text-ink">{name.written}</bdi>
+                                                    <bdi className="text-label-14 text-foreground">{name.written}</bdi>
                                                     {name.kind === 'VALUE' && name.attribute !== null ? (
-                                                        <span className="text-copy-13 text-ink-muted">{t('catalog::admin_imports.names.of_attribute', { attribute: name.attribute })}</span>
+                                                        <span className="text-copy-13 text-muted-foreground">{t('catalog::admin_imports.names.of_attribute', { attribute: name.attribute })}</span>
                                                     ) : null}
-                                                    {name.matches > 1 ? <span className="tw-figure text-copy-13 text-ink-muted">{t('catalog::admin_imports.names.matches', { count: figure(locale, name.matches) })}</span> : null}
-                                                    {name.addressTaken ? <span className="text-copy-13 text-warn">{t('catalog::admin_imports.names.address_taken')}</span> : null}
+                                                    {name.matches > 1 ? <span className="tabular-nums text-copy-13 text-muted-foreground">{t('catalog::admin_imports.names.matches', { count: figure(locale, name.matches) })}</span> : null}
+                                                    {name.addressTaken ? <span className="text-copy-13 text-orange-900">{t('catalog::admin_imports.names.address_taken')}</span> : null}
                                                 </span>
                                             </TableCell>
-                                            <TableCell className="tw-figure text-end">{figure(locale, name.products)}</TableCell>
+                                            <TableCell className="tabular-nums text-end">{figure(locale, name.products)}</TableCell>
                                             <TableCell>
                                                 <span className="flex flex-wrap items-center gap-2">
                                                     <Badge className={tone(name.decision === null ? 'amber-subtle' : name.decision === 'REFUSE' ? 'red-subtle' : 'green-subtle')} data-test="name-decision">
                                                         {t(`catalog::admin_imports.names.decision.${name.decision ?? 'none'}`)}
                                                     </Badge>
-                                                    {meaning !== null ? <bdi className="text-copy-14 text-ink">{meaning}</bdi> : null}
+                                                    {meaning !== null ? <bdi className="text-copy-14 text-foreground">{meaning}</bdi> : null}
                                                 </span>
                                             </TableCell>
                                             {deciding ? (
@@ -227,7 +227,7 @@ function Names({ page }: { page: ImportPage }) {
                         badge: <Badge className={tone(name.decision === null ? 'amber-subtle' : name.decision === 'REFUSE' ? 'red-subtle' : 'green-subtle')}>{t(`catalog::admin_imports.names.decision.${name.decision ?? 'none'}`)}</Badge>,
                         lines: [
                             <span key="k">{name.kind === 'VALUE' && name.attribute !== null ? `${t(`catalog::admin_imports.names.kind.${name.kind}`)} · ${t('catalog::admin_imports.names.of_attribute', { attribute: name.attribute })}` : t(`catalog::admin_imports.names.kind.${name.kind}`)}</span>,
-                            <span key="p" className="tw-figure">{`${t('catalog::admin_imports.names.column.products')}: ${figure(locale, name.products)}`}</span>,
+                            <span key="p" className="tabular-nums">{`${t('catalog::admin_imports.names.column.products')}: ${figure(locale, name.products)}`}</span>,
                             ...(meaning !== null ? [<bdi key="m">{meaning}</bdi>] : []),
                         ],
                         menu: deciding ? (
@@ -323,7 +323,7 @@ function MeansDialog({
             }
         >
             <div className="grid gap-3">
-                <p className="text-copy-14 text-ink">
+                <p className="text-copy-14 text-foreground">
                     <bdi>{names.map((name) => name.written).join(locale === 'ar' ? '، ' : ', ')}</bdi>
                 </p>
                 <SearchCombobox
@@ -384,7 +384,7 @@ function CreateDialog({ importId, name, onOpenChange, returnFocusTo }: { importI
             }
         >
             <div className="grid gap-4">
-                <p className="text-copy-14 text-ink">
+                <p className="text-copy-14 text-foreground">
                     <bdi>{name.written}</bdi>
                 </p>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -449,7 +449,7 @@ function RefuseDialog({
                 </ActionButton>
             }
         >
-            <p className="text-copy-14 text-ink">
+            <p className="text-copy-14 text-foreground">
                 <bdi>{names.map((name) => name.written).join(locale === 'ar' ? '، ' : ', ')}</bdi>
             </p>
         </PanelDialog>

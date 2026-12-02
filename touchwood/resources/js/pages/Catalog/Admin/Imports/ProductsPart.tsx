@@ -75,10 +75,10 @@ function Products({ page }: { page: ImportPage }) {
                 </ActionButton>
             </div>
 
-            <div className="material-base hidden overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('catalog::admin_imports.part.products')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             {isIn ? (
                                 <TableHead className="w-10">
@@ -104,30 +104,30 @@ function Products({ page }: { page: ImportPage }) {
                                             {reachable ? <Checkbox checked={selection.has(row.id)} disabled={busy} onCheckedChange={(on) => selection.set(row.id, on === true)} aria-label={t('catalog::admin_imports.select_row', { name })} /> : null}
                                         </TableCell>
                                     ) : null}
-                                    <TableCell className="tw-figure text-end text-ink-muted">{figure(locale, row.number)}</TableCell>
+                                    <TableCell className="tabular-nums text-end text-muted-foreground">{figure(locale, row.number)}</TableCell>
                                     <TableCell>
                                         {row.productId !== null && row.state !== 'DELETED' ? (
-                                            <Link href={`/admin/products/${row.productId}`} className="text-label-14 text-ink underline-offset-4 hover:underline">
+                                            <Link href={`/admin/products/${row.productId}`} className="text-label-14 text-foreground underline-offset-4 hover:underline">
                                                 <bdi>{name}</bdi>
                                             </Link>
                                         ) : (
-                                            <bdi className="text-label-14 text-ink">{name}</bdi>
+                                            <bdi className="text-label-14 text-foreground">{name}</bdi>
                                         )}
                                     </TableCell>
-                                    <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+                                    <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                                         {row.codes.join(' · ')}
                                     </TableCell>
                                     <TableCell>
                                         <span className="grid gap-1">
                                             <ProductStateBadge state={row.state} />
                                             {row.state === 'REFUSED' && row.refusal !== null ? (
-                                                <span className="text-copy-13 text-ink-muted" dir="ltr">
+                                                <span className="text-copy-13 text-muted-foreground" dir="ltr">
                                                     {row.refusal}
                                                 </span>
                                             ) : null}
                                         </span>
                                     </TableCell>
-                                    <TableCell className="text-copy-13 text-ink-muted">{row.missing.length === 0 ? '—' : row.missing.map((rule) => t(`catalog::admin_products.missing.${rule}`)).join(locale === 'ar' ? '، ' : ', ')}</TableCell>
+                                    <TableCell className="text-copy-13 text-muted-foreground">{row.missing.length === 0 ? '—' : row.missing.map((rule) => t(`catalog::admin_products.missing.${rule}`)).join(locale === 'ar' ? '، ' : ', ')}</TableCell>
                                 </TableRow>
                             );
                         })}
@@ -147,7 +147,7 @@ function Products({ page }: { page: ImportPage }) {
                         badge: <ProductStateBadge state={row.state} />,
                         ...(row.productId !== null && row.state !== 'DELETED' ? { href: `/admin/products/${row.productId}` } : {}),
                         lines: [
-                            <span key="c" className="tw-figure">
+                            <span key="c" className="tabular-nums">
                                 {`${t('catalog::admin_imports.products.column.number')}: ${figure(locale, row.number)} · `}
                                 <bdi dir="ltr" className="font-mono">
                                     {row.codes.join(' · ')}
@@ -179,7 +179,7 @@ function Products({ page }: { page: ImportPage }) {
                         </ActionButton>
                     }
                 >
-                    <p className="tw-figure text-copy-14 text-ink">{t('catalog::admin_imports.selected', { count: figure(locale, selection.chosen.length) })}</p>
+                    <p className="tabular-nums text-copy-14 text-foreground">{t('catalog::admin_imports.selected', { count: figure(locale, selection.chosen.length) })}</p>
                 </PanelDialog>
             ) : null}
             {dialog === 'delete' ? (
@@ -194,7 +194,7 @@ function Products({ page }: { page: ImportPage }) {
                     returnFocusTo={opener}
                     testId="confirm-delete"
                 >
-                    <p className="tw-figure text-copy-14 text-ink">{t('catalog::admin_imports.selected', { count: figure(locale, selection.chosen.length) })}</p>
+                    <p className="tabular-nums text-copy-14 text-foreground">{t('catalog::admin_imports.selected', { count: figure(locale, selection.chosen.length) })}</p>
                 </ConfirmByName>
             ) : null}
         </div>

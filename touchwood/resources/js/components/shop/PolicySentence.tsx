@@ -25,7 +25,7 @@ export function PolicySentence({ text, names }: { text: string; names: Record<st
                 return name.href === null ? (
                     <Fragment key={index}>{name.label}</Fragment>
                 ) : (
-                    <a key={index} href={name.href} target="_blank" rel="noopener noreferrer" className="text-ink underline underline-offset-4" data-test={name.test}>
+                    <a key={index} href={name.href} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-4" data-test={name.test}>
                         {name.label}
                     </a>
                 );

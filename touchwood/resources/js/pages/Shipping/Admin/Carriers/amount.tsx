@@ -61,7 +61,7 @@ export function AmountBox({
 }) {
     return (
         <div className="grid gap-1">
-            <label htmlFor={id} className="text-label-14 text-ink">
+            <label htmlFor={id} className="text-label-14 text-foreground">
                 {label}
             </label>
             <InputGroup className="w-40">
@@ -70,7 +70,7 @@ export function AmountBox({
                     dir="ltr"
                     inputMode="decimal"
                     autoComplete="off"
-                    className="tw-figure"
+                    className="tabular-nums"
                     aria-invalid={error ? true : undefined}
                     aria-describedby={[helper ? `${id}-helper` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined}
                     value={value}
@@ -82,7 +82,7 @@ export function AmountBox({
                 </InputGroupAddon>
             </InputGroup>
             {helper ? (
-                <p id={`${id}-helper`} className="text-copy-13 text-ink-muted">
+                <p id={`${id}-helper`} className="text-copy-13 text-muted-foreground">
                     {helper}
                 </p>
             ) : null}
@@ -128,13 +128,13 @@ export function FreeShippingCard({
         );
 
     return (
-        <Card className="material-base" data-test="free-shipping">
+        <Card data-test="free-shipping">
             <CardHeader>
-                <CardTitle className="text-heading-16 text-ink">{t(`${P}.freeship.title`)}</CardTitle>
+                <CardTitle className="text-heading-16 text-foreground">{t(`${P}.freeship.title`)}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3">
                 {storeFreeAbove !== null ? (
-                    <p className="text-copy-14 text-ink-muted" data-test="store-free-overrides">
+                    <p className="text-copy-14 text-muted-foreground" data-test="store-free-overrides">
                         {t(`${P}.freeship.store_overrides`, { amount: storeFreeAbove.text })}
                     </p>
                 ) : null}

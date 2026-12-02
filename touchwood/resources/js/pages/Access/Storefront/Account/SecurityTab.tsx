@@ -52,7 +52,7 @@ export function SecurityTab({ account }: Props) {
     ]);
 
     return (
-        <Card className="material-base gap-0 border-0 py-0">
+        <Card className="gap-0 py-0">
             <form
                 onKeyDown={repeat.enter}
                 onSubmit={(event) => {
@@ -77,10 +77,10 @@ export function SecurityTab({ account }: Props) {
                 }}
             >
                 <CardHeader className="px-6 pt-5 pb-4">
-                    <CardTitle className="text-heading-20 text-ink">
+                    <CardTitle className="text-foreground">
                         <h2>{t('access::account.change_password')}</h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-14 text-ink-muted">{t('access::account.shop_password_note')}</CardDescription>
+                    <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.shop_password_note')}</CardDescription>
                 </CardHeader>
 
                 <CardContent className="px-6 pb-5">
@@ -124,7 +124,7 @@ export function SecurityTab({ account }: Props) {
                     </FieldGroup>
                 </CardContent>
 
-                <CardFooter className="justify-end border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                <CardFooter className="justify-end border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                     <ActionButton type="submit" loading={form.processing} disabledReason={repeat.differs ? differ : checks.reason} data-test="save-password">
                         {t('access::account.change_password')}
                     </ActionButton>

@@ -31,8 +31,8 @@ final readonly class DatabasePlaceReader implements PlaceReader
         $rows = $this->db->table('platform.address_countries as country')
             ->where('country.retired', false)
             ->orderBy('country.country_code')
+            ->select('country.country_code')
             ->selectRaw(<<<'SQL'
-                country.country_code,
                 EXISTS (
                     SELECT 1 FROM platform.places region
                     WHERE region.country_code = country.country_code AND region.kind = 'REGION' AND NOT region.retired
@@ -125,8 +125,8 @@ final readonly class DatabasePlaceReader implements PlaceReader
             ->join('platform.address_countries as country', 'country.country_code', '=', 'place.country_code')
             ->leftJoin('platform.places as parent', 'parent.id', '=', 'place.parent_id')
             ->leftJoin('platform.places as grandparent', 'grandparent.id', '=', 'parent.parent_id')
+            ->select('place.id', 'place.country_code', 'place.kind', 'place.name')
             ->selectRaw(<<<'SQL'
-                place.id, place.country_code, place.kind, place.name,
                 CASE place.kind WHEN 'CITY' THEN place.parent_id WHEN 'DISTRICT' THEN parent.parent_id END AS region_id,
                 CASE place.kind WHEN 'DISTRICT' THEN place.parent_id END AS city_id,
                 (place.retired OR COALESCE(parent.retired, false) OR COALESCE(grandparent.retired, false) OR country.retired) AS hidden

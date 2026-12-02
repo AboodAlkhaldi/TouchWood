@@ -122,7 +122,8 @@ final readonly class BrevoUnsubscribeRead
                     $this->subscriptions->unsubscribedAtProvider($email, $at);
                 }
 
-                $this->db->update('UPDATE ops.newsletter_lists SET unsubscribes_read_at = GREATEST(unsubscribes_read_at, ?::timestamptz) WHERE brevo_list_id = ?', [Moment::of($runStart), $listId]);
+                $list = $this->db->table('ops.newsletter_lists')->where('brevo_list_id', $listId);
+                $list->update(['unsubscribes_read_at' => Moment::notBefore($list, 'unsubscribes_read_at', $runStart)]);
 
                 return;
             }

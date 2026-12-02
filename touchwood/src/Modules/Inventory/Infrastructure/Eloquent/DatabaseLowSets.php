@@ -11,6 +11,7 @@ use Modules\Inventory\Domain\Repository\LowSets;
 use Modules\Inventory\Domain\ValueObject\LowChanges;
 use Modules\Inventory\Domain\ValueObject\LowSet;
 use Shared\Domain\ValueObject\StoreId;
+use stdClass;
 
 /**
  * `inventory.low_sets` and `inventory.low_changes` (inventory.md §5, amendment 1). The lock is a
@@ -20,6 +21,13 @@ use Shared\Domain\ValueObject\StoreId;
 final readonly class DatabaseLowSets implements LowSets
 {
     private const string MOMENT = 'Y-m-d H:i:s.uP';
+
+    private const string SETS = 'inventory.low_sets';
+
+    private const string CHANGES = 'inventory.low_changes';
+
+    /** Rows a statement, four parameters each: far under PostgreSQL's 65,535. */
+    private const int ROWS_A_STATEMENT = 1000;
 
     public function __construct(
         private ConnectionInterface $db,
@@ -33,9 +41,9 @@ final readonly class DatabaseLowSets implements LowSets
 
         $this->db->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['inventory:low_set:'.$store->value], false);
 
-        $row = $this->db->selectOne('SELECT low, out FROM inventory.low_sets WHERE store_id = ?', [$store->value], false);
+        $row = $this->db->table(self::SETS)->useWritePdo()->where('store_id', $store->value)->first(['low', 'out']);
 
-        if ($row === null) {
+        if (! $row instanceof stdClass) {
             return null;
         }
 
@@ -44,11 +52,12 @@ final readonly class DatabaseLowSets implements LowSets
 
     public function save(StoreId $store, LowSet $set, DateTimeImmutable $countedAt): void
     {
-        $this->db->statement(
-            'INSERT INTO inventory.low_sets (store_id, low, out, counted_at) VALUES (?, ?::jsonb, ?::jsonb, ?)'
-            .' ON CONFLICT (store_id) DO UPDATE SET low = EXCLUDED.low, out = EXCLUDED.out, counted_at = EXCLUDED.counted_at',
-            [$store->value, json_encode($set->low, JSON_THROW_ON_ERROR), json_encode($set->out, JSON_THROW_ON_ERROR), $countedAt->format(self::MOMENT)],
-        );
+        $this->db->table(self::SETS)->upsert([[
+            'store_id' => $store->value,
+            'low' => json_encode($set->low, JSON_THROW_ON_ERROR),
+            'out' => json_encode($set->out, JSON_THROW_ON_ERROR),
+            'counted_at' => $countedAt->format(self::MOMENT),
+        ]], ['store_id'], ['low', 'out', 'counted_at']);
     }
 
     public function record(StoreId $store, LowChanges $changes, DateTimeImmutable $changedAt): void
@@ -59,29 +68,31 @@ final readonly class DatabaseLowSets implements LowSets
             return;
         }
 
-        // Two arrays, side by side: one statement however many changes.
-        $this->db->statement(
-            'INSERT INTO inventory.low_changes (store_id, variant_id, change, changed_at)'
-            .' SELECT ?, size, kind, ? FROM unnest(?::text[], ?::text[]) AS entry(size, kind)',
-            [
-                $store->value,
-                $changedAt->format(self::MOMENT),
-                IdArray::of(array_map(static fn (array $entry): string => $entry[0], $entries)),
-                '{'.implode(',', array_map(static fn (array $entry): string => $entry[1], $entries)).'}',
-            ],
-        );
+        $at = $changedAt->format(self::MOMENT);
+
+        foreach (array_chunk($entries, self::ROWS_A_STATEMENT) as $chunk) {
+            $this->db->table(self::CHANGES)->insert(array_map(static fn (array $entry): array => [
+                'store_id' => $store->value,
+                'variant_id' => $entry[0],
+                'change' => $entry[1],
+                'changed_at' => $at,
+            ], $chunk));
+        }
     }
 
     public function changes(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): LowChanges
     {
         $lists = [LowChanges::LOW => [], LowChanges::OUT => [], LowChanges::BACK => []];
 
-        foreach ($this->db->select(
-            'SELECT change, variant_id FROM inventory.low_changes WHERE store_id = ? AND changed_at >= ? AND changed_at < ?'
-            .' GROUP BY change, variant_id ORDER BY change, variant_id COLLATE "C"',
-            [$store->value, $from->format(self::MOMENT), $to->format(self::MOMENT)],
-            false,
-        ) as $row) {
+        foreach ($this->db->table(self::CHANGES)
+            ->useWritePdo()
+            ->where('store_id', $store->value)
+            ->where('changed_at', '>=', $from->format(self::MOMENT))
+            ->where('changed_at', '<', $to->format(self::MOMENT))
+            ->groupBy('change', 'variant_id')
+            ->orderBy('change')
+            ->orderByRaw('variant_id COLLATE "C"')
+            ->get(['change', 'variant_id']) as $row) {
             $lists[(string) $row->change][] = (string) $row->variant_id;
         }
 
@@ -90,7 +101,7 @@ final readonly class DatabaseLowSets implements LowSets
 
     public function prune(DateTimeImmutable $before): int
     {
-        return $this->db->delete('DELETE FROM inventory.low_changes WHERE changed_at < ?', [$before->format(self::MOMENT)]);
+        return $this->db->table(self::CHANGES)->where('changed_at', '<', $before->format(self::MOMENT))->delete();
     }
 
     /**

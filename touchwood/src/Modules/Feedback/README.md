@@ -96,7 +96,8 @@ The Save heart on every card (§4.2 B5): `CardHeart` in `ProductCards.tsx`, from
 - **Reviews**: **`Command/WriteReview`** (`feedback.review.write`, a signed-in customer): the text read
   by the domain's **`FeedbackText`** (trimmed, line breaks kept, Arabic digits as 0-9, length in
   characters; its language from its first letter, `FeedbackText::languageOf`, §2.4 B3); the product sold in the open store (Catalog's `productsSoldIn`); then under
-  **`Review/ReviewLock`** — an advisory lock on (customer, product), Feedback having no row of its own
+  the (customer, product) lock (**`FeedbackLocks::lockReviewOf`**, an advisory lock in
+  `Infrastructure/Eloquent/DatabaseFeedbackLocks`), Feedback having no row of its own
   — one review per product for ever (`AlreadyReviewed`, the unique key the backstop), the verified
   purchase from `SalesApi::deliveredPurchase` (`NotAVerifiedPurchase`), its variant checked to be the
   product's, "Returned" at once if any came back. **Staff set a text's language** (§2.4 B3) with `ApproveReview`, `AnswerQuestion` and `CorrectAnswer`'s optional

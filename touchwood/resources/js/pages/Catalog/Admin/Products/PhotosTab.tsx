@@ -17,13 +17,13 @@ export function PhotosTab({ page }: { page: ProductPage }) {
 
     return (
         <div className="grid gap-4">
-            <Card className="material-base border-0">
+            <Card>
                 <CardContent className="grid gap-4 pt-5">
                     {page.gallery.length === 0 ? (
-                        <Empty className="border-0 p-0" data-test="photos-empty">
+                        <Empty className="bg-transparent p-0 shadow-none" data-test="photos-empty">
                             <EmptyHeader>
-                                <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_products.photos.empty_title')}</EmptyTitle>
-                                <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_products.photos.empty_body')}</EmptyDescription>
+                                <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_products.photos.empty_title')}</EmptyTitle>
+                                <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_products.photos.empty_body')}</EmptyDescription>
                             </EmptyHeader>
                         </Empty>
                     ) : null}

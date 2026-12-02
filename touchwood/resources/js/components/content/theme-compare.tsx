@@ -30,8 +30,8 @@ function ground(url: string | null): CSSProperties | undefined {
 function Frame({ title, children, test }: { title: string; children: ReactNode; test: string }) {
     return (
         <figure className="grid min-w-0 gap-1" data-test={test}>
-            <figcaption className="text-label-12 text-ink-muted">{title}</figcaption>
-            <div className="material-small min-w-0 overflow-hidden bg-surface">{children}</div>
+            <figcaption className="text-label-12 text-muted-foreground">{title}</figcaption>
+            <div className="bg-card rounded-xl shadow-border-small min-w-0 overflow-hidden bg-card">{children}</div>
         </figure>
     );
 }
@@ -42,13 +42,13 @@ function Drawing({ spec, part, width, themed }: { spec: PartSpec; part: PartStat
     const { locale } = usePage<SharedProps>().props;
     const words = locale === 'ar' ? part.textAr : part.textEn || part.textAr;
     const slot = width === 'phone' ? 'PHONE' : 'DESKTOP';
-    const line = 'h-2 rounded-full bg-surface-sunken';
+    const line = 'h-2 rounded-full bg-gray-100';
 
     switch (spec.kind) {
         case 'ANNOUNCEMENT':
             return (
-                <div className="bg-surface-sunken" style={themed ? ground(art(part, slot, locale)) : undefined}>
-                    <p className="truncate px-3 py-1 text-center text-copy-13 text-ink">{themed && words !== '' ? words : '—'}</p>
+                <div className="bg-gray-100" style={themed ? ground(art(part, slot, locale)) : undefined}>
+                    <p className="truncate px-3 py-1 text-center text-copy-13 text-foreground">{themed && words !== '' ? words : '—'}</p>
                 </div>
             );
         case 'HERO':
@@ -57,7 +57,7 @@ function Drawing({ spec, part, width, themed }: { spec: PartSpec; part: PartStat
 
             return (
                 <div className="grid gap-2 p-2">
-                    <div className={spec.kind === 'HERO' ? (width === 'phone' ? 'aspect-[2/1] rounded-md bg-surface-sunken' : 'aspect-[16/7] rounded-md bg-surface-sunken') : 'aspect-[16/3] rounded-md bg-surface-sunken'} style={ground(url)} />
+                    <div className={spec.kind === 'HERO' ? (width === 'phone' ? 'aspect-[2/1] rounded-md bg-gray-100' : 'aspect-[16/7] rounded-md bg-gray-100') : 'aspect-[16/3] rounded-md bg-gray-100'} style={ground(url)} />
                     <div className={line} />
                 </div>
             );
@@ -70,12 +70,12 @@ function Drawing({ spec, part, width, themed }: { spec: PartSpec; part: PartStat
             const promises = part.promises.map((each) => (locale === 'ar' ? each.ar : each.en || each.ar)).filter((each) => each !== '');
 
             return (
-                <div className="grid min-h-16 content-center gap-2 bg-surface-sunken p-3" style={ground(url)}>
-                    {themed && words !== '' ? <p className="truncate text-label-13 text-ink">{words}</p> : <div className="h-2 w-1/3 rounded-full bg-surface" />}
+                <div className="grid min-h-16 content-center gap-2 bg-gray-100 p-3" style={ground(url)}>
+                    {themed && words !== '' ? <p className="truncate text-label-13 text-foreground">{words}</p> : <div className="h-2 w-1/3 rounded-full bg-card" />}
                     {spec.kind === 'PROMISES' ? (
                         <div className={width === 'phone' ? 'grid grid-cols-2 gap-1' : 'grid grid-cols-4 gap-1'}>
                             {(themed && promises.length > 0 ? promises : ['', '', '', '']).map((each, index) => (
-                                <span key={index} className="truncate rounded-sm bg-surface px-1 text-copy-13 text-ink">
+                                <span key={index} className="truncate rounded-sm bg-card px-1 text-copy-13 text-foreground">
                                     {each || '—'}
                                 </span>
                             ))}
@@ -89,9 +89,9 @@ function Drawing({ spec, part, width, themed }: { spec: PartSpec; part: PartStat
             return (
                 <div className={width === 'phone' ? 'grid grid-cols-2 gap-2 p-2' : 'grid grid-cols-4 gap-2 p-2'}>
                     {[0, 1].map((index) => (
-                        <div key={index} className="relative grid gap-1 rounded-md bg-surface-sunken p-1">
+                        <div key={index} className="relative grid gap-1 rounded-md bg-gray-100 p-1">
                             {themed && spec.kind === 'FLAG' && art(part, 'RIBBON', 'any') !== null ? <div className="h-3 rounded-sm" style={ground(art(part, 'RIBBON', 'any'))} /> : null}
-                            <div className="aspect-square rounded-sm bg-surface" />
+                            <div className="aspect-square rounded-sm bg-card" />
                             {themed && spec.kind === 'FLAG' && art(part, 'FLAG', 'any') !== null ? <div className="absolute end-1 top-1 size-5" style={ground(art(part, 'FLAG', 'any'))} /> : null}
                             {themed && spec.kind === 'BADGE' && words !== '' ? (
                                 <Badge variant="secondary" className="max-w-full truncate">
@@ -106,7 +106,7 @@ function Drawing({ spec, part, width, themed }: { spec: PartSpec; part: PartStat
         case 'CART':
             return (
                 <div className="grid gap-2 p-2">
-                    {themed && words !== '' ? <p className="truncate rounded-sm bg-surface-sunken px-2 py-1 text-copy-13 text-ink">{words}</p> : null}
+                    {themed && words !== '' ? <p className="truncate rounded-sm bg-gray-100 px-2 py-1 text-copy-13 text-foreground">{words}</p> : null}
                     <div className={line} />
                     <div className={line} />
                 </div>
@@ -121,7 +121,7 @@ function Drawing({ spec, part, width, themed }: { spec: PartSpec; part: PartStat
             ) : (
                 <div className="flex min-h-24">
                     <div className="w-1/6" style={themed ? ground(art(part, 'START', 'any')) : undefined} />
-                    <div className="grid flex-1 content-start gap-2 bg-surface p-2">
+                    <div className="grid flex-1 content-start gap-2 bg-card p-2">
                         <div className={line} />
                         <div className={line} />
                     </div>
@@ -129,7 +129,7 @@ function Drawing({ spec, part, width, themed }: { spec: PartSpec; part: PartStat
                 </div>
             );
         default:
-            return <p className="p-2 text-copy-13 text-ink-muted">{t('content::admin_themes.compare.empty')}</p>;
+            return <p className="p-2 text-copy-13 text-muted-foreground">{t('content::admin_themes.compare.empty')}</p>;
     }
 }
 
@@ -138,16 +138,16 @@ export function ThemeCompare({ spec, part }: { spec: PartSpec; part: PartState }
 
     return (
         <section className="grid min-w-0 content-start gap-3" aria-labelledby="theme-compare" data-test="theme-compare">
-            <h2 id="theme-compare" className="text-heading-16 text-ink">
+            <h2 id="theme-compare" className="text-heading-16 text-foreground">
                 {t('content::admin_themes.compare.title')}
             </h2>
-            <p className="text-copy-13 text-ink-muted">{t('content::admin_themes.compare.body')}</p>
-            <p className="text-label-13 text-ink" data-test="compare-part">
+            <p className="text-copy-13 text-muted-foreground">{t('content::admin_themes.compare.body')}</p>
+            <p className="text-label-13 text-foreground" data-test="compare-part">
                 {t(`content::admin_themes.parts.name.${spec.kind}`)}
             </p>
-            {isFilled(part) ? null : <p className="text-copy-13 text-ink-muted">{t('content::admin_themes.compare.empty')}</p>}
+            {isFilled(part) ? null : <p className="text-copy-13 text-muted-foreground">{t('content::admin_themes.compare.empty')}</p>}
             <Tabs defaultValue="phone">
-                <TabsList variant="line">
+                <TabsList>
                     <TabsTrigger value="phone" data-test="compare-phone">
                         {t('content::admin_themes.compare.phone')}
                     </TabsTrigger>

@@ -1,6 +1,6 @@
 import { type RefObject, useMemo, useRef, useState } from 'react';
 import { router, useForm, usePage } from '@inertiajs/react';
-import { FileText, ImageOff, MoreHorizontal } from 'lucide-react';
+import { IconDots, IconFileText, IconPhotoOff } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
@@ -29,7 +29,6 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/u
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { ItemMedia } from '@/components/ui/item';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Progress } from '@/components/ui/progress';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
@@ -113,10 +112,10 @@ export default function Index({ media, nextCreatedAt, nextId, mayUpload, mayUpda
                 {mayUpload ? <UploadCard mayUploadPrivate={mayUploadPrivate} /> : null}
 
                 {list.rows.length === 0 ? (
-                    <Empty className="material-base">
+                    <Empty>
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('platform::admin_media.none_title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('platform::admin_media.none')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('platform::admin_media.none_title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('platform::admin_media.none')}</EmptyDescription>
                         </EmptyHeader>
                     </Empty>
                 ) : view === 'grid' ? (
@@ -129,10 +128,10 @@ export default function Index({ media, nextCreatedAt, nextId, mayUpload, mayUpda
                     </ul>
                 ) : (
                     <>
-                        <div className="material-base hidden overflow-hidden sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-hidden sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('platform::admin_media.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('platform::admin_media.file')}</TableHead>
                                         <TableHead>{t('platform::admin_media.type')}</TableHead>
@@ -162,7 +161,7 @@ export default function Index({ media, nextCreatedAt, nextId, mayUpload, mayUpda
                                     ...(isPrivate(file)
                                         ? []
                                         : [
-                                              <span key="kind" className="tw-figure">
+                                              <span key="kind" className="tabular-nums">
                                                   {file.mime === null ? <Unknown /> : <bdi dir="ltr">{file.mime}</bdi>}
                                                   {' · '}
                                                   <Size bytes={file.bytes} />
@@ -208,7 +207,7 @@ function SizesBadge({ file }: { file: MediaFileRow }) {
 
 /** A value that is not known or not shown: Geist's em dash. */
 function Unknown() {
-    return <span className="text-ink-subtle">—</span>;
+    return <span className="text-gray-700">—</span>;
 }
 
 /** A file's size in the page's language, in Latin digits (frontend.md §1.8); none known, an em dash. */
@@ -221,7 +220,7 @@ function Size({ bytes }: { bytes: number | null }) {
 /** The picture, when there is one ready to show; otherwise a plain mark, never a broken image. */
 function Picture({ file }: { file: MediaFileRow }) {
     if (file.thumbnailUrl === null) {
-        return isPrivate(file) || !(file.mime ?? '').startsWith('image/') ? <FileText aria-hidden="true" /> : <ImageOff aria-hidden="true" />;
+        return isPrivate(file) || !(file.mime ?? '').startsWith('image/') ? <IconFileText aria-hidden="true" /> : <IconPhotoOff aria-hidden="true" />;
     }
 
     // The description written for it, or nothing: an image with no description is better announced
@@ -232,16 +231,16 @@ function Picture({ file }: { file: MediaFileRow }) {
 /** One file in the grid: shadcn's Attachment, upright, its name cut in the middle (Geist). */
 function Tile({ file }: { file: MediaFileRow }) {
     return (
-        <Attachment orientation="vertical" state={file.variantsStatus === 'FAILED' ? 'error' : 'done'} className="material-base w-full border-0 has-data-[slot=attachment-content]:w-full">
+        <Attachment orientation="vertical" state={file.variantsStatus === 'FAILED' ? 'error' : 'done'} className="bg-card rounded-xl shadow-border w-full border-0 has-data-[slot=attachment-content]:w-full">
             <AttachmentMedia variant={file.thumbnailUrl === null ? 'icon' : 'image'}>
                 <Picture file={file} />
             </AttachmentMedia>
             <AttachmentContent className="grid gap-1">
                 {/* Its own cut, not the title's end ellipsis: Geist's Middle Truncate is never wrapped in another. */}
-                <AttachmentTitle className="text-clip text-label-13 text-ink">
+                <AttachmentTitle className="text-clip text-label-13 text-foreground">
                     <MiddleTruncate value={file.filename} />
                 </AttachmentTitle>
-                <AttachmentDescription className="text-copy-13 text-ink-muted">
+                <AttachmentDescription className="text-copy-13 text-muted-foreground">
                     {isPrivate(file) ? (
                         // Its name, its date and where it is used, in place of the size (amendment 6).
                         <>
@@ -251,7 +250,7 @@ function Tile({ file }: { file: MediaFileRow }) {
                             </span>
                         </>
                     ) : (
-                        <span className="tw-figure">
+                        <span className="tabular-nums">
                             <Size bytes={file.bytes} />
                         </span>
                     )}
@@ -300,12 +299,12 @@ function Row({ file, mayUpdate, mayDelete, listTop }: { file: MediaFileRow; mayU
                     it, the name is cut in the middle (the review of batch D). */}
                 <div className="flex w-72 max-w-72 min-w-0 items-center gap-3">
                     {isPrivate(file) ? null : (
-                        <ItemMedia variant={file.thumbnailUrl === null ? 'icon' : 'image'} className="size-12 border-line bg-surface-sunken text-ink-muted [&_svg:not([class*='size-'])]:size-5">
+                        <ItemMedia variant={file.thumbnailUrl === null ? 'icon' : 'image'} className="size-12 rounded-md bg-gray-100 shadow-border text-muted-foreground [&_svg:not([class*='size-'])]:size-5">
                             <Picture file={file} />
                         </ItemMedia>
                     )}
                     <span className="grid min-w-0 gap-1">
-                        <MiddleTruncate value={file.filename} className="text-ink" />
+                        <MiddleTruncate value={file.filename} className="text-foreground" />
                         <span>
                             <SizesBadge file={file} />
                         </span>
@@ -313,12 +312,12 @@ function Row({ file, mayUpdate, mayDelete, listTop }: { file: MediaFileRow; mayU
                 </div>
             </TableCell>
             {/* What a private file is stays with those who may see it: an em dash, Geist's unknown. */}
-            <TableCell className="text-copy-13 text-ink-muted">{isPrivate(file) || file.mime === null ? <Unknown /> : <bdi dir="ltr">{file.mime}</bdi>}</TableCell>
-            <TableCell className="tw-figure text-end text-copy-13 text-ink-muted">{isPrivate(file) ? <Unknown /> : <Size bytes={file.bytes} />}</TableCell>
-            <TableCell className="max-w-56 whitespace-normal text-copy-13 text-ink-muted">
+            <TableCell className="text-copy-13 text-muted-foreground">{isPrivate(file) || file.mime === null ? <Unknown /> : <bdi dir="ltr">{file.mime}</bdi>}</TableCell>
+            <TableCell className="tabular-nums text-end text-copy-13 text-muted-foreground">{isPrivate(file) ? <Unknown /> : <Size bytes={file.bytes} />}</TableCell>
+            <TableCell className="max-w-56 whitespace-normal text-copy-13 text-muted-foreground">
                 <UsedIn file={file} />
             </TableCell>
-            <TableCell className="text-copy-13 text-ink-muted">
+            <TableCell className="text-copy-13 text-muted-foreground">
                 <Time value={file.uploadedAt} />
             </TableCell>
             <TableCell className="text-end">
@@ -391,7 +390,7 @@ function FileMenu({
                             title={t('ui.more_actions')}
                             data-test={test}
                         >
-                            <MoreHorizontal aria-hidden="true" />
+                            <IconDots aria-hidden="true" />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="min-w-56">
@@ -431,7 +430,7 @@ function FileMenu({
                                     <span className="grid gap-0.5">
                                         {/* The name dimmed; the reason in full ink, as on the roles page. */}
                                         <span className={file.deleteBlocked ? 'opacity-60' : undefined}>{t('platform::admin_media.delete_open')}</span>
-                                        {file.deleteBlocked ? <span className="text-copy-13 text-ink-muted">{t('platform::admin_media.delete_blocked')}</span> : null}
+                                        {file.deleteBlocked ? <span className="text-copy-13 text-muted-foreground">{t('platform::admin_media.delete_blocked')}</span> : null}
                                     </span>
                                 </DropdownMenuItem>
                             </>
@@ -442,7 +441,7 @@ function FileMenu({
 
             {/* Describing: a Dialog with the two fields (owner's #9, 2026-10-02). */}
             <Dialog open={describing} onOpenChange={(open) => (alt.processing ? undefined : setDescribing(open))}>
-                <DialogContent showCloseButton={false} onCloseAutoFocus={describeFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 text-start sm:max-w-md">
+                <DialogContent showCloseButton={false} onCloseAutoFocus={describeFocus} className="gap-0 overflow-hidden p-0 text-start sm:max-w-md">
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -451,8 +450,8 @@ function FileMenu({
                     >
                         <div className="grid gap-4 p-6">
                             <DialogHeader>
-                                <DialogTitle className="text-heading-20 text-ink">{t('platform::admin_media.describe')}</DialogTitle>
-                                <DialogDescription className="text-copy-14 text-ink-muted">{t('platform::admin_media.alt_hint')}</DialogDescription>
+                                <DialogTitle className="text-foreground">{t('platform::admin_media.describe')}</DialogTitle>
+                                <DialogDescription className="text-copy-14 text-muted-foreground">{t('platform::admin_media.alt_hint')}</DialogDescription>
                             </DialogHeader>
                             <DialogError open={describing} />
                             <TextField
@@ -474,7 +473,7 @@ function FileMenu({
                                 onChange={(event) => alt.setData('alt_en', event.target.value)}
                             />
                         </div>
-                        <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                        <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                             <Button type="button" variant="outline" disabled={alt.processing} onClick={() => setDescribing(false)}>
                                 {t('ui.cancel')}
                             </Button>
@@ -490,16 +489,16 @@ function FileMenu({
                 2026-09-24). The spec asks a delete to say where the file is used first, and a
                 native box can only carry a sentence - it cannot list them. */}
             <AlertDialog open={confirming} onOpenChange={(open) => (open || deleting ? undefined : setConfirming(false))}>
-                <AlertDialogContent onCloseAutoFocus={deleteFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 text-start data-[size=default]:sm:max-w-md">
+                <AlertDialogContent onCloseAutoFocus={deleteFocus} className="gap-0 overflow-hidden p-0 text-start data-[size=default]:sm:max-w-md">
                     <div className="grid gap-4 p-6">
                         <AlertDialogHeader>
-                            <AlertDialogTitle className="text-heading-20 text-ink">{t('platform::admin_media.delete_title')}</AlertDialogTitle>
-                            <AlertDialogDescription className="text-copy-14 text-ink-muted">
+                            <AlertDialogTitle className="text-foreground">{t('platform::admin_media.delete_title')}</AlertDialogTitle>
+                            <AlertDialogDescription className="text-copy-14 text-muted-foreground">
                                 {file.usedIn.length === 0 ? t('platform::admin_media.delete_confirm_unused') : t('platform::admin_media.delete_confirm', { count: file.usedIn.length })}
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         {file.usedIn.length === 0 ? null : (
-                            <ul className="grid gap-0.5 text-copy-13 text-ink-muted">
+                            <ul className="grid gap-0.5 text-copy-13 text-muted-foreground">
                                 {file.usedIn.map((use) => (
                                     <li key={use}>
                                         <bdi>{use}</bdi>
@@ -509,7 +508,7 @@ function FileMenu({
                         )}
                         <DialogError open={confirming} />
                     </div>
-                    <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                    <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                         <AlertDialogCancel disabled={deleting} data-test="modal-cancel">
                             {t('ui.cancel')}
                         </AlertDialogCancel>
@@ -530,7 +529,7 @@ function UploadCard({ mayUploadPrivate }: { mayUploadPrivate: boolean }) {
     const picker = useRef<HTMLInputElement>(null);
 
     return (
-        <Card className="material-base gap-0 border-0 py-0">
+        <Card className="gap-0 py-0">
             <form
                 aria-labelledby="upload-title"
                 onSubmit={(event) => {
@@ -554,7 +553,7 @@ function UploadCard({ mayUploadPrivate }: { mayUploadPrivate: boolean }) {
             >
                 <CardHeader className="px-5 pt-5 pb-4">
                     <CardTitle>
-                        <h2 id="upload-title" className="text-heading-16 text-ink">
+                        <h2 id="upload-title" className="text-heading-16 text-foreground">
                             {t('platform::admin_media.upload')}
                         </h2>
                     </CardTitle>
@@ -567,25 +566,25 @@ function UploadCard({ mayUploadPrivate }: { mayUploadPrivate: boolean }) {
                     <SelectField
                         id="upload-visibility"
                         label={t('platform::admin_media.visibility')}
+                        options={[
+                            { value: 'PUBLIC', label: t('platform::admin_media.visibility_public') },
+                            // Only for someone who may also see private files: the upload refuses anyone else (amendment 6).
+                            ...(mayUploadPrivate ? [{ value: 'PRIVATE', label: t('platform::admin_media.visibility_private') }] : []),
+                        ]}
                         value={form.data.visibility}
                         error={form.errors.visibility}
-                        onChange={(event) => form.setData('visibility', event.target.value)}
-                    >
-                        <NativeSelectOption value="PUBLIC">{t('platform::admin_media.visibility_public')}</NativeSelectOption>
-                        {/* Only for someone who may also see private files: the upload refuses
-                            anyone else (amendment 6). */}
-                        {mayUploadPrivate ? <NativeSelectOption value="PRIVATE">{t('platform::admin_media.visibility_private')}</NativeSelectOption> : null}
-                    </SelectField>
+                        onValueChange={(value) => form.setData('visibility', value)}
+                    />
                     {form.progress === null || form.progress?.percentage === undefined ? null : (
                         <div className="grid gap-1 sm:col-span-2">
                             <Progress value={form.progress.percentage} aria-labelledby="upload-progress" />
-                            <span id="upload-progress" className="tw-figure text-copy-13 text-ink-muted">
+                            <span id="upload-progress" className="tabular-nums text-copy-13 text-muted-foreground">
                                 {t('platform::admin_media.uploading', { percent: form.progress.percentage })}
                             </span>
                         </div>
                     )}
                 </CardContent>
-                <CardFooter className={cn('justify-end border-t border-line bg-surface-sunken px-5 py-3 [.border-t]:pt-3')}>
+                <CardFooter className={cn('justify-end border-t border-border bg-gray-100 px-5 py-3 [.border-t]:pt-3')}>
                     <ActionButton type="submit" loading={form.processing} disabledReason={form.data.file === null ? t('platform::admin_media.upload_needs_file') : undefined} data-test="upload">
                         {t('platform::admin_media.upload')}
                     </ActionButton>

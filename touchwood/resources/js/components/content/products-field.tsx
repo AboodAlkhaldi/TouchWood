@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { IconPlus, IconX } from '@tabler/icons-react';
 import { SortableList } from '@/components/content/sortable';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ export function ProductsField({ products, onChange, max, search, store, error }:
             <FieldLegend variant="label">{t('content::admin_documents.fields.products')}</FieldLegend>
             <FieldDescription>{t('content::admin_documents.fields.products_helper', { max })}</FieldDescription>
             {products.length === 0 ? (
-                <p className="text-copy-14 text-ink-muted">{t('content::admin_documents.fields.none_linked')}</p>
+                <p className="text-copy-14 text-muted-foreground">{t('content::admin_documents.fields.none_linked')}</p>
             ) : (
                 <SortableList
                     testPrefix="product"
@@ -36,13 +36,13 @@ export function ProductsField({ products, onChange, max, search, store, error }:
                         label: label(product),
                         content: (
                             <span className="flex min-w-0 items-center gap-2">
-                                <span className="truncate text-copy-14 text-ink">{label(product)}</span>
+                                <span className="truncate text-copy-14 text-foreground">{label(product)}</span>
                                 {product.archived ? <Badge variant="secondary">{t('content::admin_documents.fields.product_archived')}</Badge> : null}
                             </span>
                         ),
                         extra: (
                             <Button type="button" variant="ghost" size="icon-sm" aria-label={t('content::admin_documents.fields.remove_named', { name: label(product) })} onClick={() => onChange(products.filter((each) => each.id !== product.id))} data-test={`remove-product-${product.id}`}>
-                                <X aria-hidden="true" />
+                                <IconX aria-hidden="true" />
                             </Button>
                         ),
                     }))}
@@ -52,7 +52,7 @@ export function ProductsField({ products, onChange, max, search, store, error }:
             {error ? <FieldError>{error}</FieldError> : null}
             <div>
                 <Button type="button" variant="outline" onClick={() => setAdding(true)} data-test="add-product">
-                    <Plus aria-hidden="true" />
+                    <IconPlus aria-hidden="true" />
                     {t('content::admin_documents.fields.add_product')}
                 </Button>
             </div>

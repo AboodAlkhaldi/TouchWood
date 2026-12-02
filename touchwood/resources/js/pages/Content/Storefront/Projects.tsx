@@ -23,16 +23,16 @@ export default function Projects(props: ShopProjectsPageData) {
     return (
         <StorefrontLayout title={props.head.title} address={props.address} head={props.head}>
             <div className="grid gap-6" data-test="projects">
-                <h1 className="text-heading-32 text-ink">{t('content::shop.projects.title')}</h1>
+                <h1 className="text-heading-32 text-foreground">{t('content::shop.projects.title')}</h1>
                 <ul className="grid gap-4 sm:grid-cols-2">
                     {list.rows.map((project) => (
                         <li key={project.id}>
                             <Link href={link('storefront.content.project', { slug: project.slug })} className="group grid grid-cols-1 gap-3" data-test="project-card">
                                 <ShopPhoto photo={project.photo} size="detail" alt="" className="aspect-[2/1] w-full rounded-xl" />
                                 <span className="grid grid-cols-1 gap-1" data-test="project-caption">
-                                    <span className="text-heading-16 text-ink group-hover:underline">{project.title}</span>
+                                    <span className="text-heading-16 text-foreground group-hover:underline">{project.title}</span>
                                     {project.city || project.client ? (
-                                        <span className="text-copy-14 break-words text-ink-muted">{[project.city, project.client ? t('content::shop.project.with', { client: project.client }) : null].filter(Boolean).join(' · ')}</span>
+                                        <span className="text-copy-14 break-words text-muted-foreground">{[project.city, project.client ? t('content::shop.project.with', { client: project.client }) : null].filter(Boolean).join(' · ')}</span>
                                     ) : null}
                                 </span>
                             </Link>

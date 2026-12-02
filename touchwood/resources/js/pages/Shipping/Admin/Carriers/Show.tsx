@@ -83,11 +83,11 @@ export default function Show(page: CarrierPage) {
             <div className="grid gap-4">
                 <FormError />
 
-                <Card className="material-base">
+                <Card>
                     <CardHeader className="flex flex-row flex-wrap items-center gap-3">
                         <CarrierLogo carrier={carrier} name={name} size="size-12" />
                         <div className="grid min-w-0 flex-1 gap-0.5">
-                            <CardTitle className="flex flex-wrap items-center gap-2 text-heading-16 text-ink">
+                            <CardTitle className="flex flex-wrap items-center gap-2 text-heading-16 text-foreground">
                                 {name}
                                 {carrier.active ? null : (
                                     <Badge className={tone('gray-subtle')} data-test="carrier-off">
@@ -95,7 +95,7 @@ export default function Show(page: CarrierPage) {
                                     </Badge>
                                 )}
                             </CardTitle>
-                            {other !== '' && other !== name ? <span className="text-copy-13 text-ink-muted">{other}</span> : null}
+                            {other !== '' && other !== name ? <span className="text-copy-13 text-muted-foreground">{other}</span> : null}
                         </div>
                         {mayManage ? (
                             <CarrierSwitch carrier={carrier} name={name} storeCode={storeCode} />
@@ -109,32 +109,32 @@ export default function Show(page: CarrierPage) {
                     <CardContent>
                         <h2 className="sr-only">{t(`${C}.page.details`)}</h2>
                         <dl className="grid gap-3 text-copy-14 sm:grid-cols-[max-content_1fr] sm:gap-x-6">
-                            <dt className="text-ink-muted">{t(`${C}.page.phone`)}</dt>
+                            <dt className="text-muted-foreground">{t(`${C}.page.phone`)}</dt>
                             <dd data-test="carrier-phone">
                                 {carrier.phone !== null ? (
-                                    <bdi dir="ltr" className="tw-figure">
+                                    <bdi dir="ltr" className="tabular-nums">
                                         {carrier.phone}
                                     </bdi>
                                 ) : (
                                     t(`${C}.page.none`)
                                 )}
                             </dd>
-                            <dt className="text-ink-muted">{t(`${C}.page.website`)}</dt>
+                            <dt className="text-muted-foreground">{t(`${C}.page.website`)}</dt>
                             <dd className="min-w-0 break-all" data-test="carrier-website">
                                 {carrier.website !== null ? (
-                                    <a href={carrier.website} target="_blank" rel="noreferrer" dir="ltr" className="text-ink underline-offset-4 hover:underline">
+                                    <a href={carrier.website} target="_blank" rel="noreferrer" dir="ltr" className="text-foreground underline-offset-4 hover:underline">
                                         {carrier.website}
                                     </a>
                                 ) : (
                                     t(`${C}.page.none`)
                                 )}
                             </dd>
-                            <dt className="text-ink-muted">{t(`${C}.page.tracking`)}</dt>
+                            <dt className="text-muted-foreground">{t(`${C}.page.tracking`)}</dt>
                             <dd className="min-w-0 break-all" data-test="carrier-tracking">
                                 {carrier.trackingPattern !== null ? (
                                     <>
                                         <bdi dir="ltr">{carrier.trackingPattern}</bdi>
-                                        {example !== null ? <span className="block text-ink-muted">{t(`${C}.tracking.example`, { url: example })}</span> : null}
+                                        {example !== null ? <span className="block text-muted-foreground">{t(`${C}.tracking.example`, { url: example })}</span> : null}
                                     </>
                                 ) : (
                                     t(`${C}.page.none`)
@@ -176,9 +176,9 @@ function PricesCard({ page, carrierName }: { page: CarrierPage; carrierName: str
     };
 
     return (
-        <Card className="material-base" data-test="prices">
+        <Card data-test="prices">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-heading-16 text-ink">{t(`${P}.title`)}</CardTitle>
+                <CardTitle className="text-heading-16 text-foreground">{t(`${P}.title`)}</CardTitle>
                 {page.mayManagePrices && page.prices.length > 0 ? (
                     <ActionButton type="button" variant="outline" size="sm" onClick={(event) => add(event.currentTarget)} data-test="add-price">
                         {t(`${P}.add`)}
@@ -187,9 +187,9 @@ function PricesCard({ page, carrierName }: { page: CarrierPage; carrierName: str
             </CardHeader>
             <CardContent>
                 {page.prices.length === 0 ? (
-                    <Empty className="border border-dashed border-line" data-test="prices-empty">
+                    <Empty className="border border-dashed border-gray-alpha-500 shadow-none" data-test="prices-empty">
                         <EmptyHeader>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${P}.empty`)}</EmptyDescription>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${P}.empty`)}</EmptyDescription>
                         </EmptyHeader>
                         {page.mayManagePrices ? (
                             <EmptyContent>
@@ -200,7 +200,7 @@ function PricesCard({ page, carrierName }: { page: CarrierPage; carrierName: str
                         ) : null}
                     </Empty>
                 ) : (
-                    <ul className="divide-y divide-line">
+                    <ul className="divide-y divide-border">
                         {page.prices.map((group) => (
                             <PriceRow
                                 key={group.id}
@@ -256,7 +256,7 @@ function PriceRow({ group, mayManage, open }: { group: PriceGroupData; mayManage
 
     return (
         <li className="grid gap-2 py-3 sm:grid-cols-[8rem_1fr_auto] sm:items-start" data-test={`price-${group.id}`}>
-            <span className="text-label-14 text-ink" data-test="price-amount">
+            <span className="text-label-14 text-foreground" data-test="price-amount">
                 <AmountText amount={group.amount} />
             </span>
             <PlaceChips places={group.places} />

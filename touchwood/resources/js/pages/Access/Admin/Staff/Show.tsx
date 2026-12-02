@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { AllowedActions } from '@/components/AllowedActions';
@@ -200,7 +200,7 @@ export default function Show(person: Props) {
                                         title={t('ui.more_actions')}
                                         data-test="more-actions"
                                     >
-                                        {menuBusy ? <Spinner aria-label={t('ui.loading')} /> : <MoreHorizontal aria-hidden="true" />}
+                                        {menuBusy ? <Spinner aria-label={t('ui.loading')} /> : <IconDots aria-hidden="true" />}
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="min-w-56">
@@ -249,7 +249,7 @@ export default function Show(person: Props) {
 
                 {person.isSuperAdmin ? <Note variant="secondary">{t('access::staff.super_admin_hint')}</Note> : null}
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -259,7 +259,7 @@ export default function Show(person: Props) {
                         }}
                     >
                         <CardHeader className="px-6 pt-5 pb-4">
-                            <CardTitle className="text-heading-16 text-ink">
+                            <CardTitle className="text-heading-16 text-foreground">
                                 <h2>{t('access::staff.profile')}</h2>
                             </CardTitle>
                             {person.mayEditProfile && !editing ? (
@@ -313,7 +313,7 @@ export default function Show(person: Props) {
                                         label={t('access::staff.phone')}
                                         check={checks.box('phone', profile.errors.phone)}
                                         dir="ltr"
-                                        inputClassName="tw-figure"
+                                        inputClassName="tabular-nums"
                                         required
                                         value={profile.data.phone}
                                         onChange={(event) => profile.setData('phone', toLatinDigits(event.target.value))}
@@ -325,7 +325,7 @@ export default function Show(person: Props) {
                         </CardContent>
 
                         {editing ? (
-                            <CardFooter className="justify-end gap-2 border-t border-line bg-surface-sunken px-6 py-4 [.border-t]:pt-4">
+                            <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                                 <Button
                                     type="button"
                                     variant="outline"
@@ -347,14 +347,14 @@ export default function Show(person: Props) {
 
                 <section className="grid gap-3">
                     <div className="grid gap-1">
-                        <h2 className="text-heading-16 text-ink">{t('access::staff.allows')}</h2>
-                        <p className="text-copy-13 text-ink-muted">
+                        <h2 className="text-heading-16 text-foreground">{t('access::staff.allows')}</h2>
+                        <p className="text-copy-13 text-muted-foreground">
                             {t('access::staff.stores')}: {person.allStores ? t('access::staff.every_store') : list(person.storeNames)}
                         </p>
                     </div>
 
                     {person.actions.length === 0 ? (
-                        <Empty className="material-base">
+                        <Empty>
                             <EmptyHeader>
                                 <EmptyTitle>{t('access::staff.no_role_title')}</EmptyTitle>
                                 <EmptyDescription>{t('access::staff.no_role')}</EmptyDescription>
@@ -383,7 +383,7 @@ export default function Show(person: Props) {
                     }
                 }}
             >
-                <DialogContent showCloseButton={false} onCloseAutoFocus={emailFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md">
+                <DialogContent showCloseButton={false} onCloseAutoFocus={emailFocus} className="gap-0 overflow-hidden p-0 sm:max-w-md">
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -399,8 +399,8 @@ export default function Show(person: Props) {
                     >
                         <div className="grid gap-4 p-6">
                             <DialogHeader>
-                                <DialogTitle className="text-heading-20 text-ink">{t('access::staff.change_email')}</DialogTitle>
-                                <DialogDescription className="text-copy-14 text-ink-muted">{t('access::staff.change_email_hint')}</DialogDescription>
+                                <DialogTitle className="text-foreground">{t('access::staff.change_email')}</DialogTitle>
+                                <DialogDescription className="text-copy-14 text-muted-foreground">{t('access::staff.change_email_hint')}</DialogDescription>
                             </DialogHeader>
                             <TextField
                                 id="new_email"
@@ -415,7 +415,7 @@ export default function Show(person: Props) {
                             />
                             <DialogError open={changingEmail} />
                         </div>
-                        <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                        <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                             <Button type="button" variant="outline" disabled={email.processing} onClick={() => setChangingEmail(false)}>
                                 {t('ui.cancel')}
                             </Button>
@@ -443,16 +443,16 @@ export default function Show(person: Props) {
             {/* A plain destructive confirmation: it starts on its Cancel, so Enter keeps the
                 invitation (Geist's Modal), and an outside click does not dismiss it. */}
             <AlertDialog open={cancelling} onOpenChange={(open) => (busy === null ? setCancelling(open) : undefined)}>
-                <AlertDialogContent onCloseAutoFocus={cancelFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+                <AlertDialogContent onCloseAutoFocus={cancelFocus} className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                     <div className="grid gap-4 p-6">
                         <AlertDialogHeader>
-                            <AlertDialogTitle className="text-heading-20 text-ink">{t('access::staff.cancel_invitation')}</AlertDialogTitle>
-                            <AlertDialogDescription className="text-copy-14 text-ink-muted">{t('access::staff.cancel_invitation_body')}</AlertDialogDescription>
+                            <AlertDialogTitle className="text-foreground">{t('access::staff.cancel_invitation')}</AlertDialogTitle>
+                            <AlertDialogDescription className="text-copy-14 text-muted-foreground">{t('access::staff.cancel_invitation_body')}</AlertDialogDescription>
                         </AlertDialogHeader>
                         {/* A refusal keeps the dialog open, so it is said here, where the person is looking. */}
                         <DialogError open={cancelling} />
                     </div>
-                    <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                    <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                         <AlertDialogCancel disabled={busy !== null} data-test="modal-cancel">
                             {t('access::staff.keep_invitation')}
                         </AlertDialogCancel>
@@ -470,15 +470,15 @@ export default function Show(person: Props) {
 
             {/* The same plain destructive confirmation, for a Super Admin resetting a lost app. */}
             <AlertDialog open={resetting} onOpenChange={(open) => (busy === null ? setResetting(open) : undefined)}>
-                <AlertDialogContent onCloseAutoFocus={resetFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 data-[size=default]:sm:max-w-md">
+                <AlertDialogContent onCloseAutoFocus={resetFocus} className="gap-0 overflow-hidden p-0 data-[size=default]:sm:max-w-md">
                     <div className="grid gap-4 p-6">
                         <AlertDialogHeader>
-                            <AlertDialogTitle className="text-heading-20 text-ink">{t('access::staff.reset_authenticator')}</AlertDialogTitle>
-                            <AlertDialogDescription className="text-copy-14 text-ink-muted">{t('access::staff.reset_authenticator_body')}</AlertDialogDescription>
+                            <AlertDialogTitle className="text-foreground">{t('access::staff.reset_authenticator')}</AlertDialogTitle>
+                            <AlertDialogDescription className="text-copy-14 text-muted-foreground">{t('access::staff.reset_authenticator_body')}</AlertDialogDescription>
                         </AlertDialogHeader>
                         <DialogError open={resetting} />
                     </div>
-                    <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                    <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                         <AlertDialogCancel disabled={busy !== null} data-test="modal-cancel">
                             {t('access::staff.keep_authenticator')}
                         </AlertDialogCancel>

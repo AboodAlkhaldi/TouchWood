@@ -6,7 +6,7 @@ namespace Modules\Promotions\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use Modules\Promotions\Domain\Model\Coupon;
@@ -33,7 +33,7 @@ use stdClass;
 final readonly class DatabaseCoupons implements Coupons
 {
     public function __construct(
-        private ConnectionInterface $db,
+        private Connection $db,
     ) {}
 
     public function byCode(StoreId $store, string $code): ?Coupon
@@ -60,14 +60,14 @@ final readonly class DatabaseCoupons implements Coupons
 
     public function usage(StoreId $store, string $couponId, string $customerId): CouponUsage
     {
-        $row = $this->db->selectOne(
-            'SELECT'
-            .' (SELECT count(*) FROM promotions.coupon_uses WHERE coupon_id = ? AND store_id = ? AND customer_id = ?) AS uses,'
-            .' EXISTS (SELECT 1 FROM promotions.coupon_assignments WHERE coupon_id = ? AND store_id = ? AND customer_id = ?) AS assigned,'
-            .' (SELECT count(*) FROM promotions.coupon_reservations WHERE coupon_id = ? AND store_id = ?) AS held,'
-            .' (SELECT count(*) FROM promotions.coupon_reservations WHERE coupon_id = ? AND store_id = ? AND customer_id = ?) AS held_by_customer',
-            [$couponId, $store->value, $customerId, $couponId, $store->value, $customerId, $couponId, $store->value, $couponId, $store->value, $customerId],
-        );
+        $of = fn (string $table) => $this->db->table($table)->where('coupon_id', $couponId)->where('store_id', $store->value);
+
+        $row = $this->db->query()
+            ->selectSub($of('promotions.coupon_uses')->selectRaw('count(*)')->where('customer_id', $customerId), 'uses')
+            ->selectRaw('EXISTS (SELECT 1 FROM promotions.coupon_assignments WHERE coupon_id = ? AND store_id = ? AND customer_id = ?) AS assigned', [$couponId, $store->value, $customerId])
+            ->selectSub($of('promotions.coupon_reservations')->selectRaw('count(*)'), 'held')
+            ->selectSub($of('promotions.coupon_reservations')->selectRaw('count(*)')->where('customer_id', $customerId), 'held_by_customer')
+            ->first();
 
         return new CouponUsage((int) ($row->uses ?? 0), (bool) ($row->assigned ?? false), (int) ($row->held ?? 0), (int) ($row->held_by_customer ?? 0));
     }
@@ -133,10 +133,8 @@ final readonly class DatabaseCoupons implements Coupons
             'used_at' => Moment::of($at),
         ]);
 
-        $this->db->table('promotions.coupons')->where('id', $coupon->id)->where('store_id', $coupon->storeId)->update([
-            'uses_total' => $this->db->raw('uses_total + 1'),
-            'updated_at' => Moment::of($at),
-        ]);
+        $this->db->table('promotions.coupons')->where('id', $coupon->id)->where('store_id', $coupon->storeId)
+            ->increment('uses_total', 1, ['updated_at' => Moment::of($at)]);
     }
 
     public function lowerUse(string $orderId, string $editId, int $discountMinor): void
@@ -241,7 +239,9 @@ final readonly class DatabaseCoupons implements Coupons
         return $this->db->table('promotions.coupons as c')
             ->where('c.store_id', $store->value)
             ->select('c.*')
-            ->selectRaw("(SELECT coalesce(json_agg(json_build_object('kind', r.kind, 'product_id', r.product_id, 'category_id', r.category_id, 'brand_id', r.brand_id) ORDER BY r.id), '[]'::json) FROM promotions.coupon_rules r WHERE r.coupon_id = c.id) AS rules_json");
+            ->selectSub($this->db->table('promotions.coupon_rules as r')
+                ->selectRaw("coalesce(json_agg(json_build_object('kind', r.kind, 'product_id', r.product_id, 'category_id', r.category_id, 'brand_id', r.brand_id) ORDER BY r.id), '[]'::json)")
+                ->whereColumn('r.coupon_id', 'c.id'), 'rules_json');
     }
 
     private function coupons(StoreId $store): Builder

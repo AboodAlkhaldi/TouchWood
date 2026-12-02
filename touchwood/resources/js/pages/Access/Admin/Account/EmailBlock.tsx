@@ -45,14 +45,14 @@ export function EmailBlock({ account }: Props) {
     const checks = useChecks([{ id: 'new_email', label: t('access::account.new_email'), value: form.data.email, rules: { required: true, email: true, length: { max: 254 } } }], open);
 
     return (
-        <Card className="material-base gap-3 border-0 py-5">
+        <Card className="gap-3 py-5">
             {/* On a phone the button goes under the address (owner, 2026-10-29, the phone audit): beside a
                 long address it was pushed off the screen. An address too long for the card wraps. */}
             <CardHeader className="px-6 max-sm:has-data-[slot=card-action]:grid-cols-1">
-                <CardTitle className="text-heading-20 text-ink">
+                <CardTitle className="text-foreground">
                     <h2>{t('access::account.email')}</h2>
                 </CardTitle>
-                <CardDescription className="text-copy-14 text-ink-muted [overflow-wrap:anywhere]">
+                <CardDescription className="text-copy-14 text-muted-foreground [overflow-wrap:anywhere]">
                     <bdi dir="ltr">{account.email}</bdi>
                 </CardDescription>
                 <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-3 max-sm:justify-self-start">
@@ -85,7 +85,7 @@ export function EmailBlock({ account }: Props) {
                     }
                 }}
             >
-                <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 sm:max-w-md">
+                <DialogContent showCloseButton={false} onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 sm:max-w-md">
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -106,8 +106,8 @@ export function EmailBlock({ account }: Props) {
                     >
                         <div className="grid gap-4 p-6">
                             <DialogHeader>
-                                <DialogTitle className="text-heading-20 text-ink">{t('access::account.email_dialog_title')}</DialogTitle>
-                                <DialogDescription className="text-copy-14 text-ink-muted">{t('access::account.email_dialog_body')}</DialogDescription>
+                                <DialogTitle className="text-foreground">{t('access::account.email_dialog_title')}</DialogTitle>
+                                <DialogDescription className="text-copy-14 text-muted-foreground">{t('access::account.email_dialog_body')}</DialogDescription>
                             </DialogHeader>
                             <DialogError open={open} />
                             <TextField
@@ -123,7 +123,7 @@ export function EmailBlock({ account }: Props) {
                                 onChange={(event) => form.setData('email', event.target.value)}
                             />
                         </div>
-                        <DialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                        <DialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                             <Button type="button" variant="outline" disabled={form.processing} onClick={() => setOpen(false)} data-test="modal-cancel">
                                 {t('ui.cancel')}
                             </Button>

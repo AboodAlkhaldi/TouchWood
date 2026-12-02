@@ -7,6 +7,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Content\Application\Moments;
 use Modules\Content\Application\Query\ScreenReads;
 use Modules\Content\Domain\Model\BannerPlacement;
@@ -27,15 +28,16 @@ final readonly class DatabaseScreenReads implements ScreenReads
         $storeId = strtolower($storeId);
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            'SELECT b.id, b.name, b.category_id, b.is_scheduled, b.starts_at, b.ends_at, b.position, b.version,
-                    (SELECT media_id FROM content.banner_images WHERE banner_id = b.id ORDER BY kind, locale LIMIT 1) AS thumbnail
-             FROM content.banners b WHERE b.store_id = ? AND b.placement = ? ORDER BY b.position, b.id LIMIT 500',
-            [$storeId, $placement->value],
-        );
+        $rows = $this->db->table('content.banners as b')
+            ->select(['b.id', 'b.name', 'b.category_id', 'b.is_scheduled', 'b.starts_at', 'b.ends_at', 'b.position', 'b.version'])
+            ->selectSub($this->db->table('content.banner_images')->select('media_id')->whereColumn('banner_id', 'b.id')->orderBy('kind')->orderBy('locale')->limit(1), 'thumbnail')
+            ->where('b.store_id', $storeId)->where('b.placement', $placement->value)
+            ->orderBy('b.position')->orderBy('b.id')
+            ->limit(500)
+            ->get()->all();
         $counts = array_fill_keys(array_map(static fn (BannerPlacement $case): string => $case->value, BannerPlacement::cases()), 0);
 
-        foreach ($this->db->select('SELECT placement, count(*) AS n FROM content.banners WHERE store_id = ? GROUP BY placement', [$storeId]) as $count) {
+        foreach ($this->db->table('content.banners')->where('store_id', $storeId)->groupBy('placement')->get(['placement', $this->db->raw('count(*) AS n')]) as $count) {
             /** @var stdClass $count */
             $counts[(string) $count->placement] = (int) $count->n;
         }
@@ -60,22 +62,21 @@ final readonly class DatabaseScreenReads implements ScreenReads
 
     public function popups(string $storeId, ?string $after): array
     {
-        $bindings = [strtolower($storeId)];
-        $cursor = '';
+        $query = $this->db->table('content.popups')->where('store_id', strtolower($storeId));
 
         if ($after !== null) {
-            $at = $this->db->selectOne('SELECT created_at, id FROM content.popups WHERE id = ? AND store_id = ?', [strtolower($after), strtolower($storeId)]);
+            $at = $this->db->table('content.popups')->where('id', strtolower($after))->where('store_id', strtolower($storeId))->first(['created_at', 'id']);
 
             if (! $at instanceof stdClass) {
                 return [];
             }
 
-            $cursor = ' AND (created_at, id) < (?::timestamptz, ?)';
-            $bindings = [...$bindings, (string) $at->created_at, (string) $at->id];
+            $query->whereRowValues(['created_at', 'id'], '<', [(string) $at->created_at, (string) $at->id]);
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select("SELECT id, name, is_scheduled, starts_at, ends_at, version FROM content.popups WHERE store_id = ?{$cursor} ORDER BY created_at DESC, id DESC LIMIT ?", [...$bindings, self::PAGE]);
+        $rows = $query->orderByDesc('created_at')->orderByDesc('id')->limit(self::PAGE)
+            ->get(['id', 'name', 'is_scheduled', 'starts_at', 'ends_at', 'version'])->all();
         $now = Moments::now();
 
         return array_map(static fn (stdClass $row): array => [
@@ -91,7 +92,9 @@ final readonly class DatabaseScreenReads implements ScreenReads
     public function smartBars(string $storeId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select('SELECT id, scope, category_id, run_id, message_ar, message_en, link, starts_at, ends_at FROM content.smart_bars WHERE store_id = ? ORDER BY created_at DESC, id DESC LIMIT 500', [strtolower($storeId)]);
+        $rows = $this->db->table('content.smart_bars')->where('store_id', strtolower($storeId))
+            ->orderByDesc('created_at')->orderByDesc('id')->limit(500)
+            ->get(['id', 'scope', 'category_id', 'run_id', 'message_ar', 'message_en', 'link', 'starts_at', 'ends_at'])->all();
         $now = Moments::now();
 
         return array_map(static fn (stdClass $row): array => [
@@ -113,42 +116,34 @@ final readonly class DatabaseScreenReads implements ScreenReads
     {
         $tables = DocumentTables::of($kind);
         $storeId = strtolower($storeId);
-        $where = 'd.store_id = ?';
-        $bindings = [$storeId];
+        $query = $this->db->table("{$tables->items} as d")
+            ->join("{$tables->texts} as ar", static fn (JoinClause $text) => $text->on("ar.{$tables->owner}", '=', 'd.id')->where('ar.locale', 'ar'))
+            ->leftJoin("{$tables->texts} as en", static fn (JoinClause $text) => $text->on("en.{$tables->owner}", '=', 'd.id')->where('en.locale', 'en'))
+            ->select(['d.id', 'd.status', 'd.published_at', 'd.updated_at', 'd.updated_by', 'd.version'])
+            ->addSelect($kind === DocumentKind::Post ? 'd.category_id' : $this->db->raw('NULL AS category_id'))
+            ->addSelect(['ar.title as title_ar', 'ar.slug as slug_ar', 'en.title as title_en', 'en.slug as slug_en'])
+            ->where('d.store_id', $storeId);
 
         if ($tab !== null) {
-            $where .= ' AND d.status = ?';
-            $bindings[] = $tab->value;
+            $query->where('d.status', $tab->value);
         }
 
         if ($kind === DocumentKind::Post && $categoryId !== null) {
-            $where .= ' AND d.category_id = ?';
-            $bindings[] = strtolower($categoryId);
+            $query->where('d.category_id', strtolower($categoryId));
         }
 
         if ($after !== null) {
-            $at = $this->db->selectOne("SELECT updated_at, id FROM {$tables->items} WHERE id = ? AND store_id = ?", [strtolower($after), $storeId]);
+            $at = $this->db->table($tables->items)->where('id', strtolower($after))->where('store_id', $storeId)->first(['updated_at', 'id']);
 
             if (! $at instanceof stdClass) {
                 return ['rows' => [], 'counts' => $this->documentCounts($tables->items, $storeId)];
             }
 
-            $where .= ' AND (d.updated_at, d.id) < (?::timestamptz, ?)';
-            $bindings = [...$bindings, (string) $at->updated_at, (string) $at->id];
+            $query->whereRowValues(['d.updated_at', 'd.id'], '<', [(string) $at->updated_at, (string) $at->id]);
         }
 
-        $category = $kind === DocumentKind::Post ? 'd.category_id' : 'NULL';
-
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT d.id, d.status, d.published_at, d.updated_at, d.updated_by, d.version, {$category} AS category_id,
-                    ar.title AS title_ar, ar.slug AS slug_ar, en.title AS title_en, en.slug AS slug_en
-             FROM {$tables->items} d
-             JOIN {$tables->texts} ar ON ar.{$tables->owner} = d.id AND ar.locale = 'ar'
-             LEFT JOIN {$tables->texts} en ON en.{$tables->owner} = d.id AND en.locale = 'en'
-             WHERE {$where} ORDER BY d.updated_at DESC, d.id DESC LIMIT ?",
-            [...$bindings, self::PAGE],
-        );
+        $rows = $query->orderByDesc('d.updated_at')->orderByDesc('d.id')->limit(self::PAGE)->get()->all();
 
         return [
             'rows' => array_map(static fn (stdClass $row): array => [
@@ -171,42 +166,31 @@ final readonly class DatabaseScreenReads implements ScreenReads
     public function policies(?array $storeIds, Publication $tab, ?string $after): array
     {
         // Only the policies serving one of the reader's stores, when they hold the job in some only (S3.7).
-        $served = '';
-        $held = [];
+        $held = $storeIds === null ? null : array_map(strtolower(...), $storeIds);
 
-        if ($storeIds !== null) {
-            $held = array_map(strtolower(...), $storeIds);
-
-            if ($held === []) {
-                return ['rows' => [], 'counts' => [Publication::Published->value => 0, Publication::Draft->value => 0]];
-            }
-
-            $served = ' AND p.id IN (SELECT policy_id FROM content.policy_stores WHERE store_id IN ('.implode(', ', array_fill(0, count($held), '?')).'))';
+        if ($held === []) {
+            return ['rows' => [], 'counts' => [Publication::Published->value => 0, Publication::Draft->value => 0]];
         }
 
-        $where = 'p.status = ?'.$served;
-        $bindings = [$tab->value, ...$held];
+        $query = $this->db->table('content.policies as p')
+            ->join('content.policy_translations as ar', static fn (JoinClause $text) => $text->on('ar.policy_id', '=', 'p.id')->where('ar.locale', 'ar'))
+            ->leftJoin('content.policy_translations as en', static fn (JoinClause $text) => $text->on('en.policy_id', '=', 'p.id')->where('en.locale', 'en'))
+            ->where('p.status', $tab->value);
+        $this->servedIn($query, $held);
 
         if ($after !== null) {
-            $at = $this->db->selectOne('SELECT updated_at, id FROM content.policies WHERE id = ?', [strtolower($after)]);
+            $at = $this->db->table('content.policies')->where('id', strtolower($after))->first(['updated_at', 'id']);
 
             if (! $at instanceof stdClass) {
-                return ['rows' => [], 'counts' => $this->policyCounts($served, $held)];
+                return ['rows' => [], 'counts' => $this->policyCounts($held)];
             }
 
-            $where .= ' AND (p.updated_at, p.id) < (?::timestamptz, ?)';
-            $bindings = [...$bindings, (string) $at->updated_at, (string) $at->id];
+            $query->whereRowValues(['p.updated_at', 'p.id'], '<', [(string) $at->updated_at, (string) $at->id]);
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT p.id, p.kind, p.status, p.text_version, p.version, p.updated_at, p.updated_by, ar.title AS title_ar, en.title AS title_en
-             FROM content.policies p
-             JOIN content.policy_translations ar ON ar.policy_id = p.id AND ar.locale = 'ar'
-             LEFT JOIN content.policy_translations en ON en.policy_id = p.id AND en.locale = 'en'
-             WHERE {$where} ORDER BY p.updated_at DESC, p.id DESC LIMIT ?",
-            [...$bindings, self::PAGE],
-        );
+        $rows = $query->orderByDesc('p.updated_at')->orderByDesc('p.id')->limit(self::PAGE)
+            ->get(['p.id', 'p.kind', 'p.status', 'p.text_version', 'p.version', 'p.updated_at', 'p.updated_by', 'ar.title as title_ar', 'en.title as title_en'])->all();
         $stores = [];
 
         if ($rows !== []) {
@@ -230,18 +214,19 @@ final readonly class DatabaseScreenReads implements ScreenReads
                 'changedAt' => Rows::moment($row->updated_at)?->format(DATE_ATOM),
                 'changedBy' => Rows::text($row->updated_by),
             ], $rows),
-            'counts' => $this->policyCounts($served, $held),
+            'counts' => $this->policyCounts($held),
         ];
     }
 
     public function blogCategories(string $storeId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            'SELECT c.id, c.name_ar, c.name_en, c.slug_ar, c.slug_en, c.position, (SELECT count(*) FROM content.blog_posts p WHERE p.category_id = c.id) AS posts
-             FROM content.blog_categories c WHERE c.store_id = ? ORDER BY c.position, c.id',
-            [strtolower($storeId)],
-        );
+        $rows = $this->db->table('content.blog_categories as c')
+            ->select(['c.id', 'c.name_ar', 'c.name_en', 'c.slug_ar', 'c.slug_en', 'c.position'])
+            ->selectSub($this->db->table('content.blog_posts as p')->selectRaw('count(*)')->whereColumn('p.category_id', 'c.id'), 'posts')
+            ->where('c.store_id', strtolower($storeId))
+            ->orderBy('c.position')->orderBy('c.id')
+            ->get()->all();
 
         return array_map(static fn (stdClass $row): array => [
             'id' => (string) $row->id,
@@ -257,19 +242,22 @@ final readonly class DatabaseScreenReads implements ScreenReads
     public function links(string $storeId): array
     {
         $storeId = strtolower($storeId);
-        $inJson = static fn (string $column): string => "jsonb_path_query({$column}, 'strict $.**.link') AS l(v) WHERE jsonb_typeof(l.v) = 'string' AND";
-
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT 'footer' AS place, store_id AS id, l.v #>> '{}' AS link FROM content.footers, ".$inJson('columns')." store_id = ?
-             UNION ALL SELECT 'home_section', id, l.v #>> '{}' FROM content.home_sections, ".$inJson('settings')." store_id = ?
-             UNION ALL SELECT 'home_section', s.id, m.link FROM content.home_sections s JOIN content.home_section_media m ON m.section_id = s.id WHERE s.store_id = ? AND m.link IS NOT NULL
-             UNION ALL SELECT 'banner', id, link FROM content.banners WHERE store_id = ? AND link IS NOT NULL
-             UNION ALL SELECT 'bar', store_id, link FROM content.bars WHERE store_id = ? AND link IS NOT NULL
-             UNION ALL SELECT 'smart_bar', id, link FROM content.smart_bars WHERE store_id = ? AND link IS NOT NULL
-             UNION ALL SELECT 'popup', id, link FROM content.popups WHERE store_id = ? AND link IS NOT NULL",
-            array_fill(0, 7, $storeId),
-        );
+        $rows = $this->db->table('content.footers')
+            ->crossJoin($this->db->raw("jsonb_path_query(columns, 'strict $.**.link') AS l(v)"))
+            ->selectRaw("'footer' AS place, store_id AS id, l.v #>> '{}' AS link")
+            ->whereRaw("jsonb_typeof(l.v) = 'string'")->where('store_id', $storeId)
+            ->unionAll($this->db->table('content.home_sections')
+                ->crossJoin($this->db->raw("jsonb_path_query(settings, 'strict $.**.link') AS l(v)"))
+                ->selectRaw("'home_section', id, l.v #>> '{}'")
+                ->whereRaw("jsonb_typeof(l.v) = 'string'")->where('store_id', $storeId))
+            ->unionAll($this->db->table('content.home_sections as s')->join('content.home_section_media as m', 'm.section_id', '=', 's.id')
+                ->selectRaw("'home_section', s.id, m.link")->where('s.store_id', $storeId)->whereNotNull('m.link'))
+            ->unionAll($this->db->table('content.banners')->selectRaw("'banner', id, link")->where('store_id', $storeId)->whereNotNull('link'))
+            ->unionAll($this->db->table('content.bars')->selectRaw("'bar', store_id, link")->where('store_id', $storeId)->whereNotNull('link'))
+            ->unionAll($this->db->table('content.smart_bars')->selectRaw("'smart_bar', id, link")->where('store_id', $storeId)->whereNotNull('link'))
+            ->unionAll($this->db->table('content.popups')->selectRaw("'popup', id, link")->where('store_id', $storeId)->whereNotNull('link'))
+            ->get()->all();
 
         return array_map(static fn (stdClass $row): array => ['place' => (string) $row->place, 'id' => (string) $row->id, 'link' => (string) $row->link], $rows);
     }
@@ -430,16 +418,30 @@ final readonly class DatabaseScreenReads implements ScreenReads
     }
 
     /**
-     * Each tab's count among the policies serving the reader's stores (`$served`, its `$held` stores bound).
+     * Only the policies serving one of the `$held` stores; every policy when null.
      *
-     * @param  list<string>  $held
+     * @param  list<string>|null  $held
+     */
+    private function servedIn(Builder $query, ?array $held): void
+    {
+        if ($held !== null) {
+            $query->whereIn('p.id', $this->db->table('content.policy_stores')->select('policy_id')->whereIn('store_id', $held));
+        }
+    }
+
+    /**
+     * Each tab's count among the policies serving the reader's stores.
+     *
+     * @param  list<string>|null  $held
      * @return array<string, int>
      */
-    private function policyCounts(string $served, array $held): array
+    private function policyCounts(?array $held): array
     {
         $counts = [Publication::Published->value => 0, Publication::Draft->value => 0];
+        $query = $this->db->table('content.policies as p')->groupBy('p.status');
+        $this->servedIn($query, $held);
 
-        foreach ($this->db->select("SELECT p.status, count(*) AS n FROM content.policies p WHERE 1 = 1{$served} GROUP BY p.status", $held) as $count) {
+        foreach ($query->get(['p.status', $this->db->raw('count(*) AS n')]) as $count) {
             /** @var stdClass $count */
             $counts[(string) $count->status] = (int) $count->n;
         }
@@ -454,7 +456,7 @@ final readonly class DatabaseScreenReads implements ScreenReads
     {
         $counts = [Publication::Published->value => 0, Publication::Draft->value => 0];
 
-        foreach ($this->db->select("SELECT status, count(*) AS n FROM {$items} WHERE store_id = ? GROUP BY status", [$storeId]) as $count) {
+        foreach ($this->db->table($items)->where('store_id', $storeId)->groupBy('status')->get(['status', $this->db->raw('count(*) AS n')]) as $count) {
             /** @var stdClass $count */
             $counts[(string) $count->status] = (int) $count->n;
         }

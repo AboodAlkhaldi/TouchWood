@@ -6,6 +6,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Model\SeoDefaults;
 use Modules\Content\Domain\Repository\StoreSeo;
 use stdClass;
@@ -28,7 +29,7 @@ final readonly class DatabaseStoreSeo implements StoreSeo
             $this->db->select('SELECT pg_advisory_xact_lock(hashtext(?))', ['content:seo:'.$storeId]);
         }
 
-        $row = $this->db->selectOne('SELECT * FROM content.seo_defaults WHERE store_id = ?'.($lock ? ' FOR UPDATE' : ''), [$storeId]);
+        $row = $this->db->table('content.seo_defaults')->where('store_id', $storeId)->when($lock, static fn (Builder $row) => $row->lockForUpdate())->first();
 
         if (! $row instanceof stdClass) {
             return null;
@@ -70,7 +71,7 @@ final readonly class DatabaseStoreSeo implements StoreSeo
     {
         $lines = [];
 
-        foreach ($this->db->select("SELECT store_id, robots_extra FROM content.seo_defaults WHERE robots_extra <> '' ORDER BY store_id") as $row) {
+        foreach ($this->db->table('content.seo_defaults')->where('robots_extra', '<>', '')->orderBy('store_id')->get(['store_id', 'robots_extra']) as $row) {
             $lines[(string) $row->store_id] = self::lines($row->robots_extra);
         }
 
@@ -81,7 +82,7 @@ final readonly class DatabaseStoreSeo implements StoreSeo
     {
         $parts = [];
 
-        foreach ($this->db->select('SELECT * FROM content.sitemaps ORDER BY store_id, part') as $row) {
+        foreach ($this->db->table('content.sitemaps')->orderBy('store_id')->orderBy('part')->get() as $row) {
             $parts[(string) $row->store_id][(int) $row->part] = [
                 'file_key' => (string) $row->file_key,
                 'urls' => (int) $row->urls,

@@ -4,20 +4,21 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/*
-| Tailwind's `dark:` variant answers to our attribute, not to the device. shadcn's components write
-| dark:bg-input/30 and the like; left alone, Tailwind would apply those whenever the *device* is dark,
-| even on a page the person set to Light. The mode is data-mode on <html> - chosen by the server, or
-| by the head script when the person chose System (frontend.md §1.11).
-*/
+/* Dark is data-mode on <html>, chosen by the server or by the head script for "System", never by the device alone. */
 @custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 
-/*
-| The Saudi riyal sign, U+20C1 (Unicode 17): IBM Plex Sans Arabic has no glyph for it, so each device drew it
-| with its own font, or as an empty box. This face holds that one sign (about 1.3 KB), in SAMA's official shape,
-| and `unicode-range` makes the browser fetch it only for a page that shows the sign; every other character
-| stays IBM Plex's. "Saudi Riyal Font" by Emran Alhaddad, SIL Open Font License 1.1 (resources/fonts/saudi-riyal/OFL.txt).
-*/
+/* Hovering a <label> also matches :hover on the control it names; this reacts only to the pointer on the control.
+   :where() keeps it below the focus and error states, which Tailwind emits before custom variants. */
+@custom-variant hover-control {
+    @media (hover: hover) {
+        &:where(:hover):where(:not(:root:has(label:hover) *), label:hover *) {
+            @slot;
+        }
+    }
+}
+
+/* The Saudi riyal sign, U+20C1: neither Noto face has it, so this face holds that one sign in SAMA's shape and the
+   browser fetches it only for a page that shows it. "Saudi Riyal Font" by Emran Alhaddad, SIL OFL 1.1. */
 @font-face {
     font-family: 'TouchWood Riyal';
     src: url('../fonts/saudi-riyal/saudi-riyal-regular.woff2') format('woff2');
@@ -33,162 +34,706 @@
     unicode-range: U+20C1;
 }
 
-/*
-| Tailwind's own names are pointed at the theme tokens, so a utility class and a custom property can
-| never drift apart: bg-surface is --tw-surface, whatever theme is on. Nothing here holds a colour.
-*/
+/* No 400 faces: Noto Sans reads light, so medium is the lightest weight and any lighter request uses the 500 file. */
+@font-face {
+    font-family: 'Noto Sans English';
+    src: url('../fonts/noto/noto-sans-500.woff2') format('woff2');
+    font-display: swap;
+    font-weight: 100 500;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+0180-024F, U+1E00-1EFF;
+}
+@font-face {
+    font-family: 'Noto Sans English';
+    src: url('../fonts/noto/noto-sans-600.woff2') format('woff2');
+    font-display: swap;
+    font-weight: 600;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+0180-024F, U+1E00-1EFF;
+}
+@font-face {
+    font-family: 'Noto Sans English';
+    src: url('../fonts/noto/noto-sans-700.woff2') format('woff2');
+    font-display: swap;
+    font-weight: 700 900;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+0180-024F, U+1E00-1EFF;
+}
+@font-face {
+    font-family: 'Noto Sans Arabic';
+    src: url('../fonts/noto/noto-sans-arabic-500.woff2') format('woff2');
+    font-display: swap;
+    font-weight: 100 500;
+    unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+    font-family: 'Noto Sans Arabic';
+    src: url('../fonts/noto/noto-sans-arabic-600.woff2') format('woff2');
+    font-display: swap;
+    font-weight: 600;
+    unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+    font-family: 'Noto Sans Arabic';
+    src: url('../fonts/noto/noto-sans-arabic-700.woff2') format('woff2');
+    font-display: swap;
+    font-weight: 700 900;
+    unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+    --control-height: 32px;
+    --control-height-sm: 28px;
+    --topbar-height: 56px;
+    --sidebar-row-height: 36px;
+    --sidebar-subrow-height: 32px;
+    --card-padding: 16px;
+    --content-font-size: 13px;
+    --content-line-height: 22px;
+    --corner-xs: 2px;
+    --corner-sm: 2px;
+    --corner-md: 2px;
+    --corner-lg: 4px;
+    --corner-xl: 6px;
+    --corner-2xl: 8px;
+    --corner-3xl: 12px;
+}
+
+@media (pointer: coarse) {
+    :root {
+        --control-height: 40px;
+        --control-height-sm: 36px;
+    }
+}
+
+/* The shop is read by customers, often on a phone, not worked in all day: larger text, finger-sized controls and
+   softer corners, on the same tokens and components as the panel. data-area is set on <html> from the page shown. */
+:root[data-area='shop'] {
+    --page: var(--background-100);
+    --content-font-size: 15px;
+    --content-line-height: 26px;
+    --control-height: 44px;
+    --control-height-sm: 36px;
+    --corner-xs: 4px;
+    --corner-sm: 6px;
+    --corner-md: 8px;
+    --corner-lg: 10px;
+    --corner-xl: 12px;
+    --corner-2xl: 16px;
+    --corner-3xl: 20px;
+}
+
 @theme inline {
-    --font-sans: 'TouchWood Riyal', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'TouchWood Riyal', 'IBM Plex Mono', ui-monospace, monospace;
+    --spacing-control: var(--control-height);
+    --spacing-control-sm: var(--control-height-sm);
+    --spacing-topbar: var(--topbar-height);
+    --spacing-sidebar-row: var(--sidebar-row-height);
+    --spacing-sidebar-subrow: var(--sidebar-subrow-height);
+    --spacing-card: var(--card-padding);
 
-    --color-page: var(--tw-page);
-    /* The shop's background: a colour, a gradient, a photograph, or several layered together. */
-    --color-backdrop: var(--tw-backdrop);
-    --color-surface: var(--tw-surface);
-    --color-surface-sunken: var(--tw-surface-sunken);
-    --color-surface-raised: var(--tw-surface-raised);
-    --color-overlay: var(--tw-overlay);
+    --animate-spinner-bar: spinner-bar 1.2s linear infinite;
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+    --animate-sheet-in: sheet-in 450ms cubic-bezier(0.32, 0.72, 0, 1);
+    --animate-sheet-out: sheet-out 300ms cubic-bezier(0.32, 0.72, 0, 1);
+    --animate-sheet-side-in: sheet-side-in 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --animate-sheet-side-out: sheet-side-out 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --animate-backdrop-in: backdrop-in 150ms ease;
+    --animate-backdrop-out: backdrop-out 150ms ease;
+    --animate-dialog-in: dialog-in 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --animate-dialog-out: dialog-out 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --animate-reveal-open: reveal-open 250ms cubic-bezier(0.3, 0, 0.2, 1);
+    --animate-reveal-close: reveal-close 200ms cubic-bezier(0.4, 0, 1, 1);
+    --animate-shimmer: shimmer 2s linear infinite;
 
-    --color-ink: var(--tw-ink);
-    --color-ink-muted: var(--tw-ink-muted);
-    --color-ink-subtle: var(--tw-ink-subtle);
-    --color-ink-on-brand: var(--tw-ink-on-brand);
+    @keyframes shimmer {
+        from {
+            background-position: 100% 0;
+        }
+        to {
+            background-position: -100% 0;
+        }
+    }
+    @keyframes spinner-bar {
+        from {
+            opacity: 1;
+        }
+        to {
+            opacity: 0.15;
+        }
+    }
+    @keyframes sheet-in {
+        from {
+            translate: 0 100%;
+        }
+    }
+    @keyframes sheet-out {
+        to {
+            translate: 0 100%;
+        }
+    }
+    @keyframes sheet-side-in {
+        from {
+            opacity: 0;
+        }
+    }
+    @keyframes sheet-side-out {
+        to {
+            opacity: 0;
+            translate: var(--sheet-exit, 0);
+        }
+    }
+    @keyframes dialog-in {
+        from {
+            opacity: 0;
+            scale: 0.96;
+        }
+    }
+    @keyframes dialog-out {
+        to {
+            opacity: 0;
+            scale: 0.96;
+        }
+    }
+    @keyframes backdrop-in {
+        from {
+            opacity: 0;
+        }
+    }
+    @keyframes backdrop-out {
+        to {
+            opacity: 0;
+        }
+    }
+    @keyframes reveal-open {
+        from {
+            height: 0;
+            padding-block: 0;
+            opacity: 0;
+        }
+        to {
+            height: var(--radix-collapsible-content-height);
+        }
+    }
+    @keyframes reveal-close {
+        from {
+            height: var(--radix-collapsible-content-height);
+        }
+        to {
+            height: 0;
+            padding-block: 0;
+            opacity: 0;
+        }
+    }
 
-    --color-line: var(--tw-line);
-    --color-line-strong: var(--tw-line-strong);
+    /* Arabic letters reach far below the line; line heights stay about 1.7 times the size so none is cut. */
+    --text-xs--line-height: calc(22 / 12);
+    --text-sm: var(--content-font-size);
+    --text-sm--line-height: var(--content-line-height);
+    --text-base--line-height: calc(28 / 16);
+    --text-lg--line-height: calc(32 / 18);
+    --text-xl--line-height: calc(36 / 20);
+    --text-2xl--line-height: calc(40 / 24);
+    --text-3xl--line-height: calc(52 / 30);
+    --text-4xl--line-height: calc(62 / 36);
+    --leading-tight: 1.6;
+    --leading-snug: 1.7;
+    --leading-normal: 1.7;
+    --leading-relaxed: 1.9;
 
-    --color-brand: var(--tw-brand);
-    --color-brand-strong: var(--tw-brand-strong);
-    --color-brand-soft: var(--tw-brand-soft);
-    --color-accent: var(--tw-accent);
-    --color-accent-soft: var(--tw-accent-soft);
-    --color-line-warm: var(--tw-line-warm);
-    --color-sand: var(--tw-sand);
-    --color-sand-ink: var(--tw-sand-ink);
-    /* The logo's fixed colours, the same in both modes (flags-2026-11.md S1.1, S1.5). */
-    --color-logo-navy: var(--tw-logo-navy);
-    --color-logo-copper-light: var(--tw-logo-copper-light);
-    --color-on-photo-ink: var(--tw-on-photo-ink);
+    --color-*: initial;
+    --color-white: #ffffff;
+    --color-black: #000000;
+    --color-transparent: transparent;
+    --color-current: currentColor;
 
-    --color-sidebar: var(--tw-sidebar);
-    --color-sidebar-ink: var(--tw-sidebar-ink);
-    --color-sidebar-ink-muted: var(--tw-sidebar-ink-muted);
-    --color-sidebar-line: var(--tw-sidebar-line);
-    --color-sidebar-active: var(--tw-sidebar-active);
+    --color-gray-100: var(--gray-100);
+    --color-gray-200: var(--gray-200);
+    --color-gray-300: var(--gray-300);
+    --color-gray-400: var(--gray-400);
+    --color-gray-500: var(--gray-500);
+    --color-gray-600: var(--gray-600);
+    --color-gray-700: var(--gray-700);
+    --color-gray-800: var(--gray-800);
+    --color-gray-900: var(--gray-900);
+    --color-gray-1000: var(--gray-1000);
+    --color-gray-alpha-100: var(--gray-alpha-100);
+    --color-gray-alpha-200: var(--gray-alpha-200);
+    --color-gray-alpha-300: var(--gray-alpha-300);
+    --color-gray-alpha-400: var(--gray-alpha-400);
+    --color-gray-alpha-500: var(--gray-alpha-500);
+    --color-gray-alpha-600: var(--gray-alpha-600);
+    --color-gray-alpha-700: var(--gray-alpha-700);
+    --color-gray-alpha-800: var(--gray-alpha-800);
+    --color-gray-alpha-900: var(--gray-alpha-900);
+    --color-gray-alpha-1000: var(--gray-alpha-1000);
+    --color-navy-100: var(--navy-100);
+    --color-navy-200: var(--navy-200);
+    --color-navy-300: var(--navy-300);
+    --color-navy-400: var(--navy-400);
+    --color-navy-500: var(--navy-500);
+    --color-navy-600: var(--navy-600);
+    --color-navy-700: var(--navy-700);
+    --color-navy-800: var(--navy-800);
+    --color-navy-900: var(--navy-900);
+    --color-navy-1000: var(--navy-1000);
+    --color-copper-100: var(--copper-100);
+    --color-copper-200: var(--copper-200);
+    --color-copper-300: var(--copper-300);
+    --color-copper-400: var(--copper-400);
+    --color-copper-500: var(--copper-500);
+    --color-copper-600: var(--copper-600);
+    --color-copper-700: var(--copper-700);
+    --color-copper-800: var(--copper-800);
+    --color-copper-900: var(--copper-900);
+    --color-copper-1000: var(--copper-1000);
+    --color-red-100: var(--red-100);
+    --color-red-200: var(--red-200);
+    --color-red-300: var(--red-300);
+    --color-red-400: var(--red-400);
+    --color-red-500: var(--red-500);
+    --color-red-600: var(--red-600);
+    --color-red-700: var(--red-700);
+    --color-red-800: var(--red-800);
+    --color-red-900: var(--red-900);
+    --color-red-1000: var(--red-1000);
+    --color-orange-100: var(--orange-100);
+    --color-orange-200: var(--orange-200);
+    --color-orange-300: var(--orange-300);
+    --color-orange-400: var(--orange-400);
+    --color-orange-500: var(--orange-500);
+    --color-orange-600: var(--orange-600);
+    --color-orange-700: var(--orange-700);
+    --color-orange-800: var(--orange-800);
+    --color-orange-900: var(--orange-900);
+    --color-orange-1000: var(--orange-1000);
+    --color-yellow-100: var(--yellow-100);
+    --color-yellow-700: var(--yellow-700);
+    --color-yellow-900: var(--yellow-900);
+    --color-green-100: var(--green-100);
+    --color-green-200: var(--green-200);
+    --color-green-300: var(--green-300);
+    --color-green-400: var(--green-400);
+    --color-green-500: var(--green-500);
+    --color-green-600: var(--green-600);
+    --color-green-700: var(--green-700);
+    --color-green-800: var(--green-800);
+    --color-green-900: var(--green-900);
+    --color-green-1000: var(--green-1000);
+    --color-teal-100: var(--teal-100);
+    --color-teal-200: var(--teal-200);
+    --color-teal-300: var(--teal-300);
+    --color-teal-400: var(--teal-400);
+    --color-teal-500: var(--teal-500);
+    --color-teal-600: var(--teal-600);
+    --color-teal-700: var(--teal-700);
+    --color-teal-800: var(--teal-800);
+    --color-teal-900: var(--teal-900);
+    --color-teal-1000: var(--teal-1000);
+    --color-cyan-100: var(--cyan-100);
+    --color-cyan-700: var(--cyan-700);
+    --color-cyan-900: var(--cyan-900);
+    --color-blue-100: var(--blue-100);
+    --color-blue-200: var(--blue-200);
+    --color-blue-300: var(--blue-300);
+    --color-blue-400: var(--blue-400);
+    --color-blue-500: var(--blue-500);
+    --color-blue-600: var(--blue-600);
+    --color-blue-700: var(--blue-700);
+    --color-blue-800: var(--blue-800);
+    --color-blue-900: var(--blue-900);
+    --color-blue-1000: var(--blue-1000);
+    --color-purple-100: var(--purple-100);
+    --color-purple-200: var(--purple-200);
+    --color-purple-300: var(--purple-300);
+    --color-purple-400: var(--purple-400);
+    --color-purple-500: var(--purple-500);
+    --color-purple-600: var(--purple-600);
+    --color-purple-700: var(--purple-700);
+    --color-purple-800: var(--purple-800);
+    --color-purple-900: var(--purple-900);
+    --color-purple-1000: var(--purple-1000);
+    --color-sky-100: var(--sky-100);
+    --color-sky-200: var(--sky-200);
+    --color-sky-300: var(--sky-300);
+    --color-sky-400: var(--sky-400);
+    --color-sky-500: var(--sky-500);
+    --color-sky-600: var(--sky-600);
+    --color-sky-700: var(--sky-700);
+    --color-sky-800: var(--sky-800);
+    --color-sky-900: var(--sky-900);
+    --color-sky-1000: var(--sky-1000);
+    --color-brown-100: var(--brown-100);
+    --color-brown-200: var(--brown-200);
+    --color-brown-300: var(--brown-300);
+    --color-brown-400: var(--brown-400);
+    --color-brown-500: var(--brown-500);
+    --color-brown-600: var(--brown-600);
+    --color-brown-700: var(--brown-700);
+    --color-brown-800: var(--brown-800);
+    --color-brown-900: var(--brown-900);
+    --color-brown-1000: var(--brown-1000);
 
-    --color-good: var(--tw-good);
-    --color-good-soft: var(--tw-good-soft);
-    --color-bad: var(--tw-bad);
-    --color-bad-soft: var(--tw-bad-soft);
-    --color-warn: var(--tw-warn);
-    --color-warn-soft: var(--tw-warn-soft);
-    --color-info: var(--tw-info);
-    --color-info-soft: var(--tw-info-soft);
+    --color-background-100: var(--background-100);
+    --color-background-200: var(--background-200);
+    --color-backdrop: rgb(0 0 0 / 0.5);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-hover: var(--primary-hover);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-info: var(--info);
+    --color-info-foreground: var(--info-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-focus: var(--focus);
+    --color-switch-on: var(--switch-on);
+    --color-link: var(--link);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-chart-6: var(--chart-6);
+    --color-chart-7: var(--chart-7);
+    --color-chart-8: var(--chart-8);
+    --color-page: var(--page);
+    --color-table-head: var(--table-head);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-logo-navy: var(--logo-navy);
+    --color-logo-cream: var(--logo-cream);
+    --color-logo-copper-deep: var(--logo-copper-deep);
+    --color-logo-copper-light: var(--logo-copper-light);
+    --color-on-photo-ink: var(--on-photo-ink);
+    --color-sand: var(--sand);
+    --color-sand-ink: var(--sand-ink);
+    --color-line-warm: var(--line-warm);
 
-    --radius-sm: var(--tw-radius-sm);
-    --radius: var(--tw-radius);
-    --radius-lg: var(--tw-radius-lg);
-    --radius-pill: var(--tw-radius-pill);
+    --font-sans: 'TouchWood Riyal', 'Noto Sans Arabic', 'Noto Sans English', ui-sans-serif, system-ui, sans-serif;
+    --font-heading: var(--font-sans);
+    --font-mono: 'TouchWood Riyal', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --shadow-card: var(--tw-shadow-card);
-    --shadow-pop: var(--tw-shadow-pop);
+    --radius-xs: var(--corner-xs);
+    --radius-sm: var(--corner-sm);
+    --radius-md: var(--corner-md);
+    --radius-lg: var(--corner-lg);
+    --radius-xl: var(--corner-xl);
+    --radius-2xl: var(--corner-2xl);
+    --radius-3xl: var(--corner-3xl);
 
-    /*
-    | shadcn's own names, pointed at the same tokens. Its components are copied into this repository
-    | and speak bg-primary, text-muted-foreground, border-input and so on; rather than rewrite every
-    | one of them - which would make each update a merge - its vocabulary is defined here as an alias
-    | over ours. A campaign theme therefore moves shadcn's components with everything else, because
-    | there is still only one set of values underneath (frontend.md 1.8).
-    */
-    --color-background: var(--tw-surface);
-    --color-foreground: var(--tw-ink);
-    --color-card: var(--tw-surface);
-    --color-card-foreground: var(--tw-ink);
-    --color-popover: var(--tw-surface);
-    --color-popover-foreground: var(--tw-ink);
-    --color-primary: var(--tw-brand);
-    --color-primary-foreground: var(--tw-ink-on-brand);
-    --color-secondary: var(--tw-surface-sunken);
-    --color-secondary-foreground: var(--tw-ink);
-    --color-muted: var(--tw-surface-sunken);
-    --color-muted-foreground: var(--tw-ink-muted);
-    --color-accent-foreground: var(--tw-ink);
-    --color-destructive: var(--tw-bad);
-    --color-destructive-foreground: var(--tw-ink-on-brand);
-    --color-border: var(--tw-line);
-    --color-input: var(--tw-line-strong);
-    --color-ring: var(--tw-brand);
+    --shadow-xs: var(--elevation-small);
+    --shadow-sm: var(--elevation-small);
+    --shadow-md: var(--elevation-medium);
+    --shadow-lg: var(--elevation-large);
+    --shadow-border: var(--elevation-hairline), var(--elevation-surface);
+    --shadow-border-small: var(--elevation-hairline), var(--elevation-small), var(--elevation-surface);
+    --shadow-border-medium: var(--elevation-hairline), var(--elevation-medium), var(--elevation-surface);
+    --shadow-border-large: var(--elevation-hairline), var(--elevation-large), var(--elevation-surface);
+    --shadow-tooltip: var(--elevation-hairline), var(--elevation-tooltip), var(--elevation-surface);
+    --shadow-bar: var(--elevation-bar);
+    --shadow-menu: var(--elevation-hairline), var(--elevation-menu), var(--elevation-surface);
+    --shadow-modal: var(--elevation-hairline), var(--elevation-modal), var(--elevation-surface);
+    --shadow-focus-input: var(--elevation-focus-input);
+    --shadow-error-input: var(--elevation-error-input);
+}
 
-    /*
-    | The sidebar's own vocabulary, which shadcn's sidebar component speaks throughout. Its installer
-    | writes a palette of its own into this file - a :root block of hsl() values and a .dark class -
-    | which was removed: it would hold colour outside themes.css, and it would answer to a class our
-    | pages never set, since dark is data-mode on <html>. Pointed here instead, the sidebar moves
-    | with the campaign like everything else.
-    |
-    | The panel's sidebar is dark in both themes by design, so these follow the sidebar tokens rather
-    | than the page's.
-    */
-    --color-sidebar-foreground: var(--tw-sidebar-ink);
-    --color-sidebar-primary: var(--tw-brand);
-    --color-sidebar-primary-foreground: var(--tw-ink-on-brand);
-    --color-sidebar-accent: var(--tw-sidebar-active);
-    --color-sidebar-accent-foreground: var(--tw-sidebar-ink);
-    --color-sidebar-border: var(--tw-sidebar-line);
-    /* The sidebar's own ink, not the brand: navy on the navy sidebar was a 1.29:1 focus ring (review
-    | of the Geist move, 2026-10-02). */
-    --color-sidebar-ring: var(--tw-sidebar-ink);
+/* The type scale. Medium (500) is the lightest weight and is already the body's; semibold (600) marks titles. English
+   headings are tightened; Arabic is never letter-spaced. */
+@utility text-heading-48 {
+    font-size: 48px;
+    line-height: 72px;
+    font-weight: 600;
+    [dir='ltr'] & {
+        letter-spacing: -2.4px;
+    }
+}
+@utility text-heading-40 {
+    font-size: 40px;
+    line-height: 64px;
+    font-weight: 600;
+    [dir='ltr'] & {
+        letter-spacing: -2px;
+    }
+}
+@utility text-heading-32 {
+    font-size: 32px;
+    line-height: 56px;
+    font-weight: 600;
+    [dir='ltr'] & {
+        letter-spacing: -1.28px;
+    }
+}
+@utility text-heading-24 {
+    font-size: 24px;
+    line-height: 40px;
+    font-weight: 600;
+    [dir='ltr'] & {
+        letter-spacing: -0.96px;
+    }
+}
+@utility text-heading-20 {
+    font-size: 20px;
+    line-height: 36px;
+    font-weight: 600;
+    [dir='ltr'] & {
+        letter-spacing: -0.4px;
+    }
+}
+@utility text-heading-16 {
+    font-size: 16px;
+    line-height: 28px;
+    font-weight: 600;
+    [dir='ltr'] & {
+        letter-spacing: -0.32px;
+    }
+}
+@utility text-heading-14 {
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 600;
+    [dir='ltr'] & {
+        letter-spacing: -0.28px;
+    }
+}
+
+@utility text-label-20 {
+    font-size: 20px;
+    line-height: 36px;
+}
+@utility text-label-18 {
+    font-size: 18px;
+    line-height: 32px;
+}
+@utility text-label-16 {
+    font-size: 16px;
+    line-height: 28px;
+}
+@utility text-label-14 {
+    font-size: 14px;
+    line-height: 24px;
+}
+@utility text-label-13 {
+    font-size: 13px;
+    line-height: 24px;
+}
+@utility text-label-12 {
+    font-size: 12px;
+    line-height: 22px;
+}
+@utility text-label-11 {
+    font-size: 11px;
+    line-height: 22px;
+}
+
+@utility text-copy-24 {
+    font-size: 24px;
+    line-height: 40px;
+}
+@utility text-copy-20 {
+    font-size: 20px;
+    line-height: 36px;
+}
+@utility text-copy-18 {
+    font-size: 18px;
+    line-height: 32px;
+}
+@utility text-copy-16 {
+    font-size: 16px;
+    line-height: 28px;
+}
+@utility text-copy-14 {
+    font-size: 14px;
+    line-height: 24px;
+}
+@utility text-copy-13 {
+    font-size: 13px;
+    line-height: 24px;
+}
+
+@utility text-label {
+    font-size: var(--content-font-size);
+    line-height: var(--content-line-height);
+}
+@utility text-copy {
+    font-size: var(--content-font-size);
+    line-height: var(--content-line-height);
+}
+@utility text-button {
+    font-size: var(--content-font-size);
+    line-height: var(--content-line-height);
+    font-weight: 500;
+}
+@utility text-button-16 {
+    font-size: 16px;
+    line-height: 28px;
+    font-weight: 500;
+}
+@utility text-button-14 {
+    font-size: 14px;
+    line-height: 24px;
+    font-weight: 500;
+}
+@utility text-button-12 {
+    font-size: 12px;
+    line-height: 22px;
+    font-weight: 500;
+}
+@utility text-button-11 {
+    font-size: 11px;
+    line-height: 22px;
+    font-weight: 500;
+}
+
+@utility focus-ring {
+    outline: none;
+    box-shadow:
+        0 0 0 2px var(--background-100),
+        0 0 0 4px var(--focus);
+}
+
+/* Focus for the field part of a box that also holds a toolbar: the line lands on the box's border and on the lines beside it. */
+@utility focus-within-field {
+    &:focus-within {
+        box-shadow:
+            0 0 0 1px var(--focus),
+            inset 0 0 0 1px var(--focus);
+    }
+}
+
+@utility link {
+    color: var(--link);
+    font-weight: 600;
+
+    &:hover {
+        color: var(--link-hover);
+    }
+
+    &:focus-visible {
+        border-radius: 2px;
+        @apply focus-ring;
+    }
+}
+
+@utility fade-end {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+
+    &[dir='rtl'],
+    [dir='rtl'] &:not([dir='ltr']) {
+        mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+    }
+}
+
+@utility bg-hatch {
+    background-image: repeating-linear-gradient(-45deg, var(--gray-alpha-300) 0 1px, transparent 1px 6px);
+}
+
+@utility text-shimmer {
+    background-image: linear-gradient(90deg, var(--gray-900) 0%, var(--gray-900) 40%, var(--gray-1000) 50%, var(--gray-900) 60%, var(--gray-900) 100%);
+    background-size: 200% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer);
+
+    &:dir(rtl) {
+        animation-direction: reverse;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        background-image: none;
+        color: var(--gray-900);
+    }
+}
+
+@utility check-draw {
+    & path {
+        stroke-dasharray: 24;
+        stroke-dashoffset: 24;
+        transition: stroke-dashoffset 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-state='checked'] > & path {
+        stroke-dashoffset: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & path {
+            transition: none;
+        }
+    }
+}
+
+/* The shop's content box (shop-design.md §2.1): 1400 px at most, 40 px each side, 24 px from 1024 down, 16 px from
+   640 down. Every shop band brings its own, so its ground can reach the screen's edges. */
+@utility shop-box {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1400px;
+    padding-inline: 1rem;
+    @media (width > 40rem) {
+        padding-inline: 1.5rem;
+    }
+    @media (width > 64rem) {
+        padding-inline: 2.5rem;
+    }
+}
+
+/* The home's logos band (shop-design.md §3.2, H7): the row, drawn twice, moves by one copy and starts again. */
+@keyframes tw-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+@keyframes tw-marquee-rtl {
+    to {
+        transform: translateX(50%);
+    }
 }
 
 @layer base {
-    /*
-    | The few shadcn names its components read as raw custom properties rather than through a
-    | Tailwind class - Sonner's toasts set --normal-bg: var(--popover) and so on. Defined on <html>,
-    | where data-mode and data-campaign live, so they follow the theme like everything else.
-    */
-    :root {
-        --popover: var(--tw-surface);
-        --popover-foreground: var(--tw-ink);
-        --border: var(--tw-line);
-        --radius: var(--tw-radius);
-        /* The sidebar's outline buttons draw their edge from these two. */
-        --sidebar-border: var(--tw-sidebar-line);
-        --sidebar-accent: var(--tw-sidebar-active);
-    }
-
-    /*
-    | The edge every shadcn part draws with a bare `border` - a table's rows, a menu, a popover, a
-    | dialog: our line, as shadcn's own stylesheet sets it (`* { @apply border-border }`). Without it
-    | Tailwind's default is the text colour, and every such edge was drawn in ink (found in batch A's
-    | screenshots, 2026-10-03). A part that names its own edge colour still wins: utilities come after
-    | this layer.
-    */
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
         border-color: var(--color-border);
+        outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
     }
 
-    html {
-        background: var(--tw-page);
-        color: var(--tw-ink);
+    html,
+    body {
+        overscroll-behavior: none;
     }
 
-    /*
-    | Scrollbars (the owner's fix list, 2026-10-04; frontend.md §1.11): thin, in the theme's colours,
-    | and the browser's dark ones in dark mode - nothing told it the page was dark, so it drew its
-    | light grey bar on dark pages and on the navy sidebar. The page keeps its bar's room, so a long
-    | page - the audit log - no longer shifts everything sideways when its bar appears. Thin, never
-    | hidden: a hidden bar gives no sign there is more to scroll (MDN, scrollbar-width), and Vercel's
-    | guidelines ask only that a bar be useful. shadcn's ScrollArea already draws its thumb in our line.
-    | The colour is inherited; the width is not, so it is set on every element.
-    */
+    /* Dialogs hide the scrollbar while open; keeping its space stops the page and the fixed sidebar from jumping. */
     :root {
         color-scheme: light;
-        scrollbar-color: var(--tw-line-strong) transparent;
+        scrollbar-color: var(--gray-alpha-500) transparent;
         scrollbar-gutter: stable;
+    }
+
+    [data-mode='dark'] {
+        color-scheme: dark;
     }
 
     *,
@@ -197,160 +742,98 @@
         scrollbar-width: thin;
     }
 
-    [data-mode='dark'] {
-        color-scheme: dark;
-    }
-
-    /*
-    | A menu, a dialog or a sheet locks the page's scroll (Radix's scroll lock), and makes up for the
-    | scrollbar it hides with a margin of the bar's width on <body>. The page already keeps that room
-    | (the gutter above), so the margin would move everything sideways twice over each time a ⋯ menu
-    | opens: none is needed (the reviews of the owner's fix list, 2026-10-04).
-    */
+    /* Radix's scroll lock adds a margin of the bar's width; the gutter above already keeps that room. */
     html body[data-scroll-locked] {
         margin-right: 0 !important;
         --removed-body-scroll-bar-size: 0px;
     }
 
-    /* The sidebar's own bar shows only under the pointer or keyboard focus: on the navy it is noise. */
-    [data-slot='sidebar-content'] {
-        scrollbar-color: transparent transparent;
-    }
-
-    [data-slot='sidebar-content']:hover,
-    [data-slot='sidebar-content']:focus-within {
-        scrollbar-color: color-mix(in srgb, var(--tw-sidebar-ink-muted) 45%, transparent) transparent;
+    html {
+        background: var(--page);
+        color: var(--foreground);
     }
 
     body {
         margin: 0;
         -webkit-font-smoothing: antialiased;
+        @apply bg-page text-copy font-medium text-foreground;
+    }
+
+    /* An Arabic page starts every value from the right, its left-to-right ones too; dir="ltr" only keeps their characters in order. */
+    [dir='rtl'] :is(input, textarea)[dir='ltr'] {
+        text-align: right;
+    }
+
+    [dir='rtl'] :is(input, textarea)[dir='ltr']:placeholder-shown {
+        direction: rtl;
     }
 
     ::selection {
-        background: var(--tw-ring);
+        background-color: var(--navy-300);
+        color: var(--gray-1000);
     }
 
-    /* One focus ring for the whole system, Geist's shape: a 2 px gap in the page's colour, then
-    | 2 px of brand (frontend.md 1.10). Keyboard only, never on a mouse click. */
     :focus-visible {
-        outline: 2px solid var(--tw-brand);
+        outline: 2px solid var(--focus);
         outline-offset: 2px;
     }
 
-    /* Figures - amounts, counts, codes - are set in the mono face (frontend.md 1.8). On Arabic
-    | pages a figure carries Arabic words with its Latin digits - a month, "قبل 5 ساعات", a unit, a
-    | currency's sign - and the mono face has Latin only, so Arabic pages keep figures in the text
-    | face, with its own Latin digits (checked 2026-09-22; kept when every digit became Latin,
-    | 2026-10-06). */
-    [lang='ar'] .tw-figure {
-        font-family: var(--font-sans);
+    :where(button, summary, a[href], [role='button'], [role='tab'], [role='option'], [role^='menuitem']):not(:disabled, [aria-disabled='true'], [data-disabled]) {
+        cursor: pointer;
     }
 
-    .tw-figure {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
+    a[href]:not([class]) {
+        @apply link;
     }
 }
 
-/*
-| Geist's type scale (frontend.md 1.10), under Geist's own class names so a screen reads like
-| Geist's documentation. Sizes, line heights and weights are Geist's stylesheet's (read
-| 2026-10-02); the face is ours. Headings carry Geist's tightened tracking in English only - see
-| the rule after this list.
-*/
-@utility text-heading-48 { font-size: 48px; line-height: 56px; font-weight: 600; letter-spacing: -2.88px; }
-@utility text-heading-40 { font-size: 40px; line-height: 48px; font-weight: 600; letter-spacing: -2.4px; }
-@utility text-heading-32 { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -1.28px; }
-@utility text-heading-24 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.96px; }
-@utility text-heading-20 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.4px; }
-@utility text-heading-16 { font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -0.32px; }
-@utility text-heading-14 { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: -0.28px; }
-
-@utility text-label-20 { font-size: 20px; line-height: 32px; font-weight: 400; }
-@utility text-label-18 { font-size: 18px; line-height: 20px; font-weight: 400; }
-@utility text-label-16 { font-size: 16px; line-height: 20px; font-weight: 400; }
-@utility text-label-14 { font-size: 14px; line-height: 20px; font-weight: 400; }
-@utility text-label-13 { font-size: 13px; line-height: 16px; font-weight: 400; }
-@utility text-label-12 { font-size: 12px; line-height: 16px; font-weight: 400; }
-@utility text-label-14-mono { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 400; }
-@utility text-label-13-mono { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 400; }
-@utility text-label-12-mono { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 400; }
-
-@utility text-copy-24 { font-size: 24px; line-height: 36px; font-weight: 400; }
-@utility text-copy-20 { font-size: 20px; line-height: 36px; font-weight: 400; }
-@utility text-copy-18 { font-size: 18px; line-height: 28px; font-weight: 400; }
-@utility text-copy-16 { font-size: 16px; line-height: 24px; font-weight: 400; }
-@utility text-copy-14 { font-size: 14px; line-height: 20px; font-weight: 400; }
-@utility text-copy-13 { font-size: 13px; line-height: 18px; font-weight: 400; }
-@utility text-copy-14-mono { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 400; }
-@utility text-copy-13-mono { font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 400; }
-
-@utility text-button-16 { font-size: 16px; line-height: 20px; font-weight: 500; }
-@utility text-button-14 { font-size: 14px; line-height: 20px; font-weight: 500; }
-@utility text-button-12 { font-size: 12px; line-height: 16px; font-weight: 500; }
-
-/*
-| Geist's materials (frontend.md 1.10): a surface and its elevation in one class. The shadows are
-| theme tokens; the corners are ours - 10 px rather than Geist's 6 and 12, 6 px on a tooltip, 16 px
-| fullscreen (owner, 2026-10-02: today's 10 px corners).
-*/
-@utility material-base { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-border); border-radius: var(--tw-radius); }
-/* The shop's content box (shop-design.md §2.1): 1400 px at most, 40 px each side, 24 px from 1024 down, 16 px from
-| 640 down. Every shop band brings its own, so its ground can reach the screen's edges. */
-@utility shop-box { margin-inline: auto; width: 100%; max-width: 1400px; padding-inline: 1rem; @media (width > 40rem) { padding-inline: 1.5rem; } @media (width > 64rem) { padding-inline: 2.5rem; } }
-/* The home's logos band (shop-design.md §3.2, H7): the row, drawn twice, moves by one copy and starts again. */
-@keyframes tw-marquee { to { transform: translateX(-50%); } }
-@keyframes tw-marquee-rtl { to { transform: translateX(50%); } }
-@utility material-small { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-small); border-radius: var(--tw-radius); }
-@utility material-medium { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-medium); border-radius: var(--tw-radius); }
-@utility material-large { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-large); border-radius: var(--tw-radius); }
-@utility material-tooltip { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-tooltip); border-radius: var(--tw-radius-sm); }
-@utility material-menu { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-menu); border-radius: var(--tw-radius); }
-@utility material-modal { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-modal); border-radius: var(--tw-radius); }
-@utility material-fullscreen { background-color: var(--tw-surface); box-shadow: var(--tw-shadow-modal); border-radius: var(--tw-radius-lg); }
-
-@layer utilities {
-    /* Arabic letters join; spacing them apart breaks the word. Geist's tightened headings stay
-    | English-only (frontend.md 1.10). Same layer as the utilities, and more specific, so it wins. */
-    [class*='text-heading-']:lang(ar) {
-        letter-spacing: 0;
-    }
+/* Left outside any layer: a layered rule loses to the toast library's unlayered CSS. */
+[data-sonner-toaster] [data-sonner-toast] {
+    transition-duration: 350ms;
+    transition-timing-function: cubic-bezier(0.25, 0.75, 0.6, 0.98);
 }
 
-/*
-| Two of Geist's looks laid over shadcn's parts from outside them, so shadcn's own files stay as the
-| CLI wrote them (frontend.md §1.11: five edits and no more). Outside any layer on purpose: a rule
-| outside the layers wins over every Tailwind utility, which is what replacing a shadcn class takes.
-|
-| - The backdrop behind a dialog, an alert dialog and a sheet: shadcn paints black at half
-|   strength; Geist's is its gray-100 at 80% (its page background in dark), here our sunken
-|   surface at 80%, which is that colour in both themes (the batch B review; owner, 2026-10-04).
-| - A switch is Geist's Toggle size, 24 by 44, not shadcn's 18 by 32 (frontend.md §6: a touch
-|   target is at least 24 by 24). The thumb is 22 px, so shadcn's own travel, calc(100% - 2px),
-|   still ends flush at the far edge.
-*/
 [data-slot='dialog-overlay'],
 [data-slot='alert-dialog-overlay'],
-[data-slot='sheet-overlay'] {
-    background-color: color-mix(in oklab, var(--tw-surface-sunken) 80%, transparent);
+[data-slot='sheet-overlay'],
+[data-slot='drawer-overlay'] {
+    background-color: var(--color-backdrop);
 }
 
-[data-slot='switch'][data-size='default'] {
-    height: 1.5rem;
-    width: 2.75rem;
+@media (prefers-reduced-motion: reduce) {
+    [data-slot='dialog-content'],
+    [data-slot='dialog-overlay'],
+    [data-slot='alert-dialog-content'],
+    [data-slot='alert-dialog-overlay'],
+    [data-slot='tooltip-content'],
+    [data-slot='dropdown-menu-content'],
+    [data-slot='sheet-content'],
+    [data-slot='sheet-overlay'] {
+        animation: none;
+    }
 }
 
-[data-slot='switch'][data-size='default'] > [data-slot='switch-thumb'] {
-    width: 22px;
-    height: 22px;
+/* Floating UI writes the menu position as inline styles; on phones the menu is a bottom sheet instead. */
+@media (max-width: 639px) {
+    [data-radix-popper-content-wrapper]:has(> [data-slot='dropdown-menu-content']) {
+        inset: auto 0 0 !important;
+        min-width: 0 !important;
+        transform: none !important;
+    }
 }
 
-/*
-| Printing a panel page (sales.md §4.1 P3, the packing slip): the frame - the sidebar and the top bar with its
-| trail - stays off the paper; the page's own content prints. The slip lives in the frame like every panel
-| page, so the frame's code is everyone's shared download (tests/Architecture/JavaScriptBudgetTest).
-*/
+/* iOS Safari zooms into any focused field under 16px; utilities set 13px, so this needs !important. */
+@media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio'], [type='range']),
+    textarea,
+    select,
+    [contenteditable='true'],
+    [data-slot='select-trigger'] {
+        font-size: 16px !important;
+    }
+}
+
+/* Printing a panel page: the frame (sidebar, top bar) stays off the paper. */
 @media print {
     [data-slot='sidebar'],
     [data-slot='sidebar-gap'],

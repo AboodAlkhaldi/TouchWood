@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Content\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Content\Application\Moments;
 use Modules\Content\Application\Query\Shop\ShopReads;
 use Modules\Content\Domain\Model\PolicyKind;
@@ -27,57 +29,52 @@ final readonly class DatabaseShopReads implements ShopReads
     {
         $storeId = strtolower($storeId);
         $now = Rows::at(Moments::now());
-        $bar = $this->db->selectOne('SELECT text_ar, text_en, link, starts_at, ends_at FROM content.bars WHERE store_id = ? AND is_on', [$storeId]);
-        $footer = $this->db->selectOne('SELECT about_ar, about_en, phone, email, address_ar, address_en, copyright_ar, copyright_en, columns FROM content.footers WHERE store_id = ?', [$storeId]);
+        $bar = $this->db->table('content.bars')->where('store_id', $storeId)->where('is_on', true)->first(['text_ar', 'text_en', 'link', 'starts_at', 'ends_at']);
+        $footer = $this->db->table('content.footers')->where('store_id', $storeId)
+            ->first(['about_ar', 'about_en', 'phone', 'email', 'address_ar', 'address_en', 'copyright_ar', 'copyright_en', 'columns']);
         // Which of Content's own lists would answer 404 or nothing (flags-2026-11.md S1.4, F4): the footer hides its links
         // to them. With the cached copy, so no page asks; publishing, unpublishing or deleting forgets the copy.
-        $lists = $this->db->selectOne(
-            "SELECT EXISTS (SELECT 1 FROM content.projects WHERE store_id = ? AND status = 'PUBLISHED') AS projects,
-                    EXISTS (SELECT 1 FROM content.blog_posts WHERE store_id = ? AND status = 'PUBLISHED') AS posts",
-            [$storeId, $storeId],
-        );
+        $published = $this->db->table('content.projects')->selectRaw("'projects' AS list")->where('store_id', $storeId)->where('status', 'PUBLISHED')->limit(1)
+            ->unionAll($this->db->table('content.blog_posts')->selectRaw("'posts'")->where('store_id', $storeId)->where('status', 'PUBLISHED')->limit(1))
+            ->pluck('list')->all();
         // The SEO defaults (§1.14) Content's own pages name in their heads (H1-H7), kept with the frame.
-        $seo = $this->db->selectOne('SELECT site_name_ar, site_name_en, title_pattern_ar, title_pattern_en, description_ar, description_en, share_media_id FROM content.seo_defaults WHERE store_id = ?', [$storeId]);
+        $seo = $this->db->table('content.seo_defaults')->where('store_id', $storeId)
+            ->first(['site_name_ar', 'site_name_en', 'title_pattern_ar', 'title_pattern_en', 'description_ar', 'description_en', 'share_media_id']);
 
         /** @var list<stdClass> $popups */
-        $popups = $this->db->select(
-            'SELECT id, title_ar, title_en, text_ar, text_en, button_ar, button_en, link, delay_seconds, media_id, starts_at, ends_at
-             FROM content.popups WHERE store_id = ? AND is_scheduled AND (ends_at IS NULL OR ends_at > ?::timestamptz) ORDER BY starts_at, id',
-            [$storeId, $now],
-        );
+        $popups = $this->db->table('content.popups')
+            ->where('store_id', $storeId)->where('is_scheduled', true)
+            ->where(static fn (Builder $open) => $open->whereNull('ends_at')->orWhere('ends_at', '>', $now))
+            ->orderBy('starts_at')->orderBy('id')
+            ->get(['id', 'title_ar', 'title_en', 'text_ar', 'text_en', 'button_ar', 'button_en', 'link', 'delay_seconds', 'media_id', 'starts_at', 'ends_at'])->all();
         // The store's themes scheduled and not ended, by its own moments (content.md §1.8): one is live at a time, the
         // clock decides which (§1.5).
         /** @var list<stdClass> $themes */
-        $themes = $this->db->select(
-            'SELECT t.id, t.slug, s.starts_at, s.ends_at FROM content.themes t JOIN content.theme_stores s ON s.theme_id = t.id
-             WHERE s.store_id = ? AND t.is_scheduled AND s.ends_at > ?::timestamptz ORDER BY s.starts_at, t.id',
-            [$storeId, $now],
-        );
+        $themes = $this->db->table('content.themes as t')->join('content.theme_stores as s', 's.theme_id', '=', 't.id')
+            ->where('s.store_id', $storeId)->where('t.is_scheduled', true)->where('s.ends_at', '>', $now)
+            ->orderBy('s.starts_at')->orderBy('t.id')
+            ->get(['t.id', 't.slug', 's.starts_at', 's.ends_at'])->all();
         // Smart bars (§1.9): a category's by its own optional dates, a campaign's **while its run is live** - the job's
         // going live, End and a moved end replace this copy - until the run's end; newest first, as the nearest-first rule
         // reads them.
         /** @var list<stdClass> $smartBars */
-        $smartBars = $this->db->select(
-            "SELECT b.id, b.scope, b.category_id, b.message_ar, b.message_en, b.link,
-                    CASE WHEN b.scope = 'CAMPAIGN' THEN r.starts_at ELSE b.starts_at END AS starts_at,
-                    CASE WHEN b.scope = 'CAMPAIGN' THEN r.ends_at ELSE b.ends_at END AS ends_at
-             FROM content.smart_bars b LEFT JOIN content.campaign_runs r ON r.id = b.run_id
-             WHERE b.store_id = ? AND (
-                 (b.scope = 'CATEGORY' AND (b.ends_at IS NULL OR b.ends_at > ?::timestamptz))
-                 OR (b.scope = 'CAMPAIGN' AND r.state = 'LIVE' AND r.ends_at > ?::timestamptz))
-             ORDER BY b.created_at DESC, b.id DESC",
-            [$storeId, $now, $now],
-        );
+        $smartBars = $this->db->table('content.smart_bars as b')->leftJoin('content.campaign_runs as r', 'r.id', '=', 'b.run_id')
+            ->select(['b.id', 'b.scope', 'b.category_id', 'b.message_ar', 'b.message_en', 'b.link'])
+            ->selectRaw("CASE WHEN b.scope = 'CAMPAIGN' THEN r.starts_at ELSE b.starts_at END AS starts_at")
+            ->selectRaw("CASE WHEN b.scope = 'CAMPAIGN' THEN r.ends_at ELSE b.ends_at END AS ends_at")
+            ->where('b.store_id', $storeId)
+            ->where(static fn (Builder $shown) => $shown
+                ->where(static fn (Builder $category) => $category->where('b.scope', 'CATEGORY')
+                    ->where(static fn (Builder $open) => $open->whereNull('b.ends_at')->orWhere('b.ends_at', '>', $now)))
+                ->orWhere(static fn (Builder $campaign) => $campaign->where('b.scope', 'CAMPAIGN')->where('r.state', 'LIVE')->where('r.ends_at', '>', $now)))
+            ->orderByDesc('b.created_at')->orderByDesc('b.id')
+            ->get()->all();
 
         // Listing banners (§1.6): one category's (and those below it) or every list's, in order.
         /** @var list<stdClass> $listings */
-        $listings = $this->db->select(
-            "SELECT id, category_id, link, alt_ar, alt_en, starts_at, ends_at FROM content.banners
-             WHERE store_id = ? AND placement = 'LISTING' AND is_scheduled AND (ends_at IS NULL OR ends_at > ?::timestamptz) ORDER BY position, id",
-            [$storeId, $now],
-        );
-        /** @var list<stdClass> $listingImages */
-        $listingImages = $listings === [] ? [] : $this->db->select('SELECT banner_id, kind, locale, media_id FROM content.banner_images WHERE banner_id IN ('.implode(', ', array_fill(0, count($listings), '?')).')', array_map(static fn (stdClass $banner): string => (string) $banner->id, $listings));
+        /** @var list<stdClass> $listings */
+        $listings = $this->shownBanners($storeId, 'LISTING', $now)->get(['id', 'category_id', 'link', 'alt_ar', 'alt_en', 'starts_at', 'ends_at'])->all();
+        $listingImages = $this->bannerImages($listings);
 
         $urls = $this->urls([
             ...array_map(static fn (stdClass $popup): ?string => Rows::text($popup->media_id), $popups),
@@ -116,7 +113,7 @@ final readonly class DatabaseShopReads implements ShopReads
             'footer' => $footer instanceof stdClass ? [
                 ...array_map(Rows::text(...), (array) $footer),
                 'columns' => Rows::decode($footer->columns),
-                'empty' => [...($lists instanceof stdClass && $lists->projects ? [] : ['/projects']), ...($lists instanceof stdClass && $lists->posts ? [] : ['/blog'])],
+                'empty' => [...(in_array('projects', $published, true) ? [] : ['/projects']), ...(in_array('posts', $published, true) ? [] : ['/blog'])],
             ] : null,
             'seo' => $seo instanceof stdClass ? [...array_map(Rows::text(...), array_diff_key((array) $seo, ['share_media_id' => true])), 'image' => $urls[(string) $seo->share_media_id] ?? []] : null,
             'popups' => array_map(static fn (stdClass $popup): array => [
@@ -142,16 +139,14 @@ final readonly class DatabaseShopReads implements ShopReads
     public function policies(string $storeId): array
     {
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select(
-            "SELECT p.id, p.kind, p.text_version, v.published_at, ar.title AS title_ar, ar.slug AS slug_ar, en.title AS title_en, en.slug AS slug_en
-             FROM content.policies p
-             JOIN content.policy_stores s ON s.policy_id = p.id AND s.store_id = ?
-             JOIN content.policy_versions v ON v.policy_id = p.id AND v.number = p.text_version
-             JOIN content.policy_translations ar ON ar.policy_id = p.id AND ar.locale = 'ar'
-             LEFT JOIN content.policy_translations en ON en.policy_id = p.id AND en.locale = 'en'
-             WHERE p.status = 'PUBLISHED' ORDER BY p.id",
-            [strtolower($storeId)],
-        );
+        $rows = $this->db->table('content.policies as p')
+            ->join('content.policy_stores as s', static fn (JoinClause $store) => $store->on('s.policy_id', '=', 'p.id')->where('s.store_id', strtolower($storeId)))
+            ->join('content.policy_versions as v', static fn (JoinClause $version) => $version->on('v.policy_id', '=', 'p.id')->on('v.number', '=', 'p.text_version'))
+            ->join('content.policy_translations as ar', static fn (JoinClause $text) => $text->on('ar.policy_id', '=', 'p.id')->where('ar.locale', 'ar'))
+            ->leftJoin('content.policy_translations as en', static fn (JoinClause $text) => $text->on('en.policy_id', '=', 'p.id')->where('en.locale', 'en'))
+            ->where('p.status', 'PUBLISHED')
+            ->orderBy('p.id')
+            ->get(['p.id', 'p.kind', 'p.text_version', 'v.published_at', 'ar.title as title_ar', 'ar.slug as slug_ar', 'en.title as title_en', 'en.slug as slug_en'])->all();
         // The kinds' order (S3.5): the enum's, so no database function is needed for it; the Other ones by when they were
         // made (a ULID), the order the query gave and a stable sort keeps (the builder's pick).
         $order = array_flip(array_map(static fn (PolicyKind $kind): string => $kind->value, PolicyKind::cases()));
@@ -198,10 +193,9 @@ final readonly class DatabaseShopReads implements ShopReads
 
     public function previewTheme(string $themeId, string $storeId): ?array
     {
-        $theme = $this->db->selectOne(
-            'SELECT t.id, t.slug, t.name_ar, t.name_en FROM content.themes t JOIN content.theme_stores s ON s.theme_id = t.id WHERE t.id = ? AND s.store_id = ?',
-            [strtolower($themeId), strtolower($storeId)],
-        );
+        $theme = $this->db->table('content.themes as t')->join('content.theme_stores as s', 's.theme_id', '=', 't.id')
+            ->where('t.id', strtolower($themeId))->where('s.store_id', strtolower($storeId))
+            ->first(['t.id', 't.slug', 't.name_ar', 't.name_en']);
 
         if (! $theme instanceof stdClass) {
             return null;
@@ -228,11 +222,10 @@ final readonly class DatabaseShopReads implements ShopReads
             return [];
         }
 
-        $in = implode(', ', array_fill(0, count($ids), '?'));
         /** @var list<stdClass> $parts */
-        $parts = $this->db->select("SELECT theme_id, part, text_ar, text_en, link, extras FROM content.theme_parts WHERE theme_id IN ({$in})", $ids);
+        $parts = $this->db->table('content.theme_parts')->whereIn('theme_id', $ids)->get(['theme_id', 'part', 'text_ar', 'text_en', 'link', 'extras'])->all();
         /** @var list<stdClass> $images */
-        $images = $this->db->select("SELECT theme_id, part, slot, locale, media_id FROM content.theme_part_images WHERE theme_id IN ({$in})", $ids);
+        $images = $this->db->table('content.theme_part_images')->whereIn('theme_id', $ids)->get(['theme_id', 'part', 'slot', 'locale', 'media_id'])->all();
         $urls = $this->urls(array_map(static fn (stdClass $image): string => (string) $image->media_id, $images));
         $kept = [];
 
@@ -270,41 +263,32 @@ final readonly class DatabaseShopReads implements ShopReads
         $now = Rows::at(Moments::now());
 
         /** @var list<stdClass> $sections */
-        $sections = $this->db->select('SELECT id, type, settings FROM content.home_sections WHERE store_id = ? AND is_visible ORDER BY position, id', [$storeId]);
+        /** @var list<stdClass> $sections */
+        $sections = $this->db->table('content.home_sections')->where('store_id', $storeId)->where('is_visible', true)
+            ->orderBy('position')->orderBy('id')
+            ->get(['id', 'type', 'settings'])->all();
 
         /** @var list<stdClass> $logos */
-        $logos = $this->db->select(
-            "SELECT m.section_id, m.media_id, m.name_ar, m.name_en, m.link FROM content.home_section_media m JOIN content.home_sections s ON s.id = m.section_id
-             WHERE s.store_id = ? AND s.is_visible AND m.slot = 'LOGO' ORDER BY m.position",
-            [$storeId],
-        );
+        $logos = $this->db->table('content.home_section_media as m')->join('content.home_sections as s', 's.id', '=', 'm.section_id')
+            ->where('s.store_id', $storeId)->where('s.is_visible', true)->where('m.slot', 'LOGO')
+            ->orderBy('m.position')
+            ->get(['m.section_id', 'm.media_id', 'm.name_ar', 'm.name_en', 'm.link'])->all();
 
         /** @var list<stdClass> $banners */
-        $banners = $this->db->select(
-            "SELECT id, placement, link, alt_ar, alt_en, starts_at, ends_at, title_ar, title_en, line_ar, line_en, button_ar, button_en FROM content.banners
-             WHERE store_id = ? AND placement = 'HOME_HERO' AND is_scheduled AND (ends_at IS NULL OR ends_at > ?::timestamptz) ORDER BY position, id",
-            [$storeId, $now],
-        );
-
-        /** @var list<stdClass> $images */
-        $images = $banners === [] ? [] : $this->db->select('SELECT banner_id, kind, locale, media_id FROM content.banner_images WHERE banner_id IN ('.implode(', ', array_fill(0, count($banners), '?')).')', array_map(static fn (stdClass $banner): string => (string) $banner->id, $banners));
+        $banners = $this->shownBanners($storeId, 'HOME_HERO', $now)
+            ->get(['id', 'placement', 'link', 'alt_ar', 'alt_en', 'starts_at', 'ends_at', 'title_ar', 'title_en', 'line_ar', 'line_en', 'button_ar', 'button_en'])->all();
+        $images = $this->bannerImages($banners);
 
         /** @var list<stdClass> $projects */
-        $projects = $this->db->select(
-            "SELECT p.id, ar.title AS title_ar, en.title AS title_en, ar.slug AS slug_ar, en.slug AS slug_en, ar.city AS line_ar, en.city AS line_en, ar.client_name AS client_ar, en.client_name AS client_en,
-                    (SELECT media_id FROM content.project_photos WHERE project_id = p.id ORDER BY position LIMIT 1) AS media_id
-             FROM content.projects p JOIN content.project_translations ar ON ar.project_id = p.id AND ar.locale = 'ar' JOIN content.project_translations en ON en.project_id = p.id AND en.locale = 'en'
-             WHERE p.store_id = ? AND p.status = 'PUBLISHED' ORDER BY p.published_at DESC, p.id DESC LIMIT 1",
-            [$storeId],
-        );
+        $projects = $this->latest('content.projects', 'content.project_translations', 'project_id', $storeId, 1)
+            ->addSelect(['ar.city as line_ar', 'en.city as line_en', 'ar.client_name as client_ar', 'en.client_name as client_en'])
+            ->selectSub($this->db->table('content.project_photos')->select('media_id')->whereColumn('project_id', 'p.id')->orderBy('position')->limit(1), 'media_id')
+            ->get()->all();
 
         /** @var list<stdClass> $posts */
-        $posts = $this->db->select(
-            "SELECT p.id, ar.title AS title_ar, en.title AS title_en, ar.slug AS slug_ar, en.slug AS slug_en, ar.summary AS line_ar, en.summary AS line_en, p.cover_media_id AS media_id
-             FROM content.blog_posts p JOIN content.blog_post_translations ar ON ar.post_id = p.id AND ar.locale = 'ar' JOIN content.blog_post_translations en ON en.post_id = p.id AND en.locale = 'en'
-             WHERE p.store_id = ? AND p.status = 'PUBLISHED' ORDER BY p.published_at DESC, p.id DESC LIMIT 2",
-            [$storeId],
-        );
+        $posts = $this->latest('content.blog_posts', 'content.blog_post_translations', 'post_id', $storeId, 2)
+            ->addSelect(['ar.summary as line_ar', 'en.summary as line_en', 'p.cover_media_id as media_id'])
+            ->get()->all();
 
         $urls = $this->urls([
             ...array_map(static fn (stdClass $logo): string => (string) $logo->media_id, $logos),
@@ -362,6 +346,43 @@ final readonly class DatabaseShopReads implements ShopReads
             'projects' => array_map($document, $projects),
             'posts' => array_map($document, $posts),
         ];
+    }
+
+    private function shownBanners(string $storeId, string $placement, ?string $now): Builder
+    {
+        return $this->db->table('content.banners')
+            ->where('store_id', $storeId)->where('placement', $placement)->where('is_scheduled', true)
+            ->where(static fn (Builder $open) => $open->whereNull('ends_at')->orWhere('ends_at', '>', $now))
+            ->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * @param  array<int, stdClass>  $banners
+     * @return list<stdClass>
+     */
+    private function bannerImages(array $banners): array
+    {
+        if ($banners === []) {
+            return [];
+        }
+
+        /** @var list<stdClass> $images */
+        $images = $this->db->table('content.banner_images')
+            ->whereIn('banner_id', array_map(static fn (stdClass $banner): string => (string) $banner->id, $banners))
+            ->get(['banner_id', 'kind', 'locale', 'media_id'])->all();
+
+        return $images;
+    }
+
+    private function latest(string $items, string $texts, string $owner, string $storeId, int $limit): Builder
+    {
+        return $this->db->table("{$items} as p")
+            ->join("{$texts} as ar", static fn (JoinClause $text) => $text->on("ar.{$owner}", '=', 'p.id')->where('ar.locale', 'ar'))
+            ->join("{$texts} as en", static fn (JoinClause $text) => $text->on("en.{$owner}", '=', 'p.id')->where('en.locale', 'en'))
+            ->where('p.store_id', $storeId)->where('p.status', 'PUBLISHED')
+            ->select(['p.id', 'ar.title as title_ar', 'en.title as title_en', 'ar.slug as slug_ar', 'en.slug as slug_en'])
+            ->orderByDesc('p.published_at')->orderByDesc('p.id')
+            ->limit($limit);
     }
 
     /**

@@ -16,10 +16,10 @@ export function StaffHistory({ rows }: { rows: HistoryRowData[] }) {
 
     return (
         <>
-            <div className="material-base hidden max-w-full overflow-x-auto sm:block">
+            <div className="bg-card rounded-xl shadow-border hidden max-w-full overflow-x-auto sm:block">
                 <Table>
                     <TableCaption className="sr-only">{t('loyalty::admin_points.history')}</TableCaption>
-                    <TableHeader className="bg-surface-sunken">
+                    <TableHeader>
                         <TableRow>
                             <TableHead>{t('loyalty::admin_points.columns.date')}</TableHead>
                             <TableHead>{t('loyalty::admin_points.columns.what')}</TableHead>
@@ -32,7 +32,7 @@ export function StaffHistory({ rows }: { rows: HistoryRowData[] }) {
                     <TableBody>
                         {rows.map((row) => (
                             <TableRow key={row.id} data-test={`history-${row.id}`}>
-                                <TableCell className="text-copy-13 whitespace-nowrap text-ink-muted">
+                                <TableCell className="text-copy-13 whitespace-nowrap text-muted-foreground">
                                     <Time value={row.occurredAt} />
                                 </TableCell>
                                 <TableCell>{t(`loyalty::admin_points.kind.${row.kind}`)}</TableCell>
@@ -40,7 +40,7 @@ export function StaffHistory({ rows }: { rows: HistoryRowData[] }) {
                                     {row.orderNumber === null ? (
                                         <Unknown />
                                     ) : (
-                                        <bdi dir="ltr" className="tw-figure">
+                                        <bdi dir="ltr" className="tabular-nums">
                                             {row.orderNumber}
                                         </bdi>
                                     )}
@@ -49,7 +49,7 @@ export function StaffHistory({ rows }: { rows: HistoryRowData[] }) {
                                     <SignedPoints value={row.points} />
                                 </TableCell>
                                 <TableCell>{row.staffName === null ? <Unknown /> : <bdi>{row.staffName}</bdi>}</TableCell>
-                                <TableCell className="max-w-80 text-copy-13 whitespace-normal text-ink-muted">
+                                <TableCell className="max-w-80 text-copy-13 whitespace-normal text-muted-foreground">
                                     {row.reason === null ? <Unknown /> : <bdi className="break-words">{row.reason}</bdi>}
                                 </TableCell>
                             </TableRow>
@@ -68,7 +68,7 @@ export function StaffHistory({ rows }: { rows: HistoryRowData[] }) {
                             {row.orderNumber === null ? null : (
                                 <>
                                     {' · '}
-                                    <bdi dir="ltr" className="tw-figure">
+                                    <bdi dir="ltr" className="tabular-nums">
                                         {row.orderNumber}
                                     </bdi>
                                 </>

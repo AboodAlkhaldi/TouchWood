@@ -25,7 +25,7 @@ export const P = 'shipping::admin_prices';
 export function AmountText({ amount }: { amount: MoneyData }) {
     const t = useTranslator();
 
-    return <span className="tw-figure">{amount.minor === 0 ? t(`${P}.free`) : amount.text}</span>;
+    return <span className="tabular-nums">{amount.minor === 0 ? t(`${P}.free`) : amount.text}</span>;
 }
 
 /** A place as a chip: its name, what it is under, Retired when it is (R16); ✕ to take it out when offered. */
@@ -36,13 +36,13 @@ export function PlaceChip({ place, onRemove }: { place: PricePlaceData; onRemove
         <Badge className={`${tone(place.retired ? 'gray-subtle' : 'blue-subtle')} max-w-full gap-1`} data-test={`place-chip-${place.id}`}>
             <span className="truncate">
                 {place.name}
-                {place.under !== null ? <span className="text-ink-muted"> · {place.under}</span> : null}
+                {place.under !== null ? <span className="text-muted-foreground"> · {place.under}</span> : null}
             </span>
-            {place.retired ? <span className="text-ink-muted">({t(`${P}.retired`)})</span> : null}
+            {place.retired ? <span className="text-muted-foreground">({t(`${P}.retired`)})</span> : null}
             {onRemove !== undefined ? (
-                <button type="button" onClick={onRemove} aria-label={t(`${P}.remove`, { name: place.name })} className="ms-0.5 rounded-sm px-0.5 hover:bg-surface-sunken" data-test={`remove-place-${place.id}`}>
+                <Button type="button" variant="ghost" size="xs" onClick={onRemove} aria-label={t(`${P}.remove`, { name: place.name })} className="ms-0.5 h-auto px-0.5 text-label-11 text-current" data-test={`remove-place-${place.id}`}>
                     ✕
-                </button>
+                </Button>
             ) : null}
         </Badge>
     );
@@ -87,9 +87,9 @@ export function StoreFreeCard({
     const [open, setOpen] = useState(false);
 
     return (
-        <Card className="material-base" data-test="store-free">
+        <Card data-test="store-free">
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-heading-16 text-ink">{t(`${P}.store_free.title`)}</CardTitle>
+                <CardTitle className="text-heading-16 text-foreground">{t(`${P}.store_free.title`)}</CardTitle>
                 {mayManage ? (
                     <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)} data-test="edit-store-free">
                         {t(`${P}.store_free.edit`)}
@@ -119,21 +119,21 @@ export function UncoveredPanel({ countryName, places }: { countryName: string; p
 
     if (places.length === 0) {
         return (
-            <p className="text-copy-14 text-ink-muted" data-test="uncovered-none">
+            <p className="text-copy-14 text-muted-foreground" data-test="uncovered-none">
                 {t(`${P}.uncovered.none`, { country: countryName })}
             </p>
         );
     }
 
     return (
-        <div className="grid gap-2 rounded-md border border-line p-4" data-test="uncovered">
-            <h3 className="flex items-center gap-2 text-label-14 text-ink">
+        <div className="grid gap-2 rounded-md border border-border p-4" data-test="uncovered">
+            <h3 className="flex items-center gap-2 text-label-14 text-foreground">
                 {t(`${P}.uncovered.title`)}
                 <Badge className={tone('amber-subtle')} data-test="uncovered-count">
                     {figure(locale, places.length)}
                 </Badge>
             </h3>
-            <p className="text-copy-13 text-ink-muted">{t(`${P}.uncovered.body`)}</p>
+            <p className="text-copy-13 text-muted-foreground">{t(`${P}.uncovered.body`)}</p>
             <ul className="flex flex-wrap gap-1.5">
                 {shown.map((place) => (
                     <li key={place.id}>

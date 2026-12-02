@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Modules\Access\Infrastructure\Eloquent;
 
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Modules\Access\Application\Query\StaffAlertRecipients;
 use Modules\Access\Public\Dto\StaffAlertRecipientDto;
 use Modules\Access\Public\Enums\StaffNotificationTopic;
-use stdClass;
 
 /**
  * One statement for every recipient of an alert (amendment 80), the rules of CachedGrantsReader
@@ -25,50 +26,56 @@ final readonly class DatabaseStaffAlertRecipients implements StaffAlertRecipient
 
     public function recipients(string $storeId, StaffNotificationTopic $topic, string $permission, bool $byRole, bool $adminOnly): array
     {
-        // The rules are the caller's booleans, written in as literals; only the values are bound.
-        $flag = static fn (bool $on): string => $on ? 'TRUE' : 'FALSE';
         $store = strtolower($storeId);
 
-        $rows = $this->db->select(<<<SQL
-            SELECT s.id, s.locale, s.email, s.phone, s.critical_sms,
-                coalesce(np.panel, true) AS panel, coalesce(np.email, false) AS by_email
-            FROM access.staff_users s
-            LEFT JOIN access.role_assignments a ON a.staff_user_id = s.id
-            LEFT JOIN access.roles r ON r.id = a.role_id
-            LEFT JOIN access.role_assignment_exceptions e ON e.staff_user_id = s.id AND e.permission = ?
-            LEFT JOIN access.staff_notification_preferences np ON np.staff_user_id = s.id AND np.topic = ?
-            WHERE s.status = 'ACTIVE'
-              AND (
-                s.is_super_admin
-                OR (
-                    {$flag($byRole)}
-                    AND EXISTS (SELECT 1 FROM access.role_permissions p WHERE p.role_id = a.role_id AND p.permission = ?)
-                    AND ({$flag(! $adminOnly)} OR r.level = 'ADMIN')
-                    AND (a.access_level = 'ALL_STORES'
-                        OR EXISTS (SELECT 1 FROM access.role_assignment_stores st WHERE st.staff_user_id = s.id AND st.store_id = ?))
-                    AND (e.staff_user_id IS NULL
-                        OR e.access_level = 'ALL_STORES'
-                        OR EXISTS (SELECT 1 FROM access.role_assignment_exception_stores es
-                            WHERE es.staff_user_id = s.id AND es.permission = e.permission AND es.store_id = ?))
-                )
-              )
-            ORDER BY s.id
-            SQL, [$permission, $topic->value, $permission, $store, $store]);
+        $rows = $this->db->table('access.staff_users as s')
+            ->leftJoin('access.role_assignments as a', 'a.staff_user_id', '=', 's.id')
+            ->leftJoin('access.roles as r', 'r.id', '=', 'a.role_id')
+            ->leftJoin('access.role_assignment_exceptions as e', static fn (JoinClause $join) => $join->on('e.staff_user_id', '=', 's.id')->where('e.permission', $permission))
+            ->leftJoin('access.staff_notification_preferences as np', static fn (JoinClause $join) => $join->on('np.staff_user_id', '=', 's.id')->where('np.topic', $topic->value))
+            ->where('s.status', 'ACTIVE')
+            ->where(function (Builder $who) use ($permission, $store, $byRole, $adminOnly): void {
+                $who->where('s.is_super_admin', true);
+
+                if (! $byRole) {
+                    return;
+                }
+
+                $who->orWhere(function (Builder $role) use ($permission, $store, $adminOnly): void {
+                    $role->whereExists(fn (Builder $held) => $held->selectRaw('1')->from('access.role_permissions as p')
+                        ->whereColumn('p.role_id', 'a.role_id')->where('p.permission', $permission));
+
+                    if ($adminOnly) {
+                        $role->where('r.level', 'ADMIN');
+                    }
+
+                    $role->where(fn (Builder $row) => $row->where('a.access_level', 'ALL_STORES')
+                        ->orWhereExists(fn (Builder $in) => $in->selectRaw('1')->from('access.role_assignment_stores as st')
+                            ->whereColumn('st.staff_user_id', 's.id')->where('st.store_id', $store)));
+
+                    $role->where(fn (Builder $exception) => $exception->whereNull('e.staff_user_id')
+                        ->orWhere('e.access_level', 'ALL_STORES')
+                        ->orWhereExists(fn (Builder $in) => $in->selectRaw('1')->from('access.role_assignment_exception_stores as es')
+                            ->whereColumn('es.staff_user_id', 's.id')->whereColumn('es.permission', 'e.permission')->where('es.store_id', $store)));
+                });
+            })
+            ->orderBy('s.id')
+            ->select('s.id', 's.locale', 's.email', 's.phone', 's.critical_sms')
+            ->selectRaw('coalesce(np.panel, true) AS panel, coalesce(np.email, false) AS by_email')
+            ->get();
 
         $recipients = [];
 
         foreach ($rows as $row) {
-            if ($row instanceof stdClass) {
-                $recipients[] = new StaffAlertRecipientDto(
-                    (string) $row->id,
-                    (string) $row->locale,
-                    (string) $row->email,
-                    $row->phone === null ? null : (string) $row->phone,
-                    (bool) $row->panel,
-                    (bool) $row->by_email,
-                    (bool) $row->critical_sms,
-                );
-            }
+            $recipients[] = new StaffAlertRecipientDto(
+                (string) $row->id,
+                (string) $row->locale,
+                (string) $row->email,
+                $row->phone === null ? null : (string) $row->phone,
+                (bool) $row->panel,
+                (bool) $row->by_email,
+                (bool) $row->critical_sms,
+            );
         }
 
         return $recipients;

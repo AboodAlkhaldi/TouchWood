@@ -17,6 +17,7 @@ use Modules\Access\Domain\ValueObject\Language;
 use Modules\Access\Domain\ValueObject\PhoneCodePurpose;
 use Modules\Access\Domain\ValueObject\PhoneNumber;
 use Modules\Access\Public\Contracts\SecurityMessages;
+use Throwable;
 
 /**
  * Verifying a staff phone by SMS code (spec §1.3, §4.2): a code of the set length, valid for the set
@@ -74,9 +75,19 @@ final readonly class PhoneVerification
 
         // The code never enters an event or a queued job (spec §2.3). A sign-in code comes with its
         // own warning that the password was used (amendment 34).
-        $this->db->afterCommit(fn () => $purpose === PhoneCodePurpose::SignIn
-            ? $this->messages->staffSignInCode($phone->value, $language->value, $code)
-            : $this->messages->phoneCode($phone->value, $language->value, $code));
+        // One that could not be sent is removed, so asking again is not refused as too soon; the hour's count keeps the
+        // try (amendment 101).
+        $this->db->afterCommit(function () use ($staffId, $purpose, $phone, $language, $code): void {
+            try {
+                $purpose === PhoneCodePurpose::SignIn
+                    ? $this->messages->staffSignInCode($phone->value, $language->value, $code)
+                    : $this->messages->phoneCode($phone->value, $language->value, $code);
+            } catch (Throwable $failed) {
+                $this->tokens->deletePhoneCode($staffId, $purpose);
+
+                throw $failed;
+            }
+        });
     }
 
     /**

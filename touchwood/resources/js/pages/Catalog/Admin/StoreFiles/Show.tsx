@@ -69,7 +69,7 @@ export default function Show({ id, fileName, uploadedAt, storeCode, storeName, p
         <AdminLayout title={fileName} subtitle={storeName} breadcrumbs={[{ label: t('catalog::admin_store_files.back'), href: `/admin/store-files?store=${storeCode}` }]}>
             <div className="grid gap-4">
                 <FormError />
-                <p className="text-copy-14 text-ink-muted">
+                <p className="text-copy-14 text-muted-foreground">
                     <Time value={uploadedAt} mode="absolute" />
                 </p>
                 {pricesKept ? null : <Note data-test="prices-note">{t('catalog::admin_store_files.prices_note')}</Note>}
@@ -95,10 +95,10 @@ export default function Show({ id, fileName, uploadedAt, storeCode, storeName, p
                     </ActionButton>
                 </div>
 
-                <div className="material-base hidden overflow-x-auto sm:block">
+                <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                     <Table>
                         <TableCaption className="sr-only">{fileName}</TableCaption>
-                        <TableHeader className="bg-surface-sunken">
+                        <TableHeader>
                             <TableRow>
                                 <TableHead className="w-10">
                                     <Checkbox
@@ -141,7 +141,7 @@ export default function Show({ id, fileName, uploadedAt, storeCode, storeName, p
                 </div>
                 {/* On a phone each item a card (round 3 #15): opens its product when it has one; its tick and Correct Code… beside it.
                     The table head's tick for every open item is above the cards there, the same choice. */}
-                <Label className="flex w-fit items-center gap-2 text-label-14 text-ink sm:hidden">
+                <Label className="flex w-fit items-center gap-2 text-label-14 text-foreground sm:hidden">
                     <Checkbox
                         checked={every}
                         disabled={open.length === 0 || busy}
@@ -165,13 +165,13 @@ export default function Show({ id, fileName, uploadedAt, storeCode, storeName, p
                                 </Badge>
                             ),
                             lines: [
-                                <span key="c" className="tw-figure">
+                                <span key="c" className="tabular-nums">
                                     {`${t('catalog::admin_store_files.column.number')}: ${figure(locale, item.number)} · ${t('catalog::admin_store_files.column.code')}: `}
                                     <bdi dir="ltr" className="font-mono">
                                         {item.code}
                                     </bdi>
                                 </span>,
-                                <span key="p" className="tw-figure">
+                                <span key="p" className="tabular-nums">
                                     {`${t('catalog::admin_store_files.column.price')}: `}
                                     {item.price === null ? '—' : <bdi dir="ltr">{item.price}</bdi>}
                                     {` · ${t('catalog::admin_store_files.column.stock')}: ${item.stock === null ? '—' : figure(locale, item.stock)}`}
@@ -243,21 +243,21 @@ function Row({
                     <Checkbox checked={chosen} disabled={busy} onCheckedChange={(on) => onChoose(on === true)} aria-label={t('catalog::admin_store_files.select_item', { number: String(item.number) })} data-test={`select-${item.number}`} />
                 ) : null}
             </TableCell>
-            <TableCell className="tw-figure text-end text-ink-muted">{figureOf(item.number)}</TableCell>
-            <TableCell className="tw-figure font-mono text-copy-13" dir="ltr">
+            <TableCell className="tabular-nums text-end text-muted-foreground">{figureOf(item.number)}</TableCell>
+            <TableCell className="tabular-nums font-mono text-copy-13" dir="ltr">
                 {item.code}
             </TableCell>
             <TableCell>
                 {item.productId !== null ? (
-                    <Link href={`/admin/products/${item.productId}`} className="text-label-14 text-ink underline-offset-4 hover:underline">
+                    <Link href={`/admin/products/${item.productId}`} className="text-label-14 text-foreground underline-offset-4 hover:underline">
                         {nameOf(item.productNameAr, item.productNameEn)}
                     </Link>
                 ) : (
                     '—'
                 )}
             </TableCell>
-            <TableCell className="tw-figure text-end">{item.price === null ? '—' : <bdi dir="ltr">{item.price}</bdi>}</TableCell>
-            <TableCell className="tw-figure text-end">{item.stock === null ? '—' : figureOf(item.stock)}</TableCell>
+            <TableCell className="tabular-nums text-end">{item.price === null ? '—' : <bdi dir="ltr">{item.price}</bdi>}</TableCell>
+            <TableCell className="tabular-nums text-end">{item.stock === null ? '—' : figureOf(item.stock)}</TableCell>
             <TableCell>
                 <div className="grid gap-1">
                     {isOpen && item.standing !== null ? (
@@ -270,17 +270,17 @@ function Row({
                         </Badge>
                     )}
                     {item.missing.length > 0 ? (
-                        <span className="text-copy-13 text-ink-muted">
+                        <span className="text-copy-13 text-muted-foreground">
                             {t('catalog::admin_store_files.lacks')} {item.missing.map((rule) => t(`catalog::admin_products.missing.${rule}`)).join(locale === 'ar' ? '، ' : ', ')}
                         </span>
                     ) : null}
                     {isOpen && item.standing === 'NO_PRICE' ? (
-                        <span className="text-copy-13 text-ink-muted" data-test="no-price">
+                        <span className="text-copy-13 text-muted-foreground" data-test="no-price">
                             {t('catalog::admin_store_files.no_price')}
                         </span>
                     ) : null}
                     {item.lines.map((line) => (
-                        <span key={line} className="text-copy-13 text-ink-muted">
+                        <span key={line} className="text-copy-13 text-muted-foreground">
                             {line}
                         </span>
                     ))}
@@ -362,7 +362,7 @@ function CodeDialog({ fileId, item, onOpenChange, returnFocusTo }: { fileId: str
                 id="item-code"
                 dir="ltr"
                 inputMode="numeric"
-                inputClassName="tw-figure font-mono"
+                inputClassName="tabular-nums font-mono"
                 label={t('catalog::admin_store_files.correct_field')}
                 value={form.data.code}
                 error={form.errors.code}

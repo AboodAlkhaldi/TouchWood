@@ -6,10 +6,11 @@ namespace Modules\Sync\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Modules\Sync\Domain\Repository\ReportEntries;
 use Modules\Sync\Domain\ValueObject\ReportKind;
 use Shared\Domain\ValueObject\StoreId;
+use stdClass;
 
 /**
  * `sync.report_entries`: one open per store, kind, code and size - its unique partial index,
@@ -27,8 +28,10 @@ final readonly class DatabaseReportEntries implements ReportEntries
 
     private const int PRUNE_BATCH = 5000;
 
+    private const int IDS_A_STATEMENT = 1000;
+
     public function __construct(
-        private ConnectionInterface $db,
+        private Connection $db,
     ) {}
 
     public function open(StoreId $store, ReportKind $kind, array $entries): void
@@ -69,14 +72,14 @@ final readonly class DatabaseReportEntries implements ReportEntries
         $closed = 0;
 
         // Written as the open-entries index is (`report_entries_open`), so it is used past store and kind.
-        foreach ([["COALESCE(code, '')", "COALESCE(variant_id, '') = ''", $codes], ["COALESCE(variant_id, '')", "COALESCE(code, '') = ''", $variantIds]] as [$column, $other, $values]) {
+        foreach ([["COALESCE(code, '')", "COALESCE(variant_id, '')", $codes], ["COALESCE(variant_id, '')", "COALESCE(code, '')", $variantIds]] as [$column, $other, $values]) {
             foreach (array_chunk(array_values(array_unique($values)), 1000) as $chunk) {
                 $closed += $this->db->table(self::TABLE)
                     ->where('store_id', $store->value)
                     ->where('kind', $kind->value)
                     ->whereNull('closed_at')
-                    ->whereRaw($other)
-                    ->whereRaw($column.' IN ('.implode(', ', array_fill(0, count($chunk), '?')).')', $chunk)
+                    ->where($this->db->raw($other), '')
+                    ->whereIn($this->db->raw($column), $chunk)
                     ->update(['closed_at' => CarbonImmutable::now(), 'closed_by' => $closedBy]);
             }
         }
@@ -117,10 +120,9 @@ final readonly class DatabaseReportEntries implements ReportEntries
 
         // In batches: a long-closed backlog never holds the table in one statement.
         do {
-            $batch = $this->db->delete(
-                'DELETE FROM sync.report_entries WHERE id IN (SELECT id FROM sync.report_entries WHERE closed_at IS NOT NULL AND closed_at < ? LIMIT ?)',
-                [$before, self::PRUNE_BATCH],
-            );
+            $batch = $this->db->table(self::TABLE)
+                ->whereIn('id', $this->db->table(self::TABLE)->select('id')->whereNotNull('closed_at')->where('closed_at', '<', $before)->limit(self::PRUNE_BATCH))
+                ->delete();
             $deleted += $batch;
         } while ($batch === self::PRUNE_BATCH);
 
@@ -143,17 +145,26 @@ final readonly class DatabaseReportEntries implements ReportEntries
         // run taken out; one that started skipping since is the next read's to name, and to tell staff of
         // (`open`). Only a row whose runs change is written; one left naming none is closed (the coordinator's
         // pick, 2026-11-10): the next read naming another run opens it again, and tells staff.
-        return $this->db->update(
-            'UPDATE sync.report_entries AS e SET detail = jsonb_set(e.detail, \'{runs}\', n.runs),'
-            ." closed_at = CASE WHEN n.runs = '[]'::jsonb THEN ? ELSE e.closed_at END,"
-            ." closed_by = CASE WHEN n.runs = '[]'::jsonb THEN ? ELSE e.closed_by END"
-            .' FROM (SELECT o.id, COALESCE((SELECT jsonb_agg(run ORDER BY run) FROM jsonb_array_elements_text(COALESCE(o.detail->\'runs\', \'[]\'::jsonb)) AS run'
-            .' WHERE run IN (SELECT jsonb_array_elements_text(k.value))), \'[]\'::jsonb) AS runs'
-            .' FROM sync.report_entries AS o JOIN jsonb_each(?::jsonb) AS k ON k.key = o.variant_id'
-            ." WHERE o.store_id = ? AND o.kind = ? AND o.closed_at IS NULL AND COALESCE(o.code, '') = '') AS n"
-            ." WHERE e.id = n.id AND COALESCE(e.detail->'runs', '[]'::jsonb) IS DISTINCT FROM n.runs",
-            [CarbonImmutable::now(), $closedBy, json_encode((object) $keep, JSON_THROW_ON_ERROR), $store->value, ReportKind::CampaignSkipped->value],
-        );
+        // Every binding sits in the FROM: a SET expression takes none, and updateFrom() binds a join's after
+        // the WHERE's - so the closing moment and actor ride in the narrowed rows, and the WHERE binds nothing.
+        $narrowed = $this->db->table(self::TABLE.' as o')
+            ->joinSub($this->db->query()->fromRaw('jsonb_each(?::jsonb) AS k', [json_encode((object) $keep, JSON_THROW_ON_ERROR)]), 'k', 'k.key', '=', 'o.variant_id')
+            ->where('o.store_id', $store->value)
+            ->where('o.kind', ReportKind::CampaignSkipped->value)
+            ->whereNull('o.closed_at')
+            ->where($this->db->raw("COALESCE(o.code, '')"), '')
+            ->select('o.id')
+            ->selectRaw("COALESCE((SELECT jsonb_agg(run ORDER BY run) FROM jsonb_array_elements_text(COALESCE(o.detail->'runs', '[]'::jsonb)) AS run WHERE run IN (SELECT jsonb_array_elements_text(k.value))), '[]'::jsonb) AS runs")
+            ->selectRaw('?::timestamptz AS closing_at, ?::text AS closing_by', [CarbonImmutable::now(), $closedBy]);
+
+        return $this->db->table(self::TABLE.' as e')
+            ->joinSub($narrowed, 'n', 'n.id', '=', 'e.id')
+            ->whereRaw("COALESCE(e.detail->'runs', '[]'::jsonb) IS DISTINCT FROM n.runs")
+            ->updateFrom([
+                'detail' => $this->db->raw("jsonb_set(e.detail, '{runs}', n.runs)"),
+                'closed_at' => $this->db->raw("CASE WHEN n.runs = '[]'::jsonb THEN n.closing_at ELSE e.closed_at END"),
+                'closed_by' => $this->db->raw("CASE WHEN n.runs = '[]'::jsonb THEN n.closing_by ELSE e.closed_by END"),
+            ]);
     }
 
     public function closeSwitchedOn(StoreId $store, array $variantIds): int
@@ -164,11 +175,25 @@ final readonly class DatabaseReportEntries implements ReportEntries
     public function announce(StoreId $store, array $kinds): array
     {
         $kinds = array_map(static fn (ReportKind $kind): string => $kind->value, $kinds);
-        $rows = $this->db->select(
-            'UPDATE sync.report_entries SET announced_at = ? WHERE store_id = ? AND closed_at IS NULL AND announced_at IS NULL AND kind IN ('
-            .implode(', ', array_fill(0, count($kinds), '?')).') RETURNING kind',
-            [CarbonImmutable::now(), $store->value, ...$kinds],
-        );
+
+        // Each entry told once: the rows are locked as they are counted, so a second caller waits, then finds them told.
+        $rows = $this->db->transaction(function () use ($store, $kinds): array {
+            $rows = $this->db->table(self::TABLE)
+                ->where('store_id', $store->value)
+                ->whereNull('closed_at')
+                ->whereNull('announced_at')
+                ->whereIn('kind', $kinds)
+                ->lockForUpdate()
+                ->get(['id', 'kind'])
+                ->all();
+            $now = CarbonImmutable::now();
+
+            foreach (array_chunk(array_map(static fn (stdClass $row): int => (int) $row->id, $rows), self::IDS_A_STATEMENT) as $ids) {
+                $this->db->table(self::TABLE)->whereIn('id', $ids)->update(['announced_at' => $now]);
+            }
+
+            return $rows;
+        });
         $counts = [];
 
         foreach ($rows as $row) {

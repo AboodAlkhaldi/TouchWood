@@ -1,39 +1,4 @@
-import {
-    BadgePercent,
-    Boxes,
-    Building2,
-    CircleDot,
-    Coins,
-    Contact,
-    CalendarClock,
-    FileText,
-    Gift,
-    Heart,
-    Image,
-    LayoutTemplate,
-    UserRound,
-    LayoutDashboard,
-    MapPin,
-    ListChecks,
-    MessageCircleQuestion,
-    Megaphone,
-    Receipt,
-    RefreshCw,
-    ScrollText,
-    Server,
-    ShieldCheck,
-    ShoppingCart,
-    SlidersHorizontal,
-    Star,
-    Smartphone,
-    Store,
-    Tags,
-    TicketPercent,
-    TriangleAlert,
-    Truck,
-    Users,
-    CreditCard,
-} from 'lucide-react';
+import { IconAddressBook, IconAdjustmentsHorizontal, IconAlertTriangle, IconBoxMultiple, IconBuilding, IconBuildingStore, IconCalendarTime, IconCircleDot, IconCoins, IconCreditCard, IconDeviceMobile, IconFileDescription, IconFileText, IconGift, IconHeart, IconLayout, IconLayoutDashboard, IconListCheck, IconMapPin, IconMessageQuestion, IconPhoto, IconReceipt, IconRefresh, IconRosetteDiscount, IconServer, IconShieldCheck, IconShoppingCart, IconSpeakerphone, IconStar, IconTags, IconTicket, IconTruck, IconUser, IconUsers } from '@tabler/icons-react';
 
 /*
 | The icon beside a menu entry, and beside a business area (frontend.md §2.2).
@@ -51,70 +16,70 @@ import {
 
 const ICONS = {
     // The business areas, by their keys (Platform's menu registry orders them).
-    pricing: BadgePercent,
-    points: Coins,
-    marketing: Megaphone,
+    pricing: IconRosetteDiscount,
+    points: IconCoins,
+    marketing: IconSpeakerphone,
     // Content's one section (content.md §4.3): what the shop says and how it is dressed.
-    content: LayoutTemplate,
+    content: IconLayout,
     // Sync's area and its screens (sync.md §4.1.2, platform.md §9.4).
-    sync: RefreshCw,
+    sync: IconRefresh,
     // Shipping's area and its Carriers (shipping.md §4.1 part 1): one new icon, the one a carrier is.
-    shipping: Truck,
-    staff_and_permissions: ShieldCheck,
-    store_settings: SlidersHorizontal,
-    system: Server,
+    shipping: IconTruck,
+    staff_and_permissions: IconShieldCheck,
+    store_settings: IconAdjustmentsHorizontal,
+    system: IconServer,
     // The entries; catalog, orders, companies, customers, media and audit name an area too.
-    dashboard: LayoutDashboard,
-    staff: Users,
-    roles: ShieldCheck,
-    customers: UserRound,
-    address: Contact,
-    stores: Store,
-    catalog: Boxes,
-    orders: ShoppingCart,
-    media: Image,
-    audit: ScrollText,
-    billing: Receipt,
+    dashboard: IconLayoutDashboard,
+    staff: IconUsers,
+    roles: IconShieldCheck,
+    customers: IconUser,
+    address: IconAddressBook,
+    stores: IconBuildingStore,
+    catalog: IconBoxMultiple,
+    orders: IconShoppingCart,
+    media: IconPhoto,
+    audit: IconFileDescription,
+    billing: IconReceipt,
     // The address countries and their places (platform.md §4.3).
-    places: MapPin,
-    failed_jobs: TriangleAlert,
-    companies: Building2,
-    company_types: Tags,
-    document_types: FileText,
-    redemptions: TicketPercent,
+    places: IconMapPin,
+    failed_jobs: IconAlertTriangle,
+    companies: IconBuilding,
+    company_types: IconTags,
+    document_types: IconFileText,
+    redemptions: IconTicket,
     // Marketing's screens (promotions.md §4.1). Two icons the panel already draws, as every new icon
     // weighs on every admin page (frontend.md §5).
-    coupons: TicketPercent,
-    segments: Users,
-    gifts: Gift,
+    coupons: IconTicket,
+    segments: IconUsers,
+    gifts: IconGift,
     // Feedback's screens (feedback.md §4.1).
-    reviews: Star,
-    questions: MessageCircleQuestion,
-    favourites: Heart,
-    reasons: ListChecks,
+    reviews: IconStar,
+    questions: IconMessageQuestion,
+    favourites: IconHeart,
+    reasons: IconListCheck,
     // Sales's Returns (sales.md §4.1): an icon the panel already draws.
-    returns: RefreshCw,
-    carriers: Truck,
+    returns: IconRefresh,
+    carriers: IconTruck,
     // Shipping's Boxes (shipping.md §4.1 part 3): an icon the panel already draws.
-    boxes: Boxes,
+    boxes: IconBoxMultiple,
     // Payments' Gateway (payments.md §4.2).
-    gateway: CreditCard,
-    payments: CreditCard,
+    gateway: IconCreditCard,
+    payments: IconCreditCard,
     // Ops' SMS Countries (ops.md §4.15 O10), and its notices, messages and subscribers: icons the panel already draws.
-    sms: Smartphone,
-    notices: Megaphone,
-    messages: MessageCircleQuestion,
-    subscribers: Users,
+    sms: IconDeviceMobile,
+    notices: IconSpeakerphone,
+    messages: IconMessageQuestion,
+    subscribers: IconUsers,
     // Ops' Reports section and its entry (ops.md §4.15, the menu): an icon the panel already draws (owner, 2026-11-05).
-    reports: FileText,
-    daily_reports: CalendarClock,
+    reports: IconFileText,
+    daily_reports: IconCalendarTime,
     // Content's screens (content.md §4.3), each with its page: icons the panel already draws. Pages, Blog, Projects, SEO and
     // Redirects name icons already here (document_types, audit, companies, stores, returns): a new name is bytes on every
     // admin page, and those were 59.9 KB of 60 (JavaScriptBudgetTest, PR 7b).
-    home_page: LayoutTemplate,
-    bars: Megaphone,
-    banners: Image,
-    popups: MessageCircleQuestion,
+    home_page: IconLayout,
+    bars: IconSpeakerphone,
+    banners: IconPhoto,
+    popups: IconMessageQuestion,
 } as const;
 
 type Props = {
@@ -123,7 +88,7 @@ type Props = {
 };
 
 export function MenuIcon({ name, className }: Props) {
-    const Icon = ICONS[name as keyof typeof ICONS] ?? CircleDot;
+    const Icon = ICONS[name as keyof typeof ICONS] ?? IconCircleDot;
 
     return <Icon className={className} aria-hidden />;
 }

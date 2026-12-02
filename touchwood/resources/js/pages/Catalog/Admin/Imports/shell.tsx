@@ -135,11 +135,11 @@ export function ImportShell({ page, children }: { page: ImportPage; children: Re
             <div className="grid gap-6">
                 <FormError />
 
-                <div className="flex flex-wrap items-center gap-3 text-copy-14 text-ink-muted">
+                <div className="flex flex-wrap items-center gap-3 text-copy-14 text-muted-foreground">
                     <ImportStateBadge state={file.state} />
                     {file.uploadedBy !== null ? <span>{t('catalog::admin_imports.uploaded_by', { name: file.uploadedBy })}</span> : null}
                     <Time value={file.uploadedAt} />
-                    <span className="tw-figure">{t('catalog::admin_imports.column.products')}: {figure(locale, file.products)}</span>
+                    <span className="tabular-nums">{t('catalog::admin_imports.column.products')}: {figure(locale, file.products)}</span>
                     {file.withPhotos ? <span>{t('catalog::admin_imports.with_photos')}</span> : null}
                 </div>
 
@@ -147,7 +147,7 @@ export function ImportShell({ page, children }: { page: ImportPage; children: Re
                     <Note data-test="waiting">
                         <span className="grid gap-1">
                             <span>{t('catalog::admin_imports.waiting_title')}</span>
-                            <ul className="tw-figure list-disc ps-5">
+                            <ul className="tabular-nums list-disc ps-5">
                                 {waitingItems.map(([key, count]) => (
                                     <li key={key}>{t(`catalog::admin_imports.waiting.${key}`, { count: figure(locale, count) })}</li>
                                 ))}
@@ -172,17 +172,17 @@ export function ImportShell({ page, children }: { page: ImportPage; children: Re
 
                 {/* min-w-0: four parts are wider than a phone; their strip scrolls, never the page. */}
                 <Tabs value={open} onValueChange={choose} activationMode="manual" className="min-w-0 gap-6">
-                    <TabsList variant="line" className="h-10 w-full max-w-full min-w-0 justify-start overflow-x-auto border-b border-line p-0" aria-label={t('catalog::admin_imports.parts_label')}>
+                    <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t('catalog::admin_imports.parts_label')}>
                         {PARTS.map((part) => (
-                            <TabsTrigger key={part} value={part} data-test={`part-${part}`} className="flex-none gap-2 px-3 text-label-14">
+                            <TabsTrigger key={part} value={part} data-test={`part-${part}`} className="flex-none gap-2 px-3">
                                 {t(`catalog::admin_imports.part.${part}`)}
-                                {counts[part] > 0 ? <span className="tw-figure text-label-12 text-ink-muted">{figure(locale, counts[part])}</span> : null}
+                                {counts[part] > 0 ? <span className="tabular-nums text-label-12 text-muted-foreground">{figure(locale, counts[part])}</span> : null}
                             </TabsTrigger>
                         ))}
                     </TabsList>
 
                     {loading || page.part !== open ? (
-                        <p className="flex items-center gap-2 text-copy-14 text-ink-muted">
+                        <p className="flex items-center gap-2 text-copy-14 text-muted-foreground">
                             <Spinner aria-hidden="true" role={undefined} aria-label={undefined} />
                             {t('ui.loading')}
                         </p>

@@ -69,7 +69,7 @@ final readonly class DatabaseRejectReasons implements RejectReasons
         $this->db->table(self::TABLE)->where('id', $id)->delete();
 
         if ($position !== null) {
-            $this->db->update('UPDATE '.self::TABLE.' SET position = position - 1 WHERE position > ?', [(int) $position]);
+            $this->db->table(self::TABLE)->where('position', '>', (int) $position)->decrement('position');
         }
     }
 

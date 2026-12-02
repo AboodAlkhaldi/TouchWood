@@ -1,0 +1,1 @@
+var e=`gap-0.5 rounded-lg bg-gray-100 p-0.5`,t=`h-control-sm rounded-md px-3! text-label-13 text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-border-small`;export{e as n,t};

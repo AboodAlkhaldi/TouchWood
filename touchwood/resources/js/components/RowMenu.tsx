@@ -1,5 +1,5 @@
 import { forwardRef, type ComponentProps } from 'react';
-import { MoreHorizontal } from 'lucide-react';
+import { IconDots } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
@@ -17,7 +17,7 @@ export const MoreButton = forwardRef<HTMLButtonElement, ComponentProps<typeof Bu
 
     return (
         <Button ref={ref} type="button" variant="ghost" size="icon-sm" aria-label={`${t('ui.more_actions')}: ${name}`} aria-busy={busy || undefined} title={t('ui.more_actions')} {...rest}>
-            {busy ? <Spinner aria-hidden="true" role={undefined} aria-label={undefined} /> : <MoreHorizontal aria-hidden="true" />}
+            {busy ? <Spinner aria-hidden="true" role={undefined} aria-label={undefined} /> : <IconDots aria-hidden="true" />}
         </Button>
     );
 });
@@ -47,7 +47,7 @@ export function Guarded({ label, reason, onSelect, test, destructive = false }: 
         >
             <span className="grid gap-0.5">
                 <span className={off ? 'opacity-60' : undefined}>{label}</span>
-                {off ? <span className="text-copy-13 text-ink-muted">{reason}</span> : null}
+                {off ? <span className="text-copy-13 text-muted-foreground">{reason}</span> : null}
             </span>
         </DropdownMenuItem>
     );

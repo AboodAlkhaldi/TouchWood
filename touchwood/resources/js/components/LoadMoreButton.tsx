@@ -13,7 +13,7 @@ export function LoadMoreButton({ loading, onClick, shop = false }: { loading: bo
     const t = useTranslator();
 
     return (
-        <ActionButton type="button" variant="outline" className={shop ? 'h-11 w-full justify-self-center border-brand text-brand hover:text-brand sm:w-auto sm:min-w-64' : 'w-full'} loading={loading} onClick={onClick} data-test="more">
+        <ActionButton type="button" variant="outline" className={shop ? 'h-11 w-full justify-self-center border-primary text-primary hover:text-primary sm:w-auto sm:min-w-64' : 'w-full'} loading={loading} onClick={onClick} data-test="more">
             {t('ui.load_more')}
         </ActionButton>
     );

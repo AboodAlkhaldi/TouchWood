@@ -104,28 +104,28 @@ final readonly class DatabaseMediaRepository implements MediaRepository
     {
         $now = CarbonImmutable::now();
 
-        // The conflict target is the partial unique index on public checksums, so identical
-        // private files are always inserted as separate media.
-        $inserted = $this->db->selectOne(
-            <<<'SQL'
-                INSERT INTO platform.media
-                    (id, visibility, disk, object_key, original_filename, mime, bytes, width, height, checksum,
-                     alt_ar, alt_en, variants_status, variants_queued_at, variants_generated_at, uploaded_by,
-                     created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (checksum) WHERE visibility = 'PUBLIC' DO NOTHING
-                RETURNING id
-                SQL,
-            [
-                $media->id(), $media->visibility()->value, $media->disk(), $media->objectKey(), $media->originalFilename(),
-                $media->mime(), $media->bytes(), $media->width(), $media->height(), $media->checksum(),
-                $media->altAr(), $media->altEn(), $media->variantsStatus()?->value, $media->variantsQueuedAt(),
-                $media->variantsGeneratedAt(), $media->uploadedBy(), $now, $now,
-            ],
-            useReadPdo: false,
-        );
-
-        return $inserted !== null;
+        // A new id (and its object key) conflicts with nothing, so the one conflict ignored is the
+        // partial unique index on public checksums: identical private files are always inserted.
+        return $this->db->table(self::TABLE)->insertOrIgnore([
+            'id' => $media->id(),
+            'visibility' => $media->visibility()->value,
+            'disk' => $media->disk(),
+            'object_key' => $media->objectKey(),
+            'original_filename' => $media->originalFilename(),
+            'mime' => $media->mime(),
+            'bytes' => $media->bytes(),
+            'width' => $media->width(),
+            'height' => $media->height(),
+            'checksum' => $media->checksum(),
+            'alt_ar' => $media->altAr(),
+            'alt_en' => $media->altEn(),
+            'variants_status' => $media->variantsStatus()?->value,
+            'variants_queued_at' => $media->variantsQueuedAt(),
+            'variants_generated_at' => $media->variantsGeneratedAt(),
+            'uploaded_by' => $media->uploadedBy(),
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]) === 1;
     }
 
     public function update(Media $media): void

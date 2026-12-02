@@ -6,6 +6,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Content\Application\Moments;
 use Modules\Content\Domain\Model\Redirect;
 use Modules\Content\Domain\Repository\Redirects;
@@ -23,7 +24,7 @@ final readonly class DatabaseRedirects implements Redirects
 
     public function find(string $oldPath, bool $lock = false): ?Redirect
     {
-        $row = $this->db->selectOne('SELECT * FROM content.redirects WHERE old_path = ?'.($lock ? ' FOR UPDATE' : ''), [$oldPath]);
+        $row = $this->db->table('content.redirects')->where('old_path', $oldPath)->when($lock, static fn (Builder $row) => $row->lockForUpdate())->first();
 
         return $row instanceof stdClass ? self::line($row) : null;
     }
@@ -38,7 +39,9 @@ final readonly class DatabaseRedirects implements Redirects
 
         // A sheet holds 5,000 lines at most: in pages, well inside PostgreSQL's limit on bindings.
         foreach (array_chunk(array_values(array_unique($oldPaths)), 1000) as $chunk) {
-            $rows = $this->db->select('SELECT * FROM content.redirects WHERE old_path = ANY(?::text[]) ORDER BY old_path'.($lock ? ' FOR UPDATE' : ''), [self::array($chunk)]);
+            $rows = $this->db->table('content.redirects')->whereIn('old_path', $chunk)->orderBy('old_path')
+                ->when($lock, static fn (Builder $rows) => $rows->lockForUpdate())
+                ->get();
 
             foreach ($rows as $row) {
                 $found[(string) $row->old_path] = self::line($row);
@@ -87,7 +90,7 @@ final readonly class DatabaseRedirects implements Redirects
 
     public function countVisit(string $oldPath, DateTimeImmutable $at): void
     {
-        $this->db->update('UPDATE content.redirects SET visits = visits + 1, last_visit_at = ? WHERE old_path = ?', [Rows::at($at), $oldPath]);
+        $this->db->table('content.redirects')->where('old_path', $oldPath)->increment('visits', 1, ['last_visit_at' => Rows::at($at)]);
     }
 
     public function resetCount(string $oldPath): void
@@ -169,14 +172,5 @@ final readonly class DatabaseRedirects implements Redirects
             Rows::moment($row->checked_at),
             Rows::text($row->created_by),
         );
-    }
-
-    /**
-     * @param  list<string>  $values
-     */
-    private static function array(array $values): string
-    {
-        // A PostgreSQL text array literal: each value quoted, its quotes and backslashes escaped.
-        return '{'.implode(',', array_map(static fn (string $value): string => '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $value).'"', $values)).'}';
     }
 }

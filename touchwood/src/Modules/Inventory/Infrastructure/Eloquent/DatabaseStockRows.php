@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Inventory\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use LogicException;
 use Modules\Inventory\Domain\Repository\StockRows;
 use Modules\Inventory\Domain\ValueObject\StockRow;
@@ -115,21 +117,19 @@ final readonly class DatabaseStockRows implements StockRows
 
     public function inStores(array $stores, array $variantIds): array
     {
-        $storeIds = IdArray::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
-        $ids = IdArray::valid($variantIds);
+        $storeIds = IdChunks::valid(array_map(static fn (StoreId $store): string => $store->value, $stores));
+        $chunks = IdChunks::of($variantIds);
 
-        if ($storeIds === [] || $ids === []) {
+        if ($storeIds === [] || $chunks === []) {
             return [];
         }
 
         $rows = [];
 
-        // Two arrays, two parameters: however many stores and sizes, one query under the parameter limit.
-        foreach ($this->db->table(self::TABLE)
-            ->whereRaw('store_id = ANY(?::text[])', [IdArray::of($storeIds)])
-            ->whereRaw('variant_id = ANY(?::text[])', [IdArray::of($ids)])
-            ->get() as $row) {
-            $rows[(string) $row->store_id][(string) $row->variant_id] = self::row($row);
+        foreach ($chunks as $chunk) {
+            foreach ($this->db->table(self::TABLE)->whereIn('store_id', $storeIds)->whereIn('variant_id', $chunk)->get() as $row) {
+                $rows[(string) $row->store_id][(string) $row->variant_id] = self::row($row);
+            }
         }
 
         return $rows;
@@ -148,35 +148,23 @@ final readonly class DatabaseStockRows implements StockRows
     {
         $free = $withReturned ? 'in_stock + returned_extra - held' : 'in_stock - held';
 
-        return $this->db->update(
-            "UPDATE inventory.stock SET held = held + ?, updated_at = now() WHERE store_id = ? AND variant_id = ? AND {$free} >= ?",
-            [$pieces, $store->value, $variantId, $pieces],
-        ) === 1;
+        return $this->rowOf($store, $variantId)->whereRaw("{$free} >= ?", [$pieces])->increment('held', $pieces, $this->touched()) === 1;
     }
 
     public function free(StoreId $store, string $variantId, int $pieces): void
     {
-        $this->db->update(
-            'UPDATE inventory.stock SET held = held - ?, updated_at = now() WHERE store_id = ? AND variant_id = ?',
-            [$pieces, $store->value, $variantId],
-        );
+        $this->rowOf($store, $variantId)->decrement('held', $pieces, $this->touched());
     }
 
     public function take(StoreId $store, string $variantId, int $pieces): void
     {
-        $this->db->update(
-            'UPDATE inventory.stock SET in_stock = in_stock - ?, held = held - ?, updated_at = now() WHERE store_id = ? AND variant_id = ?',
-            [$pieces, $pieces, $store->value, $variantId],
-        );
+        $this->rowOf($store, $variantId)->decrementEach(['in_stock' => $pieces, 'held' => $pieces], $this->touched());
     }
 
     public function addReturnedExtra(StoreId $store, string $variantId, string $productId, int $pieces): void
     {
         $this->lockFor($store, [$variantId => $productId]);
-        $this->db->update(
-            'UPDATE inventory.stock SET returned_extra = returned_extra + ?, updated_at = now() WHERE store_id = ? AND variant_id = ?',
-            [$pieces, $store->value, $variantId],
-        );
+        $this->rowOf($store, $variantId)->increment('returned_extra', $pieces, $this->touched());
     }
 
     public function variantIds(StoreId $store): array
@@ -208,6 +196,19 @@ final readonly class DatabaseStockRows implements StockRows
     public function setStockDependent(StoreId $store, string $variantId, bool $stockDependent): void
     {
         $this->update($store, $variantId, ['stock_dependent' => $stockDependent]);
+    }
+
+    private function rowOf(StoreId $store, string $variantId): Builder
+    {
+        return $this->db->table(self::TABLE)->where('store_id', $store->value)->where('variant_id', $variantId);
+    }
+
+    /**
+     * @return array{updated_at: Expression}
+     */
+    private function touched(): array
+    {
+        return ['updated_at' => $this->db->raw('now()')];
     }
 
     /**

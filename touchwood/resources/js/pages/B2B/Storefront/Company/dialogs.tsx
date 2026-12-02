@@ -42,11 +42,11 @@ export function DiscardModal({ open, onOpenChange, busy = false }: { open: boole
             // Not closed under a discard still out: its answer decides what the page shows next.
             onOpenChange={(next) => (discarding ? undefined : onOpenChange(next))}
         >
-            <AlertDialogContent onCloseAutoFocus={returnFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 text-start data-[size=default]:sm:max-w-md">
+            <AlertDialogContent onCloseAutoFocus={returnFocus} className="gap-0 overflow-hidden p-0 text-start data-[size=default]:sm:max-w-md">
                 <div className="grid gap-4 p-6">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-heading-20 text-ink">{t('b2b::company.discard_title')}</AlertDialogTitle>
-                        <AlertDialogDescription className="text-copy-14 text-ink-muted" data-test="discard-confirmation">
+                        <AlertDialogTitle className="text-foreground">{t('b2b::company.discard_title')}</AlertDialogTitle>
+                        <AlertDialogDescription className="text-copy-14 text-muted-foreground" data-test="discard-confirmation">
                             {t('b2b::company.discard_confirm')}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
@@ -54,7 +54,7 @@ export function DiscardModal({ open, onOpenChange, busy = false }: { open: boole
                         hidden under the backdrop (the review of the move). */}
                     <DialogError open={open} />
                 </div>
-                <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                     <AlertDialogCancel disabled={discarding} data-test="modal-cancel">
                         {t('ui.cancel')}
                     </AlertDialogCancel>
@@ -100,14 +100,14 @@ export function RemoveFileDialog({
 
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
-            <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus} className="material-modal gap-0 overflow-hidden border-0 p-0 text-start data-[size=default]:sm:max-w-md">
+            <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus} className="gap-0 overflow-hidden p-0 text-start data-[size=default]:sm:max-w-md">
                 <div className="grid gap-4 p-6">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-heading-20 text-ink">{t('b2b::company.remove_title')}</AlertDialogTitle>
-                        <AlertDialogDescription className="text-copy-14 text-ink-muted">{t('b2b::company.remove_confirm', { name: title })}</AlertDialogDescription>
+                        <AlertDialogTitle className="text-foreground">{t('b2b::company.remove_title')}</AlertDialogTitle>
+                        <AlertDialogDescription className="text-copy-14 text-muted-foreground">{t('b2b::company.remove_confirm', { name: title })}</AlertDialogDescription>
                     </AlertDialogHeader>
                 </div>
-                <AlertDialogFooter className="border-t border-line bg-surface-sunken px-6 py-4">
+                <AlertDialogFooter className="border-t border-border bg-gray-100 px-6 py-4">
                     <AlertDialogCancel data-test="modal-cancel">{t('ui.cancel')}</AlertDialogCancel>
                     <ActionButton variant="destructive" data-test={test === undefined ? undefined : `${test}-remove-confirm`} onClick={onRemove}>
                         {t('b2b::company.remove')}

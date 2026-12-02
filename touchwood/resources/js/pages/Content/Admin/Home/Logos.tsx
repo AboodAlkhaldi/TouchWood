@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, usePage } from '@inertiajs/react';
-import { Trash2 } from 'lucide-react';
+import { IconTrash } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { ImageBox } from '@/components/content/image-box';
 import { isShopLink, linkRule, PairFields } from '@/components/content/parts';
@@ -105,11 +105,11 @@ export default function Logos({ store, section, logos: saved, translationReady }
                     translation={translation}
                 />
                 <FieldSet className="gap-4" data-test="logos">
-                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                         {t('content::admin_home.fields.logos')}
                     </FieldLegend>
                     <FieldDescription>{t('content::admin_home.fields.logos_helper')}</FieldDescription>
-                    {errors.logos || errors.logo ? <p className="text-copy-14 text-bad">{errors.logos ?? errors.logo}</p> : null}
+                    {errors.logos || errors.logo ? <p className="text-copy-14 text-red-900">{errors.logos ?? errors.logo}</p> : null}
                     <SortableList
                         testPrefix="logo"
                         items={logos.map((logo, index) => ({
@@ -132,7 +132,7 @@ export default function Logos({ store, section, logos: saved, translationReady }
                             ),
                             extra: (
                                 <Button type="button" variant="ghost" size="sm" onClick={() => change(() => setLogos((was) => was.filter((_, i) => i !== index)))}>
-                                    <Trash2 aria-hidden />
+                                    <IconTrash aria-hidden />
                                     {t('content::admin_home.fields.remove')}
                                 </Button>
                             ),

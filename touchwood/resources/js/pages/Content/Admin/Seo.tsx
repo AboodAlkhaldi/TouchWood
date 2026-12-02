@@ -84,7 +84,7 @@ export default function Seo(page: SeoPageData) {
                     <PairFields name="site_name" labelAr={t('content::admin_seo.site_name_ar')} labelEn={t('content::admin_seo.site_name_en')} helper={t('content::admin_seo.site_name_rule')} ar={form.data.site_name_ar} en={form.data.site_name_en} onChange={set('site_name')} errors={errors} checks={checks} translation={translation} />
                     <PairFields name="title_pattern" labelAr={t('content::admin_seo.title_pattern_ar')} labelEn={t('content::admin_seo.title_pattern_en')} helper={t('content::admin_seo.title_pattern_rule')} ar={form.data.title_pattern_ar} en={form.data.title_pattern_en} onChange={set('title_pattern')} errors={errors} checks={checks} translation={translation} />
                     {shownSample.trim() === '' ? null : (
-                        <p className="min-w-0 text-copy-14 break-words text-ink-muted" data-test="pattern-sample">
+                        <p className="min-w-0 text-copy-14 break-words text-muted-foreground" data-test="pattern-sample">
                             {t('content::admin_seo.sample', { sample: shownSample })}
                         </p>
                     )}
@@ -108,20 +108,20 @@ export default function Seo(page: SeoPageData) {
                     </div>
                 </form>
 
-                <section className="material-base grid max-w-4xl min-w-0 gap-3 p-4" aria-labelledby="sitemap-title" data-test="sitemap">
-                    <h2 id="sitemap-title" className="text-heading-16 text-ink">
+                <section className="bg-card rounded-xl shadow-border grid max-w-4xl min-w-0 gap-3 p-4" aria-labelledby="sitemap-title" data-test="sitemap">
+                    <h2 id="sitemap-title" className="text-heading-16 text-foreground">
                         {t('content::admin_seo.sitemap.title')}
                     </h2>
                     <dl className="grid gap-2 text-copy-14 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                        <dt className="text-ink-muted">{t('content::admin_seo.sitemap.built')}</dt>
-                        <dd className="text-ink" data-test="built">
+                        <dt className="text-muted-foreground">{t('content::admin_seo.sitemap.built')}</dt>
+                        <dd className="text-foreground" data-test="built">
                             {page.sitemapBuiltAt === null ? t('content::admin_seo.sitemap.never') : <Time value={page.sitemapBuiltAt} mode="absolute" />}
                         </dd>
-                        <dt className="text-ink-muted">{t('content::admin_seo.sitemap.urls')}</dt>
-                        <dd className="tw-figure text-ink" data-test="urls">
+                        <dt className="text-muted-foreground">{t('content::admin_seo.sitemap.urls')}</dt>
+                        <dd className="tabular-nums text-foreground" data-test="urls">
                             {figure(locale, page.sitemapUrls)}
                         </dd>
-                        <dt className="text-ink-muted">{t('content::admin_seo.sitemap.address')}</dt>
+                        <dt className="text-muted-foreground">{t('content::admin_seo.sitemap.address')}</dt>
                         <dd className="flex min-w-0 items-center gap-2" dir="ltr">
                             <MiddleTruncate value={page.sitemapAddress} className="min-w-0 font-mono text-copy-13" />
                             <CopyButton text={page.sitemapAddress} label={t('content::admin_seo.sitemap.copy')} />
@@ -139,7 +139,7 @@ export default function Seo(page: SeoPageData) {
                             {page.rebuildWaits ? t('content::admin_seo.sitemap.waits') : t('content::admin_seo.sitemap.rebuild')}
                         </ActionButton>
                     </div>
-                    <p className="text-copy-13 text-ink-muted">{t('content::admin_seo.sitemap.console')}</p>
+                    <p className="text-copy-13 text-muted-foreground">{t('content::admin_seo.sitemap.console')}</p>
                 </section>
             </div>
             {translation.dialog}

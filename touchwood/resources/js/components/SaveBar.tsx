@@ -12,7 +12,7 @@ import type { SharedProps } from '@/types/page';
 /*
 | Rows that hold boxes (pricing.md §4.3.1; Q40): while any box is changed, a bar at the bottom of the
 | content says how many - "3 prices changed" - with **Cancel** and the page's own save, "Save Prices",
-| "Save Counts". Neither Geist nor shadcn has the bar; it is built from their parts - a `material-menu`
+| "Save Counts". Neither Geist nor shadcn has the bar; it is built from their parts - a `bg-popover rounded-lg shadow-menu`
 | surface, shadcn's Button, ActionButton's `loading` - as the owner chose. It is not the page's main
 | action, which stays where it is.
 |
@@ -53,10 +53,10 @@ export function SaveBar({ id = 'save-bar', count, message, saveLabel, saving, on
                 <div
                     role="region"
                     aria-labelledby={`${id}-message`}
-                    className="material-menu sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                    className="bg-popover rounded-lg shadow-menu sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                     data-test="save-bar"
                 >
-                    <p id={`${id}-message`} className="tw-figure text-label-14 text-ink">
+                    <p id={`${id}-message`} className="tabular-nums text-label-14 text-foreground">
                         {message}
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
@@ -81,8 +81,8 @@ export function ChangedMark({ id }: { id?: string }) {
     const t = useTranslator();
 
     return (
-        <span id={id} className="inline-flex items-center gap-1 text-label-12 text-ink-muted" data-test="changed">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-info" />
+        <span id={id} className="inline-flex items-center gap-1 text-label-12 text-muted-foreground" data-test="changed">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-blue-700" />
             {t('ui.changed')}
         </span>
     );

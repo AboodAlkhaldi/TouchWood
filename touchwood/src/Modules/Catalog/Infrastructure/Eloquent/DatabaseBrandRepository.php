@@ -7,7 +7,6 @@ namespace Modules\Catalog\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
-use LogicException;
 use Modules\Catalog\Domain\Model\Brand;
 use Modules\Catalog\Domain\Repository\BrandRepository;
 use Modules\Catalog\Domain\ValueObject\LocalizedName;
@@ -88,9 +87,15 @@ final readonly class DatabaseBrandRepository implements BrandRepository
      */
     private function freeNumber(): int
     {
-        $free = $this->db->scalar('SELECT min(n) FROM generate_series(1, (SELECT count(*) + 1 FROM catalog.brands)::int) AS n WHERE NOT EXISTS (SELECT 1 FROM catalog.brands AS b WHERE b.number = n)');
+        $taken = array_flip(array_map('intval', $this->db->table(self::TABLE)->whereNotNull('number')->pluck('number')->all()));
 
-        return is_numeric($free) ? (int) $free : throw new LogicException('No free brand number: the range always holds one.');
+        $free = 1;
+
+        while (isset($taken[$free])) {
+            $free++;
+        }
+
+        return $free;
     }
 
     public function numbers(): array

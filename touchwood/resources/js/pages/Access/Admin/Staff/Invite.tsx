@@ -23,7 +23,6 @@ import {
 import type { ExceptionRow } from '@/components/RoleStores';
 import { Button } from '@/components/ui/button';
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { toLatinDigits } from '@/lib/digits';
 import { useList } from '@/lib/list';
@@ -204,7 +203,7 @@ export default function Invite(page: Props) {
                 className="grid max-w-3xl gap-6"
             >
                 {/* The company page's tracking steps, across the form (the owner, 2026-10-06). */}
-                <div className="material-base px-5 py-4">
+                <div className="bg-card rounded-xl shadow-border px-5 py-4">
                     <Steps
                         names={steps}
                         current={step}
@@ -217,8 +216,8 @@ export default function Invite(page: Props) {
                 <FormError />
 
                 {step === 1 ? (
-                    <FieldSet className="material-base gap-4 p-5">
-                        <FieldLegend className="mb-0 text-heading-16 text-ink">{t('access::staff.profile')}</FieldLegend>
+                    <FieldSet className="bg-card rounded-xl shadow-border gap-4 p-5">
+                        <FieldLegend className="mb-0 text-heading-16 text-foreground">{t('access::staff.profile')}</FieldLegend>
                         <FieldGroup className="grid gap-4 sm:grid-cols-2">
                             <TextField
                                 id="first_name"
@@ -251,7 +250,7 @@ export default function Invite(page: Props) {
                                 label={t('access::staff.phone')}
                                 check={checks.box('phone', form.errors.phone)}
                                 dir="ltr"
-                                inputClassName="tw-figure"
+                                inputClassName="tabular-nums"
                                 required
                                 value={form.data.phone}
                                 onChange={(event) => form.setData('phone', toLatinDigits(event.target.value))}
@@ -294,11 +293,12 @@ export default function Invite(page: Props) {
                                 helper={t('access::staff.communication_language_hint')}
                                 error={form.errors.locale}
                                 value={form.data.locale}
-                                onChange={(event) => form.setData('locale', event.target.value)}
-                            >
-                                <NativeSelectOption value="ar">العربية</NativeSelectOption>
-                                <NativeSelectOption value="en">English</NativeSelectOption>
-                            </SelectField>
+                                options={[
+                                    { value: 'ar', label: 'العربية' },
+                                    { value: 'en', label: 'English' },
+                                ]}
+                                onValueChange={(value) => form.setData('locale', value)}
+                            />
                             <TextField
                                 id="address"
                                 label={t('access::staff.address')}
@@ -314,12 +314,12 @@ export default function Invite(page: Props) {
                 {step === 2 ? (
                     <div className="grid gap-6">
                         {page.maySetAdmin ? (
-                            <Field orientation="horizontal" className="material-base px-4 py-3">
+                            <Field orientation="horizontal" className="bg-card rounded-xl shadow-border px-4 py-3">
                                 <FieldContent>
-                                    <FieldLabel htmlFor="as_admin" className="text-label-14 text-ink">
+                                    <FieldLabel htmlFor="as_admin" className="text-label-14 text-foreground">
                                         {t('access::staff.as_admin')}
                                     </FieldLabel>
-                                    <FieldDescription id="as_admin-hint" className="text-copy-13 text-ink-muted">
+                                    <FieldDescription id="as_admin-hint" className="text-copy-13 text-muted-foreground">
                                         {t('access::staff.as_admin_hint')}
                                     </FieldDescription>
                                 </FieldContent>
@@ -331,7 +331,7 @@ export default function Invite(page: Props) {
                                         setAdmin(on);
                                         pick(null);
                                     }}
-                                    className="data-[state=unchecked]:bg-ink-subtle"
+                                    className="data-[state=unchecked]:bg-gray-700"
                                 />
                             </Field>
                         ) : null}
@@ -387,7 +387,7 @@ export default function Invite(page: Props) {
                         {t(step < 3 ? 'access::staff.next' : 'access::staff.send_invitation')}
                     </ActionButton>
 
-                    <span className="text-copy-13 text-ink-muted">{t('access::staff.nothing_sent_yet')}</span>
+                    <span className="text-copy-13 text-muted-foreground">{t('access::staff.nothing_sent_yet')}</span>
                 </div>
             </form>
         </AdminLayout>

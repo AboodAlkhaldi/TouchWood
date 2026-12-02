@@ -15,6 +15,7 @@ use Modules\Feedback\Application\RemovedMeanwhile;
 use Modules\Feedback\Domain\Exception\InvalidFeedbackAttribute;
 use Modules\Feedback\Domain\Exception\TooManyWaitingQuestions;
 use Modules\Feedback\Domain\Model\FeedbackText;
+use Modules\Feedback\Domain\Repository\FeedbackLocks;
 use Modules\Feedback\Domain\Repository\Questions;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Application\ActorContext;
@@ -44,6 +45,7 @@ final readonly class AskQuestionHandler
         private PlatformApi $platform,
         private CatalogApi $catalog,
         private Questions $questions,
+        private FeedbackLocks $locks,
         private ConnectionInterface $db,
     ) {}
 
@@ -82,7 +84,7 @@ final readonly class AskQuestionHandler
 
         try {
             return $this->db->transaction(function () use ($customerId, $productId, $store, $body, $locale): string {
-                $this->db->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ["feedback:questions:{$customerId}"], false);
+                $this->locks->lockQuestionsOf($customerId);
 
                 if ($this->questions->waiting($customerId) >= self::WAITING) {
                     throw new TooManyWaitingQuestions;

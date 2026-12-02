@@ -29,13 +29,13 @@ const NOTE: Record<Tone, NoteVariant> = {
 
 export function Card({ title, hint, children, test }: { title?: string; hint?: string; children: ReactNode; test?: string }) {
     return (
-        <ShadcnCard data-test={test} className="material-base gap-0 border-0 py-0">
+        <ShadcnCard data-test={test} className="bg-card rounded-xl shadow-border gap-0 border-0 py-0">
             {title ? (
                 <CardHeader className="gap-1 px-5 pt-5 pb-4">
-                    <CardTitle className="text-heading-16 text-ink">
+                    <CardTitle className="text-heading-16 text-foreground">
                         <h2>{title}</h2>
                     </CardTitle>
-                    {hint ? <CardDescription className="text-copy-13 text-ink-muted">{hint}</CardDescription> : null}
+                    {hint ? <CardDescription className="text-copy-13 text-muted-foreground">{hint}</CardDescription> : null}
                 </CardHeader>
             ) : null}
             <CardContent className={title ? 'grid gap-4 px-5 pb-5' : 'grid gap-4 p-5'}>{children}</CardContent>
@@ -92,7 +92,7 @@ export function Phrase({ text, moment }: { text: string; moment: ReactNode }) {
 /** Codes and numbers read left to right on an Arabic page too (frontend.md §1.8). */
 export function Figure({ children }: { children: ReactNode }) {
     return (
-        <bdi className="tw-figure" dir="ltr">
+        <bdi className="tabular-nums" dir="ltr">
             {children}
         </bdi>
     );

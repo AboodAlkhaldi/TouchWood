@@ -91,10 +91,10 @@ final readonly class DatabaseCarts implements Carts
 
     public function add(string $cartId, string $variantId, SaleMode $mode, int $quantity, DateTimeImmutable $at, ?DateTimeImmutable $addedAt = null): void
     {
-        $this->db->statement(
-            'INSERT INTO sales.cart_lines (cart_id, variant_id, sale_mode, quantity, added_at) VALUES (?, ?, ?, ?, ?)'
-            .' ON CONFLICT (cart_id, variant_id, sale_mode) DO UPDATE SET quantity = LEAST(sales.cart_lines.quantity + EXCLUDED.quantity, ?)',
-            [$cartId, $variantId, $mode->value, min($quantity, CartLine::MOST), Moment::of($addedAt ?? $at), CartLine::MOST],
+        $this->db->table('sales.cart_lines')->upsert(
+            ['cart_id' => $cartId, 'variant_id' => $variantId, 'sale_mode' => $mode->value, 'quantity' => min($quantity, CartLine::MOST), 'added_at' => Moment::of($addedAt ?? $at)],
+            ['cart_id', 'variant_id', 'sale_mode'],
+            ['quantity' => $this->db->raw('LEAST(sales.cart_lines.quantity + excluded.quantity, '.CartLine::MOST.')')],
         );
         $this->touch($cartId, $at);
     }
@@ -120,7 +120,7 @@ final readonly class DatabaseCarts implements Carts
     public function setCoupon(string $cartId, ?string $code, DateTimeImmutable $at): void
     {
         // A change ends the notice of what left at sign-in, as every change of the cart does.
-        $this->db->update('UPDATE sales.carts SET coupon_code = ?, updated_at = ?, notice = NULL, version = version + 1 WHERE id = ?', [$code, Moment::of($at), $cartId]);
+        $this->db->table('sales.carts')->where('id', $cartId)->increment('version', 1, ['coupon_code' => $code, 'updated_at' => Moment::of($at), 'notice' => null]);
     }
 
     public function setNotice(string $cartId, array $notice, DateTimeImmutable $at): void
@@ -175,7 +175,7 @@ final readonly class DatabaseCarts implements Carts
     private function touch(string $cartId, DateTimeImmutable $at): void
     {
         // A change ends the notice of what left at sign-in (my assumption: it was seen).
-        $this->db->update('UPDATE sales.carts SET updated_at = ?, notice = NULL, version = version + 1 WHERE id = ?', [Moment::of($at), $cartId]);
+        $this->db->table('sales.carts')->where('id', $cartId)->increment('version', 1, ['updated_at' => Moment::of($at), 'notice' => null]);
     }
 
     private function toCart(stdClass $row): Cart

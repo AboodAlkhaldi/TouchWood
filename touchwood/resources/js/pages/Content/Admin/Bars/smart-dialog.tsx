@@ -84,7 +84,7 @@ export function SmartBarDialog({
         >
             <div className="grid gap-5" data-test="smart-bar-form">
                 {errors.form ? (
-                    <p role="alert" className="text-copy-14 text-bad">
+                    <p role="alert" className="text-copy-14 text-red-900">
                         {errors.form}
                     </p>
                 ) : null}
@@ -101,20 +101,20 @@ export function SmartBarDialog({
                     translation={translation}
                 />
                 <FieldSet className="gap-3">
-                    <FieldLegend variant="label" className="text-label-14 text-ink">
+                    <FieldLegend variant="label" className="text-label-14 text-foreground">
                         {t('content::admin_bars.smart.shown_on')}
                     </FieldLegend>
                     <RadioGroup value={form.data.scope} onValueChange={(next) => form.setData('scope', next)}>
                         <Field orientation="horizontal">
                             <RadioGroupItem id="scope-CATEGORY" value="CATEGORY" data-test="scope-CATEGORY" />
-                            <FieldLabel htmlFor="scope-CATEGORY" className="font-normal">
+                            <FieldLabel htmlFor="scope-CATEGORY" className="font-medium">
                                 {t('content::admin_bars.smart.on_category')}
                             </FieldLabel>
                         </Field>
                         <Field orientation="horizontal" data-disabled>
                             <RadioGroupItem id="scope-CAMPAIGN" value="CAMPAIGN" disabled aria-describedby="scope-campaign-why" data-test="scope-CAMPAIGN" />
                             <div className="grid gap-1">
-                                <FieldLabel htmlFor="scope-CAMPAIGN" className="font-normal">
+                                <FieldLabel htmlFor="scope-CAMPAIGN" className="font-medium">
                                     {t('content::admin_bars.smart.on_campaign')}
                                 </FieldLabel>
                                 <FieldDescription id="scope-campaign-why">{t('content::admin_bars.smart.campaign_none')}</FieldDescription>

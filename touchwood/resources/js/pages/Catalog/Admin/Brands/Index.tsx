@@ -69,10 +69,10 @@ export default function Index({ brands, mayChange, reached, reachedFor, countrie
                 <FormError />
 
                 {brands.length === 0 ? (
-                    <Empty className="material-base" data-test="brands-empty">
+                    <Empty data-test="brands-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t('catalog::admin_brands.empty.title')}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t('catalog::admin_brands.empty.body')}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t('catalog::admin_brands.empty.title')}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t('catalog::admin_brands.empty.body')}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" onClick={add} disabledReason={reason}>
@@ -82,10 +82,10 @@ export default function Index({ brands, mayChange, reached, reachedFor, countrie
                     </Empty>
                 ) : (
                     <SortableGroups groups={{ brands: order }} labelOf={(id) => nameIn(locale, byId.get(id)?.nameAr ?? null, byId.get(id)?.nameEn ?? null)} onMove={(_, ids) => move(ids)}>
-                        <div className="material-base hidden overflow-x-auto sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-x-auto sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('catalog::admin_brands.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-10">
                                             <span className="sr-only">{t('catalog::admin.order.column')}</span>
@@ -130,11 +130,11 @@ export default function Index({ brands, mayChange, reached, reachedFor, countrie
                                 title: nameIn(locale, brand.nameAr, brand.nameEn),
                                 badge: <StateBadge active={brand.active} />,
                                 lines: [
-                                    <span key="n" className="tw-figure">
+                                    <span key="n" className="tabular-nums">
                                         {figure(locale, brand.number)} · {t(`catalog::admin_brands.agency.${brand.agencyType}`)}
                                         {brand.isDefault ? ` · ${t('catalog::admin_brands.default')}` : ''}
                                     </span>,
-                                    <span key="p" className="tw-figure">{`${t('catalog::admin.column.products')}: ${figure(locale, brand.products)}`}</span>,
+                                    <span key="p" className="tabular-nums">{`${t('catalog::admin.column.products')}: ${figure(locale, brand.products)}`}</span>,
                                 ],
                                 menu: (
                                     <BrandMenu
@@ -217,7 +217,7 @@ function Row({
             <TableCell>
                 <DragHandle handle={row.handle} label={name} reason={reason} test={`drag-brand-${brand.id}`} />
             </TableCell>
-            <TableCell className="tw-figure" data-test="brand-number">
+            <TableCell className="tabular-nums" data-test="brand-number">
                 {figure(locale, brand.number)}
             </TableCell>
             <NameCells
@@ -226,7 +226,7 @@ function Row({
                 en={brand.nameEn}
                 lead={
                     <>
-                        {brand.logo !== null ? <img src={brand.logo} alt="" className="size-8 rounded-md border border-line object-contain" /> : null}
+                        {brand.logo !== null ? <img src={brand.logo} alt="" className="size-8 rounded-md border border-border object-contain" /> : null}
                         {brand.isDefault ? (
                             <Badge className={tone('blue-subtle')} data-test="brand-default">
                                 {t('catalog::admin_brands.default')}
@@ -237,7 +237,7 @@ function Row({
             />
             <TableCell>{t(`catalog::admin_brands.agency.${brand.agencyType}`)}</TableCell>
             <TableCell>{brand.showInDefaultListings ? t('catalog::admin_brands.listings.everywhere') : t('catalog::admin_brands.listings.secondary')}</TableCell>
-            <TableCell className="tw-figure text-end">{figure(locale, brand.products)}</TableCell>
+            <TableCell className="tabular-nums text-end">{figure(locale, brand.products)}</TableCell>
             <TableCell>
                 <StateBadge active={brand.active} />
             </TableCell>
@@ -329,7 +329,7 @@ function Guarded({ label, reason, onSelect, test }: { label: string; reason: str
         >
             <span className="grid gap-0.5">
                 <span className={reason !== null ? 'opacity-60' : undefined}>{label}</span>
-                {reason !== null ? <span className="text-copy-13 text-ink-muted">{reason}</span> : null}
+                {reason !== null ? <span className="text-copy-13 text-muted-foreground">{reason}</span> : null}
             </span>
         </DropdownMenuItem>
     );

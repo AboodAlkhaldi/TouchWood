@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, router } from '@inertiajs/react';
-import { AlertTriangle } from 'lucide-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { SelectField } from '@/components/Fields';
 import { FormError } from '@/components/FormError';
@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
-import { NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useTranslator } from '@/lib/t';
@@ -80,7 +79,7 @@ export default function Index({ companies, total, page, perPage, search, status,
             <div className="grid gap-4">
                 <FormError />
 
-                <Card className="material-base gap-0 border-0 py-0">
+                <Card className="gap-0 py-0">
                     <form
                         aria-label={t('b2b::admin_companies.filters')}
                         onSubmit={(event) => {
@@ -102,7 +101,7 @@ export default function Index({ companies, total, page, perPage, search, status,
                                     aria-describedby="search-helper"
                                     data-test="filter-search"
                                 />
-                                <FieldDescription id="search-helper" className="text-copy-13 text-ink-muted">
+                                <FieldDescription id="search-helper" className="text-copy-13 text-muted-foreground">
                                     {t('b2b::admin_companies.search_helper')}
                                 </FieldDescription>
                             </Field>
@@ -111,20 +110,14 @@ export default function Index({ companies, total, page, perPage, search, status,
                                 id="status"
                                 label={t('b2b::admin_companies.status_filter')}
                                 value={form.status}
-                                onChange={(event) => {
-                                    const next = { ...form, status: event.target.value };
+                                options={[{ value: '', label: t('b2b::admin_companies.all_statuses') }, ...statuses.map((value) => ({ value, label: t(`b2b::admin_companies.status.${value}`) }))]}
+                                onValueChange={(value) => {
+                                    const next = { ...form, status: value };
                                     setForm(next);
                                     apply(next);
                                 }}
                                 data-test="filter-status"
-                            >
-                                <NativeSelectOption value="">{t('b2b::admin_companies.all_statuses')}</NativeSelectOption>
-                                {statuses.map((value) => (
-                                    <NativeSelectOption key={value} value={value}>
-                                        {t(`b2b::admin_companies.status.${value}`)}
-                                    </NativeSelectOption>
-                                ))}
-                            </SelectField>
+                            />
 
                             {/* Only the reader's own stores, and none to choose between when they have
                                 one: filtering by another store is refused (amendment 10(j)). */}
@@ -133,24 +126,21 @@ export default function Index({ companies, total, page, perPage, search, status,
                                     id="store"
                                     label={t('b2b::admin_companies.store_filter')}
                                     value={form.store}
-                                    onChange={(event) => {
-                                        const next = { ...form, store: event.target.value };
+                                    options={[
+                                        { value: '', label: t('b2b::admin_companies.all_stores') },
+                                        // A Super Admin's off store, marked (b2b.md amendment 30).
+                                        ...stores.map((store) => ({ value: store.id, label: store.isActive ? store.name : t('admin.store.option_off', { store: store.name }) })),
+                                    ]}
+                                    onValueChange={(value) => {
+                                        const next = { ...form, store: value };
                                         setForm(next);
                                         apply(next);
                                     }}
                                     data-test="filter-store"
-                                >
-                                    <NativeSelectOption value="">{t('b2b::admin_companies.all_stores')}</NativeSelectOption>
-                                    {stores.map((store) => (
-                                        <NativeSelectOption key={store.id} value={store.id}>
-                                            {/* A Super Admin's off store, marked (b2b.md amendment 30). */}
-                                            {store.isActive ? store.name : t('admin.store.option_off', { store: store.name })}
-                                        </NativeSelectOption>
-                                    ))}
-                                </SelectField>
+                                />
                             ) : null}
                         </CardContent>
-                        <CardFooter className="justify-end gap-2 border-t border-line bg-surface-sunken px-4 py-3 [.border-t]:pt-3">
+                        <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-4 py-3 [.border-t]:pt-3">
                             {filtered ? (
                                 <Button type="button" variant="ghost" onClick={clear} data-test="clear-filters">
                                     {t('b2b::admin_companies.clear')}
@@ -164,23 +154,23 @@ export default function Index({ companies, total, page, perPage, search, status,
                 </Card>
 
                 {companies.length === 0 ? (
-                    <Empty className="material-base" data-test="companies-empty">
+                    <Empty data-test="companies-empty">
                         <EmptyHeader>
                             {total > 0 ? (
                                 // An address past the last page: the list is not empty, this page is.
                                 <>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('b2b::admin_companies.past_end.title')}</EmptyTitle>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('b2b::admin_companies.past_end.body')}</EmptyDescription>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('b2b::admin_companies.past_end.title')}</EmptyTitle>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('b2b::admin_companies.past_end.body')}</EmptyDescription>
                                 </>
                             ) : filtered ? (
                                 <>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('b2b::admin_companies.no_match.title')}</EmptyTitle>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('b2b::admin_companies.no_match.body')}</EmptyDescription>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('b2b::admin_companies.no_match.title')}</EmptyTitle>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('b2b::admin_companies.no_match.body')}</EmptyDescription>
                                 </>
                             ) : (
                                 <>
-                                    <EmptyTitle className="text-heading-16 text-ink">{t('b2b::admin_companies.empty.title')}</EmptyTitle>
-                                    <EmptyDescription className="text-copy-14 text-ink-muted">{t('b2b::admin_companies.empty.body')}</EmptyDescription>
+                                    <EmptyTitle className="text-heading-16 text-foreground">{t('b2b::admin_companies.empty.title')}</EmptyTitle>
+                                    <EmptyDescription className="text-copy-14 text-muted-foreground">{t('b2b::admin_companies.empty.body')}</EmptyDescription>
                                 </>
                             )}
                         </EmptyHeader>
@@ -202,10 +192,10 @@ export default function Index({ companies, total, page, perPage, search, status,
                     </Empty>
                 ) : (
                     <>
-                        <div className="material-base hidden overflow-hidden sm:block">
+                        <div className="bg-card rounded-xl shadow-border hidden overflow-hidden sm:block">
                             <Table>
                                 <TableCaption className="sr-only">{t('b2b::admin_companies.title')}</TableCaption>
-                                <TableHeader className="bg-surface-sunken">
+                                <TableHeader>
                                     <TableRow>
                                         <TableHead>{t('b2b::admin_companies.column.company')}</TableHead>
                                         <TableHead>{t('b2b::admin_companies.column.status')}</TableHead>
@@ -232,7 +222,7 @@ export default function Index({ companies, total, page, perPage, search, status,
                                 lines: [
                                     <span key="s">
                                         {company.storeName}
-                                        {company.typeDeactivatedSinceSent ? <span className="text-warn"> · {t('b2b::admin_companies.type_deactivated')}</span> : null}
+                                        {company.typeDeactivatedSinceSent ? <span className="text-orange-900"> · {t('b2b::admin_companies.type_deactivated')}</span> : null}
                                     </span>,
                                     <span key="w">
                                         {`${t('b2b::admin_companies.column.sent')}: `}
@@ -256,7 +246,7 @@ export default function Index({ companies, total, page, perPage, search, status,
 
 /** A value that is not there: Geist's em dash. */
 function Unknown() {
-    return <span className="text-ink-subtle">—</span>;
+    return <span className="text-gray-700">—</span>;
 }
 
 function Row({ company }: { company: StaffCompanyRowData }) {
@@ -265,13 +255,13 @@ function Row({ company }: { company: StaffCompanyRowData }) {
     return (
         // The name's link stretches over the whole row (the owner's choice, as the roles list); the
         // warning mark sits above it, so its tooltip can still be reached.
-        <TableRow data-test={`company-row-${company.id}`} className="relative hover:bg-surface-sunken">
+        <TableRow data-test={`company-row-${company.id}`} className="relative hover:bg-gray-alpha-100">
             <TableCell>
                 <span className="inline-flex flex-wrap items-center gap-2">
                     <Link
                         href={`${LIST}/${company.id}`}
                         data-test={`company-${company.id}`}
-                        className="font-medium text-ink after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+                        className="font-medium text-foreground after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:focus-ring"
                     >
                         {company.name}
                     </Link>
@@ -285,10 +275,10 @@ function Row({ company }: { company: StaffCompanyRowData }) {
                                     variant="ghost"
                                     size="icon-xs"
                                     aria-label={t('b2b::admin_companies.type_deactivated')}
-                                    className="relative z-10 text-warn"
+                                    className="relative z-10 text-orange-900"
                                     data-test="type-deactivated"
                                 >
-                                    <AlertTriangle aria-hidden="true" />
+                                    <IconAlertTriangle aria-hidden="true" />
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent>{t('b2b::admin_companies.type_deactivated_tooltip')}</TooltipContent>
@@ -301,13 +291,13 @@ function Row({ company }: { company: StaffCompanyRowData }) {
                     {t(`b2b::admin_companies.status.${company.status}`)}
                 </Badge>
             </TableCell>
-            <TableCell className="text-ink-muted">{company.storeName}</TableCell>
+            <TableCell className="text-muted-foreground">{company.storeName}</TableCell>
             {/* Above the row's link, so the full moment opens on hover and on focus (Geist's Table);
                 a moment there is none of is an em dash. */}
-            <TableCell className="text-copy-13 text-ink-muted">
+            <TableCell className="text-copy-13 text-muted-foreground">
                 {company.waitingSince === null ? <Unknown /> : <span className="relative z-10"><Time value={company.waitingSince} /></span>}
             </TableCell>
-            <TableCell className="text-copy-13 text-ink-muted">
+            <TableCell className="text-copy-13 text-muted-foreground">
                 {company.statusChangedAt === null ? <Unknown /> : <span className="relative z-10"><Time value={company.statusChangedAt} /></span>}
             </TableCell>
         </TableRow>

@@ -136,11 +136,10 @@ final readonly class DatabaseCarrierRepository implements CarrierRepository
             $bindings[] = $position;
         }
 
-        $ids = array_keys($positions);
-        $this->db->update(
-            'UPDATE shipping.carriers SET position = CASE id '.implode(' ', $cases).' END, updated_at = now() WHERE id IN ('.implode(', ', array_fill(0, count($ids), '?')).')',
-            [...$bindings, ...$ids],
-        );
+        $this->db->table(self::TABLE)->whereIn('id', array_keys($positions))->update([
+            'position' => $this->db->table(self::TABLE, 'moved')->whereColumn('moved.id', self::TABLE.'.id')->selectRaw('CASE moved.id '.implode(' ', $cases).' END', $bindings),
+            'updated_at' => $this->db->raw('now()'),
+        ]);
     }
 
     public function countIn(string $storeId, string $countryCode): int

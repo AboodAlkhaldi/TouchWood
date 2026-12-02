@@ -21,7 +21,13 @@ import type { SharedProps } from '@/types/page';
 */
 
 export function SyncDocument() {
-    const { locale, direction, theme } = usePage<SharedProps>().props;
+    const page = usePage<SharedProps>();
+    const { locale, direction, theme } = page.props;
+    const area = page.component.includes('/Storefront/') ? 'shop' : 'panel';
+
+    useEffect(() => {
+        document.documentElement.dataset.area = area;
+    }, [area]);
 
     useEffect(() => {
         const html = document.documentElement;

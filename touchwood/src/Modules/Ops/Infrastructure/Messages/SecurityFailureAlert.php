@@ -114,7 +114,8 @@ final readonly class SecurityFailureAlert
 
         try {
             $this->db->transaction(function () use ($kind, $store, $now, &$told): void {
-                $this->db->statement("SET LOCAL lock_timeout = '".self::WAIT."'");
+                // set_config(..., true) is SET LOCAL: the wait ends with this transaction.
+                $this->db->query()->selectRaw("set_config('lock_timeout', ?, true)", [self::WAIT])->get();
                 $this->handled->once(self::onceId($kind, $now), self::class, function () use ($kind, $store, $now, &$told): void {
                     $told = $this->tell($kind, $store, $now);
                 });

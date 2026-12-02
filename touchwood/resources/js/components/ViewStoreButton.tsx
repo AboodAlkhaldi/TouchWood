@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { ChevronDown, Store as StoreIcon } from 'lucide-react';
+import { IconBuildingStore as StoreIcon, IconChevronDown } from '@tabler/icons-react';
 import { StoreOffBadge } from '@/components/StoreOffBadge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -23,9 +23,8 @@ export function ViewStoreButton() {
     const stores = viewStores ?? [];
     const open = (code: string) => router.post('/admin/staff-view', { store: code });
     const name = t('admin.staff_view.open');
-    // Square on a phone, the icon only, as tall as the bell beside it. The padding is shadcn's has-[>svg] rule's, so it is
-    // cleared by the same rule: a plain px-0 is outranked by it.
-    const phone = 'max-md:size-9 max-md:has-[>svg]:px-0';
+    // Square on a phone, the icon only, as tall as the bell beside it.
+    const phone = 'max-md:size-9 max-md:min-w-0 max-md:px-0!';
 
     if (stores.length === 0) {
         return null;
@@ -48,7 +47,7 @@ export function ViewStoreButton() {
                 <Button variant="outline" size="sm" className={phone} aria-label={name} data-test="view-store">
                     <StoreIcon aria-hidden="true" />
                     <span className="max-md:hidden">{name}</span>
-                    <ChevronDown aria-hidden="true" className="opacity-60 max-md:hidden" />
+                    <IconChevronDown aria-hidden="true" className="opacity-60 max-md:hidden" />
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-48">

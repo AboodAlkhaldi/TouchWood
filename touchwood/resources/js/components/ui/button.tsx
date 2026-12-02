@@ -3,37 +3,42 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 
-// Ours, edit 1 of frontend.md §1.11: shadcn paints hover, focus and open states with `accent`,
-// which is TouchWood's copper; those backgrounds read `muted` here. Checked by
-// tests/Architecture/ShadcnEditsTest.
-
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md text-button whitespace-nowrap transition-colors outline-none select-none focus-visible:focus-ring aria-invalid:shadow-[0_0_0_1px_var(--red-800)] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-700 disabled:shadow-border [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
+        default:
+          "bg-primary text-primary-foreground hover:bg-primary-hover aria-expanded:bg-primary-hover",
         outline:
-          "border bg-background shadow-xs hover:bg-muted hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "bg-background text-foreground shadow-border transition-[color,background-color,box-shadow] hover:bg-gray-alpha-100 hover:shadow-[0_0_0_1px_var(--gray-alpha-500)] aria-expanded:bg-gray-alpha-100 aria-expanded:shadow-[0_0_0_1px_var(--gray-alpha-500)]",
+        ink: "bg-gray-1000 text-background hover:bg-gray-1000/85 aria-expanded:bg-gray-1000/85",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-secondary text-secondary-foreground hover:bg-gray-200 aria-expanded:bg-gray-200",
         ghost:
-          "hover:bg-muted hover:text-accent-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+          "text-foreground hover:bg-gray-alpha-100 aria-expanded:bg-gray-alpha-100 disabled:bg-transparent disabled:shadow-none",
+        destructive:
+          "bg-red-700 text-white hover:bg-red-800 aria-expanded:bg-red-800",
+        link: "link min-w-0 font-semibold disabled:bg-transparent disabled:shadow-none",
+        dashed:
+          "rounded-sm underline decoration-gray-alpha-700 decoration-dashed decoration-1 underline-offset-4 hover:bg-gray-alpha-100 hover:decoration-current aria-expanded:bg-gray-alpha-100 aria-expanded:decoration-current disabled:bg-transparent disabled:no-underline disabled:shadow-none [&_svg]:text-muted-foreground [&_svg]:transition-transform aria-expanded:[&_svg]:rotate-180",
       },
       size: {
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
-        lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-        icon: "size-9",
-        "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        default:
+          "h-control min-w-28 has-[>svg:only-child]:min-w-0 gap-1.5 px-4 has-data-[icon=inline-end]:pe-3.5 has-data-[icon=inline-start]:ps-3.5",
+        xs: "h-6 gap-1 rounded-sm px-1.5 text-button-12 has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&_svg:not([class*='size-'])]:size-4",
+        sm: "h-control-sm gap-1 px-3 has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5",
+        lg: "h-[calc(var(--control-height)+0.25rem)] min-w-28 has-[>svg:only-child]:min-w-0 gap-1.5 px-5 has-data-[icon=inline-end]:pe-4 has-data-[icon=inline-start]:ps-4",
+        icon: "size-control",
+        "icon-xs": "size-6 rounded-sm [&_svg:not([class*='size-'])]:size-4",
+        "icon-sm": "size-control-sm",
+        "icon-lg": "size-[calc(var(--control-height)+0.25rem)]",
       },
     },
+    compoundVariants: [
+      { variant: "link", class: "min-w-0" },
+      { variant: "dashed", class: "-mx-1 -my-0.5 h-auto min-w-0 px-1 py-0.5" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

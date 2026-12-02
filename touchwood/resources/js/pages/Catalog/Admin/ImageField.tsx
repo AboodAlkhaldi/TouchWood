@@ -40,7 +40,7 @@ export function ImageField({
         <Field>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
             <div className="flex items-center gap-3">
-                {current !== null && !remove ? <img src={current} alt="" className="size-12 rounded-md border border-line object-contain" /> : null}
+                {current !== null && !remove ? <img src={current} alt="" className="size-12 rounded-md border border-border object-contain" /> : null}
                 <Input
                     id={id}
                     type="file"

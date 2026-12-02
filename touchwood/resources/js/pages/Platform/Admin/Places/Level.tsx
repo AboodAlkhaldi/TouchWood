@@ -75,8 +75,8 @@ export default function Level({ country, parents, kind, places, hiddenBy }: Plac
             <div className="grid gap-4">
                 <FormError />
                 {/* The page's marks (§4.3): the country's as on its row, then this page's own Retired. */}
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-copy-14 text-ink-muted" data-test="page-marks">
-                    {above === undefined ? null : <bdi className="text-ink">{country.name}</bdi>}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-copy-14 text-muted-foreground" data-test="page-marks">
+                    {above === undefined ? null : <bdi className="text-foreground">{country.name}</bdi>}
                     {country.retired ? <RetiredBadge /> : null}
                     <span>
                         {t(`${P}.column.ships_from`)}: <ShipsFrom store={country.store} />
@@ -84,7 +84,7 @@ export default function Level({ country, parents, kind, places, hiddenBy }: Plac
                     {country.hasPlaces ? null : <NoPlaces />}
                     {above?.retired === true && !country.retired ? (
                         <span className="flex items-center gap-2">
-                            <bdi className="text-ink">{above.name}</bdi>
+                            <bdi className="text-foreground">{above.name}</bdi>
                             <RetiredBadge />
                         </span>
                     ) : null}
@@ -95,10 +95,10 @@ export default function Level({ country, parents, kind, places, hiddenBy }: Plac
                     </Note>
                 ) : null}
                 {places.length === 0 ? (
-                    <Empty className="material-base" data-test="places-empty">
+                    <Empty data-test="places-empty">
                         <EmptyHeader>
-                            <EmptyTitle className="text-heading-16 text-ink">{t(`${P}.empty.${level}.title`)}</EmptyTitle>
-                            <EmptyDescription className="text-copy-14 text-ink-muted">{t(`${P}.empty.${level}.body`)}</EmptyDescription>
+                            <EmptyTitle className="text-heading-16 text-foreground">{t(`${P}.empty.${level}.title`)}</EmptyTitle>
+                            <EmptyDescription className="text-copy-14 text-muted-foreground">{t(`${P}.empty.${level}.body`)}</EmptyDescription>
                         </EmptyHeader>
                         <EmptyContent>
                             <ActionButton type="button" onClick={add} disabledReason={addReason}>
@@ -112,10 +112,10 @@ export default function Level({ country, parents, kind, places, hiddenBy }: Plac
                         {narrow.shown.length === 0 ? (
                             <NoneShown text={narrow.text} test="places-none" />
                         ) : (
-                            <div className="material-base overflow-x-auto">
+                            <div className="bg-card rounded-xl shadow-border overflow-x-auto">
                                 <Table>
                                     <TableCaption className="sr-only">{t(`${P}.list.${level}`)}</TableCaption>
-                                    <TableHeader className="bg-surface-sunken">
+                                    <TableHeader>
                                         <TableRow>
                                             <TableHead>{t(`${P}.column.name`)}</TableHead>
                                             {level === 'DISTRICT' ? null : <TableHead className="hidden sm:table-cell">{t(`${P}.column.under`)}</TableHead>}
@@ -166,7 +166,7 @@ function Under({ place }: { place: PlaceRow }) {
     const t = useTranslator();
     const locale = useLocale();
 
-    return <span className="tw-figure">{place.kind === 'REGION' ? plural(t, locale, `${P}.cities`, place.cities) : plural(t, locale, `${P}.districts`, place.districts)}</span>;
+    return <span className="tabular-nums">{place.kind === 'REGION' ? plural(t, locale, `${P}.cities`, place.cities) : plural(t, locale, `${P}.districts`, place.districts)}</span>;
 }
 
 function PlaceLine({ place, href, base, open }: { place: PlaceRow; href: string | null; base: string; open: (action: 'rename' | 'retire', trigger: HTMLElement | null) => void }) {
@@ -190,7 +190,7 @@ function PlaceLine({ place, href, base, open }: { place: PlaceRow; href: string 
                     </Link>
                 )}
                 {place.kind === 'DISTRICT' ? null : (
-                    <span className="mt-1 block text-copy-13 text-ink-muted sm:hidden">
+                    <span className="mt-1 block text-copy-13 text-muted-foreground sm:hidden">
                         <Under place={place} />
                     </span>
                 )}

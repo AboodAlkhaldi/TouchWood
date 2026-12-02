@@ -7,6 +7,7 @@ namespace Modules\Ops\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Modules\Ops\Application\Query\ListStaffMessages\StaffMessageQueries;
 use Modules\Ops\Application\Query\ListStaffMessages\StaffMessageRow;
 use Shared\Domain\ValueObject\StoreId;
@@ -21,25 +22,22 @@ final readonly class DatabaseStaffMessageQueries implements StaffMessageQueries
 
     public function page(StoreId $store, array $audiences, ?string $afterId, int $limit): array
     {
-        $marks = implode(', ', array_fill(0, count($audiences), '?'));
-        $which = "store_id = ? AND audience IN ({$marks})";
-        $bindings = [$store->value, ...$audiences];
-        $after = '';
+        $which = static fn (Builder $seen): Builder => $seen->where('store_id', $store->value)->whereIn('audience', $audiences);
+        $query = $this->db->table('ops.staff_messages')->where($which);
 
         if ($afterId !== null) {
             // The cursor is a message this reader may see; anything else ends the list.
-            $cursor = $this->db->selectOne("SELECT created_at, id FROM ops.staff_messages WHERE id = ? AND {$which}", [strtolower($afterId), ...$bindings]);
+            $cursor = $this->db->table('ops.staff_messages')->where('id', strtolower($afterId))->where($which)->first(['created_at', 'id']);
 
             if (! $cursor instanceof stdClass) {
                 return [];
             }
 
-            $after = ' AND (created_at, id) < (?::timestamptz, ?)';
-            $bindings = [...$bindings, (string) $cursor->created_at, (string) $cursor->id];
+            $query->whereRowValues(['created_at', 'id'], '<', [(string) $cursor->created_at, (string) $cursor->id]);
         }
 
         /** @var list<stdClass> $rows */
-        $rows = $this->db->select("SELECT * FROM ops.staff_messages WHERE {$which}{$after} ORDER BY created_at DESC, id DESC LIMIT ?", [...$bindings, $limit]);
+        $rows = $query->orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get()->all();
 
         return array_map(self::row(...), $rows);
     }

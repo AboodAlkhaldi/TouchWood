@@ -209,7 +209,7 @@ function FrozenDraft() {
 
     return (
         <Card test="frozen-draft">
-            <p className="text-copy-14 text-ink">{t('b2b::company.suspended_draft')}</p>
+            <p className="text-copy-14 text-foreground">{t('b2b::company.suspended_draft')}</p>
             <div>
                 <ActionButton
                     variant="outline"

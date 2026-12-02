@@ -49,9 +49,9 @@ export default function PayRequest({ order, payment }: PayRequestPage) {
     if (request === null) {
         return (
             <StorefrontLayout title={title}>
-                <Card className="material-base mx-auto w-full max-w-xl gap-3 border-0 py-6" data-test="request-ended">
+                <Card className="mx-auto w-full max-w-xl gap-3 py-6" data-test="request-ended">
                     <CardContent className="grid justify-items-center gap-3 px-6 text-center">
-                        <p className="text-copy-14 text-ink">{t(`${P}.request.ended`)}</p>
+                        <p className="text-copy-14 text-foreground">{t(`${P}.request.ended`)}</p>
                         <Button asChild variant="outline">
                             <Link href={toOrder} data-test="request-to-order">
                                 {t(`${P}.request.to_order`)}
@@ -74,56 +74,56 @@ export default function PayRequest({ order, payment }: PayRequestPage) {
                         {t(`${P}.test_note`)}
                     </Note>
                 ) : null}
-                <h1 className="text-heading-24 text-ink">{title}</h1>
+                <h1 className="text-heading-24 text-foreground">{title}</h1>
                 {payment === null ? null : (
                     <Suspense fallback={null}>
                         <PaymentInTheWay payment={payment} number={order.number} onClosed={setClosed} />
                     </Suspense>
                 )}
-                <Card className="material-base gap-3 border-0 py-4" data-test="request-order">
+                <Card className="gap-3 py-4" data-test="request-order">
                     <CardHeader className="px-4">
                         <CardTitle className="text-heading-16">{t(`${P}.request.order`)}</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-3 px-4">
-                        <ul className="grid gap-1 text-copy-14 text-ink">
+                        <ul className="grid gap-1 text-copy-14 text-foreground">
                             {order.lines.map((line) => (
                                 <li key={line.id} className="flex items-baseline justify-between gap-3">
                                     <span className="min-w-0">
                                         {line.name}
-                                        {line.values === '' ? null : <span className="text-ink-muted"> · {line.values}</span>}
+                                        {line.values === '' ? null : <span className="text-muted-foreground"> · {line.values}</span>}
                                     </span>
-                                    <span className="tw-figure shrink-0 text-ink-muted" dir="ltr">
+                                    <span className="tabular-nums shrink-0 text-muted-foreground" dir="ltr">
                                         × {figure(locale, line.quantity)}
                                     </span>
                                 </li>
                             ))}
                         </ul>
-                        <dl className="grid gap-1 border-t border-line pt-3 text-copy-14">
+                        <dl className="grid gap-1 border-t border-border pt-3 text-copy-14">
                             <div className="flex items-baseline justify-between gap-3">
-                                <dt className="text-ink-muted">{t(`${P}.request.total`)}</dt>
+                                <dt className="text-muted-foreground">{t(`${P}.request.total`)}</dt>
                                 <dd>
-                                    <Money value={order.total} className="text-ink" />
+                                    <Money value={order.total} className="text-foreground" />
                                 </dd>
                             </div>
                             <div className="flex items-baseline justify-between gap-3">
-                                <dt className="text-label-14 text-ink">{t(`${P}.request.asked`)}</dt>
+                                <dt className="text-label-14 text-foreground">{t(`${P}.request.asked`)}</dt>
                                 <dd data-test="request-amount">
-                                    <Money value={request.amount} className="text-label-16 text-ink" />
+                                    <Money value={request.amount} className="text-label-16 text-foreground" />
                                 </dd>
                             </div>
                         </dl>
-                        <p className="text-copy-13 text-ink-muted" data-test="request-until">
+                        <p className="text-copy-13 text-muted-foreground" data-test="request-until">
                             {t(`${P}.request.until`, { time: isolate(clock(request.expiresAt)) })}
                         </p>
                     </CardContent>
                 </Card>
                 {payment !== null ? null : (
-                    <Card className="material-base gap-3 border-0 py-4" data-test="request-payment">
+                    <Card className="gap-3 py-4" data-test="request-payment">
                         <CardHeader className="px-4">
                             <CardTitle className="text-heading-16">{t(`${P}.request.payment`)}</CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-3 px-4">
-                            <Suspense fallback={<p className="text-copy-14 text-ink-muted">{t(`${P}.loading`)}</p>}>
+                            <Suspense fallback={<p className="text-copy-14 text-muted-foreground">{t(`${P}.loading`)}</p>}>
                                 <PaymentBlock number={order.number} press={press} onState={setOnline} onClosed={setClosed} />
                             </Suspense>
                             <ActionButton size="lg" loading={online.locked} disabledReason={reason} onClick={() => press.current?.()} data-test="pay">
@@ -132,7 +132,7 @@ export default function PayRequest({ order, payment }: PayRequestPage) {
                         </CardContent>
                     </Card>
                 )}
-                <Link href={toOrder} className="justify-self-start text-copy-14 text-ink underline underline-offset-4" data-test="request-back">
+                <Link href={toOrder} className="justify-self-start text-copy-14 text-foreground underline underline-offset-4" data-test="request-back">
                     {t(`${P}.request.to_order`)}
                 </Link>
             </div>

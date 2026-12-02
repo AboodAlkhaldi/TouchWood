@@ -24,6 +24,8 @@ return [
     'more_actions' => 'إجراءات أخرى',
     'breadcrumbs' => 'مسار التنقل',
     'breadcrumbs_more' => 'الخطوات السابقة',
+    'select_search' => 'بحث',
+    'select_no_results' => 'لا نتائج لـ «:query»',
     // The phone's sidebar, which shadcn names in English (frontend.md §1.11, edit 5).
     'sidebar' => 'الشريط الجانبي',
     'sidebar_description' => 'يعرض الشريط الجانبي على الهاتف.',
