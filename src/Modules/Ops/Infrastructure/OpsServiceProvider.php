@@ -7,6 +7,7 @@ namespace Modules\Ops\Infrastructure;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -210,10 +211,20 @@ final class OpsServiceProvider extends ServiceProvider
         // Codes go through the provider of the phone's country on the Code Countries list (access.md
         // amendments 90, 98): `whatsapp` (Meta's Cloud API, its keys in .env, a missing one never stops the
         // site) or `log`. A new provider is a new adapter and a line here.
-        $this->app->bind(SmsSenders::class, fn (Application $app): SmsSenders => new BuiltSmsSenders([
-            'whatsapp' => fn (): CodeSender => $app->make(WhatsAppCodeSender::class),
-            'log' => fn (): CodeSender => $app->make(LogSmsSender::class),
-        ], $app->environment('production')));
+        $this->app->bind(SmsSenders::class, function (Application $app): SmsSenders {
+            // The owner's emergency switch (config ops.codes_to_log, 2026-12-02): every provider writes the code to the
+            // log as a warning, production included, until WhatsApp sends.
+            if ((bool) $app->make('config')->get('ops.codes_to_log')) {
+                $log = fn (): CodeSender => new LogSmsSender($app->make(LoggerInterface::class), $app->make(Translator::class), asWarning: true);
+
+                return new BuiltSmsSenders(['whatsapp' => $log, 'log' => $log], false);
+            }
+
+            return new BuiltSmsSenders([
+                'whatsapp' => fn (): CodeSender => $app->make(WhatsAppCodeSender::class),
+                'log' => fn (): CodeSender => $app->make(LogSmsSender::class),
+            ], $app->environment('production'));
+        });
         $this->app->bind(SmsCountries::class, DatabaseSmsCountries::class);
 
         // Access's contracts, which Ops fulfils so that Access never depends on Ops (access.md §2.3,

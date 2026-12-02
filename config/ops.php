@@ -15,6 +15,11 @@ return [
         'driver' => env('OPS_EMAIL_DRIVER', 'log'),
     ],
 
+    // EMERGENCY ONLY (owner, 2026-12-02): while no code can be sent - WhatsApp not set up yet - every security code
+    // goes to the application log as a warning, which a live log keeps, so a Super Admin can read it there and hand
+    // it on (a staff member accepting an invitation). Off unless OPS_CODES_TO_LOG=true; turn it off once WhatsApp sends.
+    'codes_to_log' => (bool) env('OPS_CODES_TO_LOG', false),
+
     // SMS have no driver here: each goes through the provider of the phone's country on the SMS
     // countries list (access.md amendment 90). A provider is an adapter, bound in OpsServiceProvider;
     // its keys go in .env and are read here.
