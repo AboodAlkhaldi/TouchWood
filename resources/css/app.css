@@ -87,13 +87,15 @@
     --card-padding: 16px;
     --content-font-size: 13px;
     --content-line-height: 22px;
-    --corner-xs: 2px;
-    --corner-sm: 2px;
-    --corner-md: 2px;
-    --corner-lg: 4px;
-    --corner-xl: 6px;
-    --corner-2xl: 8px;
-    --corner-3xl: 12px;
+    /* The panel's corners on the reference's scale, the shop's too (owner, 2026-12-02; shop-design.md §16 point 5): the
+       design files round controls and cards at about 6 to 12 px, not 2. */
+    --corner-xs: 4px;
+    --corner-sm: 6px;
+    --corner-md: 8px;
+    --corner-lg: 10px;
+    --corner-xl: 12px;
+    --corner-2xl: 16px;
+    --corner-3xl: 20px;
 }
 
 @media (pointer: coarse) {

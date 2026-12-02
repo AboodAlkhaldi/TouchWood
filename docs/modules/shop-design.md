@@ -584,5 +584,7 @@ The owner looked at the live site on the new design system and named seven thing
    drawer keep theirs) - the language and the copyright; the newsletter field and button in the footer's own colours.
 7. **The category page's filters scroll with the page** and stick only while they fit the window: no scroll box of their
    own.
-8. **The cart's ground is the page's**, as on every other shop page.
+8. **The cart keeps the design's grey page on a phone** (its lines are white cards on it, §15): what looked wrong was the
+   best-sellers' cards, which had no surface of their own on a phone; with point 1 they stand out on it (builder, 2026-12-02,
+   in place of the review's "the page's ground").
 

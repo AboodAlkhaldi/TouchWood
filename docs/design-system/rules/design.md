@@ -17,7 +17,7 @@
 
 `<html data-area>` is `shop` on every page whose component sits under `Storefront/` (the shop, the customer's account, the shop's sign-in) and `panel` elsewhere. `resources/views/app.blade.php` writes it; `SyncDocument` keeps it right after each visit.
 
-- The area swaps CSS variables in `app.css`; the classes stay the same. The shop gets larger content text, finger-sized controls, softer corners and a white page; the values are in [DESIGN.md](../DESIGN.md#tokens--typography).
+- The area swaps CSS variables in `app.css`; the classes stay the same. The shop gets larger content text, finger-sized controls and a white page (its corners are the panel's since 2026-12-02); the values are in [DESIGN.md](../DESIGN.md#tokens--typography).
 - `text-sm` is the content size (13px in the panel, 15px in the shop), not Tailwind's 14px.
 - A page never sets these sizes itself: `h-control`, `text-copy`, `rounded-xl`, and the area gives the value.
 
