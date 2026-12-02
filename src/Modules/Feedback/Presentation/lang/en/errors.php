@@ -11,11 +11,11 @@ return [
     ],
     'already_reviewed' => [
         'title' => 'Already Reviewed',
-        'detail' => 'You have already reviewed this product. A review can\'t be written twice.',
+        'detail' => 'You\'ve already reviewed this product, thank you! A product can be reviewed only once.',
     ],
     'too_many_waiting_questions' => [
         'title' => 'Too Many Questions Waiting',
-        'detail' => 'Five of your questions are waiting for an answer. Ask again once one is answered.',
+        'detail' => 'You have five questions waiting for an answer. You can ask again as soon as one is answered.',
     ],
     'wishlist_full' => [
         'title' => 'Wishlist Full',
@@ -27,15 +27,15 @@ return [
     ],
     'review_not_found' => [
         'title' => 'Review Not Found',
-        'detail' => 'No such review was found in this store.',
+        'detail' => 'We couldn\'t find this review in this store.',
     ],
     'question_not_found' => [
         'title' => 'Question Not Found',
-        'detail' => 'No such question was found in this store.',
+        'detail' => 'We couldn\'t find this question in this store.',
     ],
     'reject_reason_not_found' => [
         'title' => 'Reason Not Found',
-        'detail' => 'No such ready reason was found.',
+        'detail' => 'Couldn\'t find this ready reason.',
     ],
     'invalid_feedback_attribute' => [
         'title' => 'Check the Details',

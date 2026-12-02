@@ -31,7 +31,7 @@ return [
     ],
     'newsletter_unavailable' => [
         'title' => 'لم تُرسل الرسالة',
-        'detail' => 'تعذّر إرسال الرسالة الآن. حاول مرة أخرى بعد بضع دقائق.',
+        'detail' => 'لم نتمكن من إرسال الرسالة الآن. حاول مرة أخرى بعد بضع دقائق من فضلك.',
     ],
     'subscriber_not_found' => [
         'title' => 'المشترك غير موجود',
@@ -39,7 +39,7 @@ return [
     ],
     'subscribe_in_your_account' => [
         'title' => 'استخدم حسابك',
-        'detail' => 'هذا البريد مرتبط بحساب. سجّل الدخول وفعّل العروض والأخبار من حسابك.',
+        'detail' => 'لهذا البريد حساب لدينا بالفعل. سجّل الدخول، ثم فعّل العروض والأخبار من حسابك.',
     ],
     // Step 8's reports (§1.10, §7). Wording approved for now (owner, 2026-10-31; full review at the end).
     'report_range_refused' => [
@@ -53,7 +53,7 @@ return [
     ],
     'confirmation_link_invalid' => [
         'title' => 'الرابط غير صالح',
-        'detail' => 'رابط التأكيد هذا لم يعد صالحًا. اشترك مرة أخرى لتصلك رسالة جديدة.',
+        'detail' => 'عذرًا، رابط التأكيد هذا لم يعد صالحًا. اشترك مرة أخرى، وسنرسل إليك رابطًا جديدًا.',
     ],
     // WhatsApp is not set up, or Meta refused the setup: the words of whoever asked for a code (ops.md §9.8 W3).
     'codes_unavailable' => [

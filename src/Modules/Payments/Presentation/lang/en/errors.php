@@ -39,7 +39,7 @@ return [
     ],
     'too_many_payment_sessions' => [
         'title' => 'Too Many Tries',
-        'detail' => 'Too many tries. Try again in :minutes minutes.',
+        'detail' => 'Too many tries. Please try again in :minutes minutes.',
     ],
     'no_online_payment' => [
         'title' => 'Online Payment Is Off',
@@ -63,7 +63,7 @@ return [
     ],
     'attempt_not_found' => [
         'title' => 'Payment Not Found',
-        'detail' => 'We could not find this payment.',
+        'detail' => 'We couldn\'t find this payment.',
     ],
     'request_not_open' => [
         'title' => 'This Payment Link Has Ended',

@@ -52,10 +52,10 @@ const B2B_ERROR_MESSAGES_LETTER = '01j8z3k4m5n6p7q8r9s0t1v4d2';
 const B2B_ERROR_MESSAGES_REQUEST = '01j8z3k4m5n6p7q8r9s0t1v4r1';
 
 /** The owner's sentence, word for word (amendment 6(e)). */
-const B2B_ERROR_MESSAGES_FLAGGED_EN = 'Replace every item marked in the last decision before you send the application.';
+const B2B_ERROR_MESSAGES_FLAGGED_EN = 'Please replace every item marked in the last decision before you send your application.';
 
 /** Its Arabic, as the language file gives it. */
-const B2B_ERROR_MESSAGES_FLAGGED_AR = 'استبدل كل عنصر حُدّد في القرار الأخير قبل إرسال الطلب.';
+const B2B_ERROR_MESSAGES_FLAGGED_AR = 'استبدل من فضلك كل عنصر حُدّد في القرار الأخير قبل إرسال طلبك.';
 
 /**
  * @return list<DocumentType> a required type and an optional one

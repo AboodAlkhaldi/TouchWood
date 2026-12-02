@@ -442,7 +442,7 @@ describe('the Provider page (Y3)', function () {
 
         $refused = syncScreensSuper()->post('/admin/sync/provider/wire', ['store' => 'sa', 'provider' => 'ODOO', 'address' => 'https://odoo.test/api', 'key' => 'k', 'secret' => 's', 'settings' => ['database' => 'tw']]);
 
-        expect(syncScreensErrors($refused)['form'] ?? null)->toBe(['Failed to read the provider: Odoo answered 401.'])
+        expect(syncScreensErrors($refused)['form'] ?? null)->toBe(['Couldn\'t read the provider: Odoo answered 401.'])
             ->and(DB::table('sync.connections')->count())->toBe(0);
     });
 
@@ -450,7 +450,7 @@ describe('the Provider page (Y3)', function () {
         FakeProvider::bound()->failure = new ProviderReason(ProviderReason::NO_ANSWER_WITHIN, ['seconds' => 10]);
         $form = ['store' => 'sa', 'provider' => 'ODOO', 'address' => 'https://odoo.test/api', 'key' => 'k', 'secret' => 's', 'settings' => ['database' => 'tw']];
 
-        expect(syncScreensErrors(syncScreensSuper()->post('/admin/sync/provider/wire', $form))['form'] ?? null)->toBe(['Failed to read the provider: Odoo did not answer within 10 seconds.'])
+        expect(syncScreensErrors(syncScreensSuper()->post('/admin/sync/provider/wire', $form))['form'] ?? null)->toBe(['Couldn\'t read the provider: Odoo did not answer within 10 seconds.'])
             ->and(syncScreensErrors(syncScreensAs(Fx::staff(StaffStatus::Active, superAdmin: true), 'ar')->post('/admin/sync/provider/wire', $form))['form'] ?? null)->toBe(['تعذّرت القراءة من المزوّد: لم يُجب Odoo خلال المهلة المحددة بالثواني (10).'])
             ->and(DB::table('sync.connections')->count())->toBe(0);
     });

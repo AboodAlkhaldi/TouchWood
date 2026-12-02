@@ -11,8 +11,8 @@ return [
     'status' => [
         'new' => ['title' => 'Not Sent', 'body' => 'Fill in your company\'s details and upload its documents, then send the application; you can browse and fill your cart while it is reviewed.'],
         'confirm_email' => 'Confirm your email address before you send the application.',
-        'pending' => ['title' => 'Under Review', 'body' => 'You see company prices now, and ordering opens once you are approved.'],
-        'approved' => ['title' => 'Approved', 'body' => 'You can order at company prices.'],
+        'pending' => ['title' => 'Under Review', 'body' => 'You can already see company prices, and you can order as soon as you\'re approved.'],
+        'approved' => ['title' => 'Approved', 'body' => 'You\'re all set: you can now order at company prices.'],
         'rejected' => ['title' => 'Not Approved', 'body' => 'Why: :reason'],
         'suspended' => ['title' => 'Suspended', 'body' => 'Why: :reason; until our team reinstates the account, you can\'t order or change your company details.'],
         // A rejected company reinstated since: what it was told then, on its own line (amendment 15(b)).
@@ -28,7 +28,7 @@ return [
     'separator' => ', ',
 
     // Send waits for the account's confirmed phone number (amendment 26(a)).
-    'phone_note' => 'Send waits for a confirmed phone number. Fill in the form meanwhile: it saves as you go.',
+    'phone_note' => 'You can send once your phone number is confirmed. Meanwhile, fill in the form; it saves as you go.',
     'phone_link' => 'Confirm Phone Number',
 
     'start' => 'Start Application',
@@ -104,10 +104,10 @@ return [
     'answered_file' => 'File uploaded',
     'no_longer_accepted' => 'No longer accepted — remove it before you send.',
     'greyed' => 'No longer offered',
-    'too_large' => 'This file is larger than :size MB.',
+    'too_large' => 'This file is too large: files can be up to :size MB.',
     'duplicate_file' => 'A file with this name is already under “:section”, and the same file can\'t go into two sections.',
     'file_added' => 'File added',
-    'no_file' => 'Couldn\'t upload the file: it may be larger than the server accepts. Choose a smaller file, or try again.',
+    'no_file' => 'We couldn\'t upload the file; it may be too large. Please choose a smaller file, or try again.',
 
     'requests_hint' => 'Answer each one before you send.',
     'answer' => 'Your Answer',
@@ -132,7 +132,7 @@ return [
     // Picked from the account's saved addresses, and kept as a copy (amendment 16(f)).
     'address_pick' => 'Pick one of your saved addresses; changing or deleting it there later doesn\'t change the copy kept here.',
     'address_kept' => 'Current Address',
-    'address_none' => 'Add one, and you come straight back here to pick it.',
+    'address_none' => 'Add one, and we\'ll bring you straight back here to pick it.',
     'address_add' => 'Add Address',
     'address_incomplete' => "Its country's format no longer accepts it: update it in your addresses first.",
     // The saved address the copy came from was changed since (amendment 17(b)).
@@ -151,11 +151,11 @@ return [
         'form_start' => 'Start your application to fill in the form.',
         'form_now' => 'Fill in your company\'s details and documents, then send.',
         // The day it was sent is the page's own "Sent :date" (sent_at), as in the main column.
-        'review_now' => 'Our team is checking it. You can browse and fill your cart meanwhile.',
+        'review_now' => 'Our team is reviewing it now. Meanwhile, feel free to browse and fill your cart.',
         'decided' => 'Decided :date',
-        'decision_approved' => 'You can order at company prices.',
+        'decision_approved' => 'You\'re all set: you can order at company prices.',
         // The reason is in the status box: beside the card on a wide screen, above it on a phone.
-        'decision_rejected' => 'See the reason on this page, and apply again.',
+        'decision_rejected' => 'See the reason on this page, and apply again whenever you\'re ready.',
         'approved' => 'Approved',
         'rejected' => 'Not Approved',
         // Each step's circle, said in words for a screen reader.
@@ -181,7 +181,7 @@ return [
     // buttons' reasons and dialogs' own words.
     'discard_title' => 'Discard Draft',
     'discard_open' => 'Discard Draft…',
-    'saving_wait' => 'Wait until your changes are saved.',
+    'saving_wait' => 'Just a moment, we\'re saving your changes.',
     'address_none_title' => 'No Saved Addresses',
     'address_saved_list' => 'Saved Addresses',
     'address_search' => 'Search addresses',

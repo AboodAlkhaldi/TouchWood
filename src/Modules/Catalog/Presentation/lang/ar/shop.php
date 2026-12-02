@@ -10,7 +10,7 @@ return [
         'categories' => 'الأقسام',
         'open_menu' => 'افتح الأقسام',
         'search' => 'بحث',
-        'search_placeholder' => 'ابحث عن منتج…',
+        'search_placeholder' => 'عمّ تبحث؟',
         'see_all' => 'عرض كل النتائج',
         'no_suggestions' => 'لا منتجات مطابقة بعد.',
         'order_wholesale' => 'اطلب بالجملة',
@@ -28,7 +28,7 @@ return [
         'wholesale' => 'جملة',
         'clear_all' => 'مسح الكل',
         'remove' => 'إزالة :name',
-        'none' => 'لا شيء هنا يطابق هذه التصفية.',
+        'none' => 'لا شيء يطابق هذه التصفية. جرّب إزالة خيار أو اثنين.',
         'open' => 'عرض التصفية',
         // The phone's sticky bar (shop-design.md §5.4).
         'filter' => 'التصفية',
@@ -52,8 +52,8 @@ return [
     'card_rating' => ['zero' => ':rating من 5 نجوم، :count تقييم', 'one' => ':rating من 5 نجوم، تقييم واحد', 'two' => ':rating من 5 نجوم، تقييمان', 'few' => ':rating من 5 نجوم، :count تقييمات', 'many' => ':rating من 5 نجوم، :count تقييمًا', 'other' => ':rating من 5 نجوم، :count تقييم'],
     // A card's Save heart (feedback.md §4.1 F7; amendment 32).
     'card_save' => ['add' => 'حفظ :name', 'remove' => 'إزالة :name من المفضلة'],
-    'empty' => 'لا شيء معروض هنا بعد.',
-    'nothing_now' => 'لا يتوفر شيء هنا الآن.',
+    'empty' => 'لا شيء هنا بعد. عُد إلينا قريبًا!',
+    'nothing_now' => 'لا يتوفر شيء هنا الآن. عُد إلينا قريبًا.',
     // The shop's prices, without VAT (amendment 35; sales.md §4.1 S1).
     'price' => ['from' => 'ابتداءً من', 'wholesale_from' => 'الجملة ابتداءً من', 'was' => 'كان', 'off' => '−:percent%'],
     'card' => ['add' => 'أضف إلى السلة', 'choose' => 'اختر الخيارات', 'add_name' => 'أضف :name إلى السلة', 'choose_name' => 'اختر خيارات :name', 'added' => 'أُضيف :name إلى سلتك.', 'wholesale_individual' => 'متاح بالجملة لحسابات الشركات', 'save_failed' => 'تعذّر حفظ :name. حاول مرة أخرى.'],
@@ -80,7 +80,7 @@ return [
         'goes_with' => 'يُستخدم معه',
         'may_also_like' => 'قد يعجبك أيضًا',
         'not_available' => 'غير متاح',
-        'not_available_text' => 'لا يمكن طلب هذا المنتج هنا الآن.',
+        'not_available_text' => 'عذرًا، لا يمكن طلب هذا المنتج هنا حاليًا.',
         'unavailable_value' => ':name، غير متاح',
         'other_option_value' => ':name، متوفر بخيار آخر',
         // The product page to the design (shop-design.md §6).
@@ -100,9 +100,9 @@ return [
         'title' => 'البحث',
         'one' => 'نتيجة واحدة عن «:query»',
         'many' => ':count نتيجة عن «:query»',
-        'none' => 'لا منتجات تطابق «:query».',
-        'browse' => 'تصفّح الأقسام بدلًا من ذلك:',
-        'short' => 'اكتب حرفين على الأقل للبحث.',
+        'none' => 'لم نجد منتجات تطابق «:query».',
+        'browse' => 'أو تصفّح أقسامنا:',
+        'short' => 'اكتب حرفين على الأقل لنبدأ البحث.',
     ],
     'not_found' => [
         'title' => 'الصفحة غير موجودة',

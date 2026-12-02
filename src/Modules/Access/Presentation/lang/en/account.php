@@ -83,7 +83,7 @@ return [
     'password_rule' => 'At least :count characters.',
     'new_password' => 'New Password',
     'confirm_password' => 'Repeat New Password',
-    'passwords_differ' => 'The two passwords are not the same.',
+    'passwords_differ' => 'The two passwords don\'t match.',
     'password_note' => 'Changing it signs out every other session, and every browser you trusted asks for a code again.',
 
     // B4 — the notification switches, each saved as it is flipped.
@@ -125,7 +125,7 @@ return [
     'home_store' => 'Your Store',
     'home_store_hint' => 'You can shop in any of our countries, whichever one you registered in.',
 
-    'shop_phone_hint' => 'Where we reach you about an order and a delivery.',
+    'shop_phone_hint' => 'We\'ll use it to reach you about your orders and deliveries.',
     'shop_no_phone' => 'No number yet.',
     'shop_add_phone' => 'Add Phone Number',
     'shop_change_phone' => 'Change Phone Number',
@@ -139,9 +139,9 @@ return [
     'shop_password_note' => 'Changing it signs out every other browser you are signed in on.',
 
     'before_ordering' => 'Ordering',
-    'missing_email' => 'Confirm your email address to place orders.',
-    'missing_phone' => 'Add a phone number and confirm it to place orders.',
-    'missing_both' => 'Confirm your email address and phone number to place orders.',
+    'missing_email' => 'One quick step: confirm your email address to start ordering.',
+    'missing_phone' => 'Add your phone number and confirm it, and you can start ordering.',
+    'missing_both' => 'Two quick steps: confirm your email address and phone number to start ordering.',
 
     // F9 - the address book, and F10 - closing the account.
     'addresses' => 'Addresses',
@@ -158,7 +158,7 @@ return [
     'default_address' => 'Deliver Here by Default',
     'is_default' => 'Usual Address',
     'make_default' => 'Set as Usual Address',
-    'address_incomplete' => 'This country now asks for something this address lacks, so edit it before you order.',
+    'address_incomplete' => 'This address needs some details this country now asks for. Please edit it before you order.',
     'address_saved' => 'Address saved',
     'address_default_set' => 'Usual address set',
     'address_deleted' => 'Address deleted',
@@ -184,8 +184,8 @@ return [
         'you_wrote' => 'You wrote: :text',
         'loading' => 'Loading the list',
         'loading_form' => 'Loading the form',
-        'form_failed' => 'The form did not load.',
-        'load_failed' => 'The list did not load.',
+        'form_failed' => 'We couldn\'t load the form.',
+        'load_failed' => 'We couldn\'t load the list.',
         'try_again' => 'Try Again',
         'needs_places' => 'Pick this address’s region and city from the list before you order.',
     ],
@@ -211,7 +211,7 @@ return [
 
     'sign_out_everywhere' => 'Sign Out Everywhere',
     'sign_out_everywhere_body' => 'Ends every session, this one included, and makes every trusted browser ask for a code again.',
-    'sign_out_everywhere_hint' => 'Use it when somebody else has had your account.',
+    'sign_out_everywhere_hint' => 'Use it if you think someone else has used your account.',
 
     'trusted_browsers' => 'Browsers That Skip Your Code',
     'trusted_browsers_hint' => 'These sign in with your password alone, without a WhatsApp code, until they expire.',

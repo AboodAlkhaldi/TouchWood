@@ -82,7 +82,7 @@ return [
         'placeholder' => 'Search sizes',
         'hint' => 'Type two letters or more.',
         'loading' => 'Searching',
-        'failed' => 'The search did not load.',
+        'failed' => 'Couldn\'t load the search.',
         'try_again' => 'Try Again',
         'none' => 'No size matches ":query".',
         'more' => 'Load More',

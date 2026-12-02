@@ -180,7 +180,7 @@ describe('S3, S4 · The cart', function () {
             ->and([$cart['mayNotOrder'], $cart['bestSellers']])->toBe([null, []])
             // The header counts products - the cart's 2 lines, 3 pieces (shop-design.md Q2).
             ->and($cart['frame']['sales']['products'])->toBe(2)
-            ->and($cart['translations']['sales::shop_cart.extras.for_free_shipping'] ?? null)->toBe('more for free shipping.');
+            ->and($cart['translations']['sales::shop_cart.extras.for_free_shipping'] ?? null)->toBe('more and shipping's on us!');
 
         // Past the free-above amount: nothing missing, the bar full.
         $browser->post('/sa/en/cart/lines/change', ['variant' => $ready['variants'][1], 'mode' => 'RETAIL', 'quantity' => 2])->assertRedirect();

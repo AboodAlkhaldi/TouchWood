@@ -172,7 +172,7 @@ it('says an ended link has ended, with a way to the order', function () {
     app()->forgetScopedInstances();
 
     $page->navigate("/sa/en/orders/{$number}/pay", BROWSER_PAGE_LOAD);
-    expect(browserSoon($page, "(document.querySelector('[data-test=\"request-ended\"]')?.textContent ?? '').includes('This payment link has ended.')"))->toBeTrue()
+    expect(browserSoon($page, "(document.querySelector('[data-test=\"request-ended\"]')?.textContent ?? '').includes('Sorry, this payment link has ended.')"))->toBeTrue()
         ->and((bool) $page->script("!document.querySelector('[data-test=\"pay\"]')"))->toBeTrue()
         ->and(browserSoon($page, SALES_REQUEST_FITS))->toBeTrue('the ended page scrolls sideways');
 

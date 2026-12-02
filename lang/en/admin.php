@@ -49,12 +49,12 @@ return [
     'home' => [
         'title' => 'Home',
         'subtitle' => 'The admin panel.',
-        'empty' => 'What you may open is in the menu.',
+        'empty' => 'Everything you can open is in the menu.',
         'empty_title' => 'Nothing Here Yet',
         // Above the rows of what waits (frontend.md E7; owner, 2026-10-03): Geist's Note, a label
         // and one sentence; each row then opens its screen and shows its count.
         'waiting_label' => 'Waiting',
-        'waiting_note' => 'Some things need you.',
+        'waiting_note' => 'A few things need your attention.',
         // The dashboard (dashboard.md): the greeting by the store's clock (D1), the periods (§3.3), when the
         // figures were read and Refresh (§7, D11), Needs Attention (§2 J), and the words around the figures.
         'greeting' => [

@@ -93,7 +93,7 @@ it('writes a review, asks a question and saves the product, then shows it all in
         ->click('[data-test="rate-4"]')
         ->type('#review-body', 'Solid and quiet.')
         ->click('[data-test="submit-review"]');
-    expect(browserUntil($page, "document.body.innerText.includes('You reviewed this product.')"))->toBeTrue();
+    expect(browserUntil($page, "document.body.innerText.includes('You've reviewed this product. Thanks for sharing!')"))->toBeTrue();
 
     $page->click('[data-test="ask-question"]')
         ->type('#question-body', 'Does it fit a 60 cm cabinet?')
@@ -165,7 +165,7 @@ it('offers Write a Review and Ask a Question on a page only sold out, with no Ad
         ->click('[data-test="rate-4"]')
         ->type('#review-body', 'Solid and quiet.')
         ->click('[data-test="submit-review"]');
-    expect(browserUntil($page, "document.body.innerText.includes('You reviewed this product.')"))->toBeTrue()
+    expect(browserUntil($page, "document.body.innerText.includes('You've reviewed this product. Thanks for sharing!')"))->toBeTrue()
         ->and(feedbackShopWide($page))->toBe('', 'the product page scrolls sideways');
 });
 

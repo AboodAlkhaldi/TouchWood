@@ -128,7 +128,7 @@ it('cancels the order with a reason, and buys it again into the cart', function 
     $cart = shopOrdersScreensProps($browser, '/sa/en/cart', 'Sales/Storefront/Cart');
 
     expect(AdminBrowser::formError($refused))->not->toBeNull()
-        ->and(AdminBrowser::flashed($cancelled, 'status'))->toBe('Order cancelled.')
+        ->and(AdminBrowser::flashed($cancelled, 'status'))->toBe('Your order is cancelled.')
         ->and(DB::table('sales.orders')->where('id', $id)->value('status'))->toBe('CANCELLED')
         ->and($again->headers->get('Location'))->toEndWith('/sa/en/cart')
         ->and(AdminBrowser::flashed($again, 'status'))->toBe("Items from order {$number} added to your cart.")

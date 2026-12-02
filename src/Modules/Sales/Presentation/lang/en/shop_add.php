@@ -20,7 +20,7 @@ return [
         'more' => 'One piece more',
         'total' => 'Total',
         'before_vat' => 'before VAT',
-        'not_sold' => 'This size can\'t be ordered now.',
+        'not_sold' => 'Sorry, this size can\'t be ordered right now.',
         'out_of_stock' => 'Out of stock',
         'full' => 'Your cart already holds the most you can buy of this size.',
         'in_cart' => ['zero' => ':count pieces in your cart', 'one' => ':count piece in your cart', 'two' => ':count pieces in your cart', 'few' => ':count pieces in your cart', 'many' => ':count pieces in your cart', 'other' => ':count pieces in your cart'],

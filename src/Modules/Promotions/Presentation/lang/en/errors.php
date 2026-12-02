@@ -7,11 +7,11 @@ declare(strict_types=1);
 return [
     'coupon_refused' => [
         'title' => 'Coupon Can\'t Be Used',
-        'detail' => 'This coupon can\'t be used on this order any more. Remove it and place the order again.',
+        'detail' => 'Sorry, this coupon can\'t be used on this order anymore. Please remove it and place the order again.',
     ],
     'coupon_changed' => [
         'title' => 'Your Coupon Changed',
-        'detail' => 'Your coupon\'s discount changed since checkout worked it out. Check it and place the order again.',
+        'detail' => 'Your coupon\'s discount has changed since we worked out your checkout. Please check it and place the order again.',
     ],
     'code_taken' => [
         'title' => 'Code Already Taken',
@@ -27,15 +27,15 @@ return [
     ],
     'coupon_not_found' => [
         'title' => 'Coupon Not Found',
-        'detail' => 'No such coupon was found in this store.',
+        'detail' => 'Couldn\'t find this coupon in this store.',
     ],
     'segment_not_found' => [
         'title' => 'Segment Not Found',
-        'detail' => 'No such segment was found in this store.',
+        'detail' => 'Couldn\'t find this segment in this store.',
     ],
     'gift_level_not_found' => [
         'title' => 'Gift Level Not Found',
-        'detail' => 'No such gift level was found in this store.',
+        'detail' => 'Couldn\'t find this gift level in this store.',
     ],
     'invalid_promotion_attribute' => [
         'title' => 'Check the Details',

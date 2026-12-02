@@ -123,8 +123,8 @@ it('answers a page that is not there in the panel\'s frame, with the status\'s s
 
     expect($response->getContent())->not->toContain('Developer note');
 })->with([
-    'English' => ['en', 'Page Not Found', 'There\'s nothing at this address: it was removed, or the link is wrong.', 'Back to Home'],
-    'Arabic' => ['ar', 'الصفحة غير موجودة', 'لا يوجد شيء على هذا العنوان: أُزيل، أو الرابط غير صحيح.', 'العودة إلى الرئيسية'],
+    'English' => ['en', 'Page Not Found', 'We couldn\'t find anything at this address. It may have been removed, or the link may be wrong.', 'Back to Home'],
+    'Arabic' => ['ar', 'الصفحة غير موجودة', 'لم نجد شيئًا على هذا العنوان. ربما أُزيل، أو أن الرابط غير صحيح.', 'العودة إلى الرئيسية'],
 ]);
 
 it('says a page refused on permission as a page, not an action, in the page\'s language (owner, 2026-10-20)', function (string $locale, string $title, string $sentence) {
@@ -145,8 +145,8 @@ it('keeps an action\'s own words for a refusal on permission', function (string 
     postJson('/_test/action-not-yours')->assertForbidden()->assertJsonPath('detail', $sentence);
     expect(FormErrors::message(new Unauthorized('platform.store.update')))->toBe($sentence);
 })->with([
-    'English' => ['en', 'Couldn\'t do that: it isn\'t one of your jobs. Ask an administrator for it.'],
-    'Arabic' => ['ar', 'تعذّر ذلك: ليس من صلاحياتك. اطلبه من المسؤول.'],
+    'English' => ['en', 'You don\'t have permission for this. Ask an administrator if you need it.'],
+    'Arabic' => ['ar', 'ليست لديك صلاحية لهذا. اطلبها من المسؤول إن احتجت إليها.'],
 ]);
 
 it('says the status\'s sentence for an error that wrote none, in the page\'s language, never its developers\' message', function (string $locale, string $path, int $status, string $title, string $sentence) {
@@ -163,11 +163,11 @@ it('says the status\'s sentence for an error that wrote none, in the page\'s lan
 })->with([
     'a conflict' => ['en', '/admin/_test/conflict', 409, 'Conflict', 'Couldn\'t open this page: something changed meanwhile. Reload it and try again.'],
     'an invalid request' => ['en', '/admin/_test/invalid', 422, 'Invalid Request', 'Couldn\'t open this page: something in its address isn\'t valid.'],
-    'an unsupported kind' => ['en', '/admin/_test/unsupported', 415, 'Unsupported', 'Couldn\'t open this page: what was sent isn\'t a kind it takes.'],
+    'an unsupported kind' => ['en', '/admin/_test/unsupported', 415, 'Unsupported', 'Couldn\'t open this page: what was sent is in a format it doesn\'t accept.'],
     'too large' => ['en', '/admin/_test/too-large', 413, 'Too Large', 'Couldn\'t open this page: what was sent is too large.'],
     'a conflict, in Arabic' => ['ar', '/admin/_test/conflict', 409, 'تعارض', 'تعذّر فتح هذه الصفحة: تغيّر شيء في الأثناء. أعد تحميلها وحاول مجددًا.'],
     'an invalid request, in Arabic' => ['ar', '/admin/_test/invalid', 422, 'طلب غير صالح', 'تعذّر فتح هذه الصفحة: في عنوانها ما ليس صالحًا.'],
-    'an unsupported kind, in Arabic' => ['ar', '/admin/_test/unsupported', 415, 'غير مدعوم', 'تعذّر فتح هذه الصفحة: ما أُرسل من نوع لا تقبله.'],
+    'an unsupported kind, in Arabic' => ['ar', '/admin/_test/unsupported', 415, 'غير مدعوم', 'تعذّر فتح هذه الصفحة: ما أُرسل بصيغة لا تقبلها.'],
     'too large, in Arabic' => ['ar', '/admin/_test/too-large', 413, 'الحجم كبير جدًا', 'تعذّر فتح هذه الصفحة: ما أُرسل كبير جدًا.'],
 ]);
 
@@ -194,7 +194,7 @@ it('answers a visit made inside the panel, and a partial reload of another page,
 
         expect($response->json('component'))->toBe('Admin/Error')
             ->and($response->json('props.status'))->toBe(404)
-            ->and($response->json('props.detail'))->toBe('There\'s nothing at this address: it was removed, or the link is wrong.')
+            ->and($response->json('props.detail'))->toBe('We couldn\'t find anything at this address. It may have been removed, or the link may be wrong.')
             ->and($response->json('props.menu'))->not->toBeNull()
             ->and($response->getContent())->not->toContain('Developer note');
     }
@@ -232,8 +232,8 @@ it('answers a mistyped panel address with the panel\'s not-found page, in the pa
             ->where('viewer', fn ($viewer): bool => $viewer !== null));
     }
 })->with([
-    'English' => ['en', 'Page Not Found', 'There\'s nothing at this address: it was removed, or the link is wrong.'],
-    'Arabic' => ['ar', 'الصفحة غير موجودة', 'لا يوجد شيء على هذا العنوان: أُزيل، أو الرابط غير صحيح.'],
+    'English' => ['en', 'Page Not Found', 'We couldn\'t find anything at this address. It may have been removed, or the link may be wrong.'],
+    'Arabic' => ['ar', 'الصفحة غير موجودة', 'لم نجد شيئًا على هذا العنوان. ربما أُزيل، أو أن الرابط غير صحيح.'],
 ]);
 
 it('sends somebody signed out from a mistyped panel address to sign in first, and leaves the sign-in pages\' addresses alone', function () {

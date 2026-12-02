@@ -31,7 +31,7 @@ return [
     ],
     'newsletter_unavailable' => [
         'title' => 'Message Not Sent',
-        'detail' => 'We couldn\'t send the message just now. Try again in a few minutes.',
+        'detail' => 'We couldn\'t send the message just now. Please try again in a few minutes.',
     ],
     'subscriber_not_found' => [
         'title' => 'Subscriber Not Found',
@@ -39,7 +39,7 @@ return [
     ],
     'subscribe_in_your_account' => [
         'title' => 'Use Your Account',
-        'detail' => 'This email belongs to an account. Sign in and switch on offers and news in your account.',
+        'detail' => 'This email already has an account with us. Sign in, then switch on offers and news in your account.',
     ],
     // Step 8's reports (§1.10, §7). Wording approved for now (owner, 2026-10-31; full review at the end).
     'report_range_refused' => [
@@ -53,7 +53,7 @@ return [
     ],
     'confirmation_link_invalid' => [
         'title' => 'Link Not Valid',
-        'detail' => 'This confirmation link isn\'t valid any more. Sign up again to get a new one.',
+        'detail' => 'Sorry, this confirmation link isn\'t valid anymore. Sign up again, and we\'ll send you a new one.',
     ],
     // WhatsApp is not set up, or Meta refused the setup: the words of whoever asked for a code (ops.md §9.8 W3). The spec's
     // "Please try again later" loses its "Please": WritingRulesTest bans it on every screen (frontend.md 1.10).

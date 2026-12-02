@@ -49,12 +49,12 @@ return [
     'home' => [
         'title' => 'الرئيسية',
         'subtitle' => 'لوحة الإدارة.',
-        'empty' => 'ما يمكنك فتحه موجود في القائمة.',
+        'empty' => 'كل ما يمكنك فتحه موجود في القائمة.',
         'empty_title' => 'لا شيء هنا بعد',
         // Above the rows of what waits (frontend.md E7; owner, 2026-10-03): Geist's Note, a label
         // and one sentence; each row then opens its screen and shows its count.
         'waiting_label' => 'بانتظارك',
-        'waiting_note' => 'هناك ما يحتاج إليك.',
+        'waiting_note' => 'هناك أمور تحتاج إلى انتباهك.',
         // لوحة المعلومات (dashboard.md): التحية بساعة المتجر (D1)، والفترات (§3.3)، ووقت قراءة الأرقام والتحديث
         // (§7, D11)، وما يحتاج إلى انتباهك (§2 J)، والكلمات حول الأرقام.
         'greeting' => [

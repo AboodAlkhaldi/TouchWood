@@ -553,8 +553,8 @@ describe('messages to customers (§1.5)', function () {
             ->toBe(['coupon_assigned', 'A coupon for you', 'Use the code SAVE10 at checkout.', '/sa/en/account/coupons', Fx::storeId('sa')])
             ->and(CapturedEmails::installed()->sent)->toHaveCount(2)
             ->and($email->subject)->toBe('A coupon for you from Saudi Arabia')
-            ->and($email->text)->toContain('Hello Sara,')->toContain('You have a new coupon. Use the code SAVE10 at checkout.')
-            ->and(CapturedEmails::installed()->for('omar@example.test')->text)->toContain('لديك قسيمة جديدة. استخدم الرمز SAVE10 عند إتمام الطلب.')
+            ->and($email->text)->toContain('Hello Sara,')->toContain('A little something for you: a new coupon! Use SAVE10 at checkout.')
+            ->and(CapturedEmails::installed()->for('omar@example.test')->text)->toContain('لدينا هدية صغيرة لك: قسيمة جديدة! استخدم الرمز SAVE10 عند إتمام الطلب.')
             ->and(eventMessagesBell($omar)[0]->link)->toBe('/sa/ar/account/coupons')
             ->and(eventMessagesSent($sara))->toBe(['coupon_assigned EMAIL SENT'])
             ->and(eventMessagesSent($omar))->toBe(['coupon_assigned EMAIL SENT']);

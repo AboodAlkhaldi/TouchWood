@@ -13,7 +13,7 @@ return [
     'none_expiring' => 'No points are waiting to expire.',
     // Worded so it reads right for any number, 1 included: the screens' words have no plurals.
     'how_it_works' => 'Every :unit you spend adds :earn to your points. Every :off of your points takes :unit off an order.',
-    'paused' => 'Points are paused in this store. You cannot earn or use points for now; your points stay until they expire.',
+    'paused' => 'Points are paused in this store for now. You can\'t earn or use them at the moment, but your points stay until they expire.',
     'live' => 'Live Points',
     'history' => 'History',
     'columns' => [
@@ -32,5 +32,5 @@ return [
         'EXPIRED' => 'Expired',
     ],
     'empty_title' => 'No points yet',
-    'empty_body' => 'You earn points on every delivered order.',
+    'empty_body' => 'You earn points on every order we deliver to you. Start shopping to collect them.',
 ];

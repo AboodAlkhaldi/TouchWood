@@ -134,16 +134,16 @@ it('falls back to the category title and the status\'s own JSON sentence when an
         ->and($response->getContent())->not->toContain(json_encode(trans('errors.page.'.$response->status()), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 })->with([
     'a conflict' => ['en', 'CONFLICT', 'Conflict', 'Couldn\'t do that: something changed meanwhile. Reload and try again.'],
-    'not found' => ['en', 'NOT_FOUND', 'Not Found', 'Couldn\'t do that: what it names isn\'t there.'],
+    'not found' => ['en', 'NOT_FOUND', 'Not Found', 'Couldn\'t do that: it can\'t be found. Reload and try again.'],
     'forbidden' => ['en', 'FORBIDDEN', 'Not Allowed', 'Couldn\'t do that: you don\'t have access to it.'],
-    'an invalid request' => ['en', 'INVALID', 'Invalid Request', 'Couldn\'t do that: something sent isn\'t valid.'],
-    'unsupported' => ['en', 'UNSUPPORTED', 'Unsupported', 'Couldn\'t do that: what was sent isn\'t a kind it takes.'],
+    'an invalid request' => ['en', 'INVALID', 'Invalid Request', 'Couldn\'t do that: some of what was sent isn\'t valid.'],
+    'unsupported' => ['en', 'UNSUPPORTED', 'Unsupported', 'Couldn\'t do that: what was sent is in a format we don\'t accept.'],
     'too large' => ['en', 'TOO_LARGE', 'Too Large', 'Couldn\'t do that: what was sent is too large.'],
     'a conflict, in Arabic' => ['ar', 'CONFLICT', null, 'تعذّر تنفيذ ذلك: تغيّر شيء في الأثناء. أعد التحميل وحاول مجددًا.'],
-    'not found, in Arabic' => ['ar', 'NOT_FOUND', null, 'تعذّر تنفيذ ذلك: ما يسمّيه غير موجود.'],
+    'not found, in Arabic' => ['ar', 'NOT_FOUND', null, 'تعذّر تنفيذ ذلك: لم نعثر عليه. أعد التحميل وحاول مجددًا.'],
     'forbidden, in Arabic' => ['ar', 'FORBIDDEN', null, 'تعذّر تنفيذ ذلك: ليست لديك صلاحية له.'],
-    'an invalid request, in Arabic' => ['ar', 'INVALID', 'طلب غير صالح', 'تعذّر تنفيذ ذلك: في ما أُرسل ما ليس صالحًا.'],
-    'unsupported, in Arabic' => ['ar', 'UNSUPPORTED', null, 'تعذّر تنفيذ ذلك: ما أُرسل من نوع لا يقبله.'],
+    'an invalid request, in Arabic' => ['ar', 'INVALID', 'طلب غير صالح', 'تعذّر تنفيذ ذلك: بعض ما أُرسل غير صالح.'],
+    'unsupported, in Arabic' => ['ar', 'UNSUPPORTED', null, 'تعذّر تنفيذ ذلك: ما أُرسل بصيغة غير مقبولة.'],
     'too large, in Arabic' => ['ar', 'TOO_LARGE', null, 'تعذّر تنفيذ ذلك: ما أُرسل كبير جدًا.'],
 ]);
 
@@ -159,7 +159,7 @@ it('says a provider\'s reason kept as a code through its rule in the page\'s lan
         // The developers' message ("The provider could not be read: …"), never; the title is its own words.
         ->and($response->getContent())->not->toContain('could not be read:');
 })->with([
-    'English' => ['en', 'Failed to read the provider: Odoo failed (503).'],
+    'English' => ['en', 'Couldn\'t read the provider: Odoo failed (503).'],
     'Arabic' => ['ar', 'تعذّرت القراءة من المزوّد: تعطّل Odoo (503).'],
 ]);
 
