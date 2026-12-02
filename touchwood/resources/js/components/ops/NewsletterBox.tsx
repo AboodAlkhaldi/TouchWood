@@ -176,6 +176,8 @@ export default function NewsletterBox({ words }: { words: NewsletterWords }) {
                                 }}
                                 aria-invalid={check.message ? true : undefined}
                                 aria-describedby={describedBy('newsletter-email', undefined, check.message, refusal ? 'newsletter-refusal' : undefined)}
+                                // In the footer's navy: a light, see-through field, not dark mode's near-black (shop-design.md §16 point 6).
+                                className="border-white/20 bg-white/10 placeholder:text-muted-foreground"
                                 data-test="newsletter-email"
                             />
                             <Messages id="newsletter-email" error={check.message} check={check} />
@@ -183,7 +185,7 @@ export default function NewsletterBox({ words }: { words: NewsletterWords }) {
                         {/* Not a submit button: this box is in the footer of every shop page, and a page's own
                             form keeps the only submit button there. Enter in the box still sends it, the form's
                             one field submitting it implicitly. */}
-                        <ActionButton type="button" loading={sending} onClick={() => form.current?.requestSubmit()} data-test="newsletter-subscribe">
+                        <ActionButton type="button" loading={sending} onClick={() => form.current?.requestSubmit()} className="bg-logo-copper-light text-logo-navy hover:bg-logo-copper-deep hover:text-white" data-test="newsletter-subscribe">
                             {words.action}
                         </ActionButton>
                     </div>

@@ -48,7 +48,7 @@ import { Head, Link, createInertiaApp, router, useForm, usePage } from "@inertia
 import * as React from "react";
 import { Fragment, Suspense, cloneElement, createContext, forwardRef, lazy, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Toaster, toast } from "sonner";
-import { IconAddressBook, IconAdjustmentsHorizontal, IconAlertCircle, IconAlertOctagon, IconAlertTriangle, IconArrowRight, IconArrowUpRight, IconArrowsLeftRight, IconArrowsSort, IconAward, IconBell, IconBold, IconBoxMultiple, IconBuilding, IconBuildingStore, IconCalendar, IconCalendarTime, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconCircle, IconCircleCheck, IconCircleDot, IconCircleX, IconClock, IconCoins, IconColumns3, IconCopy, IconCreditCard, IconDeviceDesktop, IconDeviceMobile, IconDots, IconDownload, IconExternalLink, IconEye, IconEyeOff, IconFileDescription, IconFileText, IconFlame, IconGift, IconGripVertical, IconHeadset, IconHeart, IconHome, IconInfoCircle, IconLanguage, IconLayout, IconLayoutDashboard, IconLayoutGrid, IconLayoutSidebar, IconLeaf, IconLink, IconList, IconListCheck, IconLoader2, IconLogout, IconMapPin, IconMenu2, IconMessageQuestion, IconMinus, IconMoon, IconPackage, IconPhoto, IconPhotoOff, IconPhotoPlus, IconPlus, IconReceipt, IconRefresh, IconRosetteDiscount, IconRosetteDiscountCheck, IconRotate, IconSearch, IconSelector, IconServer, IconSettings, IconShieldCheck, IconShoppingCart, IconSpeakerphone, IconStack2, IconStar, IconSun, IconTable, IconTags, IconTicket, IconTool, IconTrash, IconTruck, IconUser, IconUsers, IconX } from "@tabler/icons-react";
+import { IconAddressBook, IconAdjustmentsHorizontal, IconAlertCircle, IconAlertOctagon, IconAlertTriangle, IconArrowRight, IconArrowUpRight, IconArrowsLeftRight, IconArrowsSort, IconAward, IconBell, IconBold, IconBoxMultiple, IconBuilding, IconBuildingStore, IconCalendar, IconCalendarTime, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconCircle, IconCircleCheck, IconCircleDot, IconCircleX, IconClock, IconCoins, IconColumns3, IconCopy, IconCreditCard, IconDeviceDesktop, IconDeviceMobile, IconDots, IconDownload, IconExternalLink, IconEye, IconEyeOff, IconFileDescription, IconFileText, IconFlame, IconGift, IconGripVertical, IconHeadset, IconHeart, IconHome, IconInfoCircle, IconLanguage, IconLayout, IconLayoutDashboard, IconLayoutGrid, IconLayoutSidebar, IconLeaf, IconLink, IconList, IconListCheck, IconLoader2, IconLogout, IconMail, IconMapPin, IconMenu2, IconMessageQuestion, IconMinus, IconMoon, IconPackage, IconPhone, IconPhoto, IconPhotoOff, IconPhotoPlus, IconPlus, IconReceipt, IconRefresh, IconRosetteDiscount, IconRosetteDiscountCheck, IconRotate, IconSearch, IconSelector, IconServer, IconSettings, IconShieldCheck, IconShoppingCart, IconSpeakerphone, IconStack2, IconStar, IconSun, IconTable, IconTags, IconTicket, IconTool, IconTrash, IconTruck, IconUser, IconUsers, IconX } from "@tabler/icons-react";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Accordion, Collapsible, Dialog, Direction, NavigationMenu, Progress, ScrollArea, Slot, Tabs } from "radix-ui";
 import { cva } from "class-variance-authority";
@@ -590,7 +590,7 @@ function Kbd({ className, ...props }) {
 	});
 }
 // resources/js/components/AdminSearch.tsx
-var AdminSearchDialog = lazy(() => import("./assets/AdminSearchDialog-Mw1aoiF_.js").then((module) => ({ default: module.AdminSearchDialog })).catch(() => ({ default: () => null })));
+var AdminSearchDialog = lazy(() => import("./assets/AdminSearchDialog-erCvrwM1.js").then((module) => ({ default: module.AdminSearchDialog })).catch(() => ({ default: () => null })));
 function AdminSearch() {
 	const t = useTranslator();
 	const [open, setOpen] = useState(false);
@@ -1522,7 +1522,7 @@ function useBellNumber(fromServer) {
 /** A minute away before the number is worth asking again (Q7). */
 var AWAY_MS = 6e4;
 /** One place that loads the rest: each `import()` written out costs its own preload list, on every page. */
-var loadMenu = () => import("./assets/BellMenu-X4q5whD_.js");
+var loadMenu = () => import("./assets/BellMenu-DWtDg09p.js");
 function Bell({ base, unread: fromServer, words, manyStores = false, recheck = false }) {
 	const { locale } = usePage().props;
 	const unread = useBellNumber(fromServer);
@@ -9169,11 +9169,19 @@ function CategoryMenuBar({ menu, words, wholesale }) {
 						}, top.id))]
 					})
 				})
-			}), wholesale ? /* @__PURE__ */ jsx(Link, {
-				href: link("storefront.company"),
-				className: "shrink-0 text-label-14 font-semibold text-primary underline-offset-4 hover:underline",
+			}), wholesale ? /* @__PURE__ */ jsx(Button, {
+				asChild: true,
+				variant: "outline",
+				size: "sm",
+				className: "shrink-0 border-primary text-primary",
 				"data-test": "order-wholesale",
-				children: words.order_wholesale
+				children: /* @__PURE__ */ jsxs(Link, {
+					href: link("storefront.company"),
+					children: [/* @__PURE__ */ jsx(IconBuildingStore, {
+						"aria-hidden": "true",
+						"data-icon": "inline-start"
+					}), words.order_wholesale]
+				})
 			}) : null]
 		})
 	});
@@ -9185,7 +9193,7 @@ function SearchBox({ words }) {
 	const [text, setText] = useState(() => url.includes("/search?") ? new URLSearchParams(url.split("?")[1]).get("q") ?? "" : "");
 	const [Full, setFull] = useState(null);
 	function load() {
-		if (Full === null) import("./assets/SearchSuggest-bJxn6eY0.js").then((loaded) => setFull(() => loaded.SearchSuggest));
+		if (Full === null) import("./assets/SearchSuggest-dw9SZqbC.js").then((loaded) => setFull(() => loaded.SearchSuggest));
 	}
 	if (Full !== null) return /* @__PURE__ */ jsx(Full, {
 		words,
@@ -9214,13 +9222,32 @@ function SearchBox({ words }) {
 				load();
 			},
 			onFocus: load,
-			onPointerEnter: () => void import("./assets/SearchSuggest-bJxn6eY0.js"),
+			onPointerEnter: () => void import("./assets/SearchSuggest-dw9SZqbC.js"),
 			placeholder: words.search_placeholder,
 			"aria-label": words.search,
 			autoComplete: "off",
 			className: "h-full flex-1 rounded-none border-0 bg-transparent px-0 py-0 shadow-none placeholder:text-muted-foreground focus-visible:shadow-none",
 			"data-test": "search-input"
 		})]
+	});
+}
+// resources/js/components/shop/LanguageSwitch.tsx
+/** The shop's language button: the other language's name, its own address (the header, and the footer since shop-design.md §16). */
+function LanguageSwitch({ shop, locale, url, alternate, test = "language" }) {
+	return /* @__PURE__ */ jsx("span", {
+		className: "flex items-center gap-1",
+		children: shop.languages.filter((language) => language !== locale).map((language) => /* @__PURE__ */ jsx(Button, {
+			variant: "ghost",
+			size: "sm",
+			asChild: true,
+			className: "text-label-14",
+			children: /* @__PURE__ */ jsx(Link, {
+				"data-test": `${test}-${language}`,
+				href: alternate ?? url.replace(`/${shop.code}/${locale}`, `/${shop.code}/${language}`),
+				lang: language,
+				children: language === "ar" ? "العربية" : "English"
+			})
+		}, language))
 	});
 }
 // resources/js/components/content/ContentLink.tsx
@@ -9255,9 +9282,11 @@ function ContentLink({ link, store, locale, children, test, className, onClick }
 	});
 }
 // resources/js/layouts/StorefrontLayout.tsx
-var NewsletterBox = lazy(() => import("./assets/NewsletterBox-ByuXecl8.js"));
-var ShopDrawer = lazy(() => import("./assets/ShopDrawer-CNKpq6JG.js"));
-var TabBar = lazy(() => import("./assets/TabBar-DxKtedL6.js"));
+var NewsletterBox = lazy(() => import("./assets/NewsletterBox-9wBvWOKE.js"));
+var ShopDrawer = lazy(() => import("./assets/ShopDrawer-B3-PoMx6.js"));
+var TabBar = lazy(() => import("./assets/TabBar-ChZSUi0H.js"));
+var FooterFolds = lazy(() => import("./assets/FooterParts-BjVlnKUG.js"));
+var FooterPreferences = lazy(() => import("./assets/FooterParts-BjVlnKUG.js").then((parts) => ({ default: parts.FooterPreferences })));
 /** Whether this tab has drawn a page once: only then may the box draw at once (the server never draws it). */
 var boxDrawn = false;
 function StorefrontLayout({ title, children, address, head, bands = false, compact, tabBar = true }) {
@@ -9291,7 +9320,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 	}, [style]);
 	const shown = content?.popup ?? null;
 	useEffect(() => {
-		if (shown !== null) import("./assets/ShopPopup-CVWI6t5X.js").then((loaded) => setPopup(() => loaded.default));
+		if (shown !== null) import("./assets/ShopPopup-S8gggFAh.js").then((loaded) => setPopup(() => loaded.default));
 	}, [shown]);
 	const home = inStore ? `/${shop.code}/${locale}` : "/";
 	const alternates = address?.alternates?.length ? address.alternates : address ? [{
@@ -9368,7 +9397,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 								className: `size-10 md:hidden ${compact ? "max-sm:hidden" : ""}`,
 								"aria-label": catalog?.words.open_menu ?? words.menu,
 								"data-test": "category-sheet-open",
-								onPointerEnter: () => void import("./assets/ShopDrawer-CNKpq6JG.js"),
+								onPointerEnter: () => void import("./assets/ShopDrawer-B3-PoMx6.js"),
 								onClick: () => setDrawer(true),
 								children: /* @__PURE__ */ jsx(IconMenu2, { "aria-hidden": "true" })
 							}) : null,
@@ -9523,25 +9552,39 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 							footer: content.footer,
 							store: shop.code,
 							locale,
-							words
+							words,
+							drawn
 						}) : null,
 						/* @__PURE__ */ jsxs("div", {
-							className: "shop-box flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border py-6",
-							children: [/* @__PURE__ */ jsx("span", {
-								className: "text-label-12 text-muted-foreground",
-								children: content?.footer?.copyright ?? "TouchWood"
-							}), inStore && (content?.policies ?? []).length > 0 ? /* @__PURE__ */ jsx("nav", {
-								"aria-label": words.policies,
-								"data-test": "footer-policies",
-								children: /* @__PURE__ */ jsx("ul", {
-									className: "flex flex-wrap gap-x-4 gap-y-1",
-									children: (content?.policies ?? []).map((policy) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(Link, {
-										href: `/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`,
-										className: "inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline",
-										children: policy.title
-									}) }, policy.slug))
-								})
-							}) : null]
+							className: "shop-box grid gap-4 border-t border-border py-6 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-3",
+							"data-test": "footer-bottom",
+							children: [
+								inStore && drawn ? /* @__PURE__ */ jsx(Suspense, {
+									fallback: null,
+									children: /* @__PURE__ */ jsx(FooterPreferences, {
+										shop,
+										locale,
+										url: page.url,
+										alternate: address?.alternate ?? null
+									})
+								}) : null,
+								/* @__PURE__ */ jsx("span", {
+									className: "text-label-12 text-muted-foreground sm:order-last",
+									children: content?.footer?.copyright ?? "TouchWood"
+								}),
+								inStore && (content?.policies ?? []).length > 0 ? /* @__PURE__ */ jsx("nav", {
+									"aria-label": words.policies,
+									"data-test": "footer-policies",
+									children: /* @__PURE__ */ jsx("ul", {
+										className: "flex flex-wrap gap-x-4 gap-y-1",
+										children: (content?.policies ?? []).map((policy) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(Link, {
+											href: `/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`,
+											className: "inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline",
+											children: policy.title
+										}) }, policy.slug))
+									})
+								}) : null
+							]
 						})
 					]
 				}),
@@ -9656,7 +9699,7 @@ function CartButton({ shop, locale, sales, test }) {
 * The store's footer (content.md §1.5): a line about the store, phone, email and address, up to 3 columns of links,
 * per language. On a phone the design's compact footer: the links as rows, the columns' names left out.
 */
-function StoreFooter({ footer, store, locale, words }) {
+function StoreFooter({ footer, store, locale, words, drawn }) {
 	const contact = [
 		footer.phone,
 		footer.email,
@@ -9667,60 +9710,84 @@ function StoreFooter({ footer, store, locale, words }) {
 		...column,
 		links: column.links.filter((item) => !hidden.has(item.link.replace(/\/+$/, "")))
 	})).filter((column) => column.links.length > 0);
-	const href = (line) => line === footer.phone ? `tel:${line.replace(/[\s-]/g, "")}` : line === footer.email ? `mailto:${line}` : null;
+	const href = (line) => line === footer.phone ? `tel:${line.replace(/[\s-]/g, "")}` : line === footer.email ? `mailto:${line}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(line)}`;
+	const Icon = (line) => line === footer.phone ? IconPhone : line === footer.email ? IconMail : IconMapPin;
+	const links = (column) => /* @__PURE__ */ jsx("ul", {
+		className: "grid sm:gap-2",
+		children: column.links.map((item) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(ContentLink, {
+			link: item.link,
+			store,
+			locale,
+			className: "flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground sm:min-h-0",
+			children: item.text
+		}) }, item.link + item.text))
+	});
 	return /* @__PURE__ */ jsxs("div", {
 		className: "shop-box grid gap-6 py-8 sm:grid-cols-[1.4fr_repeat(3,1fr)] sm:gap-10 sm:py-12",
 		"data-test": "store-footer",
-		children: [/* @__PURE__ */ jsxs("div", {
-			className: "grid content-start gap-3",
-			children: [
-				/* @__PURE__ */ jsxs("span", {
-					className: "flex items-center gap-3",
-					"aria-hidden": "true",
-					children: [/* @__PURE__ */ jsx(Logo, {
-						tone: "navy",
-						decorative: true,
-						className: "size-10"
-					}), /* @__PURE__ */ jsx("span", {
-						className: "text-label-14 font-semibold tracking-widest",
-						children: "TOUCHWOOD"
-					})]
-				}),
-				footer.about ? /* @__PURE__ */ jsx("p", {
-					className: "max-w-68 text-copy-14 text-muted-foreground",
-					children: footer.about
-				}) : null,
-				contact.map((line) => {
-					const to = href(line);
-					return /* @__PURE__ */ jsx("bdi", {
-						dir: line === footer.address ? void 0 : "ltr",
-						className: "block text-copy-13 text-muted-foreground",
-						children: to === null ? line : /* @__PURE__ */ jsx("a", {
-							href: to,
-							className: "hover:text-foreground hover:underline",
-							"data-test": line === footer.phone ? "footer-phone" : "footer-email",
-							children: line
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "grid content-start gap-3",
+				children: [
+					/* @__PURE__ */ jsxs("span", {
+						className: "flex items-center gap-3",
+						"aria-hidden": "true",
+						children: [/* @__PURE__ */ jsx(Logo, {
+							tone: "navy",
+							decorative: true,
+							className: "size-10"
+						}), /* @__PURE__ */ jsx("span", {
+							className: "text-label-14 font-semibold tracking-widest",
+							children: "TOUCHWOOD"
+						})]
+					}),
+					footer.about ? /* @__PURE__ */ jsx("p", {
+						className: "max-w-68 text-copy-14 text-muted-foreground",
+						children: footer.about
+					}) : null,
+					/* @__PURE__ */ jsx("ul", {
+						className: "grid",
+						children: contact.map((line) => {
+							const Sign = Icon(line);
+							const away = line === footer.address;
+							return /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs("a", {
+								href: href(line),
+								...away ? {
+									target: "_blank",
+									rel: "noopener noreferrer"
+								} : {},
+								className: "flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground sm:min-h-8",
+								"data-test": line === footer.phone ? "footer-phone" : line === footer.email ? "footer-email" : "footer-address",
+								children: [/* @__PURE__ */ jsx(Sign, {
+									"aria-hidden": "true",
+									className: "size-4 shrink-0"
+								}), /* @__PURE__ */ jsx("bdi", {
+									dir: away ? void 0 : "ltr",
+									children: line
+								})]
+							}) }, line);
 						})
-					}, line);
-				})
-			]
-		}), columns.map((column, index) => /* @__PURE__ */ jsxs("nav", {
-			"aria-label": column.title || words.footer_links,
-			className: "grid content-start gap-2",
-			children: [/* @__PURE__ */ jsx("span", {
-				className: "hidden text-label-13 font-semibold text-foreground sm:block",
-				children: column.title
-			}), /* @__PURE__ */ jsx("ul", {
-				className: "grid sm:gap-2",
-				children: column.links.map((item) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(ContentLink, {
-					link: item.link,
+					})
+				]
+			}),
+			drawn && columns.length > 0 ? /* @__PURE__ */ jsx(Suspense, {
+				fallback: null,
+				children: /* @__PURE__ */ jsx(FooterFolds, {
+					columns,
 					store,
 					locale,
-					className: "flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground sm:min-h-0",
-					children: item.text
-				}) }, item.link + item.text))
-			})]
-		}, index))]
+					fallbackTitle: words.footer_links ?? ""
+				})
+			}) : null,
+			columns.map((column, index) => /* @__PURE__ */ jsxs("nav", {
+				"aria-label": column.title || words.footer_links,
+				className: "hidden content-start gap-2 sm:grid",
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "text-label-13 font-semibold text-foreground",
+					children: column.title
+				}), links(column)]
+			}, index))
+		]
 	});
 }
 /** A theme being previewed here (content.md W5b): its name, and Stop Preview, which forgets this browser's cookie. */
@@ -9982,23 +10049,6 @@ function countryOptions(shop, off) {
 * somebody reading a page keeps their place instead of being sent back to the front. A catalogue
 * page's slug is its language's (catalog.md §4.5, P19): it says where the other language's is.
 */
-function LanguageSwitch({ shop, locale, url, alternate }) {
-	return /* @__PURE__ */ jsx("span", {
-		className: "flex items-center gap-1",
-		children: shop.languages.filter((language) => language !== locale).map((language) => /* @__PURE__ */ jsx(Button, {
-			variant: "ghost",
-			size: "sm",
-			asChild: true,
-			className: "text-label-14",
-			children: /* @__PURE__ */ jsx(Link, {
-				"data-test": `language-${language}`,
-				href: alternate ?? url.replace(`/${shop.code}/${locale}`, `/${shop.code}/${language}`),
-				lang: language,
-				children: language === "ar" ? "العربية" : "English"
-			})
-		}, language))
-	});
-}
 // resources/js/layouts/AccountLayout.tsx
 /**
 * A link in the list, drawn as the tabs under it are (flags-2026-11.md S1.8): the current one filled soft blue, its
@@ -29143,11 +29193,11 @@ function ProductCard({ card, test }) {
 	const [shown, setShown] = useState(0);
 	const many = photos.length > 1;
 	return /* @__PURE__ */ jsxs("article", {
-		className: "group grid h-full content-start overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-card sm:hover:border-gray-alpha-500",
+		className: "group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card hover:border-gray-alpha-500",
 		"data-test": test,
 		children: [/* @__PURE__ */ jsxs(Link, {
 			href,
-			className: "relative block aspect-square overflow-hidden rounded-xl bg-gray-100 sm:rounded-none",
+			className: "relative block aspect-square overflow-hidden bg-gray-100",
 			"aria-hidden": "true",
 			tabIndex: -1,
 			onMouseMove: (event) => {
@@ -29187,7 +29237,7 @@ function ProductCard({ card, test }) {
 				}) : null
 			]
 		}), /* @__PURE__ */ jsxs("div", {
-			className: "grid content-start gap-1 pt-2 sm:p-3",
+			className: "grid content-start gap-1 p-2 sm:p-3",
 			children: [
 				card.brand ? /* @__PURE__ */ jsx("span", {
 					className: "truncate text-label-12 text-muted-foreground",
@@ -29203,12 +29253,16 @@ function ProductCard({ card, test }) {
 						children: [...flags.map((flag) => flag.text), ...off > 0 ? [t("catalog::shop.price.off", { percent: figure(locale, off) })] : []].map((text) => `, ${text}`).join("")
 					}) : null]
 				}),
-				/* @__PURE__ */ jsx(CardPriceLine, { card }),
-				/* @__PURE__ */ jsx(CardRating, { card }),
-				/* @__PURE__ */ jsx(CardButton, {
-					card,
-					href,
-					staffView: Boolean(staffView)
+				/* @__PURE__ */ jsxs("div", {
+					className: "flex items-end justify-between gap-2 sm:grid sm:gap-1",
+					children: [/* @__PURE__ */ jsxs("span", {
+						className: "grid min-w-0 gap-1",
+						children: [/* @__PURE__ */ jsx(CardPriceLine, { card }), /* @__PURE__ */ jsx(CardRating, { card })]
+					}), /* @__PURE__ */ jsx(CardButton, {
+						card,
+						href,
+						staffView: Boolean(staffView)
+					})]
 				})
 			]
 		})]
@@ -29338,11 +29392,12 @@ function CardButton({ card, href, staffView }) {
 		asChild: true,
 		variant: "outline",
 		size: "icon",
-		className: "mt-1 size-8 justify-self-end rounded-full sm:hidden",
+		className: "size-8 shrink-0 rounded-full sm:hidden",
 		"aria-label": t("catalog::shop.card.choose_name", { name: card.name }),
 		children: /* @__PURE__ */ jsx(Link, {
 			href,
-			children: /* @__PURE__ */ jsx(IconPlus, { "aria-hidden": "true" })
+			"data-test": "card-choose-phone",
+			children: /* @__PURE__ */ jsx(IconAdjustmentsHorizontal, { "aria-hidden": "true" })
 		})
 	})] });
 	const add = () => router.post(link("storefront.sales.cart.add"), {
@@ -29370,7 +29425,7 @@ function CardButton({ card, href, staffView }) {
 		size: "icon",
 		loading: busy,
 		onClick: add,
-		className: "mt-1 size-8 justify-self-end rounded-full sm:hidden",
+		className: "size-8 shrink-0 rounded-full sm:hidden",
 		"aria-label": t("catalog::shop.card.add_name", { name: card.name }),
 		"data-test": "card-add-phone",
 		children: /* @__PURE__ */ jsx(IconPlus, { "aria-hidden": "true" })
@@ -30049,9 +30104,8 @@ function Category({ name, slug, path, children, products, next, filters, address
 					}),
 					/* @__PURE__ */ jsxs("div", {
 						className: "grid gap-6 md:grid-cols-[248px_1fr] md:gap-8.5",
-						children: [/* @__PURE__ */ jsx("aside", {
-							className: "hidden md:sticky md:top-36 md:block md:max-h-[calc(100vh-(--spacing(40)))] md:self-start md:overflow-y-auto",
-							"aria-label": t("catalog::shop.filters.title"),
+						children: [/* @__PURE__ */ jsx(FiltersColumn, {
+							label: t("catalog::shop.filters.title"),
 							children: panel
 						}), /* @__PURE__ */ jsxs("section", {
 							className: "grid min-w-0 content-start gap-4",
@@ -30215,6 +30269,38 @@ function FilterGroup({ title, choices, test, onToggle }) {
 				})
 			]
 		}, choice.id))]
+	});
+}
+/** The header's height over the page (`top-36`), which a sticky column keeps clear. */
+var STUCK_TOP = 144;
+/**
+* The filters beside the products from 768 px (shop-design.md §16 point 7): they scroll with the page, never in a box of
+* their own, and stick under the header only while the whole column fits the window - a column taller than the window
+* would hide its last filters for as long as it stuck. Measured as it changes: a filter opened, the window resized.
+*/
+function FiltersColumn({ label, children }) {
+	const column = useRef(null);
+	const [fits, setFits] = useState(true);
+	useEffect(() => {
+		const element = column.current;
+		if (element === null) return;
+		const measure = () => setFits(element.scrollHeight + STUCK_TOP <= window.innerHeight);
+		const watcher = new ResizeObserver(measure);
+		watcher.observe(element);
+		window.addEventListener("resize", measure);
+		measure();
+		return () => {
+			watcher.disconnect();
+			window.removeEventListener("resize", measure);
+		};
+	}, []);
+	return /* @__PURE__ */ jsx("aside", {
+		ref: column,
+		className: `hidden md:block md:self-start ${fits ? "md:sticky md:top-36" : ""}`,
+		"aria-label": label,
+		"data-test": "filters-column",
+		"data-fits": fits,
+		children
 	});
 }
 // resources/js/pages/Catalog/Storefront/NotFound.tsx
@@ -40007,7 +40093,7 @@ function ThemePart({ spec, part, onChange, open, onOpenChange, store, errors, ch
 }
 // resources/js/pages/Content/Admin/Themes/Form.tsx
 var Form_exports$1 = /* @__PURE__ */ __exportAll({ default: () => Form$1 });
-var ThemeCompare = lazy(() => import("./assets/theme-compare-BqV2oOW3.js").then((module) => ({ default: module.ThemeCompare })));
+var ThemeCompare = lazy(() => import("./assets/theme-compare-D_ceDwwe.js").then((module) => ({ default: module.ThemeCompare })));
 var ScheduleConfirm = lazy(() => import("./assets/schedule-confirm-C80Jpm32.js").then((module) => ({ default: module.ScheduleConfirm })));
 var LIST$20 = "/admin/content/themes";
 function typedMoment(local) {
@@ -63808,9 +63894,9 @@ function ClosedUnavailable({ view }) {
 		})
 	});
 }
-var PaymentBlock = lazy(() => import("./assets/PaymentBlock-BgjPFCTW.js").catch(() => ({ default: FormUnavailable })));
-var PaymentInTheWay = lazy(() => import("./assets/PaymentInTheWay-Dpyesyb2.js").catch(() => ({ default: NoteUnavailable })));
-var ClosedStore = lazy(() => import("./assets/ClosedStore-BSOzPg4E.js").catch(() => ({ default: ClosedUnavailable })));
+var PaymentBlock = lazy(() => import("./assets/PaymentBlock-BOX5VzFb.js").catch(() => ({ default: FormUnavailable })));
+var PaymentInTheWay = lazy(() => import("./assets/PaymentInTheWay-D4e039bg.js").catch(() => ({ default: NoteUnavailable })));
+var ClosedStore = lazy(() => import("./assets/ClosedStore-BEZ9l0Qy.js").catch(() => ({ default: ClosedUnavailable })));
 // resources/js/pages/Sales/Storefront/Cart.tsx
 var Cart_exports = /* @__PURE__ */ __exportAll({ default: () => Cart });
 function Cart(cart) {
@@ -71117,4 +71203,4 @@ createServer((page) => createInertiaApp({
 		children: /* @__PURE__ */ jsx(App, { ...props })
 	})
 }));
-export { SheetContent as $, useLocale$2 as A, ContentLink as B, dialogs_exports as C, InventoryWords as D, InStock as E, useInLanguage as F, TabsContent as G, useLink as H, ImageBox as I, Collapsible$1 as J, TabsList as K, ShopPhoto as L, VideoTile as M, BannerSlide as N, StockBadge as O, isFilled as P, Sheet$2 as Q, colour as R, useMarkAll as S, useCounts as T, isolate as U, shopHref as V, Tabs$1 as W, CollapsibleTrigger as X, CollapsibleContent as Y, Skeleton as Z, ScrollArea$1 as _, payAddresses as a, ThemeToggle as at, recheck as b, useClock as c, OfferMenu as d, SheetDescription as et, useOfferDialogs as f, BandsDialog_exports as g, offText as h, minutesAndSeconds as i, MenuIcon as it, useT$1 as j, threshold as k, useCsrfToken as l, useBoxes as m, P$4 as n, SheetHeader as nt, postJson as o, PriceBox as p, TabsTrigger as q, endingOf as r, SheetTitle as rt, untilOf as s, CHANNEL as t, SheetFooter as tt, useServerNow as u, BellRows as v, CountBox as w, tell as x, ask as y, StorefrontLayout as z };
+export { Sheet$2 as $, useLocale$2 as A, ContentLink as B, dialogs_exports as C, InventoryWords as D, InStock as E, useInLanguage as F, Tabs$1 as G, LanguageSwitch as H, ImageBox as I, TabsTrigger as J, TabsContent as K, ShopPhoto as L, VideoTile as M, BannerSlide as N, StockBadge as O, isFilled as P, Skeleton as Q, colour as R, useMarkAll as S, useCounts as T, useLink as U, shopHref as V, isolate as W, CollapsibleContent as X, Collapsible$1 as Y, CollapsibleTrigger as Z, ScrollArea$1 as _, payAddresses as a, MenuIcon as at, recheck as b, useClock as c, OfferMenu as d, SheetContent as et, useOfferDialogs as f, BandsDialog_exports as g, offText as h, minutesAndSeconds as i, SheetTitle as it, useT$1 as j, threshold as k, useCsrfToken as l, useBoxes as m, P$4 as n, SheetFooter as nt, postJson as o, ThemeToggle as ot, PriceBox as p, TabsList as q, endingOf as r, SheetHeader as rt, untilOf as s, CHANNEL as t, SheetDescription as tt, useServerNow as u, BellRows as v, CountBox as w, tell as x, ask as y, StorefrontLayout as z };

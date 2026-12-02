@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
 import { IconAdjustmentsHorizontal, IconArrowsSort, IconCheck, IconX } from '@tabler/icons-react';
 import { ListingSlots, type ListingSlotsData } from '@/components/content/ListingSlot';
@@ -165,9 +165,7 @@ export default function Category({ name, slug, path, children, products, next, f
                 </div>
 
                 <div className="grid gap-6 md:grid-cols-[248px_1fr] md:gap-8.5">
-                    <aside className="hidden md:sticky md:top-36 md:block md:max-h-[calc(100vh-(--spacing(40)))] md:self-start md:overflow-y-auto" aria-label={t('catalog::shop.filters.title')}>
-                        {panel}
-                    </aside>
+                    <FiltersColumn label={t('catalog::shop.filters.title')}>{panel}</FiltersColumn>
 
                     <section className="grid min-w-0 content-start gap-4" aria-label={t('catalog::shop.products')}>
                         <div className="hidden items-center justify-end gap-3 md:flex">
@@ -273,3 +271,42 @@ function FilterGroup({ title, choices, test, onToggle }: { title: string; choice
         </fieldset>
     );
 }
+
+/** The header's height over the page (`top-36`), which a sticky column keeps clear. */
+const STUCK_TOP = 144;
+
+/**
+ * The filters beside the products from 768 px (shop-design.md §16 point 7): they scroll with the page, never in a box of
+ * their own, and stick under the header only while the whole column fits the window - a column taller than the window
+ * would hide its last filters for as long as it stuck. Measured as it changes: a filter opened, the window resized.
+ */
+function FiltersColumn({ label, children }: { label: string; children: ReactNode }) {
+    const column = useRef<HTMLElement>(null);
+    const [fits, setFits] = useState(true);
+
+    useEffect(() => {
+        const element = column.current;
+
+        if (element === null) {
+            return;
+        }
+
+        const measure = () => setFits(element.scrollHeight + STUCK_TOP <= window.innerHeight);
+        const watcher = new ResizeObserver(measure);
+        watcher.observe(element);
+        window.addEventListener('resize', measure);
+        measure();
+
+        return () => {
+            watcher.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, []);
+
+    return (
+        <aside ref={column} className={`hidden md:block md:self-start ${fits ? 'md:sticky md:top-36' : ''}`} aria-label={label} data-test="filters-column" data-fits={fits}>
+            {children}
+        </aside>
+    );
+}
+

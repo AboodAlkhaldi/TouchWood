@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@inertiajs/react';
+import { IconBuildingStore } from '@tabler/icons-react';
 import {
     NavigationMenu,
     NavigationMenuContent,
@@ -8,6 +9,7 @@ import {
     NavigationMenuList,
     NavigationMenuTrigger,
 } from '@/components/ui/navigation-menu';
+import { Button } from '@/components/ui/button';
 import { useLink } from '@/lib/routes';
 import type { ShopMenuItemData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
 
@@ -125,10 +127,14 @@ export function CategoryMenuBar({ menu, words, wholesale }: { menu: ShopMenuItem
                         </NavigationMenuList>
                     </NavigationMenu>
                 </div>
+                {/* A button, shown only while the store sells wholesale (shop-design.md §16 point 4). */}
                 {wholesale ? (
-                    <Link href={link('storefront.company')} className="shrink-0 text-label-14 font-semibold text-primary underline-offset-4 hover:underline" data-test="order-wholesale">
-                        {words.order_wholesale}
-                    </Link>
+                    <Button asChild variant="outline" size="sm" className="shrink-0 border-primary text-primary" data-test="order-wholesale">
+                        <Link href={link('storefront.company')}>
+                            <IconBuildingStore aria-hidden="true" data-icon="inline-start" />
+                            {words.order_wholesale}
+                        </Link>
+                    </Button>
                 ) : null}
             </div>
         </nav>

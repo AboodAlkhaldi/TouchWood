@@ -8,7 +8,7 @@
   "resources/js/components/AddressLines.tsx": [],
   "resources/js/components/AdminSearch.tsx": [],
   "resources/js/components/AdminSearchDialog.tsx": [
-    "/build/assets/AdminSearchDialog-Mw1aoiF_.js"
+    "/build/assets/AdminSearchDialog-erCvrwM1.js"
   ],
   "resources/js/components/AllowedActions.tsx": [],
   "resources/js/components/AppSidebar.tsx": [],
@@ -92,13 +92,13 @@
   ],
   "resources/js/components/content/ListingSlot.tsx": [],
   "resources/js/components/content/ShopDrawer.tsx": [
-    "/build/assets/ShopDrawer-CNKpq6JG.js"
+    "/build/assets/ShopDrawer-B3-PoMx6.js"
   ],
   "resources/js/components/content/ShopPopup.tsx": [
-    "/build/assets/ShopPopup-CVWI6t5X.js"
+    "/build/assets/ShopPopup-S8gggFAh.js"
   ],
   "resources/js/components/content/TabBar.tsx": [
-    "/build/assets/TabBar-DxKtedL6.js"
+    "/build/assets/TabBar-ChZSUi0H.js"
   ],
   "resources/js/components/content/ThemeMarks.tsx": [],
   "resources/js/components/content/campaign-prices.tsx": [
@@ -136,7 +136,7 @@
     "/build/assets/target-picker-C2uI_2vk.js"
   ],
   "resources/js/components/content/theme-compare.tsx": [
-    "/build/assets/theme-compare-BqV2oOW3.js"
+    "/build/assets/theme-compare-D_ceDwwe.js"
   ],
   "resources/js/components/content/theme-parts.tsx": [],
   "resources/js/components/content/translate-dialogs.tsx": [
@@ -159,12 +159,12 @@
   "resources/js/components/loyalty/staff-history.tsx": [],
   "resources/js/components/ops/Bell.tsx": [],
   "resources/js/components/ops/BellMenu.tsx": [
-    "/build/assets/BellMenu-X4q5whD_.js"
+    "/build/assets/BellMenu-DWtDg09p.js"
   ],
   "resources/js/components/ops/BellPage.tsx": [],
   "resources/js/components/ops/BellRows.tsx": [],
   "resources/js/components/ops/NewsletterBox.tsx": [
-    "/build/assets/NewsletterBox-ByuXecl8.js"
+    "/build/assets/NewsletterBox-9wBvWOKE.js"
   ],
   "resources/js/components/ops/written-form.tsx": [],
   "resources/js/components/ops/written-list.tsx": [],
@@ -174,22 +174,26 @@
   "resources/js/components/sales/AddToCart.tsx": [],
   "resources/js/components/sales/admin.tsx": [],
   "resources/js/components/sales/payment/ClosedStore.tsx": [
-    "/build/assets/ClosedStore-BSOzPg4E.js"
+    "/build/assets/ClosedStore-BEZ9l0Qy.js"
   ],
   "resources/js/components/sales/payment/PaymentBlock.tsx": [
-    "/build/assets/PaymentBlock-BgjPFCTW.js"
+    "/build/assets/PaymentBlock-BOX5VzFb.js"
   ],
   "resources/js/components/sales/payment/PaymentInTheWay.tsx": [
-    "/build/assets/PaymentInTheWay-Dpyesyb2.js"
+    "/build/assets/PaymentInTheWay-D4e039bg.js"
   ],
   "resources/js/components/sales/payment/flow.ts": [],
   "resources/js/components/sales/payment/lazy.tsx": [],
   "resources/js/components/sales/shop.tsx": [],
   "resources/js/components/shop/CategoryMenu.tsx": [],
   "resources/js/components/shop/CategoryTree.tsx": [
-    "/build/assets/ShopDrawer-CNKpq6JG.js"
+    "/build/assets/ShopDrawer-B3-PoMx6.js"
   ],
   "resources/js/components/shop/ContentBlocks.tsx": [],
+  "resources/js/components/shop/FooterParts.tsx": [
+    "/build/assets/FooterParts-BjVlnKUG.js"
+  ],
+  "resources/js/components/shop/LanguageSwitch.tsx": [],
   "resources/js/components/shop/PhotoViewer.tsx": [
     "/build/assets/PhotoViewer-BuvvXXCl.js"
   ],
@@ -199,7 +203,7 @@
   "resources/js/components/shop/RichText.tsx": [],
   "resources/js/components/shop/SearchBox.tsx": [],
   "resources/js/components/shop/SearchSuggest.tsx": [
-    "/build/assets/SearchSuggest-bJxn6eY0.js"
+    "/build/assets/SearchSuggest-dw9SZqbC.js"
   ],
   "resources/js/components/shop/ShopPhoto.tsx": [],
   "resources/js/components/shop/ShopPrice.tsx": [],

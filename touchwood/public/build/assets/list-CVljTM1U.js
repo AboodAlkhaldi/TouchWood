@@ -1,0 +1,1 @@
+import{y as e}from"./app-B_Z_hpks.js";function t(){let{locale:t}=e().props,n=t===`ar`?`، `:`, `;return e=>e.join(n)}export{t};
