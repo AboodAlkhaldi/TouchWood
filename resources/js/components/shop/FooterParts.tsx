@@ -46,7 +46,7 @@ export function FooterPreferences({ shop, locale, url, alternate }: { shop: Para
     return (
         <div className="flex flex-wrap items-center gap-3" data-test="footer-preferences">
             <ThemeToggle to="/preferences" size="small" />
-            <LanguageSwitch shop={shop} locale={locale} url={url} alternate={alternate} />
+            <LanguageSwitch shop={shop} locale={locale} url={url} alternate={alternate} test="footer-language" />
         </div>
     );
 }

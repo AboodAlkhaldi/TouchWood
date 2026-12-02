@@ -103,7 +103,7 @@ it('draws the frame at a computer\'s width and on a phone, both languages and bo
         // No wholesale price in this store: no «Order wholesale» (shop-design.md §16 point 4); the footer's theme and language
         // row is there for a visitor, once the page is drawn (§16 point 6).
         ->and($page->script("document.querySelector('[data-test=\"order-wholesale\"]') === null"))->toBeTrue()
-        ->and(browserSoon($page, "document.querySelector('[data-test=\"footer-preferences\"] [data-test=\"language-ar\"]') !== null"))->toBeTrue();
+        ->and(browserSoon($page, "document.querySelector('[data-test=\"footer-language-ar\"]') !== null"))->toBeTrue();
     $page->resize(1280, 800);
 
     foreach (['/ae/en', '/ae/ar'] as $address) {
