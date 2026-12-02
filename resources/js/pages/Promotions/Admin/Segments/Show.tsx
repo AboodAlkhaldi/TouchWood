@@ -86,7 +86,7 @@ function HeaderActions({ segment, storeCode }: { segment: SegmentRowData; storeC
                     {t('promotions::admin_segments.show.refresh')}
                 </ActionButton>
             ) : null}
-            <Button ref={deleteButton} type="button" variant="outline" className="text-red-900" onClick={() => setDeleting(true)} data-test="delete-segment">
+            <Button ref={deleteButton} type="button" variant="outline" className="text-red-900 hover:bg-red-100 hover:text-red-900" onClick={() => setDeleting(true)} data-test="delete-segment">
                 {`${t('promotions::admin_segments.show.delete')}…`}
             </Button>
             <SegmentDialog open={editing} onOpenChange={setEditing} storeCode={storeCode} segment={segment} />
@@ -426,7 +426,7 @@ function AddCustomers({ open, onOpenChange, page, added, removed, onAdd }: { ope
                             const name = row.customer.name ?? t('promotions::admin_segments.show.deleted_customer');
 
                             return (
-                                <div key={row.customer.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100">
+                                <div key={row.customer.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-200">
                                     <span className="truncate text-label-14 text-foreground">
                                         <Name customer={row.customer} />
                                     </span>

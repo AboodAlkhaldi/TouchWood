@@ -192,7 +192,7 @@ function Row({
             ref={row.ref}
             style={row.style}
             data-dragging={row.dragging || undefined}
-            className="relative z-0 hover:bg-gray-alpha-100 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
+            className="relative z-0 hover:bg-gray-alpha-200 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80"
             data-test={`attribute-${attribute.id}`}
         >
             {/* Above the name's link, which stretches over the row, as the ⋯ button is. */}

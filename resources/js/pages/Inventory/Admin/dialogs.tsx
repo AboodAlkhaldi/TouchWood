@@ -311,7 +311,7 @@ export function AddSizeDialog({ store, onOpenChange, returnFocusTo }: { store: s
                                             onOpenChange(false);
                                             router.get('/admin/stock', { store, size: size.variantId });
                                         }}
-                                        className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-gray-alpha-100 focus-visible:ring-[3px] focus-visible:outline-none"
+                                        className="flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-gray-alpha-200 focus-visible:ring-[3px] focus-visible:outline-none"
                                         data-test={`add-size-listed-${size.variantId}`}
                                     >
                                         <RowPhoto src={size.photo} />

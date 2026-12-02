@@ -8,7 +8,7 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 import { Checkbox } from "@/components/ui/checkbox"
 
 const menuRow =
-  "relative flex min-h-control cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none focus:bg-gray-alpha-100 focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "relative flex min-h-control cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none focus:bg-gray-alpha-200 focus:text-primary data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 
 function DropdownMenu({
   ...props
@@ -208,7 +208,7 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       className={cn(
         menuRow,
-        "data-[inset]:ps-8 data-[state=open]:bg-gray-alpha-100 data-[state=open]:text-accent-foreground",
+        "data-[inset]:ps-8 data-[state=open]:bg-gray-alpha-200 data-[state=open]:text-primary",
         className
       )}
       {...props}

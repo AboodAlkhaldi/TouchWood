@@ -142,7 +142,7 @@ export function AuthenticatorBlock({ account }: Props) {
                 <CardFooter className="flex flex-wrap justify-end gap-2 border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                     {app.hasApp ? (
                         <>
-                            <Button type="button" variant="ghost" size="sm" className="text-red-900" onClick={() => setAsking('remove')} data-test="remove-app">
+                            <Button type="button" variant="ghost" size="sm" className="text-red-900 hover:bg-red-100 hover:text-red-900" onClick={() => setAsking('remove')} data-test="remove-app">
                                 {t('access::account.remove_app')}
                             </Button>
                             <Button type="button" variant="outline" size="sm" onClick={() => setAsking('renew')} data-test="renew-codes">

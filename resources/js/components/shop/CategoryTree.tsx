@@ -47,7 +47,7 @@ function Branch({ item, words }: { item: ShopMenuItemData; words: Words }) {
     if (item.children.length === 0) {
         return (
             <li>
-                <Link href={href} className="flex min-h-11 items-center rounded-md px-2 text-label-14 text-foreground hover:bg-muted">
+                <Link href={href} className="flex min-h-11 items-center rounded-md px-2 text-label-14 text-foreground hover:bg-gray-alpha-200 hover:text-primary">
                     <span className="min-w-0 truncate">{item.name}</span>
                     <Count products={item.products} />
                 </Link>
@@ -58,7 +58,7 @@ function Branch({ item, words }: { item: ShopMenuItemData; words: Words }) {
     return (
         <li>
             <Collapsible>
-                <CollapsibleTrigger className="group flex min-h-11 w-full items-center rounded-md px-2 text-label-14 text-foreground hover:bg-muted">
+                <CollapsibleTrigger className="group flex min-h-11 w-full items-center rounded-md px-2 text-label-14 text-foreground hover:bg-gray-alpha-200 hover:text-primary">
                     <span className="min-w-0 truncate">{item.name}</span>
                     <Count products={item.products} />
                     <IconChevronDown aria-hidden="true" className="ms-2 size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
@@ -66,7 +66,7 @@ function Branch({ item, words }: { item: ShopMenuItemData; words: Words }) {
                 <CollapsibleContent>
                     <ul className="grid gap-1 ps-3">
                         <li>
-                            <Link href={href} className="flex min-h-11 items-center rounded-md px-2 text-copy-14 text-muted-foreground hover:bg-muted">
+                            <Link href={href} className="flex min-h-11 items-center rounded-md px-2 text-copy-14 text-muted-foreground hover:bg-gray-alpha-200 hover:text-primary">
                                 {(words.all_of ?? ':name').replace(':name', item.name)}
                             </Link>
                         </li>

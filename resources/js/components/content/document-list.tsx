@@ -104,7 +104,7 @@ export function DocumentList({ page, words, base, form, tabs, filter, note }: { 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => router.visit(`${form}/${row.id}`)} data-test={`document-${row.id}`}>
+                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-200" onClick={() => router.visit(`${form}/${row.id}`)} data-test={`document-${row.id}`}>
                                             <TableCell className="max-w-80 truncate text-label-14 text-foreground">
                                                 <Link href={`${form}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                                                     {title(row)}

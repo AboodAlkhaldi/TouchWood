@@ -196,7 +196,7 @@ function Row({ holder, storeCode }: { holder: PointHolderData; storeCode: string
     const href = `${LIST}/${holder.customer.id}?store=${encodeURIComponent(storeCode)}`;
 
     return (
-        <TableRow data-test={`holder-${holder.customer.id}`} className="relative hover:bg-gray-alpha-100">
+        <TableRow data-test={`holder-${holder.customer.id}`} className="relative hover:bg-gray-alpha-200">
             <TableCell className="min-w-48">
                 {/* A deleted customer has no name and no link (answer 7). */}
                 {holder.customer.deleted ? (

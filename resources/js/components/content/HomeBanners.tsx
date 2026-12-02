@@ -73,7 +73,7 @@ export default function HomeBanners({ banners, store, locale }: { banners: Banne
         return () => window.clearInterval(turn);
     }, [api, many, held]);
 
-    const arrow = 'absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-card text-foreground shadow-border-small hover:bg-gray-100 sm:grid';
+    const arrow = 'absolute top-1/2 z-10 hidden size-10 -translate-y-1/2 place-items-center rounded-full bg-card text-foreground shadow-border-small hover:bg-gray-200 hover:text-primary sm:grid';
     const of = (index: number) => t('content::shop.home.banner_of', { number: figure(locale, index + 1), count: figure(locale, banners.length) });
 
     return (
@@ -124,7 +124,7 @@ export default function HomeBanners({ banners, store, locale }: { banners: Banne
                                 onClick={() => api?.scrollTo(index)}
                                 aria-label={of(index)}
                                 aria-current={index === shown ? 'true' : undefined}
-                                className={`h-1.5 rounded-full px-0 transition-all ${index === shown ? 'w-6 bg-primary hover:bg-primary' : 'w-1.5 bg-gray-alpha-500 hover:bg-gray-alpha-500'}`}
+                                className={`h-1.5 rounded-full px-0 transition-all ${index === shown ? 'w-6 bg-primary hover:bg-primary-hover' : 'w-1.5 bg-gray-alpha-500 hover:bg-gray-alpha-700'}`}
                             />
                         ))}
                     </div>

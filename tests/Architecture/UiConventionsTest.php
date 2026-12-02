@@ -42,6 +42,12 @@ function uiConventionRules(): array
             'pattern' => '/(?<![\w-])shadow-(?:sm|md|lg|xl|2xl)(?![\w-])/',
             'use' => 'shadow-border, shadow-border-small, shadow-menu or shadow-modal',
         ],
+        // Hover that cannot be seen (owner, 2026-12-03, shop-design.md §17): muted and card are near the page's own white,
+        // gray-alpha-100 changed a row by 1.13, and white over white changes nothing.
+        'a hover that cannot be seen' => [
+            'pattern' => '/(?<![\w-])(?:hover|focus|group-hover):bg-(?:muted|card|background|gray-alpha-100|white\/\d+)(?![\w-])/',
+            'use' => 'hover:bg-gray-alpha-200 with hover:text-primary on a row or button; a card\'s navy-500 border, shadow-border-medium and lift (rules/design.md, Focus and states)',
+        ],
     ];
 }
 
@@ -245,7 +251,7 @@ it('finds opacity on a semantic token', function (string $class) {
 })->with(['bg-primary/50', 'text-foreground/70', 'hover:bg-destructive/10', 'border-border/60', 'focus-visible:ring-ring/50', 'bg-card/90', 'text-muted-foreground/80', 'bg-logo-navy/80', 'bg-muted/[0.4]']);
 
 it('leaves opacity on black, white, gray-alpha and the scale steps, and the slashes that are not opacity', function () {
-    expect(uiRulesBrokenIn('className="bg-black/50 hover:bg-white/90 bg-gray-alpha-100/50 bg-navy-100/40 border-green-600/30 text-sm/6 w-1/2 -translate-x-1/2 bg-transparent"'))->toBe([]);
+    expect(uiRulesBrokenIn('className="bg-black/50 bg-white/90 bg-gray-alpha-100/50 bg-navy-100/40 border-green-600/30 text-sm/6 w-1/2 -translate-x-1/2 bg-transparent"'))->toBe([]);
 });
 
 it('finds shadcn\'s shadows, and leaves the materials', function () {
@@ -253,6 +259,14 @@ it('finds shadcn\'s shadows, and leaves the materials', function () {
         ->and(uiRulesBrokenIn('className="hover:shadow-lg"'))->toBe(['a shadcn shadow'])
         ->and(uiRulesBrokenIn('className="shadow-2xl"'))->toBe(['a shadcn shadow'])
         ->and(uiRulesBrokenIn('className="shadow-border shadow-border-small shadow-menu shadow-modal shadow-tooltip shadow-none"'))->toBe([]);
+});
+
+it('finds a hover that cannot be seen, and leaves the ones that can', function (string $class) {
+    expect(uiRulesBrokenIn("className=\"{$class}\""))->toBe(['a hover that cannot be seen']);
+})->with(['hover:bg-muted', 'focus:bg-muted', 'hover:bg-card', 'hover:bg-gray-alpha-100', 'hover:bg-white/90', 'group-hover:bg-background']);
+
+it('leaves the hovers that can be seen', function () {
+    expect(uiRulesBrokenIn('className="hover:bg-gray-alpha-200 hover:text-primary hover:border-navy-500 hover:shadow-border-medium bg-muted bg-card"'))->toBe([]);
 });
 
 it('gives each break its line', function () {

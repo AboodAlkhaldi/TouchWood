@@ -133,7 +133,7 @@ export default function Product(page: ShopProductPage & { sections: FeedbackSect
 
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-11">
                     {/* A new set of photos starts at its first. */}
-                    <Gallery key={variant?.id ?? 'product'} photos={photos} videos={(page.videos ?? []) as ShopVideo[]} name={name} reduced={reduced} back={back} heart={<SaveHeart wishlist={sections['feedback.wishlist']} productId={page.productId} name={name} className="size-10 rounded-full border-0 bg-white text-on-photo-ink shadow-border-small hover:bg-white/90" test="gallery-heart" />} />
+                    <Gallery key={variant?.id ?? 'product'} photos={photos} videos={(page.videos ?? []) as ShopVideo[]} name={name} reduced={reduced} back={back} heart={<SaveHeart wishlist={sections['feedback.wishlist']} productId={page.productId} name={name} className="size-10 rounded-full border-0 bg-white text-on-photo-ink shadow-border-small hover:shadow-[0_0_0_1.5px_var(--on-photo-ink)]" test="gallery-heart" />} />
 
                     <div className="grid content-start gap-4">
                         <div className="flex flex-wrap items-center gap-2">
@@ -202,7 +202,7 @@ export default function Product(page: ShopProductPage & { sections: FeedbackSect
                                                     aria-label={becomes === null ? t('catalog::shop.product.unavailable_value', { name: value.name }) : soldOutHere ? t('catalog::shop.product.other_option_value', { name: value.name }) : undefined}
                                                     onClick={() => becomes !== null && setChosen(becomes.values)}
                                                     className={cn(
-                                                        'flex h-auto gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-label-14 whitespace-normal text-foreground hover:border-foreground hover:bg-card disabled:cursor-not-allowed disabled:bg-card disabled:text-muted-foreground disabled:line-through disabled:shadow-none',
+                                                        'flex h-auto gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-label-14 whitespace-normal text-foreground hover:border-foreground not-disabled:hover:bg-gray-alpha-200 disabled:cursor-not-allowed disabled:bg-card disabled:text-muted-foreground disabled:line-through disabled:shadow-none',
                                                         soldOutHere && 'text-muted-foreground line-through',
                                                         isChosen && 'border-primary bg-primary text-primary-foreground hover:border-primary hover:bg-primary',
                                                     )}
@@ -338,7 +338,7 @@ function Gallery({ photos, videos, name, reduced, back, heart }: { photos: Photo
             ) : null}
         </span>
     );
-    const thumb = (index: number) => cn('relative block h-auto px-0 hover:bg-gray-100 aspect-[4/3] w-[calc((100%-(--spacing(6)))/4)] shrink-0 overflow-hidden rounded-lg bg-gray-100', index === shown ? 'ring-2 ring-primary' : 'shadow-border');
+    const thumb = (index: number) => cn('relative block h-auto px-0 hover:bg-gray-100 hover:shadow-[0_0_0_1.5px_var(--gray-alpha-600)] aspect-[4/3] w-[calc((100%-(--spacing(6)))/4)] shrink-0 overflow-hidden rounded-lg bg-gray-100', index === shown ? 'ring-2 ring-primary' : 'shadow-border');
 
     useEffect(() => setDrawn(true), []);
 

@@ -112,7 +112,7 @@ export function BellRows({ entries, base, words, manyStores = false, whole = fal
                         </span>
                     </ItemContent>
                 );
-                const look = entry.read ? 'w-full text-start hover:bg-gray-alpha-100' : 'w-full bg-muted text-start hover:bg-gray-alpha-100';
+                const look = entry.read ? 'w-full text-start hover:bg-gray-alpha-200' : 'w-full bg-muted text-start hover:bg-gray-alpha-200';
 
                 return (
                     <div role="listitem" key={entry.id} data-test="bell-row" data-read={entry.read ? 'true' : 'false'}>

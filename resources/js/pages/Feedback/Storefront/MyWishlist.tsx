@@ -73,7 +73,7 @@ function Tile({ item, storeId, card }: { item: WishlistItemData; storeId: string
     const product = item.product;
 
     return (
-        <li className={`relative grid content-start gap-2 rounded-xl border border-border bg-card p-2 transition-colors hover:border-gray-alpha-500 ${card ? '' : 'opacity-70'}`} data-test="wishlist-item">
+        <li className={`relative grid content-start gap-2 rounded-xl border border-border bg-card p-2 transition-[border-color,box-shadow,translate] hover:border-navy-500 hover:shadow-border-medium motion-safe:hover:-translate-y-0.5 ${card ? '' : 'opacity-70'}`} data-test="wishlist-item">
             <div className="aspect-square overflow-hidden rounded-lg bg-gray-100" data-test="wishlist-photo">
                 {card ? (
                     <ShopPhoto photo={card.photo} size="card" alt="" className="size-full object-contain" />

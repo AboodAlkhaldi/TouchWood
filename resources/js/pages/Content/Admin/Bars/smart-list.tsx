@@ -82,7 +82,7 @@ export function SmartBarsList({ rows, categories, onOpen, onAdd }: { rows: Smart
                     </TableHeader>
                     <TableBody>
                         {rows.map((row) => (
-                            <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={(event) => onOpen(row, event.currentTarget)} data-test={`smart-${row.id}`}>
+                            <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-200" onClick={(event) => onOpen(row, event.currentTarget)} data-test={`smart-${row.id}`}>
                                 <TableCell className="max-w-72 truncate text-label-14 text-foreground">{inLanguage(row.messageAr, row.messageEn)}</TableCell>
                                 <TableCell className="max-w-64 truncate text-muted-foreground">{shownOn(row)}</TableCell>
                                 <TableCell>

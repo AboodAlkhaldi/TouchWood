@@ -79,7 +79,7 @@ export default function Index({ files, page, more, problems, problemsTotal }: Im
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((file) => (
-                                        <TableRow key={file.id} className="relative" data-test={`import-${file.id}`}>
+                                        <TableRow key={file.id} className="relative hover:bg-gray-alpha-200" data-test={`import-${file.id}`}>
                                             <TableCell>
                                                 <Link href={`/admin/imports/${file.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                                                     <bdi>{file.fileName}</bdi>

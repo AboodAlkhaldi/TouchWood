@@ -126,7 +126,7 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
     const many = photos.length > 1;
 
     return (
-        <article className="group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card hover:border-gray-alpha-500" data-test={test}>
+        <article className="group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow,translate] hover:border-navy-500 hover:shadow-border-medium motion-safe:hover:-translate-y-0.5" data-test={test}>
             <Link
                 href={href}
                 className="relative block aspect-square overflow-hidden bg-gray-100"
@@ -378,7 +378,7 @@ function CardHeart({ productId, name, saved }: { productId: string; name: string
             aria-pressed={on}
             aria-label={on ? t('catalog::shop.card_save.remove', { name }) : t('catalog::shop.card_save.add', { name })}
             onClick={press}
-            className="absolute end-2 top-2 grid size-8 place-items-center rounded-full bg-white shadow-border-small hover:bg-white/90"
+            className="absolute end-2 top-2 grid size-8 place-items-center rounded-full bg-white shadow-border-small hover:shadow-[0_0_0_1.5px_var(--on-photo-ink)]"
             data-test="card-heart"
         >
             <IconHeart aria-hidden="true" className={`size-4 ${on ? 'fill-red-700 text-red-700' : 'text-on-photo-ink'}`} />

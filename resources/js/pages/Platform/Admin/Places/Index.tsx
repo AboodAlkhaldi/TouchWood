@@ -117,7 +117,7 @@ function CountryRow({ country, retire }: { country: PlaceCountryRow; retire: (tr
     return (
         <TableRow className={country.retired ? 'opacity-70' : undefined} data-test={`country-${country.code}`}>
             <TableCell>
-                <Link href={href} className="block min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2" data-test="open-country">
+                <Link href={href} className="block min-w-0 rounded-sm hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2" data-test="open-country">
                     <Names name={country.name} other={`${country.otherName} · ${country.code}`}>
                         {country.retired ? <RetiredBadge /> : null}
                     </Names>

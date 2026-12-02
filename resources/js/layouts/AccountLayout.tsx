@@ -52,7 +52,7 @@ function accountLinkClass(current: boolean): string {
     return cn(
         'relative flex h-9 w-full items-center rounded-md px-3 text-label-14 font-medium transition-colors',
         'before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary',
-        current ? 'bg-navy-100 text-primary before:opacity-100' : 'text-muted-foreground before:opacity-0 hover:bg-gray-alpha-100 hover:text-foreground',
+        current ? 'bg-navy-100 text-primary before:opacity-100' : 'text-muted-foreground before:opacity-0 hover:bg-gray-alpha-200 hover:text-foreground',
     );
 }
 

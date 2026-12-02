@@ -97,7 +97,7 @@ export default function Index({ themes, next }: ThemesPageData) {
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`theme-${row.id}`}>
+                                        <TableRow key={row.id} className="cursor-pointer hover:bg-gray-alpha-200" onClick={() => router.visit(`${LIST}/${row.id}`)} data-test={`theme-${row.id}`}>
                                             <TableCell className="max-w-72 truncate text-label-14 text-foreground">
                                                 <Link href={`${LIST}/${row.id}`} onClick={(event) => event.stopPropagation()} className="hover:underline">
                                                     {title(row)}

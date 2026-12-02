@@ -81,7 +81,7 @@ export function DiscountPreview({ preview, loading = false, zone, more }: Props)
                         {products.map((product) => (
                             <li key={product.productId}>
                                 <Collapsible>
-                                    <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start text-copy-14 text-foreground hover:bg-card focus-visible:ring-[3px] focus-visible:outline-none">
+                                    <CollapsibleTrigger className="group flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start text-copy-14 text-foreground hover:bg-gray-alpha-200 hover:text-primary focus-visible:ring-[3px] focus-visible:outline-none">
                                         <span>{nameIn(locale, product.nameAr, product.nameEn)}</span>
                                         <span className="flex items-center gap-2 text-label-12 text-muted-foreground">
                                             <span className="tabular-nums">{plural(t, locale, 'pricing::admin_discounts.preview.sizes', product.sizes.length)}</span>
