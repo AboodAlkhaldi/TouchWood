@@ -122,6 +122,13 @@
     --corner-3xl: 20px;
 }
 
+/* The panel's field edges, darker than the shop's (owner, 2026-12-03, shop-design.md §18): the new design system's 8.7%
+   edge was hard to find on a white card. Placed on <html> by its area, above themes.css's [data-mode] defaults. */
+:root:not([data-area='shop']) {
+    --input: var(--gray-alpha-500);
+    --input-hover: var(--gray-alpha-600);
+}
+
 @theme inline {
     --spacing-control: var(--control-height);
     --spacing-control-sm: var(--control-height-sm);
@@ -400,6 +407,7 @@
     --color-info-foreground: var(--info-foreground);
     --color-border: var(--border);
     --color-input: var(--input);
+    --color-input-hover: var(--input-hover);
     --color-ring: var(--ring);
     --color-focus: var(--focus);
     --color-switch-on: var(--switch-on);

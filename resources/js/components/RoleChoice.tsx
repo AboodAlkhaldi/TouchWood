@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { defaultFilter } from 'cmdk';
-import { IconCheck, IconSelector } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown } from '@tabler/icons-react';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -144,7 +144,7 @@ function SavedRolePicker({ roles, value, edited, onPick }: Props) {
                                 {edited ? <Badge className={tone('amber-subtle')}>{t('access::staff.edited')}</Badge> : null}
                             </span>
                         )}
-                        <IconSelector aria-hidden="true" className="opacity-50" />
+                        <IconChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">

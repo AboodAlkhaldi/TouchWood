@@ -38,7 +38,7 @@ return [
         'save' => 'Save',
         'saved' => 'Saved',
         'add' => 'Save :name',
-        'remove' => 'Remove :name from saved',
+        'remove' => 'Remove :name from favourites',
     ],
     'write' => [
         'title' => 'Write a Review',
@@ -69,7 +69,7 @@ return [
             'empty' => 'You haven\'t asked a question yet.',
         ],
         'wishlist' => [
-            'title' => 'My Wishlist',
+            'title' => 'Favourites',
             'subtitle' => 'The products you saved, by store',
             'empty' => 'Nothing saved yet.',
             'store_off' => 'This store is closed for now.',
@@ -94,7 +94,7 @@ return [
         'reviewed' => 'Thanks — your review shows once the store approves it.',
         'asked' => 'Thanks — the answer shows here and in your account.',
         'saved' => 'Saved.',
-        'removed' => 'Removed from saved.',
+        'removed' => 'Removed from favourites.',
         'sign_in_to_save' => 'Sign in, and the product is saved.',
     ],
 ];

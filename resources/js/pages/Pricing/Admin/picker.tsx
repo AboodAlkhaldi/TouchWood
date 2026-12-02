@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { IconSelector } from '@tabler/icons-react';
+import { IconChevronDown } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
@@ -67,7 +67,7 @@ export function RemoteCombobox<T>({ id, label, path, params, rows, keyOf, labelO
                         <span id={`${id}-value`} className="truncate">
                             {shown}
                         </span>
-                        <IconSelector aria-hidden="true" className="opacity-50" />
+                        <IconChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) min-w-72 p-0" align="start">

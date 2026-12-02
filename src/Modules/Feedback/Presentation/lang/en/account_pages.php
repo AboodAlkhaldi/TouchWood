@@ -6,5 +6,5 @@ declare(strict_types=1);
 return [
     'reviews' => 'My Reviews',
     'questions' => 'My Questions',
-    'wishlist' => 'My Wishlist',
+    'wishlist' => 'Favourites',
 ];

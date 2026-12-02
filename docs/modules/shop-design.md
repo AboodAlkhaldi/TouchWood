@@ -608,3 +608,23 @@ clickable parts with none (review in `.claude/resume/28-ui-review-hover-old-vs-n
 6. **Muted text links** (footer, trail, sign-in links) turn to the text colour and underline.
 7. **Every enabled clickable part changes under the pointer** by at least 1.15 in contrast, or changes its text or
    border colour; disabled parts do not change. A test measures it on seven pages, light and dark.
+
+## 18 · The review's other findings (owner, 2026-12-03: "Both", and the rest of the plan)
+
+Found in the same review (`.claude/resume/28-ui-review-hover-old-vs-new.md`), comparing the panel and the shop before
+the new design system (3c4106228) with main. Decided:
+1. **The panel's field edges are darker**: `gray-alpha-500` at rest (about 1.7 against white, near the old 1.6; the new
+   design system's 1.2 was hard to find on a white card), `gray-alpha-600` under the pointer. The shop's fields keep
+   theirs.
+2. **The sidebar's current page is filled again**: a soft navy fill (`navy-700` at 12%), navy semibold words and its
+   2 px bar - the old navy sidebar's filled row, in the new light one (replaces rules/shell.md's "no fill").
+3. **The products list fits a 1280 px screen**: the name may wrap onto two lines, so the last column (variants) is no
+   longer behind a side scroll.
+4. **One select look**: the searchable selects show the same down chevron as the others, in place of the up-and-down
+   arrows.
+5. **The account page's tabs look like the menu above them** (flags-2026-11.md S1.8 "both menus look one"): one plain
+   list, the current one filled soft navy with its bar, no grey box around the tabs.
+6. **One word for the wishlist**: «المفضلة» / "Favourites" everywhere the shop names it, as the header does (the
+   account page said «المحفوظات» / "My Wishlist").
+7. **On a phone, the products list's filters fold behind a Filters button**, so the first product shows without
+   scrolling past five fields; on a computer they stay open.

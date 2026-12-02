@@ -396,6 +396,11 @@ it('reads right to left in Arabic, at a phone\'s width, with nothing wider than 
     expect(browserUntil($page, "document.querySelector('[data-test=\"product-search\"]') !== null"))->toBeTrue()
         ->and(browserSoon($page, 'document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
 
+    // On a phone the filters fold behind a Filters button, so the first product shows first (shop-design.md §18 point 7).
+    expect(browserSoon($page, "getComputedStyle(document.getElementById('product-filters')).display === 'none'"))->toBeTrue('the filters are open on a phone');
+    $page->click('[data-test="filters-toggle"]');
+    expect(browserSoon($page, "getComputedStyle(document.getElementById('product-filters')).display !== 'none'"))->toBeTrue('the Filters button opens nothing');
+
     // Under 640 px each product reads as a card and the table's row is not drawn (round 3 #15), in
     // Arabic and in English: the draft made above is the newest, the list's first.
     foreach (['ar', 'en'] as $locale) {
