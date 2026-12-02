@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Database\Seeders\PlatformSeeder;
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
@@ -248,4 +249,23 @@ describe('offers and news (amendment 79)', function () {
         expect(DB::table('access.customers')->where('email', 'ticked@example.test')->value('marketing_consent'))->toBeTrue()
             ->and(DB::table('access.customers')->where('email', 'unticked@example.test')->value('marketing_consent'))->toBeFalse();
     });
+});
+
+describe('a code that cannot be sent (ops.md §9.11, access.md amendment 101)', function () {
+    it('says codes cannot go, in place and in the page\'s language, and lets the customer ask again at once', function (string $locale) {
+        [$customerId, $browser] = accountPageCustomer();
+        RecordingSecurityMessages::installed()->codesFail = true;
+
+        $refused = $browser->post("/sa/{$locale}/account/phone", ['phone' => '+966512345678']);
+
+        expect(AdminBrowser::formError($refused))->toBe((string) __('ops::errors.codes_unavailable.detail', [], $locale))
+            ->and(DB::table('access.phone_codes')->where('customer_id', $customerId)->exists())->toBeFalse();
+
+        // Working again: asked at once, not refused as too soon; the hour counts both tries.
+        RecordingSecurityMessages::installed()->codesFail = false;
+        $browser->post("/sa/{$locale}/account/phone", ['phone' => '+966512345678'])->assertRedirect("/sa/{$locale}/account?tab=phone");
+
+        expect(RecordingSecurityMessages::installed()->codes)->toHaveCount(1)
+            ->and(app(RateLimiter::class)->attempts('access:customer-sms-account:'.$customerId))->toBe(2);
+    })->with(['en', 'ar']);
 });

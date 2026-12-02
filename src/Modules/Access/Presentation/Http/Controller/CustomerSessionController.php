@@ -21,6 +21,7 @@ use Modules\Access\Application\Command\SignInCustomer\SignInCustomer;
 use Modules\Access\Application\Command\SignInCustomer\SignInCustomerHandler;
 use Modules\Access\Application\Command\SignOutCustomer\SignOutCustomer;
 use Modules\Access\Application\Command\SignOutCustomer\SignOutCustomerHandler;
+use Modules\Access\Domain\Exception\VerificationEmailNotSent;
 use Modules\Access\Presentation\Http\Request\CustomerRegistrationRequest;
 use Modules\Access\Presentation\Http\Request\EmailRequest;
 use Modules\Access\Presentation\Http\Request\NewPasswordRequest;
@@ -69,6 +70,9 @@ final readonly class CustomerSessionController
                 self::id($request->input('privacy_id')),
                 self::version($request->input('privacy_version')),
             ));
+        } catch (VerificationEmailNotSent) {
+            // Made and signed in, the email not sent (amendment 101): the same landing, the welcome saying so.
+            return redirect()->intended(route('storefront.home'))->with('warning', __('access::auth.registered_email_not_sent'));
         } catch (DomainError $error) {
             return FormErrors::back($request, $error, ['email']);
         }

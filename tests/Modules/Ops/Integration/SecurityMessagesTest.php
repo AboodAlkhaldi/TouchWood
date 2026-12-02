@@ -17,6 +17,7 @@ use Modules\Ops\Application\Messages\EmailSender;
 use Modules\Ops\Application\Messages\ListedPhoneCountries;
 use Modules\Ops\Application\Messages\OutgoingEmail;
 use Modules\Ops\Application\Messages\ProviderFailed;
+use Modules\Ops\Domain\Exception\CodesUnavailable;
 use Modules\Ops\Infrastructure\External\BuiltSmsSenders;
 use Modules\Ops\Infrastructure\External\LogSmsSender;
 use Modules\Ops\Infrastructure\Messages\OpsSecurityMessages;
@@ -26,6 +27,18 @@ use Tests\Modules\Ops\Support\RecordingEmailSender;
 use Tests\Modules\Ops\Support\RecordingSmsSenders;
 
 use function Pest\Laravel\seed;
+
+/** The failure a code's send stopped on, under the one sentence the person reads (ops.md §9.11). */
+function securityCodeCause(Closure $send): ?Throwable
+{
+    try {
+        $send();
+    } catch (CodesUnavailable $unavailable) {
+        return $unavailable->getPrevious();
+    }
+
+    throw new LogicException('Expected CodesUnavailable.');
+}
 
 /*
 | C18, the security messages (ops.md §1.5 C18; access.md §2.3), sent by Ops in place of Access's temporary
@@ -234,8 +247,10 @@ describe('codes, by SMS through the provider of the phone\'s country (amendment 
         $sms = RecordingSmsSenders::install();
         DB::table('ops.sent_messages')->delete();
 
-        expect(fn () => securityMessages()->phoneCode('+971501234567', 'en', '482913'))
-            ->toThrow(new ProviderFailed('No country on the Code Countries list serves this number.'))
+        $cause = securityCodeCause(fn () => securityMessages()->phoneCode('+971501234567', 'en', '482913'));
+
+        expect($cause)->toBeInstanceOf(ProviderFailed::class)
+            ->and($cause?->getMessage())->toBe('No country on the Code Countries list serves this number.')
             ->and($sms->sent)->toBe([])
             ->and(array_column(securitySentRows(), 'status'))->toBe(['FAILED']);
     });
@@ -244,7 +259,7 @@ describe('codes, by SMS through the provider of the phone\'s country (amendment 
         RecordingSmsSenders::install()->failing();
         DB::table('ops.sent_messages')->delete();
 
-        expect(fn () => securityMessages()->staffSignInCode('+966501234567', 'en', '482913'))->toThrow(ProviderFailed::class)
+        expect(securityCodeCause(fn () => securityMessages()->staffSignInCode('+966501234567', 'en', '482913')))->toBeInstanceOf(ProviderFailed::class)
             ->and(array_column(securitySentRows(), 'status'))->toBe(['FAILED']);
     });
 
@@ -373,8 +388,8 @@ it('refuses the log SMS provider on a live system when a code is really sent, re
     app()->detectEnvironment(fn (): string => 'production');
 
     try {
-        expect(fn () => app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913'))
-            ->toThrow(ProviderFailed::class, 'never runs in production');
+        expect(securityCodeCause(fn () => app(SecurityMessages::class)->phoneCode('+966501234567', 'en', '482913'))?->getMessage())
+            ->toContain('never runs in production');
     } finally {
         app()->detectEnvironment(fn (): string => 'testing');
     }

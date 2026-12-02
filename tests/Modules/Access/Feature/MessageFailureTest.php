@@ -160,7 +160,9 @@ describe('registering while the provider is down', function () {
 
         $answer = messageFailureRegister($browser)->assertRedirect('/sa/en');
 
-        expect(AdminBrowser::flashed($answer, 'status'))->toBe(__('access::auth.registered'))
+        // Told the email could not go, in place of the welcome (access.md amendment 101).
+        expect(AdminBrowser::flashed($answer, 'warning'))->toBe(__('access::auth.registered_email_not_sent'))
+            ->and(AdminBrowser::flashed($answer, 'status'))->toBeNull()
             ->and(DB::table('access.customers')->where('email', 'new@example.test')->exists())->toBeTrue()
             ->and(messageFailureOutbox()->emailVerifications)->toBe([]);
         messageFailureProviderIsReported();
@@ -702,6 +704,7 @@ it('names the badge a customer must press, in both languages', function () {
     // auth.registered sends them to the header's badge by its label: renaming one must fail here.
     foreach (['en', 'ar'] as $locale) {
         expect(__('access::auth.registered', [], $locale))->toContain(__('access::auth.verify_pending', [], $locale));
+        expect(__('access::auth.registered_email_not_sent', [], $locale))->toContain(__('access::auth.verify_pending', [], $locale));
     }
 });
 
