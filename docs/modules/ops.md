@@ -1396,8 +1396,8 @@ notice's, a message's and the daily report's email, and the two list jobs; a cal
 | A list deleted at Brevo by hand: adding a contact answers `document_not_found` (inferred: Brevo's reference names no code for it) | Nothing | Yes: the kept id is forgotten and the next try makes a new list. Who was on the old one is not put back | The log |
 | Email not set up on a production server (§9.9; `FailureKind::NotSetUp`) | A security email: the caller's usual words for a provider's failure (amendment 93), never an error; a company decision's: the log; the newsletter box: its 503 | Queued: **no**, failed at once (no waits, no S10c) | The row `FAILED`, no address or body; S10 for a security email; the red notice for Super Admins; one critical log line an hour naming the settings |
 | WhatsApp (§9.8): Meta refuses the token, the template or the request (a 4xx in Meta's JSON that is not a per-person code), or a setting is not set | A code: `CodesUnavailable`, "Codes can't be sent right now. Try again later." (503). An alert: its job waits for a person, then the failed jobs | A code is not retried (the person asks again). An alert: `SendEventSmsJob`'s five tries | The row `FAILED`; **S10b: bell and email to the Super Admins, once an hour** (W3); the red panel notice while a setting is missing |
-| WhatsApp: one number refused (the code list in `WhatsAppAnswers` is UNVERIFIED: 131026 and neighbours) | The error to the caller, who offers Resend | No | The row `FAILED`; **no alert** |
-| WhatsApp: Meta away (a 5xx, no connection, a proxy's page), or too many calls | The error to the caller | A code: no. An alert: the job's tries | The row `FAILED`; S10b |
+| WhatsApp: one number refused (the code list in `WhatsAppAnswers` is UNVERIFIED: 131026 and neighbours) | A code: `CodesUnavailable`'s sentence (§9.11; it was the raw error) | No | The row `FAILED`; **no alert** |
+| WhatsApp: Meta away (a 5xx, no connection, a proxy's page), or too many calls | A code: `CodesUnavailable`'s sentence (§9.11; it was the raw error) | A code: no. An alert: the job's tries | The row `FAILED`; S10b |
 | WhatsApp's webhook: no or wrong `X-Hub-Signature-256`, a `phone_number_id` that is not ours, no app secret set | Meta keeps trying for 7 days | No | 403, nothing done |
 | WhatsApp's webhook: a body over 1 MB, too many calls from an address | Nothing | No | 413, 429 |
 | WhatsApp's webhook: our side breaks | Nothing | Yes: Meta sends it again | 500, the log |
@@ -1822,3 +1822,22 @@ re-categorized as marketing, and a generic request for feedback is not approved 
    `FAILED` (§9.8, the status webhook). **A failure never stops the order or the email**: five tries over about 36
    minutes, then `FAILED`. A test order is sent as any other **[builder's pick]**: it lets the owner see the messages.
 6. **Not part of it:** a setting per customer, a checkout tick, cancelled/rejected messages, guests, a button.
+
+### 9.11 Every failed code says so in words — **[owner's decision, 2026-12-02]**
+
+The owner (2026-12-02): when a message cannot be sent - a setting not entered, Meta not working, any other reason - the
+person is told properly that it was not sent because of a problem in the system. Read against the code that day: a
+setup failure already said `CodesUnavailable`'s sentence; every other failure of a code reached the person as the
+generic error page. The owner's answers:
+1. **One sentence for every failed code**, whatever the cause: "Codes can't be sent right now. Try again later."
+   (`ops::errors.codes_unavailable`, 503). `OpsSecurityMessages` turns any failure of a code's send into
+   `CodesUnavailable` - Meta away or too many calls, one number refused, a country's provider not built, `log` on a
+   production server, a country not on the list - keeping the cause for the log, the `FAILED` row and S10b as before.
+   The table above says it per row.
+2. **A failed send leaves no resend wait** (access.md amendment 101): the person may ask again at once; the hourly
+   count keeps the try.
+3. **The same in every environment**: no switch. Production already refuses `log` (§9.8); a development machine's codes
+   go to the log, and one sending by WhatsApp sees the same sentence when a send fails, the cause in the log.
+4. **Sign-up says when its verification email could not go** (access.md amendment 101).
+5. **Unchanged:** order updates (WhatsApp skipped when not set up, the email and the bell still go; §9.10), the alerts,
+   and the emails sent after the answer (a password reset must not tell whether an account exists).
