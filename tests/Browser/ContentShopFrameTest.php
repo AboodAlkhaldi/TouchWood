@@ -100,7 +100,10 @@ it('draws the frame at a computer\'s width and on a phone, both languages and bo
         ->and($page->script("document.querySelector('[data-test=\"header-cart\"]')?.textContent ?? ''"))->toContain('Cart')
         ->and($page->script("document.querySelectorAll('[data-test=\"top-category\"]').length <= 6"))->toBeTrue()
         ->and($page->script("Math.round(document.querySelector('[data-test=\"category-menu\"] > div').getBoundingClientRect().height)"))->toBe(50)
-        ->and($page->script("document.querySelector('[data-test=\"order-wholesale\"]')?.getAttribute('href')"))->toEndWith('/ae/en/account/company');
+        // No wholesale price in this store: no «Order wholesale» (shop-design.md §16 point 4); the footer's theme and language
+        // row is there for a visitor, once the page is drawn (§16 point 6).
+        ->and($page->script("document.querySelector('[data-test=\"order-wholesale\"]') === null"))->toBeTrue()
+        ->and(browserSoon($page, "document.querySelector('[data-test=\"footer-preferences\"] [data-test=\"language-ar\"]') !== null"))->toBeTrue();
     $page->resize(1280, 800);
 
     foreach (['/ae/en', '/ae/ar'] as $address) {
@@ -123,7 +126,12 @@ it('draws the frame at a computer\'s width and on a phone, both languages and bo
                 // A navy band with light words in both modes, readable (shop-design.md §12, bug 2: dark mode drew dark words on light blue).
                 ->and(Cb::lightOnDark($phone, '[data-test="announcement-bar"] span', '[data-test="top-bar"]'))->toBeTrue("{$address} {$mode}: the bar is not light words on a dark band")
                 ->and(Cb::contrast($phone, '[data-test="announcement-bar"] span', '[data-test="top-bar"]'))->toBeGreaterThanOrEqual(4.5, "{$address} {$mode}: the bar's words do not read")
-                ->and(Cb::latinDigits($phone))->toBeTrue();
+                ->and(Cb::latinDigits($phone))->toBeTrue()
+                // The footer's columns fold under their titles on a phone, shut until pressed (shop-design.md §16 point 6).
+                ->and(browserSoon($phone, "document.querySelectorAll('[data-test=\"footer-fold\"]').length > 0"))->toBeTrue("{$address} {$mode}: the footer does not fold")
+                ->and($phone->script("[...document.querySelectorAll('[data-test=\"footer-fold\"]')].every((fold) => fold.getAttribute('aria-expanded') === 'false')"))->toBeTrue();
+            $phone->script("document.querySelector('[data-test=\"footer-fold\"]').click()");
+            expect(browserSoon($phone, "document.querySelector('[data-test=\"footer-fold\"]').getAttribute('aria-expanded') === 'true' && document.querySelector('[data-test=\"footer-folds\"] a') !== null"))->toBeTrue("{$address} {$mode}: a fold does not open");
             shopFrameBrowserFits($phone);
             $phone->assertNoJavaScriptErrors();
         }
