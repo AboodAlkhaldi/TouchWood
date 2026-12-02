@@ -49,6 +49,8 @@
     {{-- Each page is its own file (frontend.md §5). Naming this page's here - Laravel's own Inertia
          setup - has the browser fetch it with the app rather than after it, so the page draws at
          once instead of one round trip later. --}}
+    {{-- The React plugin's refresh preamble for the dev server; prints nothing unless it is running (Vite::reactRefresh). --}}
+    @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
     @inertiaHead
 </head>
