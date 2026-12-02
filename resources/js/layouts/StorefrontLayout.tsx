@@ -5,12 +5,11 @@ import { Bell } from '@/components/ops/Bell';
 import { Toasts } from '@/components/Toasts';
 import { SyncDocument } from '@/components/SyncDocument';
 import { preloadStaticSelect, StaticSelect } from '@/components/StaticSelect';
-import { choosePreference, ThemeToggle } from '@/components/Preferences';
+import { choosePreference } from '@/components/Preferences';
 import { ThemeMenuSwitcher } from '@/components/geist-only/ThemeSwitcher';
 import { Logo } from '@/components/Logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -22,6 +21,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { CategoryMenuBar } from '@/components/shop/CategoryMenu';
 import { SearchBox } from '@/components/shop/SearchBox';
+import { LanguageSwitch } from '@/components/shop/LanguageSwitch';
 import { figure, intlLocale } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
 import { ContentLink } from '@/components/content/ContentLink';
@@ -34,6 +34,9 @@ const NewsletterBox = lazy(() => import('@/components/ops/NewsletterBox'));
 // What the phone's drawer holds: drawn only once it opens, never on the first paint (lesson 180).
 const ShopDrawer = lazy(() => import('@/components/content/ShopDrawer'));
 const TabBar = lazy(() => import('@/components/content/TabBar'));
+// The footer's browser-only parts: the phone's folds and the theme and language row (shop-design.md §16 point 6).
+const FooterFolds = lazy(() => import('@/components/shop/FooterParts'));
+const FooterPreferences = lazy(() => import('@/components/shop/FooterParts').then((parts) => ({ default: parts.FooterPreferences })));
 
 /** Whether this tab has drawn a page once: only then may the box draw at once (the server never draws it). */
 let boxDrawn = false;
@@ -273,15 +276,16 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                             </div>
                         </Suspense>
                     ) : null}
-                    {inStore && content?.footer ? <StoreFooter footer={content.footer} store={shop.code} locale={locale} words={words} /> : null}
+                    {inStore && content?.footer ? <StoreFooter footer={content.footer} store={shop.code} locale={locale} words={words} drawn={drawn} /> : null}
                     {/* The bottom line: the theme switch and the language for everybody, signed in or not (shop-design.md §16
                         point 6; the account menu and the drawer keep theirs), a link to each of the store's published
                         policies in the kinds' order (flags-2026-11.md S3.5, F19), and the copyright. Stacked on a phone. */}
                     <div className="shop-box grid gap-4 border-t border-border py-6 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-3" data-test="footer-bottom">
-                        <div className="flex flex-wrap items-center gap-3" data-test="footer-preferences">
-                            <ThemeToggle to="/preferences" size="small" />
-                            {inStore ? <LanguageSwitch shop={shop} locale={locale} url={page.url} alternate={address?.alternate ?? null} /> : null}
-                        </div>
+                        {inStore && drawn ? (
+                            <Suspense fallback={null}>
+                                <FooterPreferences shop={shop} locale={locale} url={page.url} alternate={address?.alternate ?? null} />
+                            </Suspense>
+                        ) : null}
                         <span className="text-label-12 text-muted-foreground sm:order-last">{content?.footer?.copyright ?? 'TouchWood'}</span>
                         {inStore && (content?.policies ?? []).length > 0 ? (
                             <nav aria-label={words.policies} data-test="footer-policies">
@@ -376,7 +380,7 @@ function CartButton({ shop, locale, sales, test }: { shop: string; locale: strin
  * The store's footer (content.md §1.5): a line about the store, phone, email and address, up to 3 columns of links,
  * per language. On a phone the design's compact footer: the links as rows, the columns' names left out.
  */
-function StoreFooter({ footer, store, locale, words }: { footer: NonNullable<ContentFrame['footer']>; store: string; locale: string; words: Record<string, string> }) {
+function StoreFooter({ footer, store, locale, words, drawn }: { footer: NonNullable<ContentFrame['footer']>; store: string; locale: string; words: Record<string, string>; drawn: boolean }) {
     const contact = [footer.phone, footer.email, footer.address].filter((line): line is string => line !== null && line !== '');
     // A link to one of Content's lists with nothing published would answer 404 or an empty page: not drawn (S1.4, F4).
     const hidden = new Set(footer.hidden ?? []);
@@ -431,22 +435,12 @@ function StoreFooter({ footer, store, locale, words }: { footer: NonNullable<Con
                     })}
                 </ul>
             </div>
-            {/* On a phone each column folds under its title, so the links are never a heap (§16 point 6). */}
-            <div className="grid border-t border-border sm:hidden" data-test="footer-folds">
-                {columns.map((column, index) => (
-                    <Collapsible key={index} className="border-b border-border">
-                        <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between text-label-14 font-semibold text-foreground" data-test="footer-fold">
-                            {column.title || words.footer_links}
-                            <IconChevronDown aria-hidden="true" className="size-4 transition-transform group-data-[state=open]:rotate-180" />
-                        </CollapsibleTrigger>
-                        <CollapsibleContent>
-                            <nav aria-label={column.title || words.footer_links} className="pb-3">
-                                {links(column)}
-                            </nav>
-                        </CollapsibleContent>
-                    </Collapsible>
-                ))}
-            </div>
+            {/* On a phone each column folds under its title, so the links are never a heap (§16 point 6): in the browser. */}
+            {drawn && columns.length > 0 ? (
+                <Suspense fallback={null}>
+                    <FooterFolds columns={columns} store={store} locale={locale} fallbackTitle={words.footer_links ?? ''} />
+                </Suspense>
+            ) : null}
             {columns.map((column, index) => (
                 <nav key={index} aria-label={column.title || words.footer_links} className="hidden content-start gap-2 sm:grid">
                     <span className="text-label-13 font-semibold text-foreground">{column.title}</span>
@@ -691,37 +685,3 @@ function countryOptions(shop: NonNullable<SharedProps['shop']>, off: string) {
  * somebody reading a page keeps their place instead of being sent back to the front. A catalogue
  * page's slug is its language's (catalog.md §4.5, P19): it says where the other language's is.
  */
-function LanguageSwitch({
-    shop,
-    locale,
-    url,
-    alternate,
-}: {
-    shop: NonNullable<SharedProps['shop']>;
-    locale: string;
-    url: string;
-    alternate: string | null;
-}) {
-    return (
-        <span className="flex items-center gap-1">
-            {shop.languages
-                .filter((language) => language !== locale)
-                .map((language) => (
-                    // The owner's #3 (2026-10-02): one button showing the other language's name; beside the country
-                    // picker since flags-2026-11.md S1.2 (F2), a ghost button its height.
-                    <Button key={language} variant="ghost" size="sm" asChild className="text-label-14">
-                        <Link
-                            data-test={`language-${language}`}
-                            // The language is the second segment: /sa/ar/account becomes /sa/en/account.
-                            href={alternate ?? url.replace(`/${shop.code}/${locale}`, `/${shop.code}/${language}`)}
-                            // Written in the language being offered, never translated: somebody who
-                            // cannot read the current one must still recognise it.
-                            lang={language}
-                        >
-                            {language === 'ar' ? 'العربية' : 'English'}
-                        </Link>
-                    </Button>
-                ))}
-        </span>
-    );
-}
