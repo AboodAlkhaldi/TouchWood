@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { IconClock, IconFlame, IconHeart, IconLayoutGrid, IconList, IconPlus } from '@tabler/icons-react';
+import { IconAdjustmentsHorizontal, IconClock, IconFlame, IconHeart, IconLayoutGrid, IconList, IconPlus } from '@tabler/icons-react';
 import { toast } from 'sonner';
 import { ActionButton } from '@/components/ActionButton';
 import { ShopStars } from '@/components/feedback/shop';
@@ -126,10 +126,10 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
     const many = photos.length > 1;
 
     return (
-        <article className="group grid h-full content-start overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-card sm:hover:border-gray-alpha-500" data-test={test}>
+        <article className="group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card hover:border-gray-alpha-500" data-test={test}>
             <Link
                 href={href}
-                className="relative block aspect-square overflow-hidden rounded-xl bg-gray-100 sm:rounded-none"
+                className="relative block aspect-square overflow-hidden bg-gray-100"
                 // The name's link below is the card's one for a screen reader and the keyboard: this one repeats it.
                 aria-hidden="true"
                 tabIndex={-1}
@@ -171,7 +171,7 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
                 ) : null}
             </Link>
 
-            <div className="grid content-start gap-1 pt-2 sm:p-3">
+            <div className="grid content-start gap-1 p-2 sm:p-3">
                 {card.brand ? <span className="truncate text-label-12 text-muted-foreground" data-test="card-brand">{card.brand}</span> : null}
                 {/* Two lines kept, so cards line up. */}
                 <Link href={href} className="line-clamp-2 min-h-[2lh] text-label-12 leading-snug text-foreground hover:underline sm:text-label-14" data-test="card-name">
@@ -179,9 +179,14 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
                     {/* The flags and the percent off, read with the card (shop-design.md §4.3): drawn over the photo, hidden there. */}
                     {flags.length > 0 || off > 0 ? <span className="sr-only">{[...flags.map((flag) => flag.text), ...(off > 0 ? [t('catalog::shop.price.off', { percent: figure(locale, off) })] : [])].map((text) => `, ${text}`).join('')}</span> : null}
                 </Link>
-                <CardPriceLine card={card} />
-                <CardRating card={card} />
-                <CardButton card={card} href={href} staffView={Boolean(staffView)} />
+                {/* On a phone the price and its round button share a row; from 640 px the button stands under them (§16 point 2). */}
+                <div className="flex items-end justify-between gap-2 sm:grid sm:gap-1">
+                    <span className="grid min-w-0 gap-1">
+                        <CardPriceLine card={card} />
+                        <CardRating card={card} />
+                    </span>
+                    <CardButton card={card} href={href} staffView={Boolean(staffView)} />
+                </div>
             </div>
         </article>
     );
@@ -280,9 +285,10 @@ export function CardButton({ card, href, staffView }: { card: ShopCardData; href
                         {t('catalog::shop.card.choose')}
                     </Link>
                 </Button>
-                <Button asChild variant="outline" size="icon" className="mt-1 size-8 justify-self-end rounded-full sm:hidden" aria-label={t('catalog::shop.card.choose_name', { name: card.name })}>
-                    <Link href={href}>
-                        <IconPlus aria-hidden="true" />
+                <Button asChild variant="outline" size="icon" className="size-8 shrink-0 rounded-full sm:hidden" aria-label={t('catalog::shop.card.choose_name', { name: card.name })}>
+                    <Link href={href} data-test="card-choose-phone">
+                        {/* Choosing a size is not adding: its own sign, not the add button's «+» (§16 point 2). */}
+                        <IconAdjustmentsHorizontal aria-hidden="true" />
                     </Link>
                 </Button>
             </>
@@ -309,7 +315,7 @@ export function CardButton({ card, href, staffView }: { card: ShopCardData; href
             <ActionButton type="button" loading={busy} onClick={add} className="mt-1 hidden h-10 sm:inline-flex" data-test="card-add">
                 {t('catalog::shop.card.add')}
             </ActionButton>
-            <ActionButton type="button" size="icon" loading={busy} onClick={add} className="mt-1 size-8 justify-self-end rounded-full sm:hidden" aria-label={t('catalog::shop.card.add_name', { name: card.name })} data-test="card-add-phone">
+            <ActionButton type="button" size="icon" loading={busy} onClick={add} className="size-8 shrink-0 rounded-full sm:hidden" aria-label={t('catalog::shop.card.add_name', { name: card.name })} data-test="card-add-phone">
                 <IconPlus aria-hidden="true" />
             </ActionButton>
         </>

@@ -97,8 +97,13 @@ describe('the page itself', function () {
         'a tab nobody has' => ['?tab=orders', 'profile'],
     ]);
 
-    it('has nothing to show a visitor', function () {
-        (new AdminBrowser)->get('/sa/en/account')->assertRedirect('/sa/en');
+    it('sends a visitor to sign in, and back to the page they asked for once signed in (amendment 102)', function () {
+        $email = (string) DB::table('access.customers')->where('id', Fx::customer())->value('email');
+        $browser = new AdminBrowser;
+
+        $browser->get('/sa/en/account/wishlist')->assertRedirect('/sa/en/sign-in');
+        $browser->post('/sa/en/account/sign-in', ['email' => $email, 'password' => Fx::CUSTOMER_PASSWORD])
+            ->assertRedirect('/sa/en/account/wishlist');
     });
 
     it('carries the words its own frame reads', function () {

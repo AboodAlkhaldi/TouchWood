@@ -270,8 +270,8 @@ describe('closing the account (F10)', function () {
 
         // Every session of theirs ended the moment they confirmed (amendment 45), so this browser
         // is a visitor on its very next request - which is why there is no cancel button anywhere
-        // in the account: they cannot reach one.
-        $browser->get('/sa/en/account')->assertRedirect('/sa/en');
+        // in the account: they cannot reach one (sent to sign in, amendment 102).
+        $browser->get('/sa/en/account')->assertRedirect('/sa/en/sign-in');
 
         $browser->get('/sa/en')
             ->assertOk()

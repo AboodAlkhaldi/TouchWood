@@ -54,6 +54,11 @@ final readonly class DatabaseShopReader implements ShopReader
         private ConnectionInterface $db,
     ) {}
 
+    public function sellsWholesale(string $storeId): bool
+    {
+        return $this->db->table(self::LISTING)->where('store_id', $storeId)->whereNotNull('wholesale_from_minor')->exists();
+    }
+
     public function menu(string $storeId, ?string $baseStoreId, string $locale, ShopperKind $viewer): array
     {
         $name = self::column('name', $locale);

@@ -176,7 +176,8 @@ describe('F5, F6 · The product page', function () {
         $guest->post("/sa/en/products/{$product}/save", ['back' => '//evil.example/x']);
         $intended = (string) $guest->post('/sa/en/account/sign-in', ['email' => 'layla@example.test', 'password' => Fx::CUSTOMER_PASSWORD])->headers->get('Location');
 
-        expect($forged->headers->get('Location'))->toEndWith('/sa/en')
+        // A visitor opening it is sent to sign in (access.md amendment 102); nothing is saved either way.
+        expect($forged->headers->get('Location'))->toEndWith('/sa/en/sign-in')
             ->and(DB::table('feedback.wishlist_items')->where('customer_id', $sara)->exists())->toBeFalse()
             ->and($intended)->toEndWith('/sa/en/wishlist/after-sign-in')
             // The heart pressed with an address of another host: saved, and back to this store's home.

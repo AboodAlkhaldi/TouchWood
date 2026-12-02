@@ -135,6 +135,23 @@ function shopPricesSlug(string $kind, string $id): string
     return (string) DB::table("catalog.{$kind}_slugs")->where("{$kind}_id", $id)->where('locale', 'en')->where('is_current', true)->value('slug');
 }
 
+describe('Order Wholesale in the frame (shop-design.md §16 point 4)', function () {
+    it('shows only while the store sells wholesale, to a guest and an individual, never to a company', function () {
+        // Nothing listed at a wholesale price yet: no button, for anybody.
+        get('/sa/en')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->where('frame.catalog.wholesale', false));
+
+        // A product with a wholesale band: the kept menu is replaced with the price, so the button shows at once.
+        shopPricesProduct();
+        get('/sa/en')->assertInertia(fn (AssertableInertia $page) => $page->where('frame.catalog.wholesale', true));
+
+        shopPricesViewer(ShopperKind::Individual);
+        get('/sa/en')->assertInertia(fn (AssertableInertia $page) => $page->where('frame.catalog.wholesale', true));
+
+        shopPricesViewer(ShopperKind::Company);
+        get('/sa/en')->assertInertia(fn (AssertableInertia $page) => $page->where('frame.catalog.wholesale', false));
+    });
+});
+
 describe('a card', function () {
     it('shows every viewer retail and "From", and a company or a guest "Wholesale from"', function () {
         $p = shopPricesProduct();

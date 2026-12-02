@@ -29,11 +29,15 @@ use Modules\Catalog\Application\Command\MarkProductReady\MarkProductReady;
 use Modules\Catalog\Application\Command\MarkProductReady\MarkProductReadyHandler;
 use Modules\Catalog\Application\Command\SetProductGallery\SetProductGallery;
 use Modules\Catalog\Application\Command\SetProductGallery\SetProductGalleryHandler;
+use Modules\Catalog\Application\Command\SetSellingTerms\SetSellingTerms;
+use Modules\Catalog\Application\Command\SetSellingTerms\SetSellingTermsHandler;
 use Modules\Catalog\Application\Command\UpdateVariant\UpdateVariant;
 use Modules\Catalog\Application\Command\UpdateVariant\UpdateVariantHandler;
 use Modules\Catalog\Public\Contracts\ListingFacts;
 use Modules\Inventory\Public\Contracts\InventoryApi;
 use Modules\Inventory\Public\Dto\HoldLineDto;
+use Modules\Pricing\Application\Command\SetWholesalePrices\SetWholesalePrices;
+use Modules\Pricing\Application\Command\SetWholesalePrices\SetWholesalePricesHandler;
 use Shared\Domain\ValueObject\StoreId;
 use Tests\Modules\Access\Support\AccessFixtures as Fx;
 use Tests\Modules\Catalog\Support\CatalogFixtures as Cx;
@@ -362,13 +366,38 @@ it('draws the specifications as the design: one box with the tabs inside, rows t
     expect(browserSoon($dark, "(() => { const tab = document.querySelector('[data-test=\"tab-specs\"]'); return tab.dataset.state === 'active' && getComputedStyle(tab).color === {$brand}; })()"))->toBeTrue('the active tab is not in the brand colour in dark mode');
 });
 
+it('draws a card as a card on a phone, and lets the filters scroll with the page (shop-design.md §16 points 1, 7)', function () {
+    ['category' => $category] = shopBrowserProduct();
+    $url = '/sa/en/categories/'.shopBrowserSlug('category', $category);
+
+    $phone = visit($url);
+    $phone->resize(375, 812);
+    $phone->navigate($url, BROWSER_PAGE_LOAD);
+    // Its edge and corners on a phone, and its round button in the price's row.
+    $card = "(() => { const card = document.querySelector('[data-test=\"card\"]'); const s = getComputedStyle(card); return parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderTopLeftRadius) > 0; })()";
+    expect(browserSoon($phone, $card))->toBeTrue('a card on a phone has no edge')
+        ->and($phone->script("(() => { const card = document.querySelector('[data-test=\"card\"]'); const price = card.querySelector('[data-test=\"card-price\"]').getBoundingClientRect(); const button = [...card.querySelectorAll('a, button')].filter((b) => b.getClientRects().length > 0 && b.getBoundingClientRect().width <= 40 && b.getBoundingClientRect().top > price.top - 1).pop().getBoundingClientRect(); return button.top < price.bottom && button.bottom > price.top; })()"))->toBeTrue('the card\'s button is not in the price\'s row');
+
+    $computer = visit($url);
+    $computer->resize(1280, 900);
+    $computer->navigate($url, BROWSER_PAGE_LOAD);
+    // No box of their own: they move with the page.
+    expect(browserSoon($computer, "document.querySelector('[data-test=\"filters-column\"]') !== null"))->toBeTrue()
+        ->and($computer->script("getComputedStyle(document.querySelector('[data-test=\"filters-column\"]')).overflowY"))->toBe('visible');
+});
+
 it('keeps the category row to whole names that fit, «Order wholesale» always on the screen', function () {
     // Long names, so the row cannot hold them all on any database: before, the row kept its count by the screen's width
     // and pushed «Order wholesale» past the edge (1333 px on a 1280 px window; owner, 2026-11-20: drop what doesn't fit).
     foreach (range(1, 5) as $i) {
-        ['n' => $n, 'top' => $top] = shopBrowserProduct();
+        ['n' => $n, 'top' => $top, 'product' => $product] = shopBrowserProduct();
         Fx::asSystem(fn () => app(EditCategoryHandler::class)->handle(new EditCategory($top, "مستلزمات المطابخ والخزائن الطويلة {$n}", "Long kitchen and wardrobe fittings {$n}")));
     }
+
+    // «Order wholesale» shows only while the store sells wholesale (shop-design.md §16 point 4): one size at a band.
+    $size = (string) DB::table('catalog.variants')->where('product_id', $product)->orderBy('id')->value('id');
+    Fx::asSystem(fn () => app(SetSellingTermsHandler::class)->handle(new SetSellingTerms(Fx::storeId('sa'), $product, [$size => ['retail' => true, 'wholesale' => true]], 1, null, 5, null)));
+    Fx::asSystem(fn () => app(SetWholesalePricesHandler::class)->handle(new SetWholesalePrices(Fx::storeId('sa'), $size, [5 => '1.00'])));
 
     $row = "(() => { const area = document.querySelector('[data-test=\"category-menu\"] [data-slot=\"navigation-menu-list\"]').parentElement.closest('div.min-w-0').getBoundingClientRect(); const shown = [...document.querySelectorAll('[data-test=\"top-category\"]')].filter((a) => a.getClientRects().length > 0); const wholesale = document.querySelector('[data-test=\"order-wholesale\"]').getBoundingClientRect(); return shown.length > 0 && shown.every((a) => { const r = a.getBoundingClientRect(); return r.left >= area.left - 0.5 && r.right <= area.right + 0.5; }) && wholesale.right <= window.innerWidth && wholesale.left >= 0 && document.documentElement.scrollWidth <= window.innerWidth; })()";
 

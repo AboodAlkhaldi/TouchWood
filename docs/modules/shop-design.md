@@ -565,3 +565,26 @@ Not in the design: restyled with PR B's pieces only (the shop's cards, chips and
 - **Send stays «تقديم الطلب»** with the missing items listed (answer 18). **No "two working days" promise** (answer 19).
 - **The sent application as a summary card:** the reference, the rows, and a chip per uploaded document.
 - **The side column keeps the 3-step progress** (form, under review, decision) of amendment 16(e) (answer 13).
+
+## 16 · After the new design system: the owner's UI round (2026-12-02, "yes use yr picks")
+
+The owner looked at the live site on the new design system and named seven things; the builder found three more
+(review in `.claude/resume/26-ui-audit-plan.md`). Decided:
+1. **A product card is a card at every width**: border, surface and corners on a phone too, not only from 640 px.
+2. **The card's add button stays with its price row**; adding and choosing a size no longer share one "+" look.
+3. **A guest who opens a signed-in page** (the account, favourites, the company page) **goes to sign-in and comes back**
+   to that page once signed in - never to the home page with nothing said (access.md amendment 102).
+4. **Order Wholesale is a button** (outline, with an icon), **shown only while the store has wholesale prices**, to guests
+   and individuals as P21 said; a guest's press goes to sign-in and back to the company page.
+5. **Corners:** the shop keeps its scale; **the panel's rise to the reference's** (about 6 to 12 px, design files
+   2026-11-15), in place of 2 px.
+6. **The footer on a phone:** each column folds under its title; the contact lines carry icons and open the phone, the
+   email or the map; the policies; a last row with **the theme switch (System, Light, Dark) for everyone, signed in or
+   not** - it comes back to the footer (replaces flags-2026-11.md S1.3's "not in the footer"; the account menu and the
+   drawer keep theirs) - the language and the copyright; the newsletter field and button in the footer's own colours.
+7. **The category page's filters scroll with the page** and stick only while they fit the window: no scroll box of their
+   own.
+8. **The cart keeps the design's grey page on a phone** (its lines are white cards on it, §15): what looked wrong was the
+   best-sellers' cards, which had no surface of their own on a phone; with point 1 they stand out on it (builder, 2026-12-02,
+   in place of the review's "the page's ground").
+

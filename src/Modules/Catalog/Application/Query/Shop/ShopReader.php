@@ -35,6 +35,12 @@ interface ShopReader
     public function menu(string $storeId, ?string $baseStoreId, string $locale, ShopperKind $viewer): array;
 
     /**
+     * Whether the store lists any product with a wholesale price (shop-design.md §16 point 4): «Order wholesale» shows
+     * only then.
+     */
+    public function sellsWholesale(string $storeId): bool;
+
+    /**
      * Who holds a slug of this kind in this language — now or before — and their slug there now.
      *
      * @param  'product'|'category'|'brand'  $kind

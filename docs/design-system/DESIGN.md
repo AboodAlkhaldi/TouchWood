@@ -83,14 +83,14 @@ The other Tailwind sizes keep line heights near 1.7×.
 
 | Corner | Panel | Shop |
 |---|---|---|
-| `rounded-xs` / `-sm` / `-md` | 2 / 2 / 2px | 4 / 6 / 8px |
-| `rounded-lg` | 4px | 10px |
-| `rounded-xl` | 6px | 12px |
-| `rounded-2xl` | 8px | 16px |
-| `rounded-3xl` | 12px | 20px |
+| `rounded-xs` / `-sm` / `-md` | 4 / 6 / 8px | 4 / 6 / 8px |
+| `rounded-lg` | 10px | 10px |
+| `rounded-xl` | 12px | 12px |
+| `rounded-2xl` | 16px | 16px |
+| `rounded-3xl` | 20px | 20px |
 | `rounded-full` | round | round |
 
-Corners come from `--corner-*` in `app.css`. Which surface takes which corner and shadow: [rules/design.md](rules/design.md#materials). Motion: [rules/design.md](rules/design.md#motion).
+Corners come from `--corner-*` in `app.css`: since 2026-12-02 the panel's are the shop's, on the reference's scale (shop-design.md §16 point 5). Which surface takes which corner and shadow: [rules/design.md](rules/design.md#materials). Motion: [rules/design.md](rules/design.md#motion).
 
 ## Components
 

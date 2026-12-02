@@ -1,6 +1,6 @@
 import { type ComponentType, lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { IconChevronDown, IconChevronLeft, IconHeart, IconHome, IconLayoutDashboard, IconLogout, IconMenu2, IconSearch, IconShoppingCart, IconUser } from '@tabler/icons-react';
+import { IconChevronDown, IconChevronLeft, IconHeart, IconHome, IconLayoutDashboard, IconLogout, IconMail, IconMapPin, IconMenu2, IconPhone, IconSearch, IconShoppingCart, IconUser } from '@tabler/icons-react';
 import { Bell } from '@/components/ops/Bell';
 import { Toasts } from '@/components/Toasts';
 import { SyncDocument } from '@/components/SyncDocument';
@@ -21,6 +21,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { CategoryMenuBar } from '@/components/shop/CategoryMenu';
 import { SearchBox } from '@/components/shop/SearchBox';
+import { LanguageSwitch } from '@/components/shop/LanguageSwitch';
 import { figure, intlLocale } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
 import { ContentLink } from '@/components/content/ContentLink';
@@ -33,6 +34,9 @@ const NewsletterBox = lazy(() => import('@/components/ops/NewsletterBox'));
 // What the phone's drawer holds: drawn only once it opens, never on the first paint (lesson 180).
 const ShopDrawer = lazy(() => import('@/components/content/ShopDrawer'));
 const TabBar = lazy(() => import('@/components/content/TabBar'));
+// The footer's browser-only parts: the phone's folds and the theme and language row (shop-design.md §16 point 6).
+const FooterFolds = lazy(() => import('@/components/shop/FooterParts'));
+const FooterPreferences = lazy(() => import('@/components/shop/FooterParts').then((parts) => ({ default: parts.FooterPreferences })));
 
 /** Whether this tab has drawn a page once: only then may the box draw at once (the server never draws it). */
 let boxDrawn = false;
@@ -272,12 +276,17 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                             </div>
                         </Suspense>
                     ) : null}
-                    {inStore && content?.footer ? <StoreFooter footer={content.footer} store={shop.code} locale={locale} words={words} /> : null}
-                    {/* The theme switch left the footer for the account menu and the drawer (flags-2026-11.md S1.3). */}
-                    {/* The bottom line: the copyright, and beside it a link to each of the store's published policies in the
-                        kinds' order (flags-2026-11.md S3.5, F19); none when it has none. They wrap under it on a phone. */}
-                    <div className="shop-box flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border py-6">
-                        <span className="text-label-12 text-muted-foreground">{content?.footer?.copyright ?? 'TouchWood'}</span>
+                    {inStore && content?.footer ? <StoreFooter footer={content.footer} store={shop.code} locale={locale} words={words} drawn={drawn} /> : null}
+                    {/* The bottom line: the theme switch and the language for everybody, signed in or not (shop-design.md §16
+                        point 6; the account menu and the drawer keep theirs), a link to each of the store's published
+                        policies in the kinds' order (flags-2026-11.md S3.5, F19), and the copyright. Stacked on a phone. */}
+                    <div className="shop-box grid gap-4 border-t border-border py-6 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:gap-y-3" data-test="footer-bottom">
+                        {inStore && drawn ? (
+                            <Suspense fallback={null}>
+                                <FooterPreferences shop={shop} locale={locale} url={page.url} alternate={address?.alternate ?? null} />
+                            </Suspense>
+                        ) : null}
+                        <span className="text-label-12 text-muted-foreground sm:order-last">{content?.footer?.copyright ?? 'TouchWood'}</span>
                         {inStore && (content?.policies ?? []).length > 0 ? (
                             <nav aria-label={words.policies} data-test="footer-policies">
                                 <ul className="flex flex-wrap gap-x-4 gap-y-1">
@@ -371,15 +380,29 @@ function CartButton({ shop, locale, sales, test }: { shop: string; locale: strin
  * The store's footer (content.md §1.5): a line about the store, phone, email and address, up to 3 columns of links,
  * per language. On a phone the design's compact footer: the links as rows, the columns' names left out.
  */
-function StoreFooter({ footer, store, locale, words }: { footer: NonNullable<ContentFrame['footer']>; store: string; locale: string; words: Record<string, string> }) {
+function StoreFooter({ footer, store, locale, words, drawn }: { footer: NonNullable<ContentFrame['footer']>; store: string; locale: string; words: Record<string, string>; drawn: boolean }) {
     const contact = [footer.phone, footer.email, footer.address].filter((line): line is string => line !== null && line !== '');
     // A link to one of Content's lists with nothing published would answer 404 or an empty page: not drawn (S1.4, F4).
     const hidden = new Set(footer.hidden ?? []);
     const columns = footer.columns
         .map((column) => ({ ...column, links: column.links.filter((item) => !hidden.has(item.link.replace(/\/+$/, ''))) }))
         .filter((column) => column.links.length > 0);
-    // The phone and the email open the call or the mail app (flags-2026-11.md S1.4).
-    const href = (line: string): string | null => (line === footer.phone ? `tel:${line.replace(/[\s-]/g, '')}` : line === footer.email ? `mailto:${line}` : null);
+    // The phone and the email open the call or the mail app (flags-2026-11.md S1.4); the address opens the map
+    // (shop-design.md §16 point 6).
+    const href = (line: string): string =>
+        line === footer.phone ? `tel:${line.replace(/[\s-]/g, '')}` : line === footer.email ? `mailto:${line}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(line)}`;
+    const Icon = (line: string) => (line === footer.phone ? IconPhone : line === footer.email ? IconMail : IconMapPin);
+    const links = (column: (typeof columns)[number]) => (
+        <ul className="grid sm:gap-2">
+            {column.links.map((item) => (
+                <li key={item.link + item.text}>
+                    <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground sm:min-h-0">
+                        {item.text}
+                    </ContentLink>
+                </li>
+            ))}
+        </ul>
+    );
 
     return (
         <div className="shop-box grid gap-6 py-8 sm:grid-cols-[1.4fr_repeat(3,1fr)] sm:gap-10 sm:py-12" data-test="store-footer">
@@ -390,32 +413,38 @@ function StoreFooter({ footer, store, locale, words }: { footer: NonNullable<Con
                     <span className="text-label-14 font-semibold tracking-widest">TOUCHWOOD</span>
                 </span>
                 {footer.about ? <p className="max-w-68 text-copy-14 text-muted-foreground">{footer.about}</p> : null}
-                {contact.map((line) => {
-                    const to = href(line);
+                {/* Each contact line with its sign, a link a thumb can press on a phone (shop-design.md §16 point 6). */}
+                <ul className="grid">
+                    {contact.map((line) => {
+                        const Sign = Icon(line);
+                        const away = line === footer.address;
 
-                    return (
-                        <bdi key={line} dir={line === footer.address ? undefined : 'ltr'} className="block text-copy-13 text-muted-foreground">
-                            {to === null ? line : (
-                                <a href={to} className="hover:text-foreground hover:underline" data-test={line === footer.phone ? 'footer-phone' : 'footer-email'}>
-                                    {line}
+                        return (
+                            <li key={line}>
+                                <a
+                                    href={href(line)}
+                                    {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                    className="flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground sm:min-h-8"
+                                    data-test={line === footer.phone ? 'footer-phone' : line === footer.email ? 'footer-email' : 'footer-address'}
+                                >
+                                    <Sign aria-hidden="true" className="size-4 shrink-0" />
+                                    <bdi dir={away ? undefined : 'ltr'}>{line}</bdi>
                                 </a>
-                            )}
-                        </bdi>
-                    );
-                })}
-            </div>
-            {columns.map((column, index) => (
-                <nav key={index} aria-label={column.title || words.footer_links} className="grid content-start gap-2">
-                    <span className="hidden text-label-13 font-semibold text-foreground sm:block">{column.title}</span>
-                    <ul className="grid sm:gap-2">
-                        {column.links.map((item) => (
-                            <li key={item.link + item.text}>
-                                <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground sm:min-h-0">
-                                    {item.text}
-                                </ContentLink>
                             </li>
-                        ))}
-                    </ul>
+                        );
+                    })}
+                </ul>
+            </div>
+            {/* On a phone each column folds under its title, so the links are never a heap (§16 point 6): in the browser. */}
+            {drawn && columns.length > 0 ? (
+                <Suspense fallback={null}>
+                    <FooterFolds columns={columns} store={store} locale={locale} fallbackTitle={words.footer_links ?? ''} />
+                </Suspense>
+            ) : null}
+            {columns.map((column, index) => (
+                <nav key={index} aria-label={column.title || words.footer_links} className="hidden content-start gap-2 sm:grid">
+                    <span className="text-label-13 font-semibold text-foreground">{column.title}</span>
+                    {links(column)}
                 </nav>
             ))}
         </div>
@@ -656,37 +685,3 @@ function countryOptions(shop: NonNullable<SharedProps['shop']>, off: string) {
  * somebody reading a page keeps their place instead of being sent back to the front. A catalogue
  * page's slug is its language's (catalog.md §4.5, P19): it says where the other language's is.
  */
-function LanguageSwitch({
-    shop,
-    locale,
-    url,
-    alternate,
-}: {
-    shop: NonNullable<SharedProps['shop']>;
-    locale: string;
-    url: string;
-    alternate: string | null;
-}) {
-    return (
-        <span className="flex items-center gap-1">
-            {shop.languages
-                .filter((language) => language !== locale)
-                .map((language) => (
-                    // The owner's #3 (2026-10-02): one button showing the other language's name; beside the country
-                    // picker since flags-2026-11.md S1.2 (F2), a ghost button its height.
-                    <Button key={language} variant="ghost" size="sm" asChild className="text-label-14">
-                        <Link
-                            data-test={`language-${language}`}
-                            // The language is the second segment: /sa/ar/account becomes /sa/en/account.
-                            href={alternate ?? url.replace(`/${shop.code}/${locale}`, `/${shop.code}/${language}`)}
-                            // Written in the language being offered, never translated: somebody who
-                            // cannot read the current one must still recognise it.
-                            lang={language}
-                        >
-                            {language === 'ar' ? 'العربية' : 'English'}
-                        </Link>
-                    </Button>
-                ))}
-        </span>
-    );
-}

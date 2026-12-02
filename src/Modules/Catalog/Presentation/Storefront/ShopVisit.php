@@ -48,7 +48,7 @@ final class ShopVisit
 
     public const string RETURN_DAYS = 'sales.returns.window_days';
 
-    /** @var array<string, array{top: int, days: int, delivery: int, returns: int}> the settings kept with each menu */
+    /** @var array<string, array{top: int, days: int, delivery: int, returns: int, wholesale: bool}> the settings kept with each menu */
     private array $flags = [];
 
     public function __construct(
@@ -85,7 +85,7 @@ final class ShopVisit
     /** A kept copy in this release's shape: the menu with the settings beside it. Read as mixed - the cache keeps what any release wrote. */
     private static function whole(mixed $copy): bool
     {
-        return is_array($copy) && isset($copy['menu'], $copy['top'], $copy['days'], $copy['delivery'], $copy['returns']);
+        return is_array($copy) && isset($copy['menu'], $copy['top'], $copy['days'], $copy['delivery'], $copy['returns'], $copy['wholesale']);
     }
 
     /**
@@ -103,6 +103,8 @@ final class ShopVisit
                 'days' => $this->platform->setting(CatalogSettings::NEW_ARRIVAL_DAYS, $store)->int(),
                 'delivery' => $this->platform->setting(self::DELIVERY_DAYS, $store)->int(),
                 'returns' => $this->platform->setting(self::RETURN_DAYS, $store)->int(),
+                // «Order wholesale» only while the store sells wholesale (shop-design.md §16 point 4).
+                'wholesale' => $this->catalog->sellsWholesale($store),
             ];
             $copy = $this->pages->remember($key, $fresh);
 
@@ -113,7 +115,7 @@ final class ShopVisit
 
             $kept = $copy['menu'];
             $this->kept[$key] = $kept;
-            $this->flags[$key] = ['top' => (int) $copy['top'], 'days' => (int) $copy['days'], 'delivery' => (int) $copy['delivery'], 'returns' => (int) $copy['returns']];
+            $this->flags[$key] = ['top' => (int) $copy['top'], 'days' => (int) $copy['days'], 'delivery' => (int) $copy['delivery'], 'returns' => (int) $copy['returns'], 'wholesale' => (bool) $copy['wholesale']];
             $this->menus[$key] = array_map(self::item(...), $kept);
         }
 
@@ -145,6 +147,14 @@ final class ShopVisit
         $key = $this->key($store, $locale);
 
         return array_slice(array_map(static fn (array $top): array => ['name' => (string) ($top['name'] ?? ''), 'slug' => (string) ($top['slug'] ?? ''), 'image' => is_string($top['image'] ?? null) ? $top['image'] : null], $this->kept[$key] ?? []), 0, max($limit, 0));
+    }
+
+    /** Whether the store sells anything wholesale, from the menu's copy: no query of its own (shop-design.md §16 point 4). */
+    public function sellsWholesale(StoreId $store, string $locale): bool
+    {
+        $this->menu($store, $locale);
+
+        return $this->flags[$this->key($store, $locale)]['wholesale'] ?? false;
     }
 
     /**

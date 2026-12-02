@@ -181,8 +181,8 @@ it('shows a customer none of their rows on Back after signing out, nor their nam
     backCustomerOut($page);
     backWatch($page, $private);
 
-    // The page needs someone signed in, so the server sends them to the shop's home, as a guest.
-    backAndExpectGone($page, $private, '/sa/en');
+    // The page needs someone signed in, so the server sends them to sign in (access.md amendment 102).
+    backAndExpectGone($page, $private, '/sa/en/sign-in');
 
     // Further back, across a whole page load: the home page they saw signed in, whose frame had their name, comes
     // back a guest's.
