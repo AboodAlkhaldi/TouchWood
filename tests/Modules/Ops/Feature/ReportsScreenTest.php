@@ -182,7 +182,7 @@ it('offers the menu entry, under its own section, only to whoever may read a rep
 it('names the Reports section in both languages', function () {
     expect(__('access::permission_groups.reports', [], 'en'))->toBe('Reports')
         ->and(__('access::permission_groups.reports', [], 'ar'))->toBe('التقارير')
-        ->and((string) file_get_contents(base_path('resources/js/components/MenuIcon.tsx')))->toMatch('/^\s*reports: FileText,$/m');
+        ->and((string) file_get_contents(base_path('resources/js/components/MenuIcon.tsx')))->toMatch('/^\s*reports: IconFileText,$/m');
 });
 
 it('reads the page in a recorded number of queries, before and after Show Report', function () {

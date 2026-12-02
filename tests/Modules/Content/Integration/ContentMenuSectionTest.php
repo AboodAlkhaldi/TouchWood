@@ -49,5 +49,5 @@ it('holds in the application\'s own menu only the entries whose screens are buil
 it('names the Content section in both languages, and draws it with its own icon', function () {
     expect(__('access::permission_groups.content', [], 'en'))->toBe('Content')
         ->and(__('access::permission_groups.content', [], 'ar'))->toBe('المحتوى')
-        ->and((string) file_get_contents(base_path('resources/js/components/MenuIcon.tsx')))->toMatch('/^\s*content: LayoutTemplate,$/m');
+        ->and((string) file_get_contents(base_path('resources/js/components/MenuIcon.tsx')))->toMatch('/^\s*content: IconLayout,$/m');
 });

@@ -56,7 +56,7 @@ function standardQueriesCalls(string $code): array
         $rest = substr($code, $match[1] + strlen($match[0]));
 
         if (preg_match('/\A\s*(?:\'((?:[^\'\\\\]|\\\\.)*)\'|"((?:[^"\\\\]|\\\\.)*)"|<<<\'?(\w+)\'?\R(.*?)\R\s*\3\b)/s', $rest, $argument) === 1) {
-            return ($argument[1] ?? '').($argument[2] ?? '').($argument[4] ?? '');
+            return $argument[1].($argument[2] ?? '').($argument[4] ?? '');
         }
 
         return strstr($rest, ';', true) ?: $rest;

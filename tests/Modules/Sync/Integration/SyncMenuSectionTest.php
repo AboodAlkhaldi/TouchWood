@@ -53,5 +53,5 @@ it('offers the Sync section only to someone holding one of its jobs', function (
 it('names the Sync section in both languages, and draws it with its own icon', function () {
     expect(__('access::permission_groups.sync', [], 'en'))->toBe('Sync')
         ->and(__('access::permission_groups.sync', [], 'ar'))->toBe('المزامنة')
-        ->and((string) file_get_contents(base_path('resources/js/components/MenuIcon.tsx')))->toMatch('/^\s*sync: RefreshCw,$/m');
+        ->and((string) file_get_contents(base_path('resources/js/components/MenuIcon.tsx')))->toMatch('/^\s*sync: IconRefresh,$/m');
 });

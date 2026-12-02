@@ -112,7 +112,8 @@ it('leads from the menu to a category, to its product, and picks a choice', func
     expect(browserUntil($page, "window.location.pathname.startsWith('/sa/en/categories/') && document.querySelector('h1')?.textContent === 'Drawers {$n}'"))->toBeTrue()
         ->and(browserUntil($page, "document.querySelectorAll('[data-test=\"card\"]').length === 1"))->toBeTrue();
 
-    $page->click('[data-test="card"]');
+    // The card's name, its link: the card's middle is the text under the photo, which is no link (2026-12-02).
+    $page->click('[data-test="card-name"]');
 
     expect(browserUntil($page, "window.location.pathname === '/sa/en/products/".shopBrowserSlug('product', $product)."'"))->toBeTrue()
         ->and(browserUntil($page, "document.querySelectorAll('[data-test=\"choice-value\"]').length === 2"))->toBeTrue()
