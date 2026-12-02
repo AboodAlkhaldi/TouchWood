@@ -147,7 +147,7 @@ describe('a store\'s ship-to countries', function () {
 
 it('refuses every change to an admin, in the panel\'s words: both permissions are reserved', function () {
     $browser = placesScreenSignIn(Fx::staffWith([PlatformPermissions::STORE_UPDATE], ['sa'], RoleLevel::Admin));
-    $words = 'Couldn\'t do that: it isn\'t one of your jobs. Ask an administrator for it.';
+    $words = 'You don\'t have permission for this. Ask an administrator if you need it.';
 
     expect(AdminBrowser::formError($browser->post('/admin/places', ['country' => 'KW'])))->toBe($words)
         ->and(AdminBrowser::formError($browser->post('/admin/places/sa/places', ['kind' => 'REGION', 'parent' => '', 'name_ar' => 'منطقة', 'name_en' => 'Region'])))->toBe($words)

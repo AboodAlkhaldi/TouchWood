@@ -95,7 +95,7 @@ it('opens the confirmation page in the address\'s language, offers the shop, and
         ->where('direction', 'ltr')
         ->where('title', 'Confirm Your Subscription')
         ->where('action', 'Confirm')
-        ->where('done', 'You're in! Every newsletter has a link to unsubscribe, whenever you like.')
+        ->where('done', 'You\'re in! Every newsletter has a link to unsubscribe, whenever you like.')
         ->where('failed', 'That didn\'t go through. Try again.')
         ->where('shopAddress', '/sa/en')
         ->where('shopLabel', 'Go to the Shop')

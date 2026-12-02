@@ -297,7 +297,7 @@ describe('messages to customers (§1.5)', function () {
 
         expect($withReason)->toContain('Reason: Out of stock')
             ->and(str_contains($without, 'Reason:'))->toBeFalse()
-            ->and($shipped)->toContain('has been shipped with SMSA')->toContain('Tracking number: TRK123')
+            ->and($shipped)->toContain('is on its way with SMSA')->toContain('Tracking number: TRK123')
             ->and(str_contains($shipped, 'Track your order'))->toBeFalse();
     });
 
@@ -723,8 +723,8 @@ describe('messages to customers (§1.5)', function () {
         event(new OrderShipped(eventMessagesId(), $order->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
 
         $text = CapturedEmails::installed()->last()->text;
-        expect($text)->toContain('Your order SA-0007 has been shipped.')
-            ->and(str_contains($text, 'shipped with'))->toBeFalse()
+        expect($text)->toContain('Great news: your order SA-0007 is on its way.')
+            ->and(str_contains($text, 'on its way with'))->toBeFalse()
             ->and(eventMessagesBell($sara)[0]->line_en)->toBe('Your order is on its way.');
     });
 
