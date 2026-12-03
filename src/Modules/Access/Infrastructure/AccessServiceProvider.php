@@ -28,6 +28,7 @@ use Modules\Access\Application\Customer\CustomerLinks;
 use Modules\Access\Application\Customer\CustomerShopperType;
 use Modules\Access\Application\Customer\GuestVisitors;
 use Modules\Access\Application\Customer\InMemoryCustomerPageSections;
+use Modules\Access\Application\Customer\PhoneWithoutCode;
 use Modules\Access\Application\Customer\RequestCustomers;
 use Modules\Access\Application\Permission\AccessPermissions;
 use Modules\Access\Application\Permission\InMemoryPermissionCatalog;
@@ -152,6 +153,8 @@ final class AccessServiceProvider extends ServiceProvider
         // Bound here, not in $singletons: other modules declare their permissions in boot(), and
         // this provider declares its own and Platform's below.
         $this->app->singleton(InMemoryPermissionCatalog::class);
+        // The owner's temporary switch (access.md amendment 103), read from the cached settings.
+        $this->app->bind(PhoneWithoutCode::class, fn ($app): PhoneWithoutCode => new PhoneWithoutCode((bool) $app->make('config')->get('access.storefront.phone_without_code')));
         $this->app->alias(InMemoryPermissionCatalog::class, PermissionCatalog::class);
 
         // What other modules add to the shop's frame (amendment 50), registered in their boot().

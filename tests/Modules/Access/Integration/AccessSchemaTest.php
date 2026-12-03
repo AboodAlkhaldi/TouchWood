@@ -223,8 +223,8 @@ it('refuses rows that break the rules, even when they skip the domain', function
     }, 'role_assignments_role_id_foreign'],
     'an unknown language' => [fn () => updateStaffRow(['locale' => 'fr']), 'staff_users_locale'],
     'a customer phone without its country code' => [fn () => updateCustomerRow(['phone' => '0501234567', 'phone_verified_at' => now()]), 'customers_phone_format'],
-    'a customer phone verified but not there' => [fn () => updateCustomerRow(['phone_verified_at' => now()]), 'customers_phone_verified_together'],
-    'a customer phone there but unverified' => [fn () => updateCustomerRow(['phone' => '+966501234567']), 'customers_phone_verified_together'],
+    // A phone saved and not confirmed is allowed since access.md amendment 103; a confirmed date with no phone is not.
+    'a customer phone verified but not there' => [fn () => updateCustomerRow(['phone_verified_at' => now()]), 'customers_phone_verified_needs_phone'],
     'an unknown customer status' => [fn () => updateCustomerRow(['status' => 'SLEEPING']), 'customers_status'],
     'a customer changing what kind of account it is' => [fn () => updateCustomerRow(['account_type' => 'COMPANY']), 'account_type is set at registration'],
     'a customer changing their home store' => [fn () => updateCustomerRow(['home_store_id' => Fx::storeId('ae')]), 'home_store_id is set at registration'],

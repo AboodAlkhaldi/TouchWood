@@ -13,6 +13,7 @@ use Modules\Access\Application\Address\OpenStores;
 use Modules\Access\Application\Command\WithdrawMarketingConsent\WithdrawMarketingConsent;
 use Modules\Access\Application\Command\WithdrawMarketingConsent\WithdrawMarketingConsentHandler;
 use Modules\Access\Application\Customer\CustomerMapper;
+use Modules\Access\Application\Customer\PhoneWithoutCode;
 use Modules\Access\Application\Permission\AccessPermissions;
 use Modules\Access\Application\Permission\InMemoryPermissionCatalog;
 use Modules\Access\Application\Query\StaffAlertRecipients;
@@ -57,6 +58,7 @@ final readonly class AccessApiImpl implements AccessApi
         private StaffAlertRecipients $alertRecipients,
         private StoresForStaff $staffStores,
         private ServedPhones $phones,
+        private PhoneWithoutCode $phoneWithoutCode,
     ) {}
 
     public function customer(string $customerId): ?CustomerDto
@@ -71,7 +73,7 @@ final readonly class AccessApiImpl implements AccessApi
         $customer = $this->customers->find($customerId);
 
         // A phone SMS no longer reaches is as good as unverified (amendment 90), as CustomerDto says.
-        return $customer !== null && $customer->mayOrder() && $this->phones->reaches($customer->phone());
+        return $customer !== null && $customer->mayOrder($this->phoneWithoutCode->isOn()) && $this->phones->reaches($customer->phone());
     }
 
     public function customers(array $customerIds): array

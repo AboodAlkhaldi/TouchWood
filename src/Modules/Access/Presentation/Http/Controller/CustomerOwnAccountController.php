@@ -125,12 +125,13 @@ final readonly class CustomerOwnAccountController
     public function requestPhoneCode(CustomerPhoneRequest $request, RequestCustomerPhoneCodeHandler $handler): RedirectResponse
     {
         try {
-            $handler->handle(new RequestCustomerPhoneCode($request->text('phone')));
+            $savedWithoutCode = $handler->handle(new RequestCustomerPhoneCode($request->text('phone')));
         } catch (DomainError $error) {
             return FormErrors::back($request, $error, ['phone']);
         }
 
-        return $this->backTo('phone', 'access::auth.code_sent');
+        // The owner's switch (access.md amendment 103): saved, not confirmed, and no code to type.
+        return $this->backTo('phone', $savedWithoutCode ? 'access::account.shop_phone_saved_not_confirmed' : 'access::auth.code_sent');
     }
 
     /** F7, the second half. The number in use does not change until the code is right. */
@@ -254,6 +255,7 @@ final readonly class CustomerOwnAccountController
             phoneVerified: $account->phoneVerified,
             phoneCountryUnlisted: $account->phoneCountryUnlisted,
             mayOrder: $account->mayOrder,
+            phoneWithoutCode: $account->phoneWithoutCode,
             // Named in the language the page is being read in, which is not necessarily the
             // language we write to them in.
             homeStore: $store?->name->in($locale) ?? '',
