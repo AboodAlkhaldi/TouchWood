@@ -37,8 +37,8 @@ function roundTwoSignIn(): mixed
         ->assertPathIs('/admin');
 }
 
-/** The alpha of a computed colour, 1 when it has none. */
-const ROUND_TWO_ALPHA = '((c) => { const m = c.match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[\\s,/]+/).filter(Boolean).map(Number); return p.length > 3 ? p[3] : 1; })';
+/** The alpha of a computed colour in any notation (rgba, oklab or color() with "/ a"), 1 when it has none. */
+const ROUND_TWO_ALPHA = '((c) => { const s = c.match(/\\/\\s*([\\d.]+)\\s*\\)$/); if (s) return Number(s[1]); const m = c.match(/^rgba\\([^,]+,[^,]+,[^,]+,\\s*([\\d.]+)\\)$/); return m ? Number(m[1]) : 1; })';
 
 it('fills the sidebar\'s current page and gives the panel\'s fields a darker edge', function () {
     $page = roundTwoSignIn();
@@ -53,6 +53,8 @@ it('fills the sidebar\'s current page and gives the panel\'s fields a darker edg
 
 it('keeps the shop\'s fields as they were', function () {
     $page = visit('/sa/en/sign-in');
+    // The email box takes the focus on arrival; its edge at rest is read once the focus has left it.
+    $page->script('document.activeElement?.blur()');
 
     expect($page->script(ROUND_TWO_ALPHA."(getComputedStyle(document.getElementById('email')).borderTopColor)"))->toBeLessThan(0.1);
 });
