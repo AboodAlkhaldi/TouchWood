@@ -293,7 +293,7 @@ describe('P2 · An order', function () {
 
         expect(AdminBrowser::formError($noReason))->not->toBeNull()
             ->and(orderScreensRow($rejected)['status'])->toBe('REJECTED')
-            ->and(AdminBrowser::flashed($done, 'status'))->toBe('Your order is cancelled.')
+            ->and(AdminBrowser::flashed($done, 'status'))->toBe('Order cancelled.')
             ->and(orderScreensRow($cancelled)['status'])->toBe('CANCELLED');
     });
 

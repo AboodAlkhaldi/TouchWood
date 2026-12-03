@@ -229,7 +229,7 @@ it('takes a company from the line under the header through its application to "u
     // Sonner draws the toast a moment after the answer: waited for, not read once (lesson 121).
     expect(browserUntil($page, "document.body.innerText.includes('Application sent')"))->toBeTrue();
     $page->assertSee('Under Review')
-        ->assertSee('Your account is under review')
+        ->assertSee('We\'re reviewing your account')
         ->assertSee('TW-CO-')
         ->assertNoJavaScriptErrors();
 
@@ -238,7 +238,7 @@ it('takes a company from the line under the header through its application to "u
         ->and(browserUntil($page, "document.querySelector('[data-test=lifecycle]').dataset.step === 'review'"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-done]')?.textContent.includes('Sent')"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-done] time[datetime]') !== null"))->toBeTrue()
-        ->and($page->script("document.querySelector('[data-test=lifecycle] [aria-current=step]')?.textContent.includes('Our team is checking it.')"))->toBeTrue();
+        ->and($page->script("document.querySelector('[data-test=lifecycle] [aria-current=step]')?.textContent.includes('Our team is reviewing it now.')"))->toBeTrue();
 });
 
 it('asks a tick of the store\'s Company Terms above Send, its link in a new tab, at a phone\'s width in both languages (S3.6)', function () {
@@ -302,7 +302,7 @@ it('says before anything is filled in that Send waits for a confirmed phone, and
     $page->navigate('/sa/en/account/company')
         ->click('[data-test="start"]')
         ->assertPresent('[data-test="company-form"]')
-        ->assertSeeIn('[data-test="phone-note"]', 'Send waits for a confirmed phone number.')
+        ->assertSeeIn('[data-test="phone-note"]', 'You can send once your phone number is confirmed.')
         ->assertSeeIn('[data-test="phone-link"]', 'Confirm Phone Number')
         ->assertSeeIn('[data-test="send-missing"]', 'a confirmed phone number')
         ->assertNoJavaScriptErrors();
@@ -486,7 +486,7 @@ it('shows a company that was not approved why, and applying again marks what to 
     B2BFixtures::rejected($customerId, [ApplicationFlag::field(FlaggedField::CrNumber)], [ApplicationRequest::add(strtolower((string) Str::ulid()), RequestKind::Text, 'Who signs for the company?', 1)]);
     $page = companyScreenSignIn($customerId);
 
-    $page->assertSee('Your company application was not approved')
+    $page->assertSee('Your company application wasn\'t approved this time')
         ->click('[data-test="shopper-line"]')
         ->assertSee('Not Approved')
         ->assertSee('The CR number does not match the certificate.');
@@ -494,7 +494,7 @@ it('shows a company that was not approved why, and applying again marks what to 
     // Decided: both steps before done, and Decision marked with its result (amendment 26(b)).
     expect(browserUntil($page, "document.querySelector('[data-test=lifecycle]').dataset.step === 'decision'"))->toBeTrue()
         ->and($page->script("document.querySelectorAll('[data-test=lifecycle] [data-test=step-done]').length"))->toBe(2)
-        ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-bad]')?.textContent.includes('See the reason on this page, and apply again whenever you're ready.')"))->toBeTrue();
+        ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-bad]')?.textContent.includes('See the reason on this page, and apply again whenever you\\'re ready.')"))->toBeTrue();
 
     $page->assertSeeIn('[data-test="lifecycle-badge"]', 'Not Approved')
         ->click('[data-test="apply-again"]')

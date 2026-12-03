@@ -131,7 +131,7 @@ it('cancels the order with a reason, and buys it again into the cart', function 
         ->and(AdminBrowser::flashed($cancelled, 'status'))->toBe('Your order is cancelled.')
         ->and(DB::table('sales.orders')->where('id', $id)->value('status'))->toBe('CANCELLED')
         ->and($again->headers->get('Location'))->toEndWith('/sa/en/cart')
-        ->and(AdminBrowser::flashed($again, 'status'))->toBe("Items from order {$number} added to your cart.")
+        ->and(AdminBrowser::flashed($again, 'status'))->toBe("Done! Items from order {$number} are in your cart.")
         ->and([$cart['pieces'], $cart['skipped']])->toBe([3, []]);
 });
 
