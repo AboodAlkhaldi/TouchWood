@@ -58,7 +58,7 @@ final readonly class ViewConnectionHandler
         $notice = $this->notices->for($store);
 
         if ($connection === null) {
-            return new ConnectionView($store->value, $providers, null, null, $this->adapters->for(ProviderKind::Odoo)->ready(), null, [], $this->adapters->for(ProviderKind::Odoo)->fields(), false, null, ConnectionView::NOT_WIRED, null, null, null, $notice, NotificationReceiver::MOST_CODES, 0);
+            return new ConnectionView($store->value, $providers, null, null, null, [], $this->adapters->for(ProviderKind::Odoo)->fields(), false, null, ConnectionView::NOT_WIRED, null, null, null, $notice, NotificationReceiver::MOST_CODES, 0);
         }
 
         $status = $this->log->status($store);
@@ -70,7 +70,6 @@ final readonly class ViewConnectionHandler
             $providers,
             $connection->provider->value,
             $this->words->line("admin_report.providers.{$connection->provider->value}"),
-            $adapter->ready(),
             $connection->address,
             $connection->settings,
             $adapter->fields(),

@@ -25,8 +25,7 @@ import { FailureText, plural, R, StoreFrame, StoreStateBadge, useLocale, useT } 
 
 /*
 | **The Provider page** (sync.md §4.1 Y3, `?store=`), a Super Admin's: where a store's prices and stock come
-| from. Until Odoo's connection is built a Note says so above the form, which is drawn and whose test the
-| adapter refuses (Q38). A store not wired: **Wire Store** - the provider, its address, the provider's own
+| from (Odoo's connection is built, #400). A store not wired: **Wire Store** - the provider, its address, the provider's own
 | settings, the key and the secret - tested first (up to 10 seconds) and saved only if the test read works.
 | A wired store: its Description - never the key or the secret, only that they are set -, **Change
 | Connection** (the same form, filled, the key and the secret left empty to keep them) and ⋯ **Unwire
@@ -73,7 +72,6 @@ export default function Provider(page: ProviderPage) {
                 {formShown ? null : <FormError />}
                 <StoreFrame frame={frame} />
 
-                {connection.providerReady ? null : <Note data-test="not-ready">{t(`${P}.not_ready`)}</Note>}
 
                 {formShown ? (
                     <ConnectionForm key={wired ? 'change' : 'wire'} frame={frame} connection={connection} mode={wired ? 'change' : 'wire'} onDone={() => setEditing(false)} />

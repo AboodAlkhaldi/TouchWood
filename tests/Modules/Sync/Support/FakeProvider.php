@@ -57,14 +57,6 @@ final class FakeProvider implements ProviderAdapter
         return $this->fields;
     }
 
-    /** Whether it answers as a connection that is built (Q38): yes, unless a test says otherwise. */
-    public bool $ready = true;
-
-    public function ready(): bool
-    {
-        return $this->ready;
-    }
-
     /** Any address the shared rule takes: the pretend provider has no shape of its own. */
     public function address(string $address): string
     {

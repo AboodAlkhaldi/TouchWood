@@ -544,13 +544,13 @@ Catalog's side is here.
   is seen by a kind of account where **its own category** is on for it. **A sub-category added, or
   moved, under a parent takes that parent's switches in every store**, as switching the parent would
   have given it — otherwise one added later under a parent switched off for individuals would show
-  to them **[PROPOSED P24]**.
+  to them **[ACCEPTED P24]**.
 - **Individuals buy retail only; companies buy retail and wholesale.** A company that is pending,
   rejected or suspended **sees the company side** — the companies' categories and the wholesale side
   — and orders only once that store approves it (B2B's rule, unchanged). **Guests see everything**,
   individuals' and companies' alike ("he can see everything … but when registering or login he will
   be limited to his profile") — what either kind of account sees, so a category switched off for both
-  is seen by no one **[PROPOSED P25]**; **[DECIDED by the owner, 2026-10-11]** "Guest sees all
+  is seen by no one **[ACCEPTED P25]**; **[DECIDED by the owner, 2026-10-11]** "Guest sees all
   individuals+companies": a guest sees every product either kind of account sees, with its retail and
   wholesale sizes — a product whose category is on for individuals only included, its wholesale sizes
   and the companies' card shown to a guest there too (§2.2, §4.5); a staff member viewing the shop is a guest (access.md §1.11). What a
@@ -559,7 +559,7 @@ Catalog's side is here.
 - **What an individual is shown** (#6): only a product with at least one variant on sale **retail**
   in that store, and of it only those variants; **a product whose variants there all sell wholesale
   only is not shown to individuals at all** — not listed, searched or suggested; a link to it shows
-  "Not available now" (§1.4) **[PROPOSED P18]**. Its retail minimum and maximum apply; the wholesale
+  "Not available now" (§1.4) **[ACCEPTED P18]**. Its retail minimum and maximum apply; the wholesale
   ones are not shown.
 - **What a card shows** (#7): the price of **the first variant this viewer can buy** — switched on,
   orderable now, priced, in the product's own order (§2.2, amendment 15). An individual's card may
@@ -631,7 +631,7 @@ listing rows from Catalog's own tables, so a pushed fact is kept where that writ
 own table — never only in the listing's columns, which the next change would write over.
 
 **The prices, as stage 5 proposes them** (amendment 15, 2026-10-07 — the stage 5 session's
-proposal, for the owner's OK with Pricing's own spec, #97) **[PROPOSED P22]**:
+proposal, for the owner's OK with Pricing's own spec, #97) **[ACCEPTED P22]**:
 
 - `prices(StoreId $store, array $prices)` takes, per **variant**, a `ListingPrice` or `null` (no price:
   not on sale there, §1.3 from stage 5). `ListingPrice` — a new `Public/Dto` — holds `Money $now`,
@@ -757,7 +757,7 @@ unused.
 ### 4.4 The admin screens (amendment 13)
 
 **Written 2026-10-07** (amendment 13). What the owner answered is cited as such; everything marked
-**[PROPOSED Pn]** is mine, listed in §9.7 — **built as recommended on the owner's word** ("B",
+**[ACCEPTED Pn]** (was PROPOSED) is mine, listed in §9.7 — **built as recommended on the owner's word, and confirmed (owner, 2026-12-05)** ("B",
 2026-10-07: build straight away, the owner reviewing the specs with the built screens, any change
 coming as a fix). The use cases
 behind every button are §3's, unchanged unless a line here says so. A screen offers only what the
@@ -774,7 +774,7 @@ is refused where they pressed it.
   same verb ("Delete Brand" → "Brand deleted"), a button that cannot be pressed shown disabled with
   its reason. Status badges in words as well as colour: **Active** green-subtle, **Inactive**
   gray-subtle; a product's stage **Draft** gray-subtle, **Ready** green-subtle, **Archived**
-  amber-subtle **[PROPOSED P3]**.
+  amber-subtle **[ACCEPTED P3]**.
 - **Every box checks itself as it is typed** (owner, 2026-10-09, amendment 16(f); frontend.md
   §1.7): a number box refuses letters at once, a range, a length, a code's digits said under the box
   while typing, Save out of reach while a box is wrong — the server still checks everything.
@@ -788,7 +788,7 @@ is refused where they pressed it.
 - **Every ordered list is ordered by dragging** — a handle on each row, by mouse, touch or keyboard,
   saved when dropped — with **Move to Top** and **Move to Bottom** in each row's ⋯ menu; **no typed
   place and no "#" column** (owner, 2026-10-09, amendment 16(d), replacing b2b.md amendment 25's "#"
-  for Catalog's lists) **[PROPOSED P8]**.
+  for Catalog's lists) **[ACCEPTED P8]**.
 - **The words** in `src/Modules/Catalog/Presentation/lang/{ar,en}/admin_*.php` and `menu.php`,
   formal Arabic (frontend.md §1.10); **refusals are §7's**, shown as the built screens show them
   (frontend.md §2.1: under the field they name, else at the top of the form, and as a toast).
@@ -823,7 +823,7 @@ attribute sets under the design's own name, "Variations" (owner, 2026-10-07, ame
 their swatch. **The panel's header search finds the pages the person may open** (flags-2026-11.md S7, owner 2026-11-18); products and orders are a later step with Sales, one search for both; the products list has its own (owner, 2026-10-07, Q8). **No Catalog card on Home** until
 the owner's Home ideas arrive (Q8).
 
-**Reading a shared list** **[PROPOSED P2]**: anyone holding the list's job in any store reads it;
+**Reading a shared list** **[ACCEPTED P2]**: anyone holding the list's job in any store reads it;
 every change on it still needs the job with All stores (§1.5–§1.11), so for a reader without All
 stores each button is disabled with that reason. Reading needs no new permission: it is part of every
 job on the list, as B2B's type lists read (b2b.md §4.6).
@@ -849,7 +849,7 @@ queries, each asking its own job, each **one query or a fixed few, never one per
 **uploaded on that screen** and go to Platform's media library through `uploadMediaFor`, under the
 screen's own job in its scope: there is **no picker of files already in the library** (none exists;
 Platform keeps one copy of an identical public image, so uploading the same file again reuses it)
-**[PROPOSED P5]**. A new Catalog command for each — `UploadBrandLogo`, `UploadCategoryImage` (the job and
+**[ACCEPTED P5]**. A new Catalog command for each — `UploadBrandLogo`, `UploadCategoryImage` (the job and
 scope of what the photo is for) — uploads and answers the photo's id; the form then saves with it, as every handler already takes
 media ids.
 
@@ -879,7 +879,7 @@ name · **Agency** (House Brand · Exclusive Agent · Distributor) · **Listings
 
 #### S2 · Categories — `/admin/categories?store=`
 
-**The tree**, every category in one table, a parent's rows folded under it **[PROPOSED P7]**: name ·
+**The tree**, every category in one table, a parent's rows folded under it **[ACCEPTED P7]**: name ·
 photo · **Products** (in it and below it) · state. The **store filter** chooses whose columns the rest
 of the table shows (its menu order, who sees it — amendment 14): the stores where the reader holds
 `catalog.category.rank` or `catalog.category.audience`, a Super Admin's off ones marked Off.
@@ -901,11 +901,11 @@ of the table shows (its menu order, who sees it — amendment 14): the stores wh
 - **The store's menu order** (`catalog.category.rank`, that store): the rows of one parent dragged
   into their order — shadcn's `dashboard-01` drag handles on `@dnd-kit`, as the address formats'
   fields (by mouse, touch or keyboard) — **saved when dropped**, as every ordered list (amendment
-  16(d), replacing **Save Order**) **[PROPOSED P8]**. A
+  16(d), replacing **Save Order**) **[ACCEPTED P8]**. A
   category the store has not placed shows the base store's place, marked as such (amendment 5(a)).
 - **Who sees it in this store** — two switches a row, **Individuals** and **Companies**
   (`catalog.category.audience`, admin roles only, amendment 14), each saving the moment it flips
-  **[PROPOSED P9]**: switching a parent switches everything under it the same way; a sub-category may
+  **[ACCEPTED P9]**: switching a parent switches everything under it the same way; a sub-category may
   then be switched on its own (owner, 2026-10-07, #5).
 
 #### S3 · Attributes — `/admin/attributes`, `/admin/attributes/{id}`
@@ -958,12 +958,12 @@ reads them). **Searches That Found Nothing** (`catalog.search_word.manage` with 
 submitted searches that found nothing in the last 12 months, grouped by the words, the store and the
 language — **times searched** and **last searched** — the most searched first, 50 at a time with
 **Show More**; a store filter (All Stores, or one); **Add Word Pair…** on a row opens the form with
-those words in it **[PROPOSED P11]**. The log keeps no person (§1.11).
+those words in it **[ACCEPTED P11]**. The log keeps no person (§1.11).
 
 #### S8 · Products — `/admin/products?store=`
 
 The design's "All products", without what is not Catalog's: no price, stock or tax column (Pricing and
-Inventory, stage 5), no "Import CSV" (the import is its own screen, S11). **[PROPOSED P4]**
+Inventory, stage 5), no "Import CSV" (the import is its own screen, S11). **[ACCEPTED P4]**
 *(Stage 5's screens, pricing.md §9.4 Q5 - recommended:)* with a store chosen, the list gains **Price** -
 "from 120.00", the lowest one-piece price of the product's sizes switched on there - and **Can't Order** -
 "2 of 5 sizes" - read from the facts Catalog already keeps (`ListingFacts`: the price now, orderable), so
@@ -980,7 +980,7 @@ Catalog reads neither Pricing nor Inventory; one query for the page's products.
   with **Show More** (keyset, handoff §5.4).
 - **Every product is listed** to whoever holds `catalog.product.view` in some store — a product
   belongs to no store; what each store does with it is shown only for the stores the reader covers
-  **[PROPOSED P4]**.
+  **[ACCEPTED P4]**.
 - **Add Product** (main action, `catalog.product.create`): the Arabic name, the English name
   (optional while a draft), the brand (the default brand chosen) → a draft, and its page opens.
   **No store is asked** (owner, 2026-10-07, Q6, amendment 13(f)).
@@ -1037,7 +1037,7 @@ Note while it is hidden with its category or its brand. Beside each tab's name, 
 - **Stores** — **one row per store**, as the owner described the product page ("one single global
   panel and in it will show each store's status", §1.3), **not a store filter**: every store the
   reader covers — where they hold `catalog.product.view` (§3) —, a Super Admin's off stores too,
-  marked Off **[PROPOSED P6]**.
+  marked Off **[ACCEPTED P6]**.
   Each store's card holds:
   - **On in This Store** — the whole product, and a table of its variants, each with an **On**
     switch (`catalog.listing.choose`: a whole product or single variants, a ready product only) and
@@ -1083,7 +1083,7 @@ File** — a `.json` (20 MB), or a `.zip` with `products.json` at its top and it
 file lists every problem, as S10.
 
 **One import** — `/admin/imports/{id}?part=` — the import's page of §1.12 in four **tabs in the
-address** **[PROPOSED P12]** — its parts 1 and 2, the changes and addresses part 2 ends with, and its
+address** **[ACCEPTED P12]** — its parts 1 and 2, the changes and addresses part 2 ends with, and its
 part 4 — each tab with how many still wait:
 
 1. **Names** — each name the catalog lacks, once, grouped by kind (category path, brand, attribute,
@@ -1110,12 +1110,12 @@ part 4 — each tab with how many still wait:
 **The main action follows the state**: **Bring Products In** while deciding — disabled, with how many
 names, codes, addresses, sales and code changes still wait (`ImportUndecided`), until none does; while
 bringing in, a line saying so, the page asking again every few seconds until it is done
-**[PROPOSED P12]**; failed, the reason and that nothing was kept. **Discard Import…** (⋯, deciding or
+**[ACCEPTED P12]**; failed, the reason and that nothing was kept. **Discard Import…** (⋯, deciding or
 failed: the page, its decisions and its zip gone, amendment 10(b)) — a typed confirmation
-**[PROPOSED P10]**.
+**[ACCEPTED P10]**.
 
 **The import's reads are made in batches** — the products of a file read together, not one at a time,
-and the products part shown 100 at a time — so the page keeps the admin budget **[PROPOSED P13]**:
+and the products part shown 100 at a time — so the page keeps the admin budget **[ACCEPTED P13]**:
 `ViewImport` and `ViewStoreFill` today read the catalog once or more per row, which for a file of
 2,000 products is thousands of queries.
 
@@ -1144,7 +1144,7 @@ lists nothing here, an inactive brand, **404** in the shop's frame — an active
 page (amendment 5(m)). **The other language's slug**, current or old, answers **301** to the current
 slug in the page's language, the query kept, in one hop, **exactly when that address answers 200 for
 this viewer**; otherwise 404, as a slug that never existed (owner, 2026-11-02, amendment 38). **Every page carries its canonical address and
-the same page's address in the other language** **[PROPOSED P19]**.
+the same page's address in the other language** **[ACCEPTED P19]**.
 
 **Who is looking** (amendment 14): the page asks Platform's `ShopperType` — a guest, an individual or a
 company — and shows that person's side: **individuals** the categories ticked for individuals and the
@@ -1157,7 +1157,7 @@ account pages carry them too:
 
 - **The menu**: shadcn's Navigation Menu — "All Categories" opening the top categories with their
   sub-categories (the design's mega menu), and the top categories in a row; on a phone, a Sheet with
-  the tree folding **[PROPOSED P20]**. A category is in it by itself once the store lists something in
+  the tree folding **[ACCEPTED P20]**. A category is in it by itself once the store lists something in
   it or under it for this viewer, in the store's order (§1.5). Kept per store, language and viewer
   type in the never-stale cache (CONVENTIONS, `VersionedCache`), invalidated inside every change that
   alters it.
@@ -1170,10 +1170,10 @@ account pages carry them too:
 **A category's page**: the path to it (breadcrumbs), its name, its sub-categories as links, then the
 products below it — cards of photo, name and labels (every label attached, in the list's order,
 amendment 1(g)), and **"Last pieces"** while a size here **this viewer can buy and order now** is
-ending soon (owner, 2026-10-10, amendment 16(h)) — 24 at a time with **Show More** (keyset, as built). **Filters** **[PROPOSED P14]**:
+ending soon (owner, 2026-10-10, amendment 16(h)) — 24 at a time with **Show More** (keyset, as built). **Filters** **[ACCEPTED P14]**:
 the brands, the values of the filter attributes present in what is listed, and, for a company or a
 guest, **Retail** or **Wholesale** — each with how many products it would show, all from one read;
-chosen filters as chips with **Clear All**; the address keeps them. **Sort** **[PROPOSED P15]**:
+chosen filters as chips with **Clear All**; the address keeps them. **Sort** **[ACCEPTED P15]**:
 **Best-Selling** (the default — newest first until Sales ranks products) and **Newest**; price filters
 and sorts come with Pricing. The design's technical list view waits (handoff §15.2).
 
@@ -1188,19 +1188,19 @@ greyed, never chosen** (owner, 2026-11-02, amendment 39); the chosen variant's d
 weight and size in a table; **the size that is ending soon marked on its own option** — "Last
 pieces" on that choice, not on the others (owner, 2026-10-10, amendment 16(h)); **the description**; **the warranty** — its name, period and terms;
 **how it is sold** here, for this viewer — retail, and wholesale for a company or a guest, with the
-minimums and maximums (§1.3) **[PROPOSED P17]**; then **Goes With** and **You May Also Like** as cards
+minimums and maximums (§1.3) **[ACCEPTED P17]**; then **Goes With** and **You May Also Like** as cards
 (§1.10). No code, no price, no Add to Cart. The variant shown is matched in the browser from the list
 the server sent, for display only; **Sales resolves the variant on the server** when there is a cart
 (handoff §9.1).
 
 **Not available now** — anything that exists here but cannot be ordered by this viewer now (§1.4;
-amendment 14: also a product this viewer's account type does not see **[PROPOSED P18]**): its name,
+amendment 14: also a product this viewer's account type does not see **[ACCEPTED P18]**): its name,
 photos and description, a Note "Not available now", nothing to choose or order, and `noindex`, unless it is only
 sold out or unpriced for this viewer (§1.4, amendment 39(i)), whose rating, reviews and questions also stay (40(a)).
 Its path is the menu's; where its category has left the menu but still answers, emptied the same way, the path goes
 on to it all the same — the categories above it and the category itself (amendment 42).
 
-**Search results**: "N results for …", the cards, 48 at a time with **Show More** **[PROPOSED P16]**;
+**Search results**: "N results for …", the cards, 48 at a time with **Show More** **[ACCEPTED P16]**;
 none found: a short line and the way to the categories. Only the brands shown in default listings
 (amendment 5(k)), only what this viewer may see.
 
@@ -1208,7 +1208,7 @@ none found: a short line and the way to the categories. Only the brands shown in
 from the code on 2026-10-07, not yet measured: the frame already reads 4 (the store, twice, through
 the cache); the menu as built 3 more; a category page as built 11–12 in all; a product page — the
 frame, the menu, its own reads, its suggestions — about 19–21, and one more per photo. **The pages
-are built towards 8** **[PROPOSED P21]**: the menu from the cache (2); a category's or brand's page in
+are built towards 8** **[ACCEPTED P21]**: the menu from the cache (2); a category's or brand's page in
 two reads (its owner, name and whether it lists anything, in one; the cards with their labels, in
 one) — 8 in all; a product page's photos in **one Platform read for all of them** (owner, 2026-10-07,
 #10: a Platform addition, §2.4), and the page itself kept, like the menu, in the never-stale cache per
@@ -1257,7 +1257,7 @@ relations, variants and theirs) are removed with it — which happens only when 
 | `catalog.store_product_labels` | (`store_id`, `product_id` FK CASCADE, `label_id` FK RESTRICT) PK |
 | `catalog.store_category_ranks` | (`store_id`, `category_id` FK CASCADE) PK · `rank` `integer` |
 | `catalog.store_category_audiences` | (`store_id` FK → `platform.stores` RESTRICT, `category_id` FK CASCADE) PK · `for_individuals`, `for_companies` `boolean` NOT NULL — **no row means both** (amendment 14: a category nobody switched is seen by both), so a new category and a store opened later need no rows · timestamps |
-| `catalog.store_variant_facts` | (`store_id`, `variant_id` FK CASCADE) PK · `orderable` `boolean` NULL — Inventory's (null: §1.3's rule until it pushes) · `ending_soon` `boolean` NOT NULL DEFAULT false — Inventory's "last pieces" (amendment 16(h)) · `price_minor`, `price_before_minor` `bigint` NULL and `currency` `char(3)` NULL — Pricing's `ListingPrice` (amendment 15), the before only with a now, and a currency with either · timestamps. **[PROPOSED P22]** The pushed facts kept where the listing's writer reads them (§2.2). Sales' ranks (stage 6) get their own table when Sales first pushes them |
+| `catalog.store_variant_facts` | (`store_id`, `variant_id` FK CASCADE) PK · `orderable` `boolean` NULL — Inventory's (null: §1.3's rule until it pushes) · `ending_soon` `boolean` NOT NULL DEFAULT false — Inventory's "last pieces" (amendment 16(h)) · `price_minor`, `price_before_minor` `bigint` NULL and `currency` `char(3)` NULL — Pricing's `ListingPrice` (amendment 15), the before only with a now, and a currency with either · timestamps. **[ACCEPTED P22]** The pushed facts kept where the listing's writer reads them (§2.2). Sales' ranks (stage 6) get their own table when Sales first pushes them |
 | `catalog.sales_ranks` | (`store_id` FK → `platform.stores` RESTRICT, `product_id` FK CASCADE) PK · `rank` `integer` CHECK ≥ 1 · `updated_at` — Sales's Best-Selling ranks (amendment 30), a store's whole ranking replaced at each push; every listing row of the store takes its `sales_rank` from here |
 | `catalog.product_ratings` | `product_id` FK CASCADE PK · `rating_sum` `bigint`, `rating_count` `integer` (CHECK `rating_count` ≥ 0, `rating_sum` between `rating_count` and 5 × it) · `updated_at` — Feedback's ratings, one for every store (amendment 25); with `catalog.store_rating_display` (`store_id` PK, `shown`) |
 
@@ -1657,7 +1657,7 @@ are the owner's, its picks (P26–P34) wait for the owner's review of it.
 | 12 | §1.1, §1.2, §1.3, §1.11, §1.12, §5.3 | **Every number in Latin digits** (owner, 2026-10-06: "all numbers inside system gonna be latin"; the rule for the whole system, frontend.md §1.8, Shared's `LatinDigits`, platform.md §2.5): Arabic-Indic and Persian digits typed anywhere in Catalog — a name, a value, a detail, a search word, a word pair, a web address, a description, a code; in the panel, a products file or a store file — are saved as 0-9. A typed Arabic slug's `١١٠` is now saved as `110` rather than refused (amendment 2(f): the slug still holds 0–9 only), and a detail's number typed `٢٥` is `25`. Names and searches were already compared with digits read that way (§1.11). Catalog's tables held no data to convert when this was written. | Owner, 2026-10-06 |
 | 13 | Status, §2.4, §3, §4.4, §4.5, §8, §9.3, §9.7; frontend.md §2.2, §2.3 | **The screens** (owner, 2026-10-07, answering in two batches in the conversation — a first, Q1–Q11, on setup and structure; a second, #1–#12, on the screens and the rule below — "all else approved as recommended", "all else accepted"). (a) Their own worktree, databases and port. (b) **Written into this file**, as B2B's screens are in b2b.md. (c) **Built in this order**: the six shared lists (seven screens — attributes and variations apart), then the products list and a product's page, then each store's rows and the store file, then the import, then the shop. (d) **Catalog may use the shared web glue** (`App\Http`), as B2B does. (e) **The import's pages name their uploader through Platform's `StaffNames`** — Access untouched. (f) **`CreateProduct` asks no store**: the job in some store that is on — the panel has no store worked in any more (frontend.md §2.2, 2026-10-06). (g) **The shop is built now, last, with no price, stock or Add to Cart** until their modules. (h) **No search in the panel's header and no Catalog card on Home yet**; the products list searches by name or code. (i) **Catalog first**: stage 5's and 6's screens later, as their backends land. (j) The owner, asked whether to write every spec before building: "what about writing all specs and then let you work alone till finish?" — then, asked again, **"B": build straight away on the recommendations** (§9.7), the owner reviewing the specs and the built screens together, a change coming as a fix. (k) **Each step's pull request merged by this session once its checks are green** — the full check, the browser suite and an independent review first ("Q1.B": "let you merge then fixes if there"). (l) Shop addresses `/products/`, `/categories/`, `/brands/`, `/search`; the menu and the search box on every shop page through a small Platform list; a product's photos in **one Platform read** ("Q10. as recommened", after asking whether it was the best way); a product's admin page in **tabs, the tab in the address**; **Attributes and Variations** two screens, no Colours screen. If stuck on the backend, ask its builder's session (owner). | Owner, 2026-10-07 |
 | 14 | §1.13, §2.2, §2.4, §3, §4.4, §4.5, §5.2, §5.4, §8 | **Individuals and companies** (owner, 2026-10-07, relayed by the stage 5 session and confirmed here: "you massage the session and tell it with our new rules then it applies the correct fixing of it"). In each store, admins choose which categories individuals see and which companies see; individuals buy retail only, companies retail and wholesale; a pending, rejected or suspended company sees the company side; guests see everything. On the owner's answers: (a) who is looking is asked of **a Platform contract Access fills**; (b) a category nobody switched is **seen by both**; (c) **a new job, admin roles only**; (d) **a parent's switch reaches everything under it, a sub-category may then change alone**; (e) **a product all wholesale-only in a store is not shown to individuals**, a mixed one shows them its retail variants; (f) **a card shows the first variant this viewer can buy**. The handoff's side — one price for everyone, wholesale for companies — is the stage 5 pull request's (#97). | Owner, 2026-10-07 |
-| 15 | §2.2, §5.2, §5.4 | **The prices pushed into the listing** — the stage 5 session's proposal (2026-10-07), for the owner's OK with Pricing's spec (#97): `prices()` takes per variant a `ListingPrice` (now, and the old price while lower, without VAT); Catalog keeps them and picks each side's card variant (amendment 14(f)). Open: a company's card whose first variant sells wholesale only. | Stage 5 session, 2026-10-07 — **[PROPOSED P22]** |
+| 15 | §2.2, §5.2, §5.4 | **The prices pushed into the listing** — the stage 5 session's proposal (2026-10-07), for the owner's OK with Pricing's spec (#97): `prices()` takes per variant a `ListingPrice` (now, and the old price while lower, without VAT); Catalog keeps them and picks each side's card variant (amendment 14(f)). Open: a company's card whose first variant sells wholesale only. | Stage 5 session, 2026-10-07 — **[ACCEPTED P22]** |
 | 16 | Status, §1.2, §1.3, §1.5–§1.9, §1.12, §2.1, §2.2, §3, §4.4, §4.5, §5.1, §5.3, §5.5, §6.1, §7, §8, §9.1, §9.2, §9.3, §9.7; `catalog-import/` (with the backend); frontend.md §1.7, §1.11, §2.1, §7; b2b.md amendment 31; HANDOFF §5.3, §9.1; AGENT-BRIEF | **Codes, variants and orders — after the owner tested the product page** (owner, 2026-10-09: stuck on "With no variation, a product has one variant only", and on the brands' two number columns; the stage 5 session's two questions answered in the same conversation). (a) **One code per variant**: "each variant has its own code right, but variants share the same product or let's name it item, so item contains multiple variants and each one may have its own price" — two variants never share a code, replacing amendment 3(e)'s "its variants may share it"; a product still keeps every code it ever held, so no other product takes it, and one of its own variants may take one back; a correction changes the one variant; `variantsByCode` becomes `variantByCode`; §9.2 #6 closed, and with it Pricing's and Inventory's open points on shared codes. (b) **No attribute sets**: "just make variants has or not instead of current, so we can select the sizes as we want … we can create new one from this tab" — a product's variants pick their values from any variant-making attribute in its Variants tab; the attribute sets, a product's set and the Variations screen go; kept, as recommended: **every variant of a product uses the same attributes** (the product's own ordered list, `product_attributes`, the shop's pickers in its order) and **no two of its variants have the same value of every one** ("can add two same values but different codes, in case we have X colors from same size"); an attribute added to a product asks each variant for its value, one removed only while the variants stay different. (c) **Whoever may change a product may make a new value** from its Variants tab (`catalog.product.update`), as on the Attributes screen. (d) **Every ordered list is ordered by dragging**, with **Move to Top** and **Move to Bottom** in each row's ⋯ menu — brands, labels, warranties, attributes, attribute values, a product's variant attributes and its variants, a category among its siblings; the typed places and the "#" columns go, a new item last; brands' fixed number shown as **Brand No.** ("we only need one single column for ordering not 2"); warranties gain an order; a store's category order saved when dropped; a category added or moved goes last (replacing amendments 1(d) and 2(c)). **My reading, for the owner to confirm**: the owner listed brands, labels, warranties, values and variants; attributes, a product's variant attributes and categories' places are ordered the same way. Catalog's lists only: B2B's type lists and Platform's stores keep their typed positions until the owner says otherwise. (e) **Pricing's three reads** (the stage 5 session, accepted as named): `productIdsInCategory`, `variantIdsOf`, `switchedOnVariantIds` (§2.1; pricing.md §2.4). (f) **Every form checks its boxes as they are typed, in every module, now** ("we dont wanna wait until request returns red to a numeric value that was entered character, it must be from the moment typed"): frontend.md §1.7 — a number box refuses letters at once, ranges and lengths said under the box while typing, Save out of reach while a box is wrong, the server still checking everything; B2B's company page, whose boxes were checked once left (b2b.md amendment 22(a)), checks them while typing too. (g) **How it is built**: spec first, the owner reviewing it; then the backend (`feat/catalog-free-variants`) — with it the guide `catalog-import/` and its two examples **brought in line with §1.12** (no `attribute_set`, sets gone from its names, every variant its own code — the second runner `1314` —, the new refusals), since the import and its tests read them and a file filled from a changed guide would be refused until then —, the checks as typed (`feat/forms-type-checks`), and the screens reworked; the picks this needed are P26–P34 (§9.7), for the owner's review with this amendment. (h) **"Last pieces" on cards** — the owner's decisions of 2026-10-09 and 2026-10-10 in the stage 5 session (inventory.md §1.2, §2.3, PRs #102, #106), relayed here and confirmed with this review: Inventory pushes `ListingFacts::endingSoon(StoreId, list<variantId>, bool)` inside its own transaction whenever a size's state flips, as `orderable`; Catalog keeps it in its own table (`store_variant_facts.ending_soon`) so a listing rewrite never loses it; **a card shows "Last pieces" while a size this viewer can buy and order now is ending soon** — per side, as the prices (`listing.ending_soon_companies`, `ending_soon_individuals`): a wholesale-only size never lights an individual's card, a size not orderable lights none; **a product's page marks the ending-soon size on its own option**. (i) **From the stage 5 session's review of this amendment** (2026-10-10; the owner: "update #103 with the review"): `prices()` takes `ListingPrice|null` (the code's signature follows with the backend); `$now` is the price as Pricing resolves it; **`CategoryMoved(categoryId)`** published when a category moves, for Pricing's expanded category discounts (a draft's category change reaches Pricing with `ProductMadeReady`); **two batch reads**, `variants(ids)` and `products(ids)`, for Pricing's and Inventory's screens within the 15-query budget; Inventory left out of `variantByCode`'s callers. (b) also: **Has Variants is Yes or No** (owner, 2026-10-10) — Yes being the library's attributes, all of them, none per family. **The migration**: each product's set's members, in the set's order, become its variant attributes; the sets' tables dropped; a product whose variants share a code stops the migration, naming it (no shared code is known to exist); warranties numbered in name order. | Owner, 2026-10-09 |
 | 17 | §2.1 | **`category(categoryId): ?CategoryDto`** for Pricing's category discounts — the category (id, parent, names) and whether it is switched on, so a discount on one that does not exist or is off is refused (pricing.md §7 `CategoryNotUsable`). Built by the stage 5 session with Pricing step 6 | Owner, 2026-10-13 ("Add a small Catalog read") |
 | 18 | §2.1 | **`lineFacts(variantIds): array<string, LineFactsDto>`** for Promotions' coupons — per variant its product, the product's brand, and the product's category with every category above it, nearest first (none for a product with no category), in **one query** however many lines (a recursive walk up the tree); an unknown id left out; archived variants and products in any stage answer too. A coupon covering "Kitchens" then covers its sub-categories (promotions.md §1.2). Built by the stage 6 session with Promotions step 2 | Owner, 2026-10-17 (the Promotions build plan: "You build them") |

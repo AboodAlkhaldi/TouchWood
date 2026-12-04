@@ -8,7 +8,6 @@ return [
     'subtitle' => 'Where this store\'s prices and stock come from.',
 
     // Until the Odoo connection is built (Q38).
-    'not_ready' => 'The Odoo connection is being built. Wiring a store works once it is ready.',
 
     'wire' => [
         'title' => 'Wire Store',

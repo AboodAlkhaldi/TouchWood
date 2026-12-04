@@ -20,8 +20,8 @@ use Shared\Application\PermissionScope;
 
 /**
  * A country already on the list is refused, as is a calling code another country has: its provider
- * or code is changed instead. The provider is one Ops has built - only `log` for now (owner,
- * 2026-10-29).
+ * or code is changed instead. The provider is one Ops has built: `whatsapp`, or `log` where codes are written to
+ * the log (owner, 2026-10-29; WhatsApp, ops.md 9.8).
  */
 final readonly class AddSmsCountryHandler
 {

@@ -295,7 +295,7 @@ takes delete itself. Each job is named at `content::jobs`, for the failed jobs s
 
 | What | State here | On whom |
 |---|---|---|
-| The end-of-stage checks | The shop pages with no design (blog, post, project, campaign: drawn from its look, frontend.md §2.1); the whole site's wording, approved for now; the build's picks in content.md §9.3a–§9.3f | The owner |
+| The end-of-stage checks | The shop pages with no design (blog, post, project, campaign: drawn from its look, frontend.md §2.1); the whole site's wording (reviewed by the owner: the wording sheet of 2026-11-05, PR #409); the build's picks in content.md §9.3a–§9.3f | The owner |
 | Lists still without phone cards | [frontend.md](../../../docs/modules/frontend.md)'s browser tests, "Not yet cards" (around line 1427), names them; all are other modules'. Content's campaign price preview (`components/content/campaign-prices.tsx`) is listed there as not a list | Follow-ups |
 | Toast placement | frontend.md §2.1 says success toasts show at the bottom centre; `components/Toasts.tsx` puts them at the bottom end. Not changed | The owner |
 | Policies: the builder's picks | Built (build 4, §1.11b). Four picks wait on the owner: an address taken from a switched-off policy, the switched-off copy starting at version 1 with no history, the `&policy=` parameter, periods of no length shown (content.md §9.3g G1-G4) | The owner |

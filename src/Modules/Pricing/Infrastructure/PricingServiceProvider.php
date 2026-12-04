@@ -88,7 +88,7 @@ final class PricingServiceProvider extends ServiceProvider
         $this->app->bind(PricingLocks::class, DatabasePricingLocks::class);
         $this->app->bind(RetailPrices::class, DatabaseRetailPrices::class);
         $this->app->bind(PriceCandidates::class, DatabasePriceCandidates::class);
-        // No store is wired until Sync is built (§1.1 rule 9).
+        // The default when Sync is absent: no store wired (§1.1 rule 9). Sync, registered later, binds its ConnectionWiring over it.
         $this->app->bind(StoreWiring::class, NoStoreWired::class);
         $this->app->bind(ProviderPrices::class, ProviderPricesImpl::class);
         $this->app->bind(PricingApi::class, PricingApiImpl::class);

@@ -365,7 +365,7 @@ it('draws the Provider form with no "being built" note now that Odoo\'s adapter 
     $page->navigate('/admin/sync/provider?store=ae', BROWSER_SLOW_PAGE_LOAD);
 
     expect(browserSoon($page, "document.querySelector('[data-test=\"connection-form\"]') !== null && document.getElementById('provider-address') !== null"))->toBeTrue()
-        ->and(browserSoon($page, "document.querySelector('[data-test=\"not-ready\"]') === null && ! document.body.innerText.includes('being built')"))->toBeTrue()
+        ->and(browserSoon($page, "! document.body.innerText.includes('being built')"))->toBeTrue()
         // Odoo asks for nothing beside the address, the key and the secret (§2.4).
         ->and(browserSoon($page, "document.querySelector('[id^=\"provider-setting-\"]') === null"))->toBeTrue();
 

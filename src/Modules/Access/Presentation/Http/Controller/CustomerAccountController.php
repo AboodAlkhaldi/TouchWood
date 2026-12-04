@@ -11,8 +11,8 @@ use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Application\StoreContext;
 
 /**
- * A customer's own account on the storefront. Only the email verification link lives here for now;
- * signing in, the password and the rest of the account pages come with step 4b.
+ * The email verification link a customer opens from their email. Signing in, the password and the account pages
+ * have their own controllers.
  */
 final readonly class CustomerAccountController
 {

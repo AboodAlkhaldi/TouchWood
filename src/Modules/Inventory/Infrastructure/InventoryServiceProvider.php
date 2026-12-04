@@ -77,7 +77,7 @@ final class InventoryServiceProvider extends ServiceProvider
         $this->app->bind(StockRows::class, DatabaseStockRows::class);
         $this->app->bind(StoreProducts::class, DatabaseStoreProducts::class);
         $this->app->bind(StockMovements::class, DatabaseStockMovements::class);
-        // No store is wired until Sync is built (§1.1 rule 3).
+        // The default when Sync is absent: no store wired (§1.1 rule 3). Sync, registered later, binds its ConnectionWiring over it.
         $this->app->bind(StoreWiring::class, NoStoreWired::class);
         $this->app->bind(Holds::class, DatabaseHolds::class);
         $this->app->bind(InventoryApi::class, InventoryApiImpl::class);

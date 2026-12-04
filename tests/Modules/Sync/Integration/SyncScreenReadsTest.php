@@ -443,7 +443,7 @@ describe('the Provider page (ViewConnection, Y3)', function () {
 
         $view = app(ViewConnectionHandler::class)->handle(new ViewConnection(syncShownSa()));
 
-        expect([$view->provider, $view->state, $view->providerReady, $view->providers, $view->keySet])->toBe([null, 'NOT_WIRED', true, ['ODOO'], false])
+        expect([$view->provider, $view->state, $view->providers, $view->keySet])->toBe([null, 'NOT_WIRED', ['ODOO'], false])
             ->and($view->noticeAddress)->toEndWith('/sync/notify/'.syncShownSa())
             ->and($view->noticeAddress)->toStartWith('https://')
             ->and($view->noticeMostCodes)->toBe(1000);
@@ -455,7 +455,7 @@ describe('the Provider page (ViewConnection, Y3)', function () {
 
         $view = app(ViewConnectionHandler::class)->handle(new ViewConnection(syncShownSa()));
 
-        expect([$view->provider, $view->providerName, $view->providerReady, $view->state, $view->failure?->code])->toBe(['ODOO', 'Odoo', true, 'FAILING', 'JOB_FAILED'])
+        expect([$view->provider, $view->providerName, $view->state, $view->failure?->code])->toBe(['ODOO', 'Odoo', 'FAILING', 'JOB_FAILED'])
             ->and($view->lastFullReadAt)->not->toBeNull()
             ->and($view->lastReadAt)->not->toBeNull()
             ->and(str_contains((string) json_encode($view), '"key"'))->toBeFalse();

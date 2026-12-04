@@ -448,8 +448,8 @@ controllers and page data, the menu's two entries and the words; the pages are p
   the Provider form puts it under its own box (`errors["settings.<name>"]`).
 - `SyncActionsForReader` also answers `mayViewOffers` (any of Pricing's three jobs), so a link to an offer
   or a discount is drawn only for whoever may open it (pricing.md §4.3.1).
-- The provider's adapter answers `ready()` (Q38): Odoo's is true since its adapter was built to §2.4 (2026-10-20), so the
-  Provider page has no "being built" note and a Super Admin wires a store - its test call first (§1.2).
+- The provider's adapter no longer answers `ready()` (Q38, removed 2026-12-05 with the "being built" note, the
+  placeholder sweep): Odoo's adapter is built to §2.4, and a Super Admin wires a store - its test call first (§1.2).
 - **A code twice in one read** (§2.4): the read's values are gathered by code before anything is written, so
   both are skipped however far apart they come; the size's `BAD_VALUE` keeps both (`detail.twice`). A code we
   do not have stays `UNKNOWN_CODE`, once (a `BAD_VALUE` names a size of ours, §5). The entry keeps the first five
