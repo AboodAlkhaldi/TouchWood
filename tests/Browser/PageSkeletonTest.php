@@ -55,4 +55,3 @@ it('shows the next page as a skeleton inside the panel\'s frame, with no line ac
         // The frame stayed: the sidebar never left the page.
         ->and($page->script("document.querySelector('[data-slot=\"sidebar\"]') !== null"))->toBeTrue();
 });
-
