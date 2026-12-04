@@ -401,6 +401,7 @@
     --info: var(--blue-700);
     --info-foreground: #ffffff;
     --input: var(--gray-alpha-400);
+    --input-hover: var(--gray-alpha-500);
     --ring: var(--focus);
     --chart-1: var(--navy-700);
     --chart-2: var(--copper-700);

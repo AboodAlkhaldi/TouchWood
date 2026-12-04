@@ -61,7 +61,7 @@ A shadow carries its own hairline ring, so a surface never adds `border` on top.
 ## Focus and states
 
 - Buttons, links, triggers: `focus-visible:focus-ring`.
-- Text inputs and boxed selects: `focus-visible:border-focus focus-visible:shadow-focus-input`, at once, with no transition. Hover darkens the border one step (`gray-alpha-500`). A field with an icon is an `InputGroup`, which draws the one border.
+- Text inputs and boxed selects: `focus-visible:border-focus focus-visible:shadow-focus-input`, at once, with no transition. In the panel the edge is `gray-alpha-500` and hover darkens it to `gray-alpha-600` (shop-design.md §18); in the shop `border-input`, hover `gray-alpha-500`. A field with an icon is an `InputGroup`, which draws the one border.
 - A field's own hover is `hover-control:`, never `hover:`: the browser marks a control hovered while its `<label>` is.
 - Hover on neutral surfaces (ghost and outline buttons, menu items, tabs, sidebar rows, rows that open a record) is
   `hover:bg-gray-alpha-200`, and a label's text turns navy (`hover:text-primary`); pressed, open and selected take

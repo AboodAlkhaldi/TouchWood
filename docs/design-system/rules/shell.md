@@ -24,7 +24,7 @@ The shell is `AdminLayout` with `AppSidebar`, `PanelHomeLink`, `AdminSearch`, `V
 
 - **Sidebar header:** `PanelHomeLink`, a link to Home showing the logo and "TouchWood" only.
 - **Rows:** `bg-sidebar`; rows `h-sidebar-row` in `text-label` (sub-rows `h-sidebar-subrow`), hover `gray-alpha-200` with navy text, no transition.
-- **The current page** is navy semibold (`text-primary`) with a 2px navy bar on its start edge, and no fill. **The area holding it** is semibold `gray-1000`, with no fill and no navy.
+- **The current page** is navy semibold (`text-primary`) on a soft navy fill (`bg-navy-700/12`) with a 2px navy bar on its start edge (owner 2026-12-03, shop-design.md §18). **The area holding it** is semibold `gray-1000`, with no fill and no navy.
 - **Collapsing:** the sidebar collapses to hidden (`collapsible="offcanvas"`), never to a rail of icons. Below 1024px it is an overlay sheet from the inline start that closes on navigation; the page column keeps `min-w-0` so wide tables scroll in their own box.
 - The list scrolls with a thin scrollbar in the theme's colours. The rail sits on the sidebar's edge in both directions (`ShadcnEditsTest`).
 - **Top bar:** `h-topbar`, `bg-background`, the sidebar toggle at the inline start. At the end, groups split by 20px vertical `Separator`s with 12px each side: the tools (search, View Store), the bell, the person menu. Icon buttons are 36px with 20px icons; an empty group is left out with its divider.

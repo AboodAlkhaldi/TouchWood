@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { usePage } from '@inertiajs/react';
-import { IconSelector } from '@tabler/icons-react';
+import { IconChevronDown } from '@tabler/icons-react';
 import { ActionButton } from '@/components/ActionButton';
 import { PanelDialog } from '@/components/PanelDialog';
 import { TextareaField, TextField } from '@/components/Fields';
@@ -175,7 +175,7 @@ function PickerFrame({
                         <span id={`${id}-value`} className="truncate">
                             {shown}
                         </span>
-                        <IconSelector aria-hidden="true" className="opacity-50" />
+                        <IconChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">

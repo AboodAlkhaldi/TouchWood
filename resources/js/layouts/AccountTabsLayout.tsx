@@ -42,7 +42,7 @@ export function AccountTabsLayout({ title, subtitle, tab, onTab, children }: Pro
             <Tabs orientation="vertical" value={tab} onValueChange={onTab} className="grid gap-8 md:grid-cols-[14rem_minmax(0,1fr)]">
                 <AccountMenu label={title} open={menuOpen} onOpenChange={setMenuOpen}>
                     <AccountPageLinks />
-                    <TabsList aria-label={title}>
+                    <TabsList variant="line" aria-label={title} className="w-full gap-0.5!">
                         {(accountMenu?.tabs ?? []).map((each) => (
                             <TabsTrigger
                                 key={each.key}
@@ -50,7 +50,7 @@ export function AccountTabsLayout({ title, subtitle, tab, onTab, children }: Pro
                                 onClick={chosen}
                                 data-test={`tab-${each.key}`}
                                 // As the account's links (flags-2026-11.md S1.8): the current one filled soft blue with a start bar.
-                                className="relative h-9 flex-none justify-start rounded-md px-3 text-label-14 text-muted-foreground after:hidden before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary before:opacity-0 hover:bg-gray-alpha-200 hover:text-foreground data-[state=active]:shadow-none data-[state=active]:before:opacity-100 group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 dark:data-[state=active]:text-primary"
+                                className="relative h-9! flex-none justify-start rounded-md! px-3! text-label-14 text-muted-foreground after:hidden before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary before:opacity-0 data-[state=inactive]:hover:bg-gray-alpha-200! hover:text-foreground data-[state=active]:shadow-none data-[state=active]:before:opacity-100 group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 dark:data-[state=active]:text-primary"
                             >
                                 {each.label}
                             </TabsTrigger>

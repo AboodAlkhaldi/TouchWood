@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, router, useForm } from '@inertiajs/react';
+import { IconFilter } from '@tabler/icons-react';
 import { AdminLayout } from '@/layouts/AdminLayout';
 import { ActionButton } from '@/components/ActionButton';
 import { SelectField, TextField } from '@/components/Fields';
@@ -47,6 +48,8 @@ export default function Index(page: ProductsPage) {
     const opener = useRef<HTMLElement | null>(null);
     const list = useLoadMore<ProductRowData>(products, (row) => row.id);
     const filtered = Object.values(applied).some((value) => value !== '');
+    // On a phone the filters fold behind a button, open while any is applied (shop-design.md §18 point 7).
+    const [filtersShown, setFiltersShown] = useState(filtered);
     // Products stay in a brand or category switched off, so the filters offer every one, saying which is off.
     const off = (name: string, active: boolean) => (active ? name : `${name} (${t('catalog::admin.state.inactive')})`);
 
@@ -87,7 +90,20 @@ export default function Index(page: ProductsPage) {
                 <FormError />
                 <StoreFilter stores={stores} value={storeCode} all className="max-w-xs" />
 
-                <Card className="gap-0 py-0">
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="justify-self-start sm:hidden"
+                    aria-expanded={filtersShown}
+                    aria-controls="product-filters"
+                    onClick={() => setFiltersShown(!filtersShown)}
+                    data-test="filters-toggle"
+                >
+                    <IconFilter data-icon="inline-start" aria-hidden="true" />
+                    {t('catalog::admin_products.filters.title')}
+                </Button>
+
+                <Card id="product-filters" className={filtersShown ? 'gap-0 py-0' : 'gap-0 py-0 max-sm:hidden'}>
                     <form
                         aria-labelledby="filters-title"
                         onSubmit={(event) => {
@@ -243,7 +259,8 @@ function Row({ row, storeChosen }: { row: ProductRowData; storeChosen: boolean }
     return (
         <TableRow className="relative hover:bg-gray-alpha-200" data-test={`product-${row.id}`}>
             <TableCell>{row.photo !== null ? <img src={row.photo} alt="" className="size-10 rounded-md border border-border object-cover" /> : <span className="block size-10 rounded-md bg-gray-100" aria-hidden="true" />}</TableCell>
-            <TableCell>
+            {/* The name may take two lines, so the list fits a 1280 px screen (shop-design.md §18 point 3). */}
+            <TableCell className="min-w-48 whitespace-normal">
                 <span className="grid">
                     {/* The whole row opens the product: the name's link stretches over it. */}
                     <Link href={`/admin/products/${row.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
