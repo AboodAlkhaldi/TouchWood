@@ -148,7 +148,7 @@ function Names({ page }: { page: ImportPage }) {
 
                         return rows.length === 0 ? null : (
                             <TableBody key={kind} data-test={`names-${kind}`}>
-                                <TableRow className="bg-gray-100/50 hover:bg-gray-alpha-100/50">
+                                <TableRow className="bg-gray-100/50 hover:bg-gray-alpha-200">
                                     <TableCell colSpan={deciding ? 5 : 3} className="text-label-13 text-muted-foreground">
                                         {t(`catalog::admin_imports.names.kind.${kind}`)}
                                     </TableCell>

@@ -241,7 +241,7 @@ function Row({ row, storeChosen }: { row: ProductRowData; storeChosen: boolean }
     const other = locale === 'ar' ? row.nameEn : row.nameAr;
 
     return (
-        <TableRow className="relative hover:bg-gray-alpha-100" data-test={`product-${row.id}`}>
+        <TableRow className="relative hover:bg-gray-alpha-200" data-test={`product-${row.id}`}>
             <TableCell>{row.photo !== null ? <img src={row.photo} alt="" className="size-10 rounded-md border border-border object-cover" /> : <span className="block size-10 rounded-md bg-gray-100" aria-hidden="true" />}</TableCell>
             <TableCell>
                 <span className="grid">

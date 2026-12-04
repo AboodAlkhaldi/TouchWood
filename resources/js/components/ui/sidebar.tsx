@@ -483,7 +483,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
 }
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button relative flex w-full items-center gap-2 overflow-hidden rounded-md px-2.5 text-start text-label font-medium text-gray-1000/80 outline-hidden focus-visible:focus-ring hover:text-gray-1000 hover:bg-gray-alpha-100 active:bg-gray-alpha-200 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:after:absolute data-[active=true]:after:inset-y-2 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+  "peer/menu-button group/menu-button relative flex w-full items-center gap-2 overflow-hidden rounded-md px-2.5 text-start text-label font-medium text-gray-1000/80 outline-hidden focus-visible:focus-ring hover:text-primary hover:bg-gray-alpha-200 active:bg-gray-alpha-300 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:after:absolute data-[active=true]:after:inset-y-2 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -694,7 +694,7 @@ function SidebarMenuSubButton({
       data-size={size}
       data-active={isActive}
       className={cn(
-        "relative flex h-sidebar-subrow min-w-0 items-center gap-2 overflow-hidden rounded-md px-2.5 font-medium text-gray-1000/70 outline-hidden focus-visible:focus-ring hover:text-gray-1000 hover:bg-gray-alpha-100 active:bg-gray-alpha-200 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:after:absolute data-[active=true]:after:inset-y-1.5 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
+        "relative flex h-sidebar-subrow min-w-0 items-center gap-2 overflow-hidden rounded-md px-2.5 font-medium text-gray-1000/70 outline-hidden focus-visible:focus-ring hover:text-primary hover:bg-gray-alpha-200 active:bg-gray-alpha-300 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:after:absolute data-[active=true]:after:inset-y-1.5 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0",
         "before:mx-1.5 before:size-1 before:shrink-0 before:rounded-full before:bg-current before:opacity-50",
         size === "sm" && "text-label-12",
         size === "md" && "text-label-13",

@@ -61,9 +61,16 @@ A shadow carries its own hairline ring, so a surface never adds `border` on top.
 ## Focus and states
 
 - Buttons, links, triggers: `focus-visible:focus-ring`.
-- Text inputs and boxed selects: `focus-visible:border-focus focus-visible:shadow-focus-input`, at once, with no transition. Hover darkens the border to `gray-alpha-500`. A field with an icon is an `InputGroup`, which draws the one border.
+- Text inputs and boxed selects: `focus-visible:border-focus focus-visible:shadow-focus-input`, at once, with no transition. Hover darkens the border one step (`gray-alpha-500`). A field with an icon is an `InputGroup`, which draws the one border.
 - A field's own hover is `hover-control:`, never `hover:`: the browser marks a control hovered while its `<label>` is.
-- Hover on neutral surfaces `hover:bg-gray-alpha-100`; selected rows and pressed toggles `gray-alpha-200`.
+- Hover on neutral surfaces (ghost and outline buttons, menu items, tabs, sidebar rows, rows that open a record) is
+  `hover:bg-gray-alpha-200`, and a label's text turns navy (`hover:text-primary`); pressed, open and selected take
+  `gray-alpha-300` (owner 2026-12-03, shop-design.md §17).
+- The navy and destructive buttons darken and rise 1 px (`hover:-translate-y-px`, none with reduced motion); the grey
+  button takes `gray-300` and navy text.
+- A card or tile that opens something: `hover:border-navy-500 hover:shadow-border-medium hover:-translate-y-0.5`.
+- Never a hover that equals the rest (`hover:bg-transparent` on a button, `hover:bg-white/90` on white, `hover:bg-muted`):
+  every enabled clickable part changes by at least 1.15 in contrast or changes colour (`HoverVisibleTest`).
 - Invalid: `aria-invalid:border-red-800 aria-invalid:shadow-error-input`. Disabled: `gray-100` fill, `gray-700` text, no hover.
 - Every enabled button, link, tab, option and menu item shows a pointer (`app.css`).
 - Text links are `--link`, semibold, no underline: the `link` utility, `Button variant="link"`, or a bare `<a href>`. Navigation links (sidebar, breadcrumbs, menu rows) keep their own colours.

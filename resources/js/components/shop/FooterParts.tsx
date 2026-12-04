@@ -18,7 +18,7 @@ export default function FooterFolds({ columns, store, locale, fallbackTitle }: {
         <div className="grid border-t border-border sm:hidden" data-test="footer-folds">
             {columns.map((column, index) => (
                 <Collapsible key={index} className="border-b border-border">
-                    <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between text-label-14 font-semibold text-foreground" data-test="footer-fold">
+                    <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between text-label-14 font-semibold text-foreground hover:text-primary" data-test="footer-fold">
                         {column.title || fallbackTitle}
                         <IconChevronDown aria-hidden="true" className="size-4 transition-transform group-data-[state=open]:rotate-180" />
                     </CollapsibleTrigger>
@@ -27,7 +27,7 @@ export default function FooterFolds({ columns, store, locale, fallbackTitle }: {
                             <ul className="grid">
                                 {column.links.map((item) => (
                                     <li key={item.link + item.text}>
-                                        <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground">
+                                        <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
                                             {item.text}
                                         </ContentLink>
                                     </li>

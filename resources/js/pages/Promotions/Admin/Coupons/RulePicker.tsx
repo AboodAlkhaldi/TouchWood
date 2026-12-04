@@ -96,7 +96,7 @@ export function RulePicker({
                 const already = taken.has(`${target}:${choice.id}`);
 
                 return (
-                    <div key={choice.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100">
+                    <div key={choice.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-200">
                         <span className="min-w-0">
                             <span className="block truncate text-label-14 text-foreground">{choice.name}</span>
                             {choice.detail === null ? null : <span className="block truncate text-copy-13 text-muted-foreground">{choice.detail}</span>}

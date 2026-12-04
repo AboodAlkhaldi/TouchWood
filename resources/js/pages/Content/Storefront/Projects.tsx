@@ -27,7 +27,7 @@ export default function Projects(props: ShopProjectsPageData) {
                 <ul className="grid gap-4 sm:grid-cols-2">
                     {list.rows.map((project) => (
                         <li key={project.id}>
-                            <Link href={link('storefront.content.project', { slug: project.slug })} className="group grid grid-cols-1 gap-3" data-test="project-card">
+                            <Link href={link('storefront.content.project', { slug: project.slug })} className="group grid grid-cols-1 gap-3 [&_img]:transition-opacity hover:[&_img]:opacity-85" data-test="project-card">
                                 <ShopPhoto photo={project.photo} size="detail" alt="" className="aspect-[2/1] w-full rounded-xl" />
                                 <span className="grid grid-cols-1 gap-1" data-test="project-caption">
                                     <span className="text-heading-16 text-foreground group-hover:underline">{project.title}</span>

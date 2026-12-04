@@ -417,7 +417,7 @@ function FieldItem({
                         size="icon-sm"
                         aria-label={t('access::address_formats.reorder', { field: name })}
                         title={t('access::address_formats.reorder', { field: name })}
-                        className="cursor-grab text-muted-foreground hover:bg-transparent active:cursor-grabbing"
+                        className="cursor-grab text-muted-foreground active:cursor-grabbing"
                         data-test={`drag-${index}`}
                     >
                         <IconGripVertical aria-hidden="true" />

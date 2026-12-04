@@ -65,7 +65,7 @@ export default function Blog(props: ShopBlogPageData) {
                     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {list.rows.map((post) => (
                             <li key={post.id}>
-                                <Link href={link('storefront.content.post', { slug: post.slug })} className="group grid h-full content-start gap-3 overflow-hidden rounded-xl bg-card p-3 shadow-border-small hover:shadow-border-medium" data-test="blog-card">
+                                <Link href={link('storefront.content.post', { slug: post.slug })} className="group grid h-full content-start gap-3 overflow-hidden rounded-xl bg-card p-3 shadow-border-small transition-[box-shadow,translate] hover:shadow-[0_0_0_1px_var(--navy-500),var(--elevation-medium)] motion-safe:hover:-translate-y-0.5" data-test="blog-card">
                                     <ShopPhoto photo={post.cover} size="card" alt={post.coverAlt ?? ''} className="aspect-[3/2] w-full rounded-md" />
                                     {post.category ? <span className="text-label-12 text-primary">{post.category}</span> : null}
                                     <span className="text-heading-16 text-foreground group-hover:underline">{post.title}</span>

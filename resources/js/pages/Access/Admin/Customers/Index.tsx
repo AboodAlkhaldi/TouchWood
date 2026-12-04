@@ -256,7 +256,7 @@ function Row({ customer }: { customer: CustomerRow }) {
         // The whole row opens the customer (the owner's fix list, 2026-10-04, as the companies and
         // roles lists): the name's link stretches over it, still the one link a keyboard and a
         // screen reader meet; the moments sit above it, so their full time still opens.
-        <TableRow data-test={`customer-row-${customer.id}`} className="relative hover:bg-gray-alpha-100">
+        <TableRow data-test={`customer-row-${customer.id}`} className="relative hover:bg-gray-alpha-200">
             <TableCell>
                 <Link
                     href={`/admin/customers/${customer.id}`}

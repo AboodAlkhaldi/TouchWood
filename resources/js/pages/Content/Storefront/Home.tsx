@@ -194,7 +194,7 @@ function Tiles({ heading, tiles }: { heading: string | null; tiles: Tile[] }) {
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {tiles.map((tile) => (
                     <li key={tile.slug}>
-                        <Link href={link('storefront.catalog.category', { slug: tile.slug })} className="group grid overflow-hidden rounded-xl bg-card shadow-border-small hover:shadow-border-medium" data-test="home-tile">
+                        <Link href={link('storefront.catalog.category', { slug: tile.slug })} className="group grid overflow-hidden rounded-xl bg-card shadow-border-small transition-[box-shadow,translate] hover:shadow-[0_0_0_1px_var(--navy-500),var(--elevation-medium)] motion-safe:hover:-translate-y-0.5" data-test="home-tile">
                             <ShopPhoto photo={tile.photo} size="card" alt="" className="aspect-[4/3] w-full" />
                             <span className="truncate p-3 text-label-14 text-foreground group-hover:underline">{tile.name}</span>
                         </Link>
@@ -224,7 +224,7 @@ function Projects({ heading, project, guides }: { heading: string | null; projec
             }
         >
             <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-                <Link href={link('storefront.content.project', { slug: project.slug })} className="group grid grid-cols-1 content-start gap-3" data-test="home-project">
+                <Link href={link('storefront.content.project', { slug: project.slug })} className="group grid grid-cols-1 content-start gap-3 [&_img]:transition-opacity hover:[&_img]:opacity-85" data-test="home-project">
                     <ShopPhoto photo={Array.isArray(project.image) ? null : project.image} size="detail" alt="" className="aspect-[2/1] w-full rounded-xl" />
                     {/* The caption is under the photo, which has no overlay and no gradient (flags-2026-11.md S4.2): the title at 16 px, then the city and the client in the muted ink. */}
                     <span className="grid grid-cols-1 gap-1" data-test="home-project-caption">
@@ -238,7 +238,7 @@ function Projects({ heading, project, guides }: { heading: string | null; projec
                     <div className="grid content-start gap-3">
                         <span className="text-label-13 text-muted-foreground">{t('content::shop.home.guides')}</span>
                         {guides.map((guide) => (
-                            <Link key={guide.slug} href={link('storefront.content.post', { slug: guide.slug })} className="group grid grid-cols-[6rem_1fr] items-center gap-3" data-test="home-guide">
+                            <Link key={guide.slug} href={link('storefront.content.post', { slug: guide.slug })} className="group grid grid-cols-[6rem_1fr] items-center gap-3 [&_img]:transition-opacity hover:[&_img]:opacity-85" data-test="home-guide">
                                 <ShopPhoto photo={Array.isArray(guide.image) ? null : guide.image} size="card" alt="" className="aspect-[3/1] w-full rounded-md sm:aspect-[4/3]" />
                                 <span className="text-label-14 text-foreground group-hover:underline">{guide.title}</span>
                             </Link>

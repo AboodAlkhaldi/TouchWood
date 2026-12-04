@@ -207,7 +207,7 @@ function Row({ coupon }: { coupon: CouponRowData }) {
     const discount = useDiscountWords();
 
     return (
-        <TableRow data-test={`coupon-${coupon.code}`} className="relative hover:bg-gray-alpha-100">
+        <TableRow data-test={`coupon-${coupon.code}`} className="relative hover:bg-gray-alpha-200">
             <TableCell>
                 <Link
                     href={`${LIST}/${coupon.id}`}

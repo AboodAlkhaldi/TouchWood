@@ -6,13 +6,13 @@ import { cn } from "cn"
 import { Toggle as TogglePrimitive } from "radix-ui"
 
 const toggleVariants = cva(
-  "group/toggle inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-gray-900 transition-[color,box-shadow] outline-none hover:bg-gray-alpha-100 hover:text-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-red-800 aria-invalid:shadow-error-input aria-pressed:bg-gray-alpha-200 aria-pressed:text-gray-1000 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle inline-flex items-center justify-center gap-1 rounded-md text-sm font-medium whitespace-nowrap text-gray-900 transition-[color,box-shadow] outline-none hover:bg-gray-alpha-200 hover:text-primary focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-red-800 aria-invalid:shadow-error-input aria-pressed:bg-gray-alpha-300 aria-pressed:text-gray-1000 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-transparent",
         outline:
-          "border border-input bg-transparent shadow-xs hover:bg-gray-alpha-100",
+          "border border-input bg-transparent shadow-xs hover:bg-gray-alpha-200",
       },
       size: {
         default:

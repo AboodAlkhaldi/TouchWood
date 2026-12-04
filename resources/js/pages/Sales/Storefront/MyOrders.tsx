@@ -36,7 +36,7 @@ export default function MyOrders(page: MyOrdersPage) {
                     <ul className="grid divide-y divide-border overflow-hidden rounded-xl border border-border bg-card" data-test="my-orders">
                         {list.rows.map((order) => (
                             <li key={order.number}>
-                                <Link href={link('storefront.sales.order', { number: order.number })} className="grid gap-1 px-4 py-3.5 hover:bg-gray-alpha-100" data-test={`my-order-${order.number}`}>
+                                <Link href={link('storefront.sales.order', { number: order.number })} className="grid gap-1 px-4 py-3.5 hover:bg-gray-alpha-200" data-test={`my-order-${order.number}`}>
                                     <span className="flex flex-wrap items-baseline justify-between gap-2">
                                         <bdi dir="ltr" className="tabular-nums text-label-16 font-semibold text-primary">
                                             {order.number}

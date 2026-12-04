@@ -142,7 +142,7 @@ export default function StaticSelectList({ options, value, onValueChange, placeh
                                             data-active={option.value === active || undefined}
                                             onPointerMove={() => (option.disabled ? undefined : setActive(option.value))}
                                             onClick={() => (option.disabled ? undefined : pick(option.value))}
-                                            className="flex min-h-control cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm select-none data-active:bg-gray-alpha-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 max-sm:min-h-11"
+                                            className="flex min-h-control cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm select-none data-active:bg-gray-alpha-200 data-active:text-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50 max-sm:min-h-11"
                                         >
                                             <span className="flex size-4 shrink-0 items-center justify-center">
                                                 {option.value === (value ?? '') ? <IconCheck aria-hidden="true" className="size-4" /> : null}

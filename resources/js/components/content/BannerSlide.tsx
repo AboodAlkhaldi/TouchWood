@@ -59,7 +59,7 @@ export function BannerPicture({ wide, phone, alt, first }: { wide: PhotoSizes | 
 export function BannerSlide({ banner, first, store, locale }: { banner: Banner; first: boolean; store: string; locale: string }) {
     return (
         <div className="relative overflow-hidden sm:rounded-xl">
-            <ContentLink link={banner.link} store={store} locale={locale} className="block">
+            <ContentLink link={banner.link} store={store} locale={locale} className="block [&_img]:transition-opacity hover:[&_img]:opacity-85">
                 <BannerPicture wide={banner.image} phone={banner.phone} alt={banner.alt ?? ''} first={first} />
             </ContentLink>
             {banner.title || banner.line || banner.button ? (

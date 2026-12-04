@@ -205,7 +205,7 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                                 ) : null}
                             </>
                         ) : null}
-                        <Link href={home} className={`flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none ${compact ? 'max-sm:hidden' : ''}`} data-test="header-logo">
+                        <Link href={home} className={`flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none transition-opacity hover:opacity-80 ${compact ? 'max-sm:hidden' : ''}`} data-test="header-logo">
                             <Logo tone="auto" decorative className="sm:size-11.5" />
                             {/* The design's wordmark (H8): the name in Latin capitals, the Arabic under it. */}
                             <span className="grid leading-none" lang="en">
@@ -292,7 +292,7 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                                 <ul className="flex flex-wrap gap-x-4 gap-y-1">
                                     {(content?.policies ?? []).map((policy) => (
                                         <li key={policy.slug}>
-                                            <Link href={`/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`} className="inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline">
+                                            <Link href={`/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`} className="inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 hover:underline">
                                                 {policy.title}
                                             </Link>
                                         </li>
@@ -396,7 +396,7 @@ function StoreFooter({ footer, store, locale, words, drawn }: { footer: NonNulla
         <ul className="grid sm:gap-2">
             {column.links.map((item) => (
                 <li key={item.link + item.text}>
-                    <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground sm:min-h-0">
+                    <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 sm:min-h-0">
                         {item.text}
                     </ContentLink>
                 </li>
@@ -424,7 +424,7 @@ function StoreFooter({ footer, store, locale, words, drawn }: { footer: NonNulla
                                 <a
                                     href={href(line)}
                                     {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                                    className="flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground sm:min-h-8"
+                                    className="flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 sm:min-h-8"
                                     data-test={line === footer.phone ? 'footer-phone' : line === footer.email ? 'footer-email' : 'footer-address'}
                                 >
                                     <Sign aria-hidden="true" className="size-4 shrink-0" />

@@ -21,7 +21,7 @@
 | Raised | `bg-popover` = `background-raised` | menus, selects, dialogs, sheets, toasts |
 | Backdrop | `bg-backdrop` | behind dialogs and sheets: black at 50% |
 | Border | `border` / `input` = `gray-alpha-400` | dividers / field edges; in dark `border` is `gray-alpha-300` |
-| Hover | `gray-alpha-100`; `gray-alpha-200` | hover on neutral surfaces; selected or pressed |
+| Hover | `gray-alpha-200` + navy text; `gray-alpha-300` | hover on neutral surfaces; selected, open or pressed ([rules](rules/design.md#focus-and-states)) |
 | Danger | `destructive` = `red-700` | the destructive confirm |
 | Success, Warning, Info | `success` = `green-700`, `warning` = `orange-700`, `info` = `blue-700` | done; needs attention; explanations |
 | Link | `--link` = `blue-800`, hover `blue-900` | text links |

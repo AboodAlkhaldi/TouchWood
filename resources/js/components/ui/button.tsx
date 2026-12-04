@@ -4,24 +4,24 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md text-button whitespace-nowrap transition-colors outline-none select-none focus-visible:focus-ring aria-invalid:shadow-[0_0_0_1px_var(--red-800)] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-700 disabled:shadow-border [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-md text-button whitespace-nowrap transition-[color,background-color,box-shadow,translate] outline-none select-none focus-visible:focus-ring aria-invalid:shadow-[0_0_0_1px_var(--red-800)] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-700 disabled:shadow-border [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary-hover aria-expanded:bg-primary-hover",
+          "bg-primary text-primary-foreground hover:bg-primary-hover motion-safe:not-disabled:hover:-translate-y-px aria-expanded:bg-primary-hover",
         outline:
-          "bg-background text-foreground shadow-border transition-[color,background-color,box-shadow] hover:bg-gray-alpha-100 hover:shadow-[0_0_0_1px_var(--gray-alpha-500)] aria-expanded:bg-gray-alpha-100 aria-expanded:shadow-[0_0_0_1px_var(--gray-alpha-500)]",
-        ink: "bg-gray-1000 text-background hover:bg-gray-1000/85 aria-expanded:bg-gray-1000/85",
+          "bg-background text-foreground shadow-border transition-[color,background-color,box-shadow] hover:bg-gray-alpha-200 hover:text-primary hover:shadow-[0_0_0_1px_var(--gray-alpha-500)] aria-expanded:bg-gray-alpha-300 aria-expanded:shadow-[0_0_0_1px_var(--gray-alpha-500)]",
+        ink: "bg-gray-1000 text-background hover:bg-gray-1000/85 motion-safe:not-disabled:hover:-translate-y-px aria-expanded:bg-gray-1000/85",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-gray-200 aria-expanded:bg-gray-200",
+          "bg-secondary text-secondary-foreground hover:bg-gray-300 hover:text-primary aria-expanded:bg-gray-300",
         ghost:
-          "text-foreground hover:bg-gray-alpha-100 aria-expanded:bg-gray-alpha-100 disabled:bg-transparent disabled:shadow-none",
+          "text-foreground hover:bg-gray-alpha-200 hover:text-primary aria-expanded:bg-gray-alpha-300 disabled:bg-transparent disabled:shadow-none",
         destructive:
-          "bg-red-700 text-white hover:bg-red-800 aria-expanded:bg-red-800",
+          "bg-red-700 text-white hover:bg-red-800 motion-safe:not-disabled:hover:-translate-y-px aria-expanded:bg-red-800",
         link: "link min-w-0 font-semibold disabled:bg-transparent disabled:shadow-none",
         dashed:
-          "rounded-sm underline decoration-gray-alpha-700 decoration-dashed decoration-1 underline-offset-4 hover:bg-gray-alpha-100 hover:decoration-current aria-expanded:bg-gray-alpha-100 aria-expanded:decoration-current disabled:bg-transparent disabled:no-underline disabled:shadow-none [&_svg]:text-muted-foreground [&_svg]:transition-transform aria-expanded:[&_svg]:rotate-180",
+          "rounded-sm underline decoration-gray-alpha-700 decoration-dashed decoration-1 underline-offset-4 hover:bg-gray-alpha-200 hover:decoration-current aria-expanded:bg-gray-alpha-300 aria-expanded:decoration-current disabled:bg-transparent disabled:no-underline disabled:shadow-none [&_svg]:text-muted-foreground [&_svg]:transition-transform aria-expanded:[&_svg]:rotate-180",
       },
       size: {
         default:

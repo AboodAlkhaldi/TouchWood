@@ -588,3 +588,23 @@ The owner looked at the live site on the new design system and named seven thing
    best-sellers' cards, which had no surface of their own on a phone; with point 1 they stand out on it (builder, 2026-12-02,
    in place of the review's "the page's ground").
 
+
+## 17 · Hover that can be seen, panel and shop (owner, 2026-12-03: "reference style")
+
+The owner: hover "must be as best as possible; some components don't look hovered". Measured on main 9659c6256 (the
+contrast between an element at rest and under the pointer; 1.00 is no change): the shop's category bar 1.04 (1.10 before
+the new design system), grey buttons 1.07, every neutral hover 1.13, the card heart and gallery parts 1.00, and about 15
+clickable parts with none (review in `.claude/resume/28-ui-review-hover-old-vs-new.md`). Decided, as the design files do it:
+1. **Neutral rows and buttons** (ghost, outline, menu items, tabs, sidebar rows, the category bar, a table row that opens
+   its record) hover with `gray-alpha-200`, and a label's text turns navy (`text-primary`); pressed, open and selected
+   take `gray-alpha-300`.
+2. **The navy button** darkens (`primary-hover`) **and rises 1 px**; the destructive button likewise. No movement when
+   the person asks for reduced motion.
+3. **The grey (secondary) button** takes one step darker and navy text.
+4. **Cards and tiles** (product, category, blog, project, guide, wishlist): the border turns light navy (`navy-500`),
+   `shadow-border-medium`, and the card rises 2 px.
+5. **Icons over a photo** (the heart, the gallery's arrows and thumbnails, the banner's arrows and dots) show a ring or a
+   change of their own; never the same as at rest.
+6. **Muted text links** (footer, trail, sign-in links) turn to the text colour and underline.
+7. **Every enabled clickable part changes under the pointer** by at least 1.15 in contrast, or changes its text or
+   border colour; disabled parts do not change. A test measures it on seven pages, light and dark.

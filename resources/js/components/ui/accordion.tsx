@@ -56,7 +56,7 @@ function AccordionTrigger({
         <AccordionPrimitive.Trigger
           data-slot="accordion-trigger"
           aria-labelledby={titleId}
-          className="group/accordion-trigger flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-gray-alpha-100 hover:text-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-expanded:text-foreground"
+          className="group/accordion-trigger flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-gray-alpha-200 hover:text-primary focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-expanded:text-foreground"
           {...props}
         >
           {icon ?? (

@@ -32,7 +32,7 @@ export function AppUserMenu() {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger
-                className="flex h-9 items-center gap-1.5 rounded-full ps-1 pe-2 text-foreground outline-none hover:bg-gray-alpha-100 focus-visible:focus-ring aria-expanded:bg-gray-alpha-100"
+                className="flex h-9 items-center gap-1.5 rounded-full ps-1 pe-2 text-foreground outline-none hover:bg-gray-alpha-200 focus-visible:focus-ring aria-expanded:bg-gray-alpha-300"
                 aria-label={name}
                 data-test="person-menu"
             >

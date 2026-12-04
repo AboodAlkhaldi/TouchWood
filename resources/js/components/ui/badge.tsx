@@ -15,7 +15,7 @@ const badgeVariants = cva(
         warning: "bg-orange-100 text-orange-900",
         info: "bg-blue-100 text-blue-900",
         outline: "rounded-md bg-gray-alpha-100 text-gray-900",
-        ghost: "hover:bg-gray-alpha-100",
+        ghost: "hover:bg-gray-alpha-200 hover:text-primary",
         link: "link",
       },
     },
