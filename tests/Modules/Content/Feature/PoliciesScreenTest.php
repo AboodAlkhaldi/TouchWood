@@ -202,7 +202,7 @@ it('unpublishes in the stores ticked: one of two lands on the switched-off copy,
 
     $browser = $ahmed;
     $refused = $browser->post("/admin/content/policies/{$shared}/unpublish", ['version' => policiesScreenVersion($shared), 'stores' => [Fx::storeId('eg')]], Screen::fromPage("/admin/content/policies/{$shared}"));
-    expect(Screen::errors($refused)['form'] ?? '')->toContain('isn\'t one of your jobs')
+    expect(Screen::errors($refused)['form'] ?? '')->toContain('don\'t have permission for this')
         ->and(DB::table('content.policies')->where('id', $shared)->value('status'))->toBe('PUBLISHED');
 
     // A store it does not serve, ticked by one who holds it: said on the stores.

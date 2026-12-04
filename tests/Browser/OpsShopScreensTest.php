@@ -96,7 +96,7 @@ it('says each of the box\'s answers in words, keeping what was typed, in English
         ['status' => 422, 'body' => ['type' => 'ops.invalid_ops_input', 'detail' => 'email']],
         ['status' => 429, 'body' => ['retryAfter' => 61]],
         ['status' => 429, 'body' => ['retryAfter' => 30]],
-        ['status' => 503, 'body' => ['type' => 'ops.newsletter_unavailable', 'detail' => 'We couldn\'t send the message just now. Try again in a few minutes.']],
+        ['status' => 503, 'body' => ['type' => 'ops.newsletter_unavailable', 'detail' => 'We couldn\'t send the message just now. Please try again in a few minutes.']],
         'none',
         ['status' => 500, 'body' => []],
     ]);
@@ -182,7 +182,7 @@ it('subscribes a guest from the footer, then confirms from the emailed link, on 
         ->and(DB::table('ops.subscribers')->where('email', 'not an address')->exists())->toBeFalse();
 
     $page->type('[data-test="newsletter-email"]', $email)->click('[data-test="newsletter-subscribe"]');
-    expect(browserSoon($page, "document.querySelector('[data-test=\"newsletter-sent\"]')?.textContent === 'Check your email: open the link we sent to finish subscribing.'"))->toBeTrue()
+    expect(browserSoon($page, "document.querySelector('[data-test=\"newsletter-sent\"]')?.textContent === 'Almost there! Open the link we just emailed you to finish subscribing.'"))->toBeTrue()
         ->and(DB::table('ops.subscribers')->where('email', $email)->value('confirmed_at'))->toBeNull();
     $page->assertNoJavaScriptErrors();
 
@@ -199,7 +199,7 @@ it('subscribes a guest from the footer, then confirms from the emailed link, on 
     expect(browserSoon($page, OPS_SHOP_SCREENS_WIDE))->toBeTrue('the confirmation page scrolls sideways on a phone');
 
     $page->click('[data-test="email-link-action"]');
-    expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-done\"]')?.textContent === 'You are subscribed. Every newsletter has a link to unsubscribe.'"))->toBeTrue()
+    expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-done\"]')?.textContent === 'You\\'re in! Every newsletter has a link to unsubscribe, whenever you like.'"))->toBeTrue()
         ->and((string) $page->script("document.querySelector('[data-test=\"email-link-shop\"]').getAttribute('href')"))->toBe('/sa/en')
         ->and(DB::table('ops.subscribers')->where('email', $email)->value('confirmed_at'))->not->toBeNull();
 
@@ -207,7 +207,7 @@ it('subscribes a guest from the footer, then confirms from the emailed link, on 
     $page->navigate($link, BROWSER_PAGE_LOAD);
     expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-action\"]') !== null"))->toBeTrue();
     $page->click('[data-test="email-link-action"]');
-    expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-refused\"]')?.textContent.includes('isn\\'t valid any more') === true && document.querySelector('[data-test=\"email-link-action\"]') === null"))->toBeTrue();
+    expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-refused\"]')?.textContent.includes('isn\\'t valid anymore') === true && document.querySelector('[data-test=\"email-link-action\"]') === null"))->toBeTrue();
     $page->assertNoJavaScriptErrors();
 });
 
@@ -221,7 +221,7 @@ it('tells a guest to use the account an email belongs to, with the way in, and f
     // Enter in the box sends it too: the button is no submit button, so a page's own form keeps the only one.
     expect((int) $page->script('document.querySelectorAll(\'[data-test="newsletter-box"] button[type="submit"]\').length'))->toBe(0);
     $page->type('[data-test="newsletter-email"]', $owner)->keys('[data-test="newsletter-email"]', 'Enter');
-    expect(browserSoon($page, "document.querySelector('[data-test=\"newsletter-refusal\"]')?.textContent.includes('This email belongs to an account.') === true"))->toBeTrue()
+    expect(browserSoon($page, "document.querySelector('[data-test=\"newsletter-refusal\"]')?.textContent.includes('This email already has an account with us.') === true"))->toBeTrue()
         ->and((string) $page->script("new URL(document.querySelector('[data-test=\"newsletter-sign-in\"]').href).pathname"))->toBe('/sa/en/sign-in')
         // What was typed stays in the box.
         ->and((string) $page->script("document.querySelector('[data-test=\"newsletter-email\"]').value"))->toBe($owner)
@@ -249,7 +249,7 @@ it('draws the box in Arabic, right to left, and the leave page in Arabic', funct
     expect(browserSoon($page, OPS_SHOP_SCREENS_WIDE))->toBeTrue('the leave page scrolls sideways on a phone');
 
     $page->click('[data-test="email-link-action"]');
-    expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-done\"]')?.textContent === 'تم إلغاء اشتراكك. يمكنك الاشتراك مجددًا في أي وقت.'"))->toBeTrue()
+    expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-done\"]')?.textContent === 'تم إلغاء اشتراكك، وسنفتقدك! يمكنك الاشتراك مجددًا في أي وقت.'"))->toBeTrue()
         ->and(browserUntil($page, "document.querySelector('[data-test=\"email-link-shop\"]') === null"))->toBeTrue()
         ->and(DB::table('ops.subscribers')->where('id', $guest)->exists())->toBeFalse();
     $page->assertNoJavaScriptErrors();

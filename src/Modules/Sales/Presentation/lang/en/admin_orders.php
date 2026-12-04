@@ -356,11 +356,11 @@ return [
         'fee_keep' => 'Keep the order\'s fee',
         'keep_carrier' => 'Carrier',
         'keep_later' => 'Picked when it ships',
-        'no_carrier' => 'No carrier serves this place: the fee will be to be set.',
+        'no_carrier' => 'No carrier serves this place, so the fee will need to be set.',
         'stays_transfer' => 'It stays a bank transfer.',
         'free' => 'Free',
         'cancel' => 'Back to the Order',
-        'failed' => 'The preview could not be worked out. Try again.',
+        'failed' => 'Couldn\'t work out the preview. Try again.',
     ],
     'toast' => [
         'payment_requested' => 'Payment requested.',

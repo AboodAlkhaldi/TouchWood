@@ -161,7 +161,7 @@ it('refuses a registration in the shop\'s own words, on the form', function () {
         ->click('[data-test="terms"]')
         ->click('button[type="submit"]')
         ->assertPathIs('/sa/en/register')
-        ->assertSee("Couldn't create the account: this email already has one. Sign in instead.")
+        ->assertSee('This email already has an account. Sign in instead, and welcome back!')
         ->assertNoJavaScriptErrors();
 });
 
@@ -251,7 +251,7 @@ it('opens the account from the header and shows what is still missing', function
         ->assertSee('Your email address cannot be changed.')
         // Nothing verified yet, so this is the page that says what ordering waits for.
         ->assertSeeIn('[data-test="before-ordering"]', 'Ordering')
-        ->assertSeeIn('[data-test="before-ordering"]', 'Confirm your email address and phone number to place orders.')
+        ->assertSeeIn('[data-test="before-ordering"]', 'Two quick steps: confirm your email address and phone number to start ordering.')
         ->assertNoJavaScriptErrors();
 });
 

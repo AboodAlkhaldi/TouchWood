@@ -216,7 +216,7 @@ it('takes a company from the line under the header through its application to "u
     // does for a file too large for the server. The papers go in as the customer instead; the
     // upload itself is MyCompanyPageTest's.
     $page->attach('[data-test="file-'.B2BFixtures::documentTypes()[0]->id().'"]', B2BFixtures::pdf())
-        ->assertSee("Couldn't upload the file: it may be larger than the server accepts. Choose a smaller file, or try again.");
+        ->assertSee("We couldn't upload the file; it may be too large. Please choose a smaller file, or try again.");
     companyScreenPapers($customerId);
 
     $page->navigate('/sa/en/account/company')
@@ -229,7 +229,7 @@ it('takes a company from the line under the header through its application to "u
     // Sonner draws the toast a moment after the answer: waited for, not read once (lesson 121).
     expect(browserUntil($page, "document.body.innerText.includes('Application sent')"))->toBeTrue();
     $page->assertSee('Under Review')
-        ->assertSee('Your account is under review')
+        ->assertSee('We\'re reviewing your account')
         ->assertSee('TW-CO-')
         ->assertNoJavaScriptErrors();
 
@@ -238,7 +238,7 @@ it('takes a company from the line under the header through its application to "u
         ->and(browserUntil($page, "document.querySelector('[data-test=lifecycle]').dataset.step === 'review'"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-done]')?.textContent.includes('Sent')"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-done] time[datetime]') !== null"))->toBeTrue()
-        ->and($page->script("document.querySelector('[data-test=lifecycle] [aria-current=step]')?.textContent.includes('Our team is checking it.')"))->toBeTrue();
+        ->and($page->script("document.querySelector('[data-test=lifecycle] [aria-current=step]')?.textContent.includes('Our team is reviewing it now.')"))->toBeTrue();
 });
 
 it('asks a tick of the store\'s Company Terms above Send, its link in a new tab, at a phone\'s width in both languages (S3.6)', function () {
@@ -302,7 +302,7 @@ it('says before anything is filled in that Send waits for a confirmed phone, and
     $page->navigate('/sa/en/account/company')
         ->click('[data-test="start"]')
         ->assertPresent('[data-test="company-form"]')
-        ->assertSeeIn('[data-test="phone-note"]', 'Send waits for a confirmed phone number.')
+        ->assertSeeIn('[data-test="phone-note"]', 'You can send once your phone number is confirmed.')
         ->assertSeeIn('[data-test="phone-link"]', 'Confirm Phone Number')
         ->assertSeeIn('[data-test="send-missing"]', 'a confirmed phone number')
         ->assertNoJavaScriptErrors();
@@ -486,7 +486,7 @@ it('shows a company that was not approved why, and applying again marks what to 
     B2BFixtures::rejected($customerId, [ApplicationFlag::field(FlaggedField::CrNumber)], [ApplicationRequest::add(strtolower((string) Str::ulid()), RequestKind::Text, 'Who signs for the company?', 1)]);
     $page = companyScreenSignIn($customerId);
 
-    $page->assertSee('Your company application was not approved')
+    $page->assertSee('Your company application wasn\'t approved this time')
         ->click('[data-test="shopper-line"]')
         ->assertSee('Not Approved')
         ->assertSee('The CR number does not match the certificate.');
@@ -494,7 +494,7 @@ it('shows a company that was not approved why, and applying again marks what to 
     // Decided: both steps before done, and Decision marked with its result (amendment 26(b)).
     expect(browserUntil($page, "document.querySelector('[data-test=lifecycle]').dataset.step === 'decision'"))->toBeTrue()
         ->and($page->script("document.querySelectorAll('[data-test=lifecycle] [data-test=step-done]').length"))->toBe(2)
-        ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-bad]')?.textContent.includes('See the reason on this page, and apply again.')"))->toBeTrue();
+        ->and($page->script("document.querySelector('[data-test=lifecycle] [data-test=step-bad]')?.textContent.includes('See the reason on this page, and apply again whenever you\\'re ready.')"))->toBeTrue();
 
     $page->assertSeeIn('[data-test="lifecycle-badge"]', 'Not Approved')
         ->click('[data-test="apply-again"]')
@@ -520,7 +520,7 @@ it('warns an approved company, before it sends a change, that sending it stops i
         // The bank account is a card of the main column now (amendment 16(e)).
         ->assertSeeIn('[data-test="payment"]', 'Bank transfer is temporarily unavailable')
         ->assertSeeIn('[data-test="lifecycle-badge"]', 'Approved')
-        ->assertSeeIn('[data-test="step-good"]', 'You can order at company prices.')
+        ->assertSeeIn('[data-test="step-good"]', 'You\'re all set: you can order at company prices.')
         ->click('[data-test="change"]')
         ->assertPresent('[data-test="change-warning"]')
         ->assertSee("These changes go to our team as a new application: you keep ordering until you send them, then can't order until they are approved.")
@@ -649,7 +649,7 @@ it('sends a company with no saved address to add one, brings it back, and saves 
     $page->navigate('/sa/en/account/company')
         ->assertSee('Under Review')
         ->assertSee('No Saved Addresses')
-        ->assertSee('Add one, and you come straight back here to pick it.')
+        ->assertSee('Add one, and we\'ll bring you straight back here to pick it.')
         // An address is kept, but there is nothing to pick: no "Saved" beside the empty list (26(c)).
         ->assertMissing('[data-test="address-picker"] [data-test="save-mark"]')
         ->click('[data-test="add-address"]')

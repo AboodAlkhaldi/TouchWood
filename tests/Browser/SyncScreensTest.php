@@ -411,7 +411,7 @@ it('refuses the Provider form when Save is pressed, says the failed test under t
     FakeProvider::bound()->failure = 'The provider answered 503.';
     $page->type('#provider-key', 'k')->type('#provider-secret', 's')->click('[data-test="connection-submit"]');
 
-    expect(browserSoon($page, "document.querySelector('[data-test=\"connection-form\"] [data-test=\"form-error\"]')?.textContent.includes('Failed to read the provider: The provider answered 503.')"))->toBeTrue()
+    expect(browserSoon($page, "document.querySelector('[data-test=\"connection-form\"] [data-test=\"form-error\"]')?.textContent.includes('Couldn\'t read the provider: The provider answered 503.')"))->toBeTrue()
         ->and(browserSoon($page, "document.getElementById('provider-key')?.value === ''"))->toBeTrue()
         ->and(DB::table('sync.connections')->where('store_id', Fx::storeId('ae'))->exists())->toBeFalse();
 

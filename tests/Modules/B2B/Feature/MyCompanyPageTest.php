@@ -425,7 +425,7 @@ it('fills and saves a draft without a confirmed phone, refuses its send at the t
     $refused = $browser->post('/sa/en/account/company/draft/send');
     $props = myCompanyProps($browser);
 
-    expect(AdminBrowser::formError($refused))->toBe('Couldn\'t send the application: your phone number isn\'t confirmed. Confirm it on your account\'s Phone page, then send.')
+    expect(AdminBrowser::formError($refused))->toBe('We couldn\'t send your application: your phone number isn\'t confirmed yet. Please confirm it on your account\'s Phone page, then send.')
         ->and($props['company'])->toBeNull()
         ->and($props['draft']['values']['name'])->toBe('Al Noor Trading');
 });
@@ -669,7 +669,7 @@ it('shows the company of the store being browsed, names the one elsewhere, and o
         ->and($props['elsewhere'][0]['status'])->toBe('APPROVED')
         ->and($props['prefill']['name'] ?? null)->toBe('Al Noor Trading')
         ->and($props['prefill']['fromStoreNameEn'] ?? null)->toBe('Saudi Arabia')
-        ->and(array_column($line, 'text'))->toBe(['Apply in this store to order here: each store approves its own companies.'])
+        ->and(array_column($line, 'text'))->toBe(['To order here, apply in this store first. Each store approves its own companies.'])
         // Approved there: nothing to say in its own store.
         ->and($saudiLine)->toBe([]);
 

@@ -297,8 +297,8 @@ it('keeps reviews, the rating, questions and both forms on a page only sold out 
     $written = $browser->post("/sa/en/products/{$product}/reviews", ['rating' => 4, 'body' => 'Solid and quiet.', 'back' => shopSectionsUrl($product)]);
     $asked = $browser->post("/sa/en/products/{$product}/questions", ['body' => 'Does it fit a 60 cm cabinet?', 'back' => shopSectionsUrl($product)]);
 
-    expect(AdminBrowser::flashed($written, 'status'))->toBe('Thanks — your review shows once the store approves it.')
-        ->and(AdminBrowser::flashed($asked, 'status'))->toBe('Thanks — the answer shows here and in your account.')
+    expect(AdminBrowser::flashed($written, 'status'))->toBe('Thanks for your review! It\'ll appear once we approve it.')
+        ->and(AdminBrowser::flashed($asked, 'status'))->toBe('Thanks for asking! We\'ll answer here and in your account.')
         ->and(DB::table('feedback.reviews')->where('customer_id', $sara)->count())->toBe(1)
         ->and(DB::table('feedback.questions')->where('customer_id', $sara)->count())->toBe(1)
         // Written, though still waiting: no second one, on this page as on any (§1.1).

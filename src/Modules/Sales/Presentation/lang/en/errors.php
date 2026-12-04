@@ -7,23 +7,23 @@ declare(strict_types=1);
 return [
     'may_not_order' => [
         'title' => 'You Can\'t Order Yet',
-        'detail' => 'Your account can\'t place orders in this store now. Check your account page for what\'s missing.',
+        'detail' => 'Your account can\'t place orders in this store right now. Your account page shows what\'s missing.',
     ],
     'not_for_your_account' => [
         'title' => 'Not Sold to Your Account',
-        'detail' => 'This product isn\'t sold to your type of account.',
+        'detail' => 'Sorry, this product isn\'t sold to your type of account.',
     ],
     'not_orderable' => [
         'title' => 'Can\'t Be Ordered',
-        'detail' => 'One of the products can\'t be ordered as it is. Check its quantity and try again.',
+        'detail' => 'One of the products can\'t be ordered as it is. Please check its quantity and try again.',
     ],
     'address_not_usable' => [
         'title' => 'Address Can\'t Be Used',
-        'detail' => 'Choose a delivery address in this store, or complete the one you chose.',
+        'detail' => 'Please choose a delivery address in this store, or complete the one you chose.',
     ],
     'address_in_other_store' => [
         'title' => 'Served by Another Store',
-        'detail' => 'This address is served by our :storeEn store — order from there, or choose another address.',
+        'detail' => 'This address is served by our :storeEn store. Please order from there, or choose another address.',
     ],
     'shipping_fee_not_set' => [
         'title' => 'Shipping Fee Not Set',
@@ -31,7 +31,7 @@ return [
     ],
     'way_to_pay_not_offered' => [
         'title' => 'Way to Pay Not Offered',
-        'detail' => 'This way to pay isn\'t offered for your account. Choose another.',
+        'detail' => 'Sorry, this way to pay isn\'t offered for your account. Please choose another.',
     ],
     'sign_in_to_use_coupon' => [
         'title' => 'Sign In to Use a Coupon',
@@ -39,11 +39,11 @@ return [
     ],
     'payment_being_confirmed' => [
         'title' => 'Payment Being Confirmed',
-        'detail' => 'A payment is being confirmed. Try again once it is answered.',
+        'detail' => 'We\'re confirming a payment right now. Please try again once we have its result.',
     ],
     'payment_link_ended' => [
         'title' => 'Payment Link Ended',
-        'detail' => 'This payment link has ended.',
+        'detail' => 'Sorry, this payment link has ended.',
     ],
     'payment_request_not_allowed' => [
         'title' => 'Payment Request Not Available',
@@ -51,7 +51,7 @@ return [
     ],
     'payment_in_progress' => [
         'title' => 'Payment In Progress',
-        'detail' => 'A payment is already in progress in another window.',
+        'detail' => 'You already have a payment in progress in another window.',
     ],
     'terms_not_accepted' => [
         'title' => 'Terms Not Accepted',
@@ -67,7 +67,7 @@ return [
     ],
     'checkout_try_not_found' => [
         'title' => 'Payment Not Found',
-        'detail' => 'Couldn\'t find this payment.',
+        'detail' => 'We couldn\'t find this payment.',
     ],
     'test_order_not_shippable' => [
         'title' => 'Test Order',
@@ -79,11 +79,11 @@ return [
     ],
     'too_many_payment_tries' => [
         'title' => 'Too Many Tries',
-        'detail' => 'Too many tries. Try again in :minutes minutes.',
+        'detail' => 'Too many tries. Please try again in :minutes minutes.',
     ],
     'too_many_coupon_tries' => [
         'title' => 'Too Many Wrong Codes',
-        'detail' => 'Couldn\'t try the code: too many codes that match no coupon. Try again in :minutes minutes.',
+        'detail' => 'Too many codes didn\'t match a coupon. Please try again in :minutes minutes.',
     ],
     'too_many_waiting_orders' => [
         'title' => 'Too Many Orders Waiting',
@@ -91,19 +91,19 @@ return [
     ],
     'quote_not_found' => [
         'title' => 'Checkout Not Found',
-        'detail' => 'This checkout was not found. Start the checkout again.',
+        'detail' => 'We couldn\'t find this checkout. Please start the checkout again.',
     ],
     'quote_expired' => [
         'title' => 'Checkout Expired',
-        'detail' => 'Your checkout expired. We\'ve worked it out again — check it and place the order.',
+        'detail' => 'Your checkout timed out, so we\'ve worked it out again. Please check it and place the order.',
     ],
     'quote_changed' => [
         'title' => 'Your Checkout Changed',
-        'detail' => 'Something in your order changed since you started. Check the new totals and place the order again.',
+        'detail' => 'Something in your order changed since you started. Please check the new totals and place the order again.',
     ],
     'not_cancellable' => [
         'title' => 'Can\'t Be Cancelled',
-        'detail' => 'This order can no longer be cancelled.',
+        'detail' => 'Sorry, this order can no longer be cancelled.',
     ],
     'not_editable' => [
         'title' => 'Can\'t Be Changed',
@@ -115,7 +115,7 @@ return [
     ],
     'return_not_allowed' => [
         'title' => 'Return Not Allowed',
-        'detail' => 'You can\'t return this: the return window has passed, or there are more pieces or photos than allowed.',
+        'detail' => 'Sorry, you can\'t return this: the return window has passed, or there are more pieces or photos than allowed.',
     ],
     'too_many_files' => [
         'title' => 'Can\'t Add More Files',
@@ -131,11 +131,11 @@ return [
     ],
     'order_not_found' => [
         'title' => 'Order Not Found',
-        'detail' => 'No such order was found.',
+        'detail' => 'We couldn\'t find this order.',
     ],
     'return_not_found' => [
         'title' => 'Return Not Found',
-        'detail' => 'No such return was found.',
+        'detail' => 'We couldn\'t find this return.',
     ],
     'invalid_sales_attribute' => [
         'title' => 'Check the Details',

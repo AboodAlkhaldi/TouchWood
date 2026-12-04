@@ -286,7 +286,7 @@ describe('M2 · a new coupon', function () {
         $otherStore = couponScreensManager()->post('/admin/coupons', couponScreensForm(['store' => 'eg']));
 
         expect([$viewer->getStatusCode(), $otherStore->getStatusCode()])->toBe([302, 302])
-            ->and(couponScreensFieldError($viewer, 'form'))->toBe("Couldn't do that: it isn't one of your jobs. Ask an administrator for it.")
+            ->and(couponScreensFieldError($viewer, 'form'))->toBe("You don't have permission for this. Ask an administrator if you need it.")
             ->and(DB::table('promotions.coupons')->count())->toBe(0);
     });
 });

@@ -9,7 +9,7 @@ return [
     // The header's count of products (its lines, shop-design.md Q2).
     'products' => ['zero' => ':count products', 'one' => ':count product', 'two' => ':count products', 'few' => ':count products', 'many' => ':count products', 'other' => ':count products'],
     'pieces' => ['zero' => ':count pieces', 'one' => ':count piece', 'two' => ':count pieces', 'few' => ':count pieces', 'many' => ':count pieces', 'other' => ':count pieces'],
-    'empty' => 'Your cart is empty',
+    'empty' => 'Your cart\'s still empty. Let\'s find something you\'ll love!',
     'continue' => 'Continue Shopping',
     'best_sellers' => 'Best Sellers',
     'mode' => ['RETAIL' => 'Retail', 'WHOLESALE' => 'Wholesale'],
@@ -50,22 +50,22 @@ return [
     'summary' => [
         'title' => 'Summary',
         'subtotal' => 'Subtotal',
-        'later' => 'The coupon, points and VAT are worked out at checkout.',
+        'later' => 'We\'ll work out the coupon, points and VAT at checkout.',
         'shipping' => 'Shipping',
         'shipping_later' => 'Worked out at checkout',
         'checkout' => 'Checkout',
         'fix_first' => 'Fix the marked lines first',
-        'sign_in_first' => 'Sign in or register to check out. Your cart comes with you.',
+        'sign_in_first' => 'Sign in or create an account to check out. Don\'t worry, your cart comes with you.',
         // The phone's Checkout bar (shop-design.md §7).
         'before_vat' => 'before VAT',
     ],
     // Why this account may not order yet, and its one fix (R1-17; §4.2 B12).
     'block' => [
-        'ACCOUNT_NOT_ACTIVE' => 'Your account can\'t place orders. Contact the store for help.',
-        'EMAIL_UNVERIFIED' => 'Verify your email to place orders.',
-        'PHONE_COUNTRY_NOT_SERVED' => 'We can\'t take orders with a phone number from this country. Change your phone number to order.',
-        'PHONE_UNVERIFIED' => 'Verify your phone number to place orders.',
-        'COMPANY_NOT_APPROVED' => 'Your company must be approved here before it can order.',
+        'ACCOUNT_NOT_ACTIVE' => 'Your account can\'t place orders. Contact us, and we\'ll be glad to help.',
+        'EMAIL_UNVERIFIED' => 'One quick step: verify your email to start ordering.',
+        'PHONE_COUNTRY_NOT_SERVED' => 'Sorry, we can\'t take orders with a phone number from this country. Change your phone number to order.',
+        'PHONE_UNVERIFIED' => 'One quick step: verify your phone number to start ordering.',
+        'COMPANY_NOT_APPROVED' => 'Your company needs to be approved in this store before it can order.',
         'fix' => [
             'EMAIL_UNVERIFIED' => 'Verify Email',
             'PHONE_COUNTRY_NOT_SERVED' => 'Change Phone',
@@ -76,15 +76,15 @@ return [
     // Free shipping, the next gift and the points (R1-12 to R1-14).
     'extras' => [
         'add_more' => 'Add',
-        'for_free_shipping' => 'more for free shipping.',
-        'ships_free' => 'Your order ships free.',
+        'for_free_shipping' => 'more and shipping\'s on us!',
+        'ships_free' => 'Good news: your order ships free!',
         'free_bar' => 'Toward free shipping',
         'spend_about' => 'Spend about',
-        'for_a_gift' => 'more for a free gift.',
-        'points' => ['zero' => 'You\'ll earn :count points with this order.', 'one' => 'You\'ll earn :count point with this order.', 'two' => 'You\'ll earn :count points with this order.', 'few' => 'You\'ll earn :count points with this order.', 'many' => 'You\'ll earn :count points with this order.', 'other' => 'You\'ll earn :count points with this order.'],
+        'for_a_gift' => 'more and a free gift is yours!',
+        'points' => ['zero' => 'This order earns you :count points.', 'one' => 'This order earns you :count point.', 'two' => 'This order earns you :count points.', 'few' => 'This order earns you :count points.', 'many' => 'This order earns you :count points.', 'other' => 'This order earns you :count points.'],
     ],
     'skipped' => [
-        'title' => 'Some items could not be added again',
+        'title' => 'We couldn\'t add some items again',
         'NOT_AVAILABLE' => 'no longer available.',
         'NOT_FOR_YOUR_ACCOUNT' => 'not sold to your account.',
     ],

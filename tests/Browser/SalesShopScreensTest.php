@@ -240,7 +240,7 @@ it('draws the cart\'s shipping, how much more ships free and the header\'s piece
     expect(browserUntil($page, "document.querySelector('[data-test=\"tab-cart\"]') !== null"))->toBeTrue();
     $page->click('[data-test="tab-cart"]');
     expect(browserUntil($page, "location.pathname === '/sa/en/cart'"))->toBeTrue()
-        ->and($text($page, '[data-test="free-shipping"]'))->toContain('Add')->toContain('50.00')->toContain('more for free shipping.')
+        ->and($text($page, '[data-test="free-shipping"]'))->toContain('Add')->toContain('50.00')->toContain('more and shipping\'s on us!')
         ->and($text($page, '[data-test="summary-shipping"]'))->toContain('Worked out at checkout')
         ->and(salesShopWide($page))->toBe('', 'the cart scrolls sideways');
 

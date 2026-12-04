@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 /*
-| Geist's writing rules for every English word on a screen (frontend.md 1.10): never "please",
-| "successfully", "Unable to", "Something went wrong" or "Oops".
+| Geist's writing rules for every English word on a screen (frontend.md 1.10): never "successfully", "Unable to",
+| "Something went wrong" or "Oops". "Please" is allowed since the owner approved the friendlier wording that uses it
+| (2026-12-02, the wording review of 2026-11-05).
 |
 | It reads the language files rather than the screens: a screen has no words of its own, it asks
 | for them through t() (frontend.md 1.5), so a banned phrase can only reach a person from here.
@@ -30,7 +31,7 @@ function bannedScreenPhrasesIn(string $text): array
 {
     $found = [];
 
-    foreach (['please', 'successfully', 'unable to', 'something went wrong', 'oops'] as $phrase) {
+    foreach (['successfully', 'unable to', 'something went wrong', 'oops'] as $phrase) {
         if (preg_match_all('/\b'.preg_quote($phrase, '/').'\b/i', $text, $matches) > 0) {
             array_push($found, ...$matches[0]);
         }
@@ -67,8 +68,6 @@ function writingRulesLines(array $lines, string $prefix = ''): array
 it('detects the banned phrases, whatever their case', function (string $text) {
     expect(bannedScreenPhrasesIn($text))->not->toBeEmpty();
 })->with([
-    'please' => ['Please try again later.'],
-    'please, mid-sentence' => ['Your account is blocked — please contact us.'],
     'successfully' => ['Settings saved successfully'],
     'unable to' => ['Unable to verify the code.'],
     'something went wrong' => ['Something Went Wrong'],
@@ -79,8 +78,9 @@ it('ignores ordinary words', function () {
     expect(bannedScreenPhrasesIn("Couldn't verify the code. Try again."))->toBeEmpty()
         ->and(bannedScreenPhrasesIn('Settings saved'))->toBeEmpty()
         ->and(bannedScreenPhrasesIn('Failed to load the page.'))->toBeEmpty()
-        // A word that only begins like a banned one.
-        ->and(bannedScreenPhrasesIn('A pleasant surprise'))->toBeEmpty();
+        // A word that only begins like a banned one, and "please", allowed since 2026-12-02 (owner).
+        ->and(bannedScreenPhrasesIn('A successful day'))->toBeEmpty()
+        ->and(bannedScreenPhrasesIn('Please try again in a minute.'))->toBeEmpty();
 });
 
 it('leaves out only files that exist', function () {

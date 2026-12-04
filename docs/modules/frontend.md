@@ -457,11 +457,11 @@ stylesheet, the same day.
 | Descriptions, helper text, notes, tooltips | Sentence case, one sentence, a period | Changing this region restarts all functions. |
 | Toasts | Sentence case, "{Noun} {past participle}", no period, never "successfully" | Settings saved |
 | Errors | "Couldn't …" for the person's own state, "Failed to …" for the system's; then the fix | Couldn't verify the code. Try again. |
-| Validation | Names the field and the rule, a period, no "please" | Email address is required. |
+| Validation | Names the field and the rule, a period | Email address is required. |
 | Placeholders | An example value, never an instruction | name@example.com |
 | Unknown values | An em dash | — |
 | Dismissal | "Cancel"; "Done" after a one-time display | |
-| Never | "please", "successfully", "Unable to", "Something went wrong", "Oops" | |
+| Never | "successfully", "Unable to", "Something went wrong", "Oops" ("please" allowed since the owner approved the friendlier wording, 2026-12-02) | |
 
 ### 1.11 shadcn's code under Geist's rules (owner, 2026-10-02 and 2026-10-03)
 

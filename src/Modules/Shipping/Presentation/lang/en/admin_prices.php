@@ -52,7 +52,7 @@ return [
         'covered_here' => 'Covered by :place in this price',
         'empty_level' => 'Nothing listed here: price the place above it whole.',
         'loading' => 'Loading the places',
-        'failed' => 'The places did not load.',
+        'failed' => 'Couldn\'t load the places.',
         'try_again' => 'Try Again',
     ],
     'delete_title' => 'Delete the :amount price?',

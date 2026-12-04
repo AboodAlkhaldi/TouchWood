@@ -7,7 +7,7 @@ declare(strict_types=1);
 return [
     'carrier_not_found' => [
         'title' => 'Carrier Not Found',
-        'detail' => 'No such carrier was found in this store.',
+        'detail' => 'Couldn\'t find this carrier in this store.',
     ],
     'carrier_still_on' => [
         'title' => 'Carrier Still On',
@@ -47,7 +47,7 @@ return [
     ],
     'box_not_found' => [
         'title' => 'Box Not Found',
-        'detail' => 'No such box was found in this store. Reload the page.',
+        'detail' => 'Couldn\'t find this box in this store. Reload the page.',
     ],
     'box_name_taken' => [
         'title' => 'Name Already Used',

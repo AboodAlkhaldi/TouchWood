@@ -292,7 +292,7 @@ describe('the newsletter box when the provider fails', function () {
 
         expect($en->json('type'))->toBe('ops.newsletter_unavailable')
             ->and($en->json('title'))->toBe('Message Not Sent')
-            ->and($en->json('detail'))->toBe('We couldn\'t send the message just now. Try again in a few minutes.')
+            ->and($en->json('detail'))->toBe('We couldn\'t send the message just now. Please try again in a few minutes.')
             ->and($ar->json('title'))->toBe('لم تُرسل الرسالة')
             ->and((string) $en->getContent())->not->toContain('Brevo')
             ->and(DB::table('ops.subscribers')->where('email', 'guest@example.test')->exists())->toBeTrue()

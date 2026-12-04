@@ -115,7 +115,7 @@ describe('F5, F6 · The product page', function () {
         $written = $browser->post("/sa/en/products/{$product}/reviews", ['rating' => 4, 'body' => 'Solid and quiet.']);
         $again = $browser->post("/sa/en/products/{$product}/reviews", ['rating' => 5, 'body' => 'Twice.']);
 
-        expect(AdminBrowser::flashed($written, 'status'))->toBe('Thanks — your review shows once the store approves it.')
+        expect(AdminBrowser::flashed($written, 'status'))->toBe('Thanks for your review! It\'ll appear once we approve it.')
             ->and($written->headers->get('Location'))->toEndWith($page)
             ->and(DB::table('feedback.reviews')->where('customer_id', $sara)->get(['rating', 'status'])->map(fn ($row) => (array) $row)->all())->toBe([['rating' => 4, 'status' => 'PENDING']])
             ->and(AdminBrowser::formError($again))->toContain('already reviewed');
@@ -128,7 +128,7 @@ describe('F5, F6 · The product page', function () {
         $asked = $browser->post("/sa/en/products/{$product}/questions", ['body' => 'Does it fit a 60 cm cabinet?']);
         $guest = (new AdminBrowser)->post("/sa/en/products/{$product}/questions", ['body' => 'Me too?']);
 
-        expect(AdminBrowser::flashed($asked, 'status'))->toBe('Thanks — the answer shows here and in your account.')
+        expect(AdminBrowser::flashed($asked, 'status'))->toBe('Thanks for asking! We\'ll answer here and in your account.')
             ->and(DB::table('feedback.questions')->where('customer_id', $sara)->value('locale'))->toBe('en')
             ->and($guest->headers->get('Location'))->toEndWith('/sa/en')
             ->and(DB::table('feedback.questions')->count())->toBe(1);

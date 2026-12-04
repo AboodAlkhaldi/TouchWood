@@ -170,7 +170,7 @@ describe('the addresses', function () {
             ->component('Catalog/Storefront/NotFound')
             ->has('frame.catalog.menu')
             // The shop's one not-found sentence, as its error page says it (owner, 2026-10-20).
-            ->where('translations', fn (Collection $words): bool => $words->get('errors.shop.sentence.404') === 'This page isn\'t available. Check the address, or go back to the store.'
+            ->where('translations', fn (Collection $words): bool => $words->get('errors.shop.sentence.404') === 'We couldn\'t find this page. Check the address, or let\'s get you back to the store.'
                 && ! $words->has('catalog::shop.not_found.text'))
         );
     })->with([
