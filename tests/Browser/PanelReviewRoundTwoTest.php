@@ -12,7 +12,7 @@ use function Pest\Laravel\seed;
 
 /*
 | The review's panel findings (owner, 2026-12-03, shop-design.md §18): the sidebar's current page is filled again, and
-| the panel's fields have an edge that can be found on a white card, while the shop's keep theirs.
+| the panel's fields have an edge that can be found on a white card; since 2026-12-05 the shop's too.
 */
 
 // Deliberately no RefreshDatabase: the served application opens its own connection (PanelFrameTest).
@@ -51,10 +51,10 @@ it('fills the sidebar\'s current page and gives the panel\'s fields a darker edg
         ->and($edge)->toBeGreaterThan(0.2);
 });
 
-it('keeps the shop\'s fields as they were', function () {
+it('gives the shop\'s fields the same darker edge (owner, 2026-12-05, shop-design.md §19)', function () {
     $page = visit('/sa/en/sign-in');
     // The email box takes the focus on arrival; its edge at rest is read once the focus has left it.
     $page->script('document.activeElement?.blur()');
 
-    expect($page->script(ROUND_TWO_ALPHA."(getComputedStyle(document.getElementById('email')).borderTopColor)"))->toBeLessThan(0.1);
+    expect($page->script(ROUND_TWO_ALPHA."(getComputedStyle(document.getElementById('email')).borderTopColor)"))->toBeGreaterThan(0.2);
 });
