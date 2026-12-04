@@ -96,7 +96,8 @@ final readonly class SubmitApplicationHandler
             throw new EmailNotVerified;
         }
 
-        if (! $account->phoneVerified) {
+        // Confirmed, or saved and not confirmed while the owner's switch is on (access.md amendment 103).
+        if (! $account->phoneAccepted) {
             throw new PhoneNotConfirmed;
         }
 

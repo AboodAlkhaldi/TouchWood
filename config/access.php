@@ -28,5 +28,9 @@ return [
         // store may set (the setting's own maximum). Access ends a session sooner — the store's
         // idle minutes, or its remembered days.
         'session_days' => (int) env('ACCESS_STOREFRONT_SESSION_DAYS', 365),
+        // TEMPORARY - the owner's switch while codes cannot be sent (2026-12-03, access.md amendment 103): a customer's
+        // number is saved without a code, marked not confirmed, and still lets them order and send a company
+        // application. Off by default; switched off, a not-confirmed number no longer lets anyone order.
+        'phone_without_code' => (bool) env('ACCESS_PHONE_WITHOUT_CODE', false),
     ],
 ];

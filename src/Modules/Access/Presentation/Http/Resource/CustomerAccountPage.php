@@ -59,6 +59,8 @@ final class CustomerAccountPage extends Data
         public bool $phoneCountryUnlisted,
         /** Both done: until then they may look around and fill a basket, but not order. */
         public bool $mayOrder,
+        /** The owner's switch is on and their phone is not confirmed: the Phone tab saves a number without a code (access.md amendment 103). */
+        public bool $phoneWithoutCode,
         public string $homeStore,
         public int $passwordMinimumLength,
         public array $addresses,

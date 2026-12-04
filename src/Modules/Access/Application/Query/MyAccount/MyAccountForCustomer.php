@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Access\Application\Query\MyAccount;
 
 use Modules\Access\Application\Customer\CurrentCustomer;
+use Modules\Access\Application\Customer\PhoneWithoutCode;
 use Modules\Access\Application\Permission\AccessPermissions;
 use Modules\Access\Application\Query\CustomerReader;
 use Modules\Access\Application\Security\ServedPhones;
@@ -35,6 +36,7 @@ final readonly class MyAccountForCustomer
         private CurrentCustomer $current,
         private CustomerRepository $customers,
         private ServedPhones $phones,
+        private PhoneWithoutCode $phoneWithoutCode,
     ) {}
 
     /**
@@ -63,7 +65,8 @@ final readonly class MyAccountForCustomer
             // The domain's own answer, never this page's arithmetic: what ordering waits for is
             // Access's rule and it may grow (§1.2) - with the SMS countries' part, as
             // AccessApi::customerMayOrder answers Sales (amendment 90).
-            mayOrder: $customer->mayOrder() && ! $phoneCountryUnlisted,
+            mayOrder: $customer->mayOrder($this->phoneWithoutCode->isOn()) && ! $phoneCountryUnlisted,
+            phoneWithoutCode: $this->phoneWithoutCode->isOn() && $customer->phoneVerifiedAt() === null,
             homeStoreId: $customer->homeStoreId(),
             deletionScheduledFor: $customer->deletionScheduledFor()?->format('Y-m-d'),
             marketingConsent: $customer->marketingConsent(),

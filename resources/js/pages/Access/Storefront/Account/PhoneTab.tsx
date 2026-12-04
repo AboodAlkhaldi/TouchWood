@@ -66,7 +66,8 @@ export function PhoneTab({ account }: Props) {
                             request.post(link('storefront.account.phone'), {
                                 preserveScroll: true,
                                 preserveState: true,
-                                onSuccess: () => setStep('code'),
+                                // The owner's switch (access.md amendment 103): the number is saved, with no code to type.
+                                onSuccess: () => (account.phoneWithoutCode ? request.reset() : setStep('code')),
                             }),
                         );
 
@@ -95,7 +96,9 @@ export function PhoneTab({ account }: Props) {
                     <CardTitle className="text-foreground">
                         <h2>{account.phone === null ? t('access::account.shop_add_phone') : t('access::account.shop_change_phone')}</h2>
                     </CardTitle>
-                    <CardDescription className="text-copy-14 text-muted-foreground">{t('access::account.shop_phone_dialog_body')}</CardDescription>
+                    <CardDescription className="text-copy-14 text-muted-foreground">
+                        {account.phoneWithoutCode ? t('access::account.shop_phone_without_code_body') : t('access::account.shop_phone_dialog_body')}
+                    </CardDescription>
                 </CardHeader>
 
                 <CardContent className="grid gap-6 px-6 pb-5">
@@ -113,8 +116,15 @@ export function PhoneTab({ account }: Props) {
                                         {account.phone === null ? (
                                             <span className="text-muted-foreground">{t('access::account.shop_no_phone')}</span>
                                         ) : (
-                                            <span className="tabular-nums">
-                                                <bdi dir="ltr">{account.phone}</bdi>
+                                            <span className="flex flex-wrap items-baseline gap-2">
+                                                <span className="tabular-nums">
+                                                    <bdi dir="ltr">{account.phone}</bdi>
+                                                </span>
+                                                {account.phoneVerified ? null : (
+                                                    <span className="text-copy-13 text-muted-foreground" data-test="phone-not-confirmed">
+                                                        {t('access::account.shop_phone_not_confirmed')}
+                                                    </span>
+                                                )}
                                             </span>
                                         )}
                                         <span className="text-copy-13 text-muted-foreground">{t('access::account.shop_phone_hint')}</span>
@@ -167,7 +177,7 @@ export function PhoneTab({ account }: Props) {
                 <CardFooter className="justify-end gap-2 border-t border-border bg-gray-100 px-6 py-4 [.border-t]:pt-4">
                     {step === 'number' ? (
                         <ActionButton type="submit" loading={request.processing} disabledReason={checks.reason} data-test="send-phone-code">
-                            {t('access::account.send_code')}
+                            {account.phoneWithoutCode ? t('access::account.save_phone') : t('access::account.send_code')}
                         </ActionButton>
                     ) : (
                         <>

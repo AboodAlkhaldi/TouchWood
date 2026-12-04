@@ -19,11 +19,13 @@ final readonly class CustomerMapper
 {
     public function __construct(
         private ServedPhones $phones,
+        private PhoneWithoutCode $phoneWithoutCode,
     ) {}
 
     public function toDto(Customer $customer): CustomerDto
     {
         $countryAllowed = $customer->phone() === null || $this->phones->reaches($customer->phone());
+        $confirmed = $customer->phoneVerifiedAt() !== null && $countryAllowed;
 
         return new CustomerDto(
             $customer->id(),
@@ -34,13 +36,15 @@ final readonly class CustomerMapper
             $customer->email()->value,
             $customer->phone()?->value,
             $customer->emailVerifiedAt() !== null,
-            $customer->phoneVerifiedAt() !== null && $countryAllowed,
+            $confirmed,
             $countryAllowed,
             $customer->language()->value,
             $customer->homeStoreId(),
             $customer->deletionScheduledFor()?->format(DATE_ATOM),
             $customer->isAnonymized(),
             $customer->marketingConsent(),
+            // Saved and not confirmed counts while the owner's switch is on (access.md amendment 103).
+            $confirmed || ($this->phoneWithoutCode->isOn() && $customer->phone() !== null && $countryAllowed),
         );
     }
 }
