@@ -80,9 +80,7 @@ void createInertiaApp({
 
         createRoot(el).render(rendered);
     },
-    progress: {
-        // The brand colour, read from the theme rather than written here, so a campaign theme moves
-        // the loading bar with everything else.
-        color: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim(),
-    },
+    // No line across the top: the page being opened shows as a skeleton in the layout instead (owner, 2026-12-05,
+    // shop-design.md §19; lib/use-page-visit.ts).
+    progress: false,
 });

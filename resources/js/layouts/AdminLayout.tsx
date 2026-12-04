@@ -6,6 +6,7 @@ import { AppUserMenu } from '@/components/AppUserMenu';
 import { LanguageButton } from '@/components/LanguageButton';
 import { Note } from '@/components/Note';
 import { PageHeader, type Crumb } from '@/components/PageHeader';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { Bell } from '@/components/ops/Bell';
 import { Toasts } from '@/components/Toasts';
 import { SyncDocument } from '@/components/SyncDocument';
@@ -14,6 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { entryHere, pathOf } from '@/lib/menu-here';
 import { useTranslator } from '@/lib/t';
+import { usePageVisit } from '@/lib/use-page-visit';
 import type { SharedProps } from '@/types/page';
 
 /*
@@ -53,6 +55,7 @@ export function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail =
     const here = pathOf(page.url);
     const shownBanners = (banners ?? []).filter((banner) => banner.everywhere || here === '/admin');
     const t = useTranslator();
+    const opening = usePageVisit();
 
     const trail: Crumb[] = [...(breadcrumbs ?? defaultTrail(menu, here)), { label: title }];
 
@@ -89,31 +92,38 @@ export function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail =
                     </header>
 
                     {/* A div, not a main: SidebarInset is the main landmark already. */}
-                    <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-5">
-                        <div className="flex flex-col gap-1">
-                            <PageHeader items={trail} phoneTrail={phoneTrail} actions={action} />
-                            {subtitle ? <p className="text-copy-13 text-muted-foreground">{subtitle}</p> : null}
-                        </div>
+                    <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-5" aria-busy={opening !== null}>
+                        {/* Another page opening: its skeleton in place of this one's header and content (shop-design.md §19). */}
+                        {opening !== null ? (
+                            <PageSkeleton path={opening} />
+                        ) : (
+                            <>
+                                <div className="flex flex-col gap-1">
+                                    <PageHeader items={trail} phoneTrail={phoneTrail} actions={action} />
+                                    {subtitle ? <p className="text-copy-13 text-muted-foreground">{subtitle}</p> : null}
+                                </div>
 
-                        {/* Over every page, or Home only (payments.md §4.2). Never on paper. */}
-                        {shownBanners.length > 0 ? (
-                            <div className="grid gap-2 print:hidden" data-test="admin-banners">
-                                {shownBanners.map((banner) => (
-                                    <Note key={banner.text} variant={banner.error ? 'error' : 'warning'} label={banner.label} data-test="admin-banner">
-                                        {banner.text}
-                                        {banner.href === null ? null : (
-                                            <>
-                                                {' '}
-                                                <Link href={banner.href} className="link">
-                                                    {banner.linkText}
-                                                </Link>
-                                            </>
-                                        )}
-                                    </Note>
-                                ))}
-                            </div>
-                        ) : null}
-                        {children}
+                                {/* Over every page, or Home only (payments.md §4.2). Never on paper. */}
+                                {shownBanners.length > 0 ? (
+                                    <div className="grid gap-2 print:hidden" data-test="admin-banners">
+                                        {shownBanners.map((banner) => (
+                                            <Note key={banner.text} variant={banner.error ? 'error' : 'warning'} label={banner.label} data-test="admin-banner">
+                                                {banner.text}
+                                                {banner.href === null ? null : (
+                                                    <>
+                                                        {' '}
+                                                        <Link href={banner.href} className="link">
+                                                            {banner.linkText}
+                                                        </Link>
+                                                    </>
+                                                )}
+                                            </Note>
+                                        ))}
+                                    </div>
+                                ) : null}
+                                {children}
+                            </>
+                        )}
                     </div>
                 </SidebarInset>
             </SidebarProvider>

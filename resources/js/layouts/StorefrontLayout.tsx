@@ -2,6 +2,7 @@ import { type ComponentType, lazy, type ReactNode, Suspense, useEffect, useState
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { IconChevronDown, IconChevronLeft, IconHeart, IconHome, IconLayoutDashboard, IconLogout, IconMail, IconMapPin, IconMenu2, IconPhone, IconSearch, IconShoppingCart, IconUser } from '@tabler/icons-react';
 import { Bell } from '@/components/ops/Bell';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { Toasts } from '@/components/Toasts';
 import { SyncDocument } from '@/components/SyncDocument';
 import { preloadStaticSelect, StaticSelect } from '@/components/StaticSelect';
@@ -26,6 +27,7 @@ import { figure, intlLocale } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
 import { ContentLink } from '@/components/content/ContentLink';
 import { useTranslator } from '@/lib/t';
+import { usePageVisit } from '@/lib/use-page-visit';
 import type { ShopAddressData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
 import type { ContentAlternateData, ContentHeadData } from '@/types/generated/Modules/Content/Presentation/Http/Resource';
 import type { ContentFrame, SharedProps, ShopperLine } from '@/types/page';
@@ -96,6 +98,7 @@ export function StorefrontLayout({ title, children, address, head, bands = false
     const content = frame?.content;
     const words = content?.words ?? {};
     const inStore = shop !== null && shop !== undefined;
+    const opening = usePageVisit();
     // The newsletter box (ops.md §4.15 O11) loads once the page has drawn, so no shop page carries it on first
     // paint (the page budget; a lazy part drawn by the server would break its render).
     const newsletter = !inStore || staffView ? null : (bell?.newsletter ?? null);
@@ -258,7 +261,10 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                 {inStore && content?.preview ? <PreviewLine name={content.preview} words={words} store={shop.code} locale={locale} /> : null}
                 <ShopperLines lines={shopperLines ?? []} />
 
-                <main className={bands ? 'w-full flex-1 pb-6 sm:pb-8' : 'shop-box flex-1 py-6 sm:py-8'}>{children}</main>
+                <main className={bands ? 'w-full flex-1 pb-6 sm:pb-8' : 'shop-box flex-1 py-6 sm:py-8'} aria-busy={opening !== null}>
+                    {/* Another page opening: its skeleton in place of this one, the frame staying (shop-design.md §19). */}
+                    {opening !== null ? <PageSkeleton path={opening} className={bands ? 'shop-box pt-6 sm:pt-8' : ''} /> : children}
+                </main>
 
                 {/* The design's dark footer, in the sidebar's colours in both modes (shop-design.md §2.5). */}
                 <footer data-mode="dark" className="bg-logo-navy text-foreground" data-test="shop-footer">

@@ -99,13 +99,13 @@ export function CategoryMenuBar({ menu, words, wholesale }: { menu: ShopMenuItem
                                         {menu.map((top) => (
                                             <li key={top.id} className="grid content-start gap-1">
                                                 <NavigationMenuLink asChild>
-                                                    <Link href={link('storefront.catalog.category', { slug: top.slug })} className="text-label-14 font-semibold text-foreground">
+                                                    <Link prefetch href={link('storefront.catalog.category', { slug: top.slug })} className="text-label-14 font-semibold text-foreground">
                                                         {top.name}
                                                     </Link>
                                                 </NavigationMenuLink>
                                                 {top.children.map((child) => (
                                                     <NavigationMenuLink key={child.id} asChild>
-                                                        <Link href={link('storefront.catalog.category', { slug: child.slug })} className="text-copy-14 text-muted-foreground">
+                                                        <Link prefetch href={link('storefront.catalog.category', { slug: child.slug })} className="text-copy-14 text-muted-foreground">
                                                             {child.name}
                                                         </Link>
                                                     </NavigationMenuLink>
@@ -118,7 +118,7 @@ export function CategoryMenuBar({ menu, words, wholesale }: { menu: ShopMenuItem
                             {menu.slice(0, IN_ROW).map((top, index) => (
                                 <NavigationMenuItem key={top.id} className={fit === null ? ROW_CLASS[index] : index < fit ? '' : 'hidden'}>
                                     <NavigationMenuLink asChild>
-                                        <Link href={link('storefront.catalog.category', { slug: top.slug })} className="text-label-14 whitespace-nowrap" data-test="top-category">
+                                        <Link prefetch href={link('storefront.catalog.category', { slug: top.slug })} className="text-label-14 whitespace-nowrap" data-test="top-category">
                                             {top.name}
                                         </Link>
                                     </NavigationMenuLink>

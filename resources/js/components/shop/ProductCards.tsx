@@ -133,6 +133,8 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
         <article className="group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow,translate] hover:border-navy-500 hover:shadow-border-medium motion-safe:hover:-translate-y-0.5" data-test={test}>
             <Link
                 href={href}
+                // Loaded on hover, so the click opens at once (shop-design.md §19).
+                prefetch
                 className="relative block aspect-square overflow-hidden bg-gray-100"
                 // The name's link below is the card's one for a screen reader and the keyboard: this one repeats it.
                 aria-hidden="true"
@@ -188,7 +190,7 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
             <div className="grid content-start gap-1 p-2 sm:p-3">
                 {card.brand ? <span className="truncate text-label-12 text-muted-foreground" data-test="card-brand">{card.brand}</span> : null}
                 {/* Two lines kept, so cards line up. */}
-                <Link href={href} className="line-clamp-2 min-h-[2lh] text-label-12 leading-snug text-foreground hover:underline sm:text-label-14" data-test="card-name">
+                <Link prefetch href={href} className="line-clamp-2 min-h-[2lh] text-label-12 leading-snug text-foreground hover:underline sm:text-label-14" data-test="card-name">
                     {card.name}
                     {/* The flags and the percent off, read with the card (shop-design.md §4.3): drawn over the photo, hidden there. */}
                     {flags.length > 0 || off > 0 || ribbon !== null ? <span className="sr-only">{[...(ribbon !== null ? [ribbon] : []), ...flags.map((flag) => flag.text), ...(off > 0 ? [t('catalog::shop.price.off', { percent: figure(locale, off) })] : [])].map((text) => `, ${text}`).join('')}</span> : null}
@@ -476,7 +478,7 @@ export function CompactRows({ cards, test = 'card' }: { cards: ShopCardData[]; t
                             <ShopPhoto photo={card.photo} size="card" alt="" className="size-full object-contain" />
                         </Link>
                         <span className="grid min-w-0 gap-0.5">
-                            <Link href={href} className="line-clamp-2 text-label-14 text-foreground hover:underline" data-test="card-name">
+                            <Link prefetch href={href} className="line-clamp-2 text-label-14 text-foreground hover:underline" data-test="card-name">
                                 {card.name}
                             </Link>
                             <CardPriceLine card={card} />
