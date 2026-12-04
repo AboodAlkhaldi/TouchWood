@@ -700,6 +700,7 @@ describe('moving every company of one active type to another (§1.3, amendment 1
 
         staffTypesAdmin([B2BPermissions::COMPANY_TRANSFER_TYPE]);
         $locks = B2BFixtures::accountLocks();
+        /** @var ArrayObject<int, string> $rowLocks */
         $rowLocks = new ArrayObject;
         DB::listen(static function ($query) use ($rowLocks): void {
             if (preg_match('/"?(company|document)_types"?.*\bfor\s+(update|share|no key update|key share)\b/is', $query->sql) === 1) {
@@ -738,6 +739,7 @@ describe('the locks (lesson 37)', function () {
     it('never row-locks a type: the store\'s lock already serialises its writers, and a row lock would deadlock with a company saving a draft that points at it (the review of step 4)', function (Closure $type, Closure $change) {
         $id = $type();
         staffTypesAdmin();
+        /** @var ArrayObject<int, string> $rowLocks */
         $rowLocks = new ArrayObject;
         DB::listen(static function ($query) use ($rowLocks): void {
             if (preg_match('/"?(company|document)_types"?.*\bfor\s+(update|share|no key update|key share)\b/is', $query->sql) === 1) {
