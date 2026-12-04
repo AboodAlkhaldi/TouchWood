@@ -41,7 +41,7 @@
 | 200 / 300 | hover / pressed on a tint |
 | 400 | quiet border |
 | 500 / 600 | border on hover / when active or focused |
-| 700 | solid fill with white text: the navy button, the destructive confirm, a chart series; never a badge |
+| 700 | solid fill with white text: the navy button, the destructive confirm, a chart series; never a badge, except the shop's two urgency badges (the percent off, Last pieces; shop-design.md §19) |
 | 800 | solid fill on hover |
 | 900 | secondary text and icons on a tint; a badge's text |
 | 1000 | primary text |

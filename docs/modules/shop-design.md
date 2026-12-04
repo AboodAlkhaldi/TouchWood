@@ -628,3 +628,28 @@ the new design system (3c4106228) with main. Decided:
    account page said «المحفوظات» / "My Wishlist").
 7. **On a phone, the products list's filters fold behind a Filters button**, so the first product shows without
    scrolling past five fields; on a computer they stay open.
+
+## 19 · The owner's picks after the review, and loading with a skeleton (owner, 2026-12-05: "all picks you rec accepted")
+
+Chosen from the options shown 2026-12-05 (`.claude/resume/31-work-together-plan.md`):
+1. **Field edges findable in the shop too**: `--input` is `gray-alpha-500` and its hover `gray-alpha-600` everywhere,
+   panel and shop (replaces §18 point 1's "the shop's fields keep theirs").
+2. **The code box reads «رمز التحقق» / "Verification Code"**, true whatever carried the code (WhatsApp, or the log
+   under the owner's emergency switch).
+3. **Card badges: money and time solid, the rest soft.** The percent off is solid red (`red-700`, white words) on the
+   card, beside the price and on the product page; Last pieces is solid copper (the logo's `logo-copper-deep`, fixed in
+   both modes over a photo, white words). New arrival, Best seller and the store's labels stay soft with their white
+   ring. (DESIGN.md's "700: never a badge" gains this one exception.)
+4. **A campaign on a card is a ribbon across the photo's foot**: the theme's word on the start side, the percent off
+   on the end side, navy (`logo-navy`, fixed over a photo), in place of the word's flag and the separate percent. The
+   product page keeps the word as a flag beside the brand (§6.3) and the theme's ribbon artwork on the photo.
+5. **A campaign theme changes artwork only**, as before (themes.css; content.md §1.8): no colour of its own.
+6. **G2 corners where the browser draws them**: with `corner-shape: squircle` (Chrome and Edge from 139), every rounded
+   part takes a squircle's continuous curve, its radius about 1.6 times larger so it reads the same size; a round part
+   (`rounded-full`) stays a circle. Other browsers keep today's round corners.
+7. **Loading with a skeleton** (owner: the content should show at once and fill, not a line across the top): Inertia's
+   top progress line is off. On a click to another page the frame stays - the shop's header and footer, the panel's
+   sidebar and top bar - and the content area shows a skeleton shaped like the page coming (the shop's home, a list of
+   cards, a product, the cart, a panel list, a form, or a plain page) until it arrives. A form sent, a filter or a
+   partial reload keeps the page and its own spinner. The shop's main links start loading on hover. A first open or a
+   refresh is the server's finished page, with the browser's own spinner, which no site can hide.
