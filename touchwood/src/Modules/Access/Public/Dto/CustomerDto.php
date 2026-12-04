@@ -43,5 +43,10 @@ final readonly class CustomerDto
         public bool $anonymized = false,
         /** Agreed to offers and news (amendment 79): marketing email only when true. Service messages ignore it. */
         public bool $marketingConsent = false,
+        /**
+         * The phone lets them order: confirmed, or - while the owner's switch is on (access.md amendment 103) - saved and
+         * not confirmed. `phoneVerified` keeps its meaning (confirmed by code), which WhatsApp messages need.
+         */
+        public bool $phoneAccepted = false,
     ) {}
 }

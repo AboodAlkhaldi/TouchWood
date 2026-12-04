@@ -68,9 +68,10 @@ final readonly class CheckoutPages
         $rows = array_map(static fn (AddressDto $address): CheckoutAddressData => new CheckoutAddressData(
             $address->id, $address->label, $address->recipientName, $address->formatted, $address->isDefault, $address->isComplete,
         ), $addresses);
-        // The one phone delivery uses: the account's, once verified (access.md amendment 89).
+        // The one phone delivery uses: the account's, once verified (access.md amendment 89) - or saved and not
+        // confirmed while the owner's switch is on (amendment 103).
         $account = $this->access->customer($customerId);
-        $phone = $account?->phoneVerified === true ? $account->phone : null;
+        $phone = $account?->phoneAccepted === true ? $account->phone : null;
 
         if ($chosen === null) {
             return self::none($rows, null, $phone, testMode: $this->payments->inTestMode(StoreId::fromString($storeId)));

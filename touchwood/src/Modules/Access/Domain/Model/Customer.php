@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Access\Domain\Model;
 
 use DateTimeImmutable;
+use LogicException;
 use Modules\Access\Domain\Exception\InvalidAccessAttribute;
 use Modules\Access\Domain\Exception\InvalidCustomerStatus;
 use Modules\Access\Domain\ValueObject\EmailAddress;
@@ -246,6 +247,20 @@ final class Customer
         $this->markChanged('phone');
     }
 
+    /**
+     * The owner's switch while codes cannot be sent (access.md amendment 103): the number is kept, not confirmed. Only
+     * for an account with no confirmed phone - a confirmed one changes by code, as ever.
+     */
+    public function savePhoneNotConfirmed(PhoneNumber $phone): void
+    {
+        if ($this->phoneVerifiedAt !== null) {
+            throw new LogicException('A confirmed phone changes by code only.');
+        }
+
+        $this->phone = $phone;
+        $this->markChanged('phone');
+    }
+
     public function updateName(string $firstName, string $lastName): void
     {
         if ($this->firstName === $firstName && $this->lastName === $lastName) {
@@ -268,13 +283,15 @@ final class Customer
     }
 
     /**
-     * The person's part of handoff §7.4: Sales adds the company's part for a company account.
+     * The person's part of handoff §7.4: Sales adds the company's part for a company account. A phone not confirmed
+     * counts only while the owner's switch says so (access.md amendment 103), handed in by the caller.
      */
-    public function mayOrder(): bool
+    public function mayOrder(bool $phoneWithoutCode = false): bool
     {
         return $this->status === CustomerStatus::Active
             && $this->emailVerifiedAt !== null
-            && $this->phoneVerifiedAt !== null
+            && $this->phone !== null
+            && ($this->phoneVerifiedAt !== null || $phoneWithoutCode)
             && $this->deletionScheduledFor === null
             && $this->anonymizedAt === null;
     }

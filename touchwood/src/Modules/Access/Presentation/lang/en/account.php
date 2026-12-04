@@ -131,6 +131,11 @@ return [
     'shop_change_phone' => 'Change Phone Number',
     'shop_phone_dialog_body' => 'We send a code to the new number, and the one you have keeps working until it is entered.',
     'shop_phone_changed' => 'Phone number confirmed',
+    // The owner's temporary switch while codes cannot be sent (access.md amendment 103).
+    'save_phone' => 'Save Number',
+    'shop_phone_without_code_body' => 'Codes can\'t be sent right now, so we save your number without one. You can order straight away.',
+    'shop_phone_saved_not_confirmed' => 'Number saved. You can order now.',
+    'shop_phone_not_confirmed' => 'Not confirmed yet',
     'shop_password_note' => 'Changing it signs out every other browser you are signed in on.',
 
     'before_ordering' => 'Ordering',

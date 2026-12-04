@@ -129,6 +129,11 @@ return [
     'shop_change_phone' => 'تغيير الرقم',
     'shop_phone_dialog_body' => 'نرسل رمزًا إلى الرقم الجديد، ويبقى رقمك الحالي عاملًا إلى أن يُدخل.',
     'shop_phone_changed' => 'تم تأكيد رقمك',
+    // مفتاح المالك المؤقت حين لا يمكن إرسال الرموز (access.md التعديل 103).
+    'save_phone' => 'حفظ الرقم',
+    'shop_phone_without_code_body' => 'لا يمكن إرسال الرموز الآن، لذا نحفظ رقمك دون رمز. يمكنك الطلب مباشرة.',
+    'shop_phone_saved_not_confirmed' => 'حُفظ رقمك. يمكنك الطلب الآن.',
+    'shop_phone_not_confirmed' => 'لم يُؤكَّد بعد',
     'shop_password_note' => 'تغييرها يسجّل الخروج من كل متصفّح آخر أنت داخل منه.',
 
     'before_ordering' => 'الطلبات',

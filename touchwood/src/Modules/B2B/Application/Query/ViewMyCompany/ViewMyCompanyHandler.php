@@ -134,7 +134,8 @@ final readonly class ViewMyCompanyHandler
             ),
             $this->elsewhere($account->id, $homeStoreId),
             $company === null && $open === null ? $this->prefill($account->id, $homeStoreId) : null,
-            $account->phoneVerified,
+            // What Send waits for: a confirmed phone, or a saved one while the owner's switch is on (access.md amendment 103).
+            $account->phoneAccepted,
         );
     }
 

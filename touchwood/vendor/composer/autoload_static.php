@@ -4198,6 +4198,7 @@ class ComposerStaticInit3fe69173a46efb503ada0a0e74315d7f
         'Modules\\Access\\Application\\Customer\\CustomerShopperType' => __DIR__ . '/../..' . '/src/Modules/Access/Application/Customer/CustomerShopperType.php',
         'Modules\\Access\\Application\\Customer\\GuestVisitors' => __DIR__ . '/../..' . '/src/Modules/Access/Application/Customer/GuestVisitors.php',
         'Modules\\Access\\Application\\Customer\\InMemoryCustomerPageSections' => __DIR__ . '/../..' . '/src/Modules/Access/Application/Customer/InMemoryCustomerPageSections.php',
+        'Modules\\Access\\Application\\Customer\\PhoneWithoutCode' => __DIR__ . '/../..' . '/src/Modules/Access/Application/Customer/PhoneWithoutCode.php',
         'Modules\\Access\\Application\\Customer\\RequestCustomers' => __DIR__ . '/../..' . '/src/Modules/Access/Application/Customer/RequestCustomers.php',
         'Modules\\Access\\Application\\Customer\\StaffCustomerAction' => __DIR__ . '/../..' . '/src/Modules/Access/Application/Customer/StaffCustomerAction.php',
         'Modules\\Access\\Application\\Permission\\AccessPermissions' => __DIR__ . '/../..' . '/src/Modules/Access/Application/Permission/AccessPermissions.php',

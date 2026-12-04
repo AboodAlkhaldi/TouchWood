@@ -53,6 +53,8 @@ final readonly class MyCustomerAccountDto
         public bool $phoneCountryUnlisted,
         /** Both verifications done: until then they may look and fill a basket, not order (§1.2). */
         public bool $mayOrder,
+        /** The owner's switch is on and their phone is not confirmed: the Phone tab saves a number without a code (amendment 103). */
+        public bool $phoneWithoutCode,
         public string $homeStoreId,
         public ?string $deletionScheduledFor,
         /** The "offers and news" switch (amendment 79). */

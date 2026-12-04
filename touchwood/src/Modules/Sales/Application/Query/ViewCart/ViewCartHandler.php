@@ -187,7 +187,8 @@ final readonly class ViewCartHandler
             ! $customer->emailVerified => CartBlock::EmailUnverified,
             // Before "verify": such a phone reads as unverified, but only another number helps.
             ! $customer->phoneCountryAllowed => CartBlock::PhoneCountryNotServed,
-            ! $customer->phoneVerified => CartBlock::PhoneUnverified,
+            // Confirmed, or saved and not confirmed while the owner's switch is on (access.md amendment 103).
+            ! $customer->phoneAccepted => CartBlock::PhoneUnverified,
             $customer->accountType === AccountType::Company && ! $approvedCompany => CartBlock::CompanyNotApproved,
             default => null,
         };

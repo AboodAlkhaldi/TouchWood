@@ -1,0 +1,1 @@
+import{n as e}from"./cn-aJQKJ3PQ.js";import{SectionForm as t}from"./section-form-BV2_GMbc.js";var n=e();function r(e){return(0,n.jsx)(t,{...e})}export{r as default};

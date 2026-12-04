@@ -3559,6 +3559,7 @@ return array(
     'Modules\\Access\\Application\\Customer\\CustomerShopperType' => $baseDir . '/src/Modules/Access/Application/Customer/CustomerShopperType.php',
     'Modules\\Access\\Application\\Customer\\GuestVisitors' => $baseDir . '/src/Modules/Access/Application/Customer/GuestVisitors.php',
     'Modules\\Access\\Application\\Customer\\InMemoryCustomerPageSections' => $baseDir . '/src/Modules/Access/Application/Customer/InMemoryCustomerPageSections.php',
+    'Modules\\Access\\Application\\Customer\\PhoneWithoutCode' => $baseDir . '/src/Modules/Access/Application/Customer/PhoneWithoutCode.php',
     'Modules\\Access\\Application\\Customer\\RequestCustomers' => $baseDir . '/src/Modules/Access/Application/Customer/RequestCustomers.php',
     'Modules\\Access\\Application\\Customer\\StaffCustomerAction' => $baseDir . '/src/Modules/Access/Application/Customer/StaffCustomerAction.php',
     'Modules\\Access\\Application\\Permission\\AccessPermissions' => $baseDir . '/src/Modules/Access/Application/Permission/AccessPermissions.php',

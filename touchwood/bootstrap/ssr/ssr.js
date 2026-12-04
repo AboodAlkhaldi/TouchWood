@@ -10530,7 +10530,7 @@ function PhoneTab({ account }) {
 					checks.submit(() => request.post(link("storefront.account.phone"), {
 						preserveScroll: true,
 						preserveState: true,
-						onSuccess: () => setStep("code")
+						onSuccess: () => account.phoneWithoutCode ? request.reset() : setStep("code")
 					}));
 					return;
 				}
@@ -10556,7 +10556,7 @@ function PhoneTab({ account }) {
 						children: /* @__PURE__ */ jsx("h2", { children: account.phone === null ? t("access::account.shop_add_phone") : t("access::account.shop_change_phone") })
 					}), /* @__PURE__ */ jsx(CardDescription, {
 						className: "text-copy-14 text-muted-foreground",
-						children: t("access::account.shop_phone_dialog_body")
+						children: account.phoneWithoutCode ? t("access::account.shop_phone_without_code_body") : t("access::account.shop_phone_dialog_body")
 					})]
 				}),
 				/* @__PURE__ */ jsxs(CardContent, {
@@ -10570,12 +10570,19 @@ function PhoneTab({ account }) {
 								children: [account.phone === null ? /* @__PURE__ */ jsx("span", {
 									className: "text-muted-foreground",
 									children: t("access::account.shop_no_phone")
-								}) : /* @__PURE__ */ jsx("span", {
-									className: "tabular-nums",
-									children: /* @__PURE__ */ jsx("bdi", {
-										dir: "ltr",
-										children: account.phone
-									})
+								}) : /* @__PURE__ */ jsxs("span", {
+									className: "flex flex-wrap items-baseline gap-2",
+									children: [/* @__PURE__ */ jsx("span", {
+										className: "tabular-nums",
+										children: /* @__PURE__ */ jsx("bdi", {
+											dir: "ltr",
+											children: account.phone
+										})
+									}), account.phoneVerified ? null : /* @__PURE__ */ jsx("span", {
+										className: "text-copy-13 text-muted-foreground",
+										"data-test": "phone-not-confirmed",
+										children: t("access::account.shop_phone_not_confirmed")
+									})]
 								}), /* @__PURE__ */ jsx("span", {
 									className: "text-copy-13 text-muted-foreground",
 									children: t("access::account.shop_phone_hint")
@@ -10618,7 +10625,7 @@ function PhoneTab({ account }) {
 						loading: request.processing,
 						disabledReason: checks.reason,
 						"data-test": "send-phone-code",
-						children: t("access::account.send_code")
+						children: account.phoneWithoutCode ? t("access::account.save_phone") : t("access::account.send_code")
 					}) : /* @__PURE__ */ jsxs(Fragment$1, { children: [/* @__PURE__ */ jsx(Button, {
 						type: "button",
 						variant: "ghost",

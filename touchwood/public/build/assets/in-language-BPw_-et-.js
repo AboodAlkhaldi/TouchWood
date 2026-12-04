@@ -1,0 +1,1 @@
+import{y as e}from"./app-8Ln_4-VY.js";function t(){let{locale:t}=e().props;return(e,n)=>(t===`en`?n:e)??``}export{t};

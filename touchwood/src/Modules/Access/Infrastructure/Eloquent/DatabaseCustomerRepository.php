@@ -211,6 +211,8 @@ final readonly class DatabaseCustomerRepository implements CustomerRepository
     {
         return $this->db->table(self::TABLE)
             ->where('phone', $phone->value)
+            // Confirmed numbers only: one typed but never confirmed holds nobody back (access.md amendment 103).
+            ->whereNotNull('phone_verified_at')
             ->when($exceptCustomerId !== null, fn ($query) => $query->where('id', '<>', $exceptCustomerId))
             ->exists();
     }
