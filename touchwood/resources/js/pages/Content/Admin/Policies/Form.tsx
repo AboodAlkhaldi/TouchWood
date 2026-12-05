@@ -292,7 +292,7 @@ export default function Form(page: PolicyFormPageData) {
                     </div>
                 ))}
                 <Collapsible className="bg-card rounded-xl shadow-border grid min-w-0 gap-4 p-4" data-test="seo">
-                    <CollapsibleTrigger className="group flex items-center justify-between gap-2 text-start text-heading-16 text-foreground" data-test="seo-toggle">
+                    <CollapsibleTrigger className="group flex items-center justify-between gap-2 rounded-md text-start text-heading-16 text-foreground hover:text-primary" data-test="seo-toggle">
                         {t('content::admin_documents.fields.seo')}
                         <IconChevronDown className="size-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
                     </CollapsibleTrigger>

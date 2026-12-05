@@ -114,7 +114,7 @@ export default function ShopDrawer({ alternate }: Props) {
                             <ul className="grid py-1">
                                 {rows.map((row) => (
                                     <li key={row.key}>
-                                        <Link href={row.href} className="flex min-h-12 items-center gap-3 px-4 text-copy-14 text-foreground hover:bg-muted" data-test={`drawer-${row.key}`}>
+                                        <Link href={row.href} className="flex min-h-12 items-center gap-3 px-4 text-copy-14 text-foreground hover:bg-gray-alpha-200 hover:text-primary" data-test={`drawer-${row.key}`}>
                                             <span className="flex-1">{row.text}</span>
                                         </Link>
                                     </li>
@@ -143,7 +143,7 @@ export default function ShopDrawer({ alternate }: Props) {
                                 type="button"
                                 variant="ghost"
                                 size="xs"
-                                className="mx-4 mt-3 flex h-auto min-h-12 w-[calc(100%-(--spacing(8)))] justify-start gap-3 rounded-none border-t border-border px-0 text-start text-copy-14 whitespace-normal text-red-900 hover:bg-transparent hover:text-red-900"
+                                className="mx-4 mt-3 flex h-auto min-h-12 w-[calc(100%-(--spacing(8)))] justify-start gap-3 rounded-none border-t border-border px-0 text-start text-copy-14 whitespace-normal text-red-900 hover:bg-transparent hover:text-red-900 hover:underline"
                                 data-test="drawer-sign-out"
                                 onClick={() => router.post(link('storefront.account.sign-out'))}
                             >

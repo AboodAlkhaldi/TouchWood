@@ -10,7 +10,7 @@ return [
         'subject' => 'Confirm your email address',
         'lines' => [
             'Hello :name,',
-            'Thank you for creating an account. Open the link below to confirm this email address.',
+            'Welcome, and thank you for creating an account! Open the link below to confirm this email address.',
             'The link works for a limited time. If you did not create an account, ignore this email.',
         ],
         'action' => 'Confirm my email',
@@ -27,7 +27,7 @@ return [
         'subject' => 'Your invitation to the admin panel',
         'lines' => [
             'Hello :name,',
-            'You have been invited to the admin panel. Open the link below to choose your password and confirm your phone number.',
+            'Welcome! You\'ve been invited to the admin panel. Open the link below to choose your password and confirm your phone number.',
             'The link works for a limited time. If you did not expect this invitation, ignore this email.',
         ],
         'action' => 'Accept the invitation',
@@ -75,7 +75,7 @@ return [
         'subject' => 'Your company account is approved',
         'lines' => [
             'Hello :name,',
-            'Your company account has been approved: you can now place orders.',
+            'Congratulations! Your company account is approved: you can now place orders.',
         ],
         'note' => 'A note from our team: :note',
         'action' => 'Go to the shop',
@@ -84,7 +84,7 @@ return [
         'subject' => 'Your company application was not approved',
         'lines' => [
             'Hello :name,',
-            'Your company application was not approved.',
+            'We\'re sorry, but your company application wasn\'t approved this time.',
             'The reason: :reason',
             'Sign in to correct your application and send it again.',
         ],

@@ -451,7 +451,7 @@ function ReadsList({ reads, frame }: { reads: ReadsData; frame: SyncFrameData })
                     </TableHeader>
                     <TableBody>
                         {list.rows.map((read) => (
-                            <TableRow key={read.id} className="relative hover:bg-gray-alpha-100" data-test={`read-${read.id}`}>
+                            <TableRow key={read.id} className="relative hover:bg-gray-alpha-200" data-test={`read-${read.id}`}>
                                 <TableCell>
                                     {/* The whole row opens the read's page: its kind's link stretches over it. */}
                                     <Link href={`/admin/sync/reads/${read.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]" data-test="open-read">

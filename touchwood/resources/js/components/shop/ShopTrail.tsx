@@ -20,7 +20,7 @@ export function ShopTrail({ path, current }: { path: ShopLinkData[]; current: st
         <Breadcrumb data-test="trail">
             <BreadcrumbList>
                 <BreadcrumbItem>
-                    <BreadcrumbLink asChild className="font-medium text-muted-foreground hover:text-foreground">
+                    <BreadcrumbLink asChild className="font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
                         <Link href={shop ? `/${shop.code}/${locale}` : '/'}>{t('catalog::shop.home')}</Link>
                     </BreadcrumbLink>
                 </BreadcrumbItem>
@@ -28,7 +28,7 @@ export function ShopTrail({ path, current }: { path: ShopLinkData[]; current: st
                     <Fragment key={step.slug}>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem>
-                            <BreadcrumbLink asChild className="font-medium text-muted-foreground hover:text-foreground">
+                            <BreadcrumbLink asChild className="font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
                                 <Link href={link('storefront.catalog.category', { slug: step.slug })}>{step.name}</Link>
                             </BreadcrumbLink>
                         </BreadcrumbItem>

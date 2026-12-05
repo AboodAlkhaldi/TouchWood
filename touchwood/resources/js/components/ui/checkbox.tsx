@@ -12,7 +12,7 @@ function Checkbox({
       data-slot="checkbox"
       className={cn(
         "peer group/checkbox relative flex size-4 shrink-0 items-center justify-center rounded-sm border border-gray-alpha-700 bg-background transition-shadow outline-none after:absolute after:-inset-x-3 after:-inset-y-2 group-has-disabled/field:opacity-50 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-50",
-        "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary",
+        "data-[state=unchecked]:hover:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:hover:border-primary-hover data-[state=checked]:hover:bg-primary-hover data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary",
         "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
         "aria-invalid:border-red-800 aria-invalid:shadow-error-input aria-invalid:aria-checked:border-primary",
         className

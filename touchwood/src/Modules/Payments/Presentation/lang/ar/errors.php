@@ -38,7 +38,7 @@ return [
     ],
     'too_many_payment_sessions' => [
         'title' => 'محاولات كثيرة',
-        'detail' => 'محاولات كثيرة. حاول مجددًا بعد :minutes دقيقة.',
+        'detail' => 'محاولات كثيرة. حاول مرة أخرى بعد :minutes دقيقة من فضلك.',
     ],
     'no_online_payment' => [
         'title' => 'الدفع الإلكتروني متوقف',
@@ -62,7 +62,7 @@ return [
     ],
     'attempt_not_found' => [
         'title' => 'لم يُعثر على الدفعة',
-        'detail' => 'تعذر العثور على هذه الدفعة.',
+        'detail' => 'لم نعثر على هذه الدفعة.',
     ],
     'request_not_open' => [
         'title' => 'انتهى رابط الدفع هذا',

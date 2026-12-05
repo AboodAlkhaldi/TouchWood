@@ -6,15 +6,15 @@ declare(strict_types=1);
 // The screens themselves (stage 2b step 1) read the same file: there are no separate frontend
 // translation files, so one line is written once and used on both sides (frontend.md §1.5).
 return [
-    'registered' => 'Account created; confirm your address from our email. If it doesn\'t arrive, press Confirm Your Email for a new link',
+    'registered' => 'Welcome! Your account is ready. Confirm your email from the message we sent you; if it doesn\'t arrive, press Confirm Your Email for a new link',
     'registered_email_not_sent' => 'Account created, but we couldn\'t send the confirmation email right now. Press Confirm Your Email later for a new link',
     'verification_sent' => 'Confirmation link sent',
     'email_verified' => 'Email address confirmed',
     'code_sent' => 'Code sent to your phone',
     'reset_link_sent' => 'If this email belongs to an account, a reset link is on its way',
-    'password_reset' => 'Password changed; sign in with the new one',
+    'password_reset' => 'Your password is changed. Sign in with your new one',
     'password_changed' => 'Password changed, and every other session was signed out',
-    'email_changed' => 'Email changed; sign in with the new one',
+    'email_changed' => 'Your email is changed. Please sign in with the new one',
     'invitation_accepted' => 'Account created',
     'signed_out' => 'Signed out',
 
@@ -38,9 +38,9 @@ return [
     'send_code' => 'Send Code',
 
     'code_title' => 'Enter the Code',
-    'code_sent_to' => 'The code went to :phone.',
+    'code_sent_to' => 'We sent the code to :phone.',
     // The code field's one label: shadcn's InputOTP is one input, not a box per digit.
-    'code_label' => 'WhatsApp Code',
+    'code_label' => 'Verification Code',
     'code_incomplete' => 'Enter all :count digits of the code.',
     'trust_browser' => 'Trust This Browser for :hours Hours',
     'confirm' => 'Verify Code',
@@ -48,7 +48,7 @@ return [
     'resend_in' => 'Resend Code in :seconds Seconds',
 
     'forgot_title' => 'Choose a New Password',
-    'forgot_subtitle' => 'We will email you a link.',
+    'forgot_subtitle' => 'No worries. We\'ll email you a link to choose a new one.',
     'send_link' => 'Send Link',
 
     'reset_title' => 'Your New Password',
@@ -69,7 +69,7 @@ return [
     | a shopper has an email, not a work email, and signs in to their own account rather than to
     | an admin panel.
     */
-    'shop_sign_in_subtitle' => 'Your account, your addresses and your orders.',
+    'shop_sign_in_subtitle' => 'Welcome back! Your account, addresses and orders are waiting.',
     'customer_email' => 'Email',
     'first_name' => 'First Name',
     'last_name' => 'Last Name',
@@ -82,10 +82,10 @@ return [
     'register_subtitle' => 'One account for every country we sell in.',
     'account_type' => 'Kind of Account',
     'account_type_individual' => 'Myself',
-    'account_type_individual_hint' => 'Shopping as a person.',
+    'account_type_individual_hint' => 'Shopping for yourself.',
     'account_type_company' => 'My Company',
     'account_type_company_hint' => 'Your company details and documents come next.',
-    'account_type_permanent' => 'This choice can never be changed later.',
+    'account_type_permanent' => 'Choose carefully: this can\'t be changed later.',
     'account_type_required' => 'Choose a kind of account.',
     // The store's published policies by their names, each a link opening its page (flags-2026-11.md S3.4); a policy
     // the store has not published is its plain name.
@@ -100,15 +100,15 @@ return [
     'verify_title' => 'Confirm Your Email',
     'verify_subtitle' => 'The link goes to this address:',
     'verify_link_hours' => 'The link is good for :count hours.',
-    'verify_what_next' => 'Until you confirm it you can look around and fill a basket, but not order.',
+    'verify_what_next' => 'Until you confirm it, feel free to look around and fill your cart; you can order once it\'s confirmed.',
     'verify_resend' => 'Resend Link',
     'verify_pending' => 'Confirm Your Email',
-    'passwords_differ' => 'The two passwords are not the same.',
+    'passwords_differ' => 'The two passwords don\'t match.',
 
     // Asked for by the Geist screens (frontend.md 1.10): empty states' titles, disabled
     // buttons' reasons and dialogs' own words.
     'confirm_new_email' => 'Confirm New Email',
-    'resend_wait_reason' => 'A new code can be sent once the wait is over.',
+    'resend_wait_reason' => 'You can ask for a new code once the wait is over.',
 
     // The authenticator app at sign-in (amendment 91).
     'app_title' => 'Enter the Code from Your App',

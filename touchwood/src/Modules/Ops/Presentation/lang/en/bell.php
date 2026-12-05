@@ -7,10 +7,10 @@ return [
     'title' => 'Notifications',
     'name_unread' => 'Notifications, :count unread',
     'mark_all' => 'Mark All as Read',
-    'mark_failed' => "Couldn't mark them as read. Try again.",
+    'mark_failed' => "We couldn't mark them as read. Please try again.",
     'view_all' => 'View All',
-    'failed' => "Couldn't load your notifications.",
+    'failed' => "We couldn't load your notifications.",
     'retry' => 'Try Again',
-    'empty' => 'No notifications yet.',
+    'empty' => 'No notifications yet. We\'ll let you know when there\'s something new.',
     'unread' => 'Unread',
 ];

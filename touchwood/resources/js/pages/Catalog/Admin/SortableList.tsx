@@ -275,7 +275,7 @@ export function DragHandle({ handle, label, reason, disabled = false, test }: { 
             disabled={disabled}
             aria-label={name}
             title={name}
-            className="cursor-grab text-muted-foreground hover:bg-transparent active:cursor-grabbing"
+            className="cursor-grab text-muted-foreground active:cursor-grabbing"
             data-test={test}
         >
             <IconGripVertical aria-hidden="true" />

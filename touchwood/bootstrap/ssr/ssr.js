@@ -1,54 +1,54 @@
 import { t as __exportAll } from "./assets/rolldown-runtime-D8jQpDG7.js";
 import { t as cn } from "./assets/cn-BONm1L8G.js";
-import { t as Checkbox$1 } from "./assets/checkbox-DuIlC1iI.js";
-import { a as DropdownMenuItem, c as DropdownMenuRadioItem, i as DropdownMenuGroup, l as DropdownMenuSeparator, n as DropdownMenuCheckboxItem, o as DropdownMenuLabel, r as DropdownMenuContent, s as DropdownMenuRadioGroup, t as DropdownMenu$1, u as DropdownMenuTrigger } from "./assets/dropdown-menu-epCE922t.js";
-import { n as ToggleGroupItem, t as ToggleGroup$1 } from "./assets/toggle-group-CnXoC7tw.js";
+import { t as Checkbox$1 } from "./assets/checkbox-Bws4AA2r.js";
+import { a as DropdownMenuItem, c as DropdownMenuRadioItem, i as DropdownMenuGroup, l as DropdownMenuSeparator, n as DropdownMenuCheckboxItem, o as DropdownMenuLabel, r as DropdownMenuContent, s as DropdownMenuRadioGroup, t as DropdownMenu$1, u as DropdownMenuTrigger } from "./assets/dropdown-menu-CZ9CI3Dd.js";
+import { n as ToggleGroupItem, t as ToggleGroup$1 } from "./assets/toggle-group-Hf3TwZ0n.js";
 import { n as useTranslator, t as translate } from "./assets/t-Da8CTZFi.js";
-import { n as buttonVariants, t as Button } from "./assets/button-C0PVgaNw.js";
+import { n as buttonVariants, t as Button } from "./assets/button-TsiZLxs7.js";
 import { t as Spinner } from "./assets/spinner-DN0tLeet.js";
-import { a as TooltipTrigger, i as TooltipProvider, n as Tooltip$1, r as TooltipContent, t as ActionButton$1 } from "./assets/ActionButton-Bke5S_Zl.js";
+import { a as TooltipTrigger, i as TooltipProvider, n as Tooltip$1, r as TooltipContent, t as ActionButton$1 } from "./assets/ActionButton-BZkAI-8K.js";
 import { t as Label$1 } from "./assets/label-7IKR61lC.js";
 import { t as Separator$1 } from "./assets/separator-B-owQd_k.js";
 import { a as FieldGroup, c as FieldSet, i as FieldError, l as FieldTitle, n as FieldContent, o as FieldLabel, r as FieldDescription, s as FieldLegend, t as Field } from "./assets/field-1rAGiFy7.js";
-import { t as Input } from "./assets/input-BtwpGWPB.js";
-import { n as StaticSelect, r as preloadStaticSelect } from "./assets/StaticSelect-rM0uWt15.js";
-import { t as Textarea } from "./assets/textarea-DG5x3wEf.js";
-import { a as checked, i as TextareaField, n as SelectField, o as describedBy, r as TextField, t as Messages } from "./assets/Fields-xKau7ZNX.js";
+import { t as Input } from "./assets/input-CohTi_Xh.js";
+import { n as StaticSelect, r as preloadStaticSelect } from "./assets/StaticSelect-BJqf-7-v.js";
+import { t as Textarea } from "./assets/textarea-Pl8sGzIs.js";
+import { a as checked, i as TextareaField, n as SelectField, o as describedBy, r as TextField, t as Messages } from "./assets/Fields-D9PthTTP.js";
 import { i as AlertTitle, n as Alert, r as AlertDescription, t as Note } from "./assets/Note-Bg4DLfPZ.js";
 import { n as FormError, r as useFreshRefusal, t as DialogError } from "./assets/FormError-DzV3M_sX.js";
-import { a as InputGroupText, i as InputGroupInput, n as InputGroupAddon, o as InputGroupTextarea, r as InputGroupButton, t as InputGroup } from "./assets/input-group-BHMXRmSR.js";
+import { a as InputGroupText, i as InputGroupInput, n as InputGroupAddon, o as InputGroupTextarea, r as InputGroupButton, t as InputGroup } from "./assets/input-group-DMOR1rr8.js";
 import { n as intlLocale, r as toLatinDigits, t as figure } from "./assets/digits-D5IxcRsf.js";
 import { n as problemOf$1, t as useChecks } from "./assets/use-checks-BIqrK7ei.js";
 import { n as AvatarFallback, r as AvatarImage, t as Avatar$1 } from "./assets/avatar-DkKMdsxW.js";
-import { t as Badge } from "./assets/badge-J_op7jh9.js";
-import { t as StoreOffBadge } from "./assets/StoreOffBadge-Bb4T2X9F.js";
+import { t as Badge } from "./assets/badge-CX6wxWjz.js";
+import { t as StoreOffBadge } from "./assets/StoreOffBadge-NbE3RMmk.js";
 import { a as CardFooter, i as CardDescription, n as CardAction, o as CardHeader, r as CardContent, s as CardTitle, t as Card$3 } from "./assets/card-BdZkfHI8.js";
-import { t as Switch$1 } from "./assets/switch-tLH314cS.js";
-import { a as DialogFooter, i as DialogDescription, o as DialogHeader, r as DialogContent, s as DialogTitle, t as Dialog$1 } from "./assets/dialog-CVIpTh4b.js";
-import { a as CommandItem, i as CommandInput, n as CommandEmpty, o as CommandList, r as CommandGroup, t as Command$1 } from "./assets/command-CSj3UxWh.js";
+import { t as Switch$1 } from "./assets/switch-CveKF5TM.js";
+import { a as DialogFooter, i as DialogDescription, o as DialogHeader, r as DialogContent, s as DialogTitle, t as Dialog$1 } from "./assets/dialog-C7AHonlm.js";
+import { a as CommandItem, i as CommandInput, n as CommandEmpty, o as CommandList, r as CommandGroup, t as Command$1 } from "./assets/command-BdsGmMR-.js";
 import { i as PopoverTrigger, r as PopoverContent, t as Popover$1 } from "./assets/popover-CUg4FefG.js";
-import { a as parts_exports$7, c as useCarrierName, i as LIST$35, l as useOtherName, n as CarrierLogo, o as trackingExample, r as CarrierSwitch, s as trackingProblem, t as C$3, u as initials } from "./assets/parts-Dh5Dedru.js";
+import { a as parts_exports$7, c as useCarrierName, i as LIST$35, l as useOtherName, n as CarrierLogo, o as trackingExample, r as CarrierSwitch, s as trackingProblem, t as C$3, u as initials } from "./assets/parts-DGNXurCm.js";
 import { t as useReturnFocus } from "./assets/use-return-focus-Dv6FFK6A.js";
 import { a as useStoreZone, i as useMoments, n as formatDate, r as formatMoment, t as Time } from "./assets/Time--CdAhBSP.js";
-import { n as RadioGroupItem, t as RadioGroup$1 } from "./assets/radio-group-CK9cR74T.js";
-import { a as AlertDialogFooter, c as AlertDialogTrigger, i as AlertDialogDescription, n as AlertDialogCancel, o as AlertDialogHeader, r as AlertDialogContent, s as AlertDialogTitle, t as AlertDialog$1 } from "./assets/alert-dialog-frMMvx6U.js";
+import { n as RadioGroupItem, t as RadioGroup$1 } from "./assets/radio-group-BImfwkgi.js";
+import { a as AlertDialogFooter, c as AlertDialogTrigger, i as AlertDialogDescription, n as AlertDialogCancel, o as AlertDialogHeader, r as AlertDialogContent, s as AlertDialogTitle, t as AlertDialog$1 } from "./assets/alert-dialog-Duw3XEnz.js";
 import { t as tone } from "./assets/tones-B7c1SDVs.js";
-import { a as TableHead, i as TableCell, n as TableBody, o as TableHeader, r as TableCaption, s as TableRow, t as Table } from "./assets/table-DPdhDkTy.js";
-import { t as PanelDialog } from "./assets/PanelDialog-BvE6KCPf.js";
+import { a as TableHead, i as TableCell, n as TableBody, o as TableHeader, r as TableCaption, s as TableRow, t as Table } from "./assets/table-BKfB4j7y.js";
+import { t as PanelDialog } from "./assets/PanelDialog-CVoXDG8t.js";
 import { t as Money } from "./assets/Money-BndJvHfS.js";
-import { t as StoreFilter } from "./assets/StoreFilter-oc0ELwGl.js";
-import { a as SortableList$1, c as useSavedOrder, i as SortableGroups, l as useSortableRow, n as MoveItems$1, o as SortableList_exports, r as SortableGroup, s as useSaveQueue, t as DragHandle } from "./assets/SortableList-Fl2O8V8h.js";
-import { i as keepsBoxes, n as SaveBar, r as useLeaveGuard, t as ChangedMark } from "./assets/SaveBar-CqwApPhe.js";
-import { n as MoreButton$1, t as Guarded$1 } from "./assets/RowMenu-BEYFbUO1.js";
+import { t as StoreFilter } from "./assets/StoreFilter-B6htgOQl.js";
+import { a as SortableList$1, c as useSavedOrder, i as SortableGroups, l as useSortableRow, n as MoveItems$1, o as SortableList_exports, r as SortableGroup, s as useSaveQueue, t as DragHandle } from "./assets/SortableList-BM4iuObr.js";
+import { i as keepsBoxes, n as SaveBar, r as useLeaveGuard, t as ChangedMark } from "./assets/SaveBar-BDu6qE45.js";
+import { n as MoreButton$1, t as Guarded$1 } from "./assets/RowMenu-B0R7x5aP.js";
 import { n as useDebounced, r as useLiveRead, t as readJson } from "./assets/live-read-Dv7wC0si.js";
 import { n as rowErrors, t as firstMarked } from "./assets/row-errors-C3von1CW.js";
 import { a as percentProblem, c as typedOf, i as minorOf, n as exampleIn, o as plural$6, r as ltr$2, s as priceProblem, t as bandProblems } from "./assets/checks-laWsOTXB.js";
-import { _ as useLocale$10, c as StateBadge$2, d as nameIn$4, f as otherName$1, g as useDate, h as sizeName$2, i as OverlapLine, l as StoreFrame$2, m as percentOf, n as Mark$2, o as RowPhoto$1, p as parts_exports$8, r as Off, s as Showing$2, t as LoadFailed$1, u as ToArrow, v as useT$2 } from "./assets/parts-DJNp62d_.js";
+import { _ as useLocale$10, c as StateBadge$2, d as nameIn$4, f as otherName$1, g as useDate, h as sizeName$2, i as OverlapLine, l as StoreFrame$2, m as percentOf, n as Mark$2, o as RowPhoto$1, p as parts_exports$8, r as Off, s as Showing$2, t as LoadFailed$1, u as ToArrow, v as useT$2 } from "./assets/parts-IOZiShs0.js";
 import { Head, Link, createInertiaApp, router, useForm, usePage } from "@inertiajs/react";
 import * as React from "react";
 import { Fragment, Suspense, cloneElement, createContext, forwardRef, lazy, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Toaster, toast } from "sonner";
-import { IconAddressBook, IconAdjustmentsHorizontal, IconAlertCircle, IconAlertOctagon, IconAlertTriangle, IconArrowRight, IconArrowUpRight, IconArrowsLeftRight, IconArrowsSort, IconAward, IconBell, IconBold, IconBoxMultiple, IconBuilding, IconBuildingStore, IconCalendar, IconCalendarTime, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconCircle, IconCircleCheck, IconCircleDot, IconCircleX, IconClock, IconCoins, IconColumns3, IconCopy, IconCreditCard, IconDeviceDesktop, IconDeviceMobile, IconDots, IconDownload, IconExternalLink, IconEye, IconEyeOff, IconFileDescription, IconFileText, IconFlame, IconGift, IconGripVertical, IconHeadset, IconHeart, IconHome, IconInfoCircle, IconLanguage, IconLayout, IconLayoutDashboard, IconLayoutGrid, IconLayoutSidebar, IconLeaf, IconLink, IconList, IconListCheck, IconLoader2, IconLogout, IconMail, IconMapPin, IconMenu2, IconMessageQuestion, IconMinus, IconMoon, IconPackage, IconPhone, IconPhoto, IconPhotoOff, IconPhotoPlus, IconPlus, IconReceipt, IconRefresh, IconRosetteDiscount, IconRosetteDiscountCheck, IconRotate, IconSearch, IconSelector, IconServer, IconSettings, IconShieldCheck, IconShoppingCart, IconSpeakerphone, IconStack2, IconStar, IconSun, IconTable, IconTags, IconTicket, IconTool, IconTrash, IconTruck, IconUser, IconUsers, IconX } from "@tabler/icons-react";
+import { IconAddressBook, IconAdjustmentsHorizontal, IconAlertCircle, IconAlertOctagon, IconAlertTriangle, IconArrowRight, IconArrowUpRight, IconArrowsLeftRight, IconArrowsSort, IconAward, IconBell, IconBold, IconBoxMultiple, IconBuilding, IconBuildingStore, IconCalendar, IconCalendarTime, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconCircle, IconCircleCheck, IconCircleDot, IconCircleX, IconClock, IconCoins, IconColumns3, IconCopy, IconCreditCard, IconDeviceDesktop, IconDeviceMobile, IconDots, IconDownload, IconExternalLink, IconEye, IconEyeOff, IconFileDescription, IconFileText, IconFilter, IconFlame, IconGift, IconGripVertical, IconHeadset, IconHeart, IconHome, IconInfoCircle, IconLanguage, IconLayout, IconLayoutDashboard, IconLayoutGrid, IconLayoutSidebar, IconLeaf, IconLink, IconList, IconListCheck, IconLoader2, IconLogout, IconMail, IconMapPin, IconMenu2, IconMessageQuestion, IconMinus, IconMoon, IconPackage, IconPhone, IconPhoto, IconPhotoOff, IconPhotoPlus, IconPlus, IconReceipt, IconRefresh, IconRosetteDiscount, IconRosetteDiscountCheck, IconRotate, IconSearch, IconServer, IconSettings, IconShieldCheck, IconShoppingCart, IconSpeakerphone, IconStack2, IconStar, IconSun, IconTable, IconTags, IconTicket, IconTool, IconTrash, IconTruck, IconUser, IconUsers, IconX } from "@tabler/icons-react";
 import { Fragment as Fragment$1, jsx, jsxs } from "react/jsx-runtime";
 import { Accordion, Collapsible, Dialog, Direction, NavigationMenu, Progress, ScrollArea, Slot, Tabs } from "radix-ui";
 import { cva } from "class-variance-authority";
@@ -590,7 +590,7 @@ function Kbd({ className, ...props }) {
 	});
 }
 // resources/js/components/AdminSearch.tsx
-var AdminSearchDialog = lazy(() => import("./assets/AdminSearchDialog-erCvrwM1.js").then((module) => ({ default: module.AdminSearchDialog })).catch(() => ({ default: () => null })));
+var AdminSearchDialog = lazy(() => import("./assets/AdminSearchDialog-BQytDpHs.js").then((module) => ({ default: module.AdminSearchDialog })).catch(() => ({ default: () => null })));
 function AdminSearch() {
 	const t = useTranslator();
 	const [open, setOpen] = useState(false);
@@ -1006,7 +1006,7 @@ function SidebarMenuItem({ className, ...props }) {
 		...props
 	});
 }
-var sidebarMenuButtonVariants = cva("peer/menu-button group/menu-button relative flex w-full items-center gap-2 overflow-hidden rounded-md px-2.5 text-start text-label font-medium text-gray-1000/80 outline-hidden focus-visible:focus-ring hover:text-gray-1000 hover:bg-gray-alpha-100 active:bg-gray-alpha-200 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:after:absolute data-[active=true]:after:inset-y-2 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0", {
+var sidebarMenuButtonVariants = cva("peer/menu-button group/menu-button relative flex w-full items-center gap-2 overflow-hidden rounded-md px-2.5 text-start text-label font-medium text-gray-1000/80 outline-hidden focus-visible:focus-ring hover:text-primary hover:bg-gray-alpha-200 active:bg-gray-alpha-300 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:bg-navy-700/12 data-[active=true]:hover:bg-navy-700/12 data-[active=true]:after:absolute data-[active=true]:after:inset-y-2 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary group-has-data-[sidebar=menu-action]/menu-item:pe-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0", {
 	variants: {
 		variant: {
 			default: "",
@@ -1080,7 +1080,7 @@ function SidebarMenuSubButton({ asChild = false, size = "md", isActive = false, 
 		"data-sidebar": "menu-sub-button",
 		"data-size": size,
 		"data-active": isActive,
-		className: cn("relative flex h-sidebar-subrow min-w-0 items-center gap-2 overflow-hidden rounded-md px-2.5 font-medium text-gray-1000/70 outline-hidden focus-visible:focus-ring hover:text-gray-1000 hover:bg-gray-alpha-100 active:bg-gray-alpha-200 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:after:absolute data-[active=true]:after:inset-y-1.5 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0", "before:mx-1.5 before:size-1 before:shrink-0 before:rounded-full before:bg-current before:opacity-50", size === "sm" && "text-label-12", size === "md" && "text-label-13", "group-data-[collapsible=icon]:hidden", className),
+		className: cn("relative flex h-sidebar-subrow min-w-0 items-center gap-2 overflow-hidden rounded-md px-2.5 font-medium text-gray-1000/70 outline-hidden focus-visible:focus-ring hover:text-primary hover:bg-gray-alpha-200 active:bg-gray-alpha-300 data-[active=true]:font-semibold data-[active=true]:text-primary data-[active=true]:bg-navy-700/12 data-[active=true]:hover:bg-navy-700/12 data-[active=true]:after:absolute data-[active=true]:after:inset-y-1.5 data-[active=true]:after:start-0 data-[active=true]:after:w-0.5 data-[active=true]:after:rounded-full data-[active=true]:after:bg-primary disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0", "before:mx-1.5 before:size-1 before:shrink-0 before:rounded-full before:bg-current before:opacity-50", size === "sm" && "text-label-12", size === "md" && "text-label-13", "group-data-[collapsible=icon]:hidden", className),
 		...props
 	});
 }
@@ -1302,7 +1302,7 @@ function AppUserMenu() {
 		}) : null, /* @__PURE__ */ jsx(AvatarFallback, { children: name.slice(0, 1) })]
 	});
 	return /* @__PURE__ */ jsxs(DropdownMenu$1, { children: [/* @__PURE__ */ jsxs(DropdownMenuTrigger, {
-		className: "flex h-9 items-center gap-1.5 rounded-full ps-1 pe-2 text-foreground outline-none hover:bg-gray-alpha-100 focus-visible:focus-ring aria-expanded:bg-gray-alpha-100",
+		className: "flex h-9 items-center gap-1.5 rounded-full ps-1 pe-2 text-foreground outline-none hover:bg-gray-alpha-200 focus-visible:focus-ring aria-expanded:bg-gray-alpha-300",
 		"aria-label": name,
 		"data-test": "person-menu",
 		children: [avatar, /* @__PURE__ */ jsx(IconChevronDown, {
@@ -1522,7 +1522,7 @@ function useBellNumber(fromServer) {
 /** A minute away before the number is worth asking again (Q7). */
 var AWAY_MS = 6e4;
 /** One place that loads the rest: each `import()` written out costs its own preload list, on every page. */
-var loadMenu = () => import("./assets/BellMenu-DWtDg09p.js");
+var loadMenu = () => import("./assets/BellMenu-CQqPNU_9.js");
 function Bell({ base, unread: fromServer, words, manyStores = false, recheck = false }) {
 	const { locale } = usePage().props;
 	const unread = useBellNumber(fromServer);
@@ -1634,6 +1634,48 @@ function ViewStoreButton() {
 		}, store.code))]
 	})] });
 }
+// resources/js/lib/use-page-visit.ts
+/** The skeleton, once its file has arrived: kept for every page after, so it draws the moment a click starts. */
+var loaded$1 = null;
+/**
+* The address of another page being opened, while it loads, and the skeleton to draw for it (owner, 2026-12-05,
+* shop-design.md §19). The layouts draw it in place of the content until the page arrives; the top line is off.
+*
+* Only a page change counts: a GET to another path, not prefetched, not a partial reload. A form sent, a filter or a
+* Show More stays on the page with its own spinner. Read after mounting, so the server's HTML and the first render agree.
+*
+* The skeleton is its own small file, kept out of every page's budget (frontend.md §5): fetched once the page is shown,
+* so it is there before the first click. Until it is, the page simply stays while the next one loads.
+*/
+function usePageVisit() {
+	const [opening, setOpening] = useState(null);
+	const [Skeleton, setSkeleton] = useState(() => loaded$1);
+	useEffect(() => {
+		if (loaded$1 === null) import("./assets/PageSkeleton-CBUZv1NK.js").then((module) => {
+			loaded$1 = module.PageSkeleton;
+			setSkeleton(() => loaded$1);
+		});
+		const offStart = router.on("start", (event) => {
+			const visit = event.detail.visit;
+			if (visit.method === "get" && !visit.prefetch && visit.only.length === 0 && visit.except.length === 0 && visit.url.pathname !== window.location.pathname) {
+				document.documentElement.style.minHeight = `${document.documentElement.scrollHeight}px`;
+				setOpening(visit.url.pathname);
+			}
+		});
+		const offFinish = router.on("finish", () => {
+			document.documentElement.style.minHeight = "";
+			setOpening(null);
+		});
+		return () => {
+			offStart();
+			offFinish();
+		};
+	}, []);
+	return {
+		opening,
+		Skeleton
+	};
+}
 // resources/js/layouts/AdminLayout.tsx
 function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail = "page", children }) {
 	const page = usePage();
@@ -1642,6 +1684,7 @@ function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail = "page"
 	const here = pathOf(page.url);
 	const shownBanners = (banners ?? []).filter((banner) => banner.everywhere || here === "/admin");
 	const t = useTranslator();
+	const { opening, Skeleton } = usePageVisit();
 	const trail = [...breadcrumbs ?? defaultTrail(menu, here), { label: title }];
 	return /* @__PURE__ */ jsxs(Fragment$1, { children: [
 		/* @__PURE__ */ jsx(Head, { title }),
@@ -1684,9 +1727,10 @@ function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail = "page"
 						/* @__PURE__ */ jsx(AppUserMenu, {})
 					]
 				})]
-			}), /* @__PURE__ */ jsxs("div", {
+			}), /* @__PURE__ */ jsx("div", {
 				className: "flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-5",
-				children: [
+				"aria-busy": opening !== null,
+				children: opening !== null && Skeleton !== null ? /* @__PURE__ */ jsx(Skeleton, { path: opening }) : /* @__PURE__ */ jsxs(Fragment$1, { children: [
 					/* @__PURE__ */ jsxs("div", {
 						className: "flex flex-col gap-1",
 						children: [/* @__PURE__ */ jsx(PageHeader, {
@@ -1713,7 +1757,7 @@ function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail = "page"
 						}, banner.text))
 					}) : null,
 					children
-				]
+				] })
 			})] })]
 		}),
 		/* @__PURE__ */ jsx(SyncDocument, {}),
@@ -1762,7 +1806,7 @@ function TabsList({ className, variant = "default", ...props }) {
 function TabsTrigger({ className, ...props }) {
 	return /* @__PURE__ */ jsx(Tabs.Trigger, {
 		"data-slot": "tabs-trigger",
-		className: cn("relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] duration-250 ease-sheet group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", "data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:bg-background group-data-[variant=default]/tabs-list:data-[state=active]:shadow-border-small dark:group-data-[variant=default]/tabs-list:data-[state=active]:bg-gray-300", "group-data-[variant=solid]/tabs-list:data-[state=active]:bg-gray-1000 group-data-[variant=solid]/tabs-list:data-[state=active]:text-background", "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:flex-none group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:px-0", "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-px group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100", className),
+		className: cn("relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] duration-250 ease-sheet group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start data-[state=inactive]:hover:text-primary group-data-[variant=default]/tabs-list:data-[state=inactive]:hover:bg-gray-alpha-200 group-data-[variant=line]/tabs-list:data-[state=inactive]:hover:after:opacity-30 focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4", "data-[state=active]:text-foreground group-data-[variant=default]/tabs-list:data-[state=active]:bg-background group-data-[variant=default]/tabs-list:data-[state=active]:shadow-border-small dark:group-data-[variant=default]/tabs-list:data-[state=active]:bg-gray-300", "group-data-[variant=solid]/tabs-list:data-[state=active]:bg-gray-1000 group-data-[variant=solid]/tabs-list:data-[state=active]:text-background", "group-data-[variant=line]/tabs-list:h-full group-data-[variant=line]/tabs-list:flex-none group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:px-0", "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:-bottom-px group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-end-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100", className),
 		...props
 	});
 }
@@ -1938,9 +1982,9 @@ function CountryCombobox({ id, label, countries, value, onChange, error, words }
 					children: [/* @__PURE__ */ jsx("span", {
 						id: `${id}-value`,
 						children: chosen?.name ?? ""
-					}), /* @__PURE__ */ jsx(IconSelector, {
+					}), /* @__PURE__ */ jsx(IconChevronDown, {
 						"aria-hidden": "true",
-						className: "opacity-50"
+						className: "size-4 shrink-0 text-muted-foreground"
 					})]
 				})
 			}), /* @__PURE__ */ jsx(PopoverContent, {
@@ -2795,7 +2839,7 @@ function AuthenticatorBlock({ account }) {
 						type: "button",
 						variant: "ghost",
 						size: "sm",
-						className: "text-red-900",
+						className: "text-red-900 hover:bg-red-100 hover:text-red-900",
 						onClick: () => setAsking("remove"),
 						"data-test": "remove-app",
 						children: t("access::account.remove_app")
@@ -3064,7 +3108,7 @@ function ItemSeparator({ className, ...props }) {
 		...props
 	});
 }
-var itemVariants = cva("group/item flex w-full flex-wrap items-center rounded-md border text-sm transition-colors duration-100 outline-none focus-visible:focus-ring [a]:transition-colors [a]:hover:bg-muted", {
+var itemVariants = cva("group/item flex w-full flex-wrap items-center rounded-md border text-sm transition-colors duration-100 outline-none focus-visible:focus-ring [a]:transition-colors [a]:hover:bg-gray-alpha-200 [a]:hover:text-primary", {
 	variants: {
 		variant: {
 			default: "border-transparent",
@@ -3695,7 +3739,7 @@ function FieldItem({ item, index, name, maxLength, errors, checks, onEdit, onRem
 							size: "icon-sm",
 							"aria-label": t("access::address_formats.reorder", { field: name }),
 							title: t("access::address_formats.reorder", { field: name }),
-							className: "cursor-grab text-muted-foreground hover:bg-transparent active:cursor-grabbing",
+							className: "cursor-grab text-muted-foreground active:cursor-grabbing",
 							"data-test": `drag-${index}`,
 							children: /* @__PURE__ */ jsx(IconGripVertical, { "aria-hidden": "true" })
 						}),
@@ -4136,7 +4180,7 @@ function Pager({ from, to, total, previousHref, nextHref }) {
 }
 // resources/js/components/PhoneCards.tsx
 function PhoneCards({ cards, test }) {
-	const open = "min-w-0 flex-1 truncate text-start after:absolute after:inset-0 after:content-[\"\"] focus-visible:outline-none";
+	const open = "min-w-0 flex-1 truncate text-start after:absolute after:inset-0 after:rounded-[inherit] after:content-[\"\"] hover:after:bg-gray-alpha-200 focus-visible:outline-none";
 	return /* @__PURE__ */ jsx(ItemGroup, {
 		className: "grid grid-cols-1 gap-2 sm:hidden",
 		"data-test": `${test}-cards`,
@@ -4451,7 +4495,7 @@ function Row$18({ customer }) {
 	const t = useTranslator();
 	return /* @__PURE__ */ jsxs(TableRow, {
 		"data-test": `customer-row-${customer.id}`,
-		className: "relative hover:bg-gray-alpha-100",
+		className: "relative hover:bg-gray-alpha-200",
 		children: [
 			/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(Link, {
 				href: `/admin/customers/${customer.id}`,
@@ -6547,7 +6591,7 @@ function Index$38({ roles, groups, permissions, permissionsByRole, mayCreate }) 
 					role: "listitem",
 					children: [index === 0 ? null : /* @__PURE__ */ jsx(ItemSeparator, {}), /* @__PURE__ */ jsxs(Item$1, {
 						size: "sm",
-						className: "relative rounded-none hover:bg-gray-alpha-100",
+						className: "relative rounded-none hover:bg-gray-alpha-200",
 						"data-test": `role-${role.id}`,
 						children: [/* @__PURE__ */ jsxs(ItemContent, { children: [/* @__PURE__ */ jsx(ItemTitle, {
 							className: "text-label-14 text-foreground",
@@ -7658,9 +7702,9 @@ function SavedRolePicker({ roles, value, edited, onPick }) {
 							children: t("access::staff.edited")
 						}) : null
 					]
-				}), /* @__PURE__ */ jsx(IconSelector, {
+				}), /* @__PURE__ */ jsx(IconChevronDown, {
 					"aria-hidden": "true",
-					className: "opacity-50"
+					className: "size-4 shrink-0 text-muted-foreground"
 				})]
 			})
 		}), /* @__PURE__ */ jsx(PopoverContent, {
@@ -9015,7 +9059,7 @@ function NavigationMenuItem({ className, ...props }) {
 		...props
 	});
 }
-var navigationMenuTriggerStyle = cva("group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:focus-ring focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-muted/50 data-[state=open]:hover:bg-muted data-[state=open]:focus:bg-muted");
+var navigationMenuTriggerStyle = cva("group/navigation-menu-trigger inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors outline-none hover:bg-gray-alpha-200 hover:text-primary focus:bg-gray-alpha-200 focus-visible:focus-ring focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-gray-alpha-300 data-[state=open]:text-primary");
 function NavigationMenuTrigger({ className, children, ...props }) {
 	return /* @__PURE__ */ jsxs(NavigationMenu.Trigger, {
 		"data-slot": "navigation-menu-trigger",
@@ -9051,7 +9095,7 @@ function NavigationMenuViewport({ className, ...props }) {
 function NavigationMenuLink({ className, ...props }) {
 	return /* @__PURE__ */ jsx(NavigationMenu.Link, {
 		"data-slot": "navigation-menu-link",
-		className: cn("flex items-center gap-1.5 rounded-md p-2 text-sm transition-all outline-none hover:bg-muted focus:bg-muted focus-visible:focus-ring focus-visible:outline-1 data-[active=true]:bg-muted/50 data-[active=true]:hover:bg-muted data-[active=true]:focus:bg-muted in-data-[slot=navigation-menu-content]:rounded-sm [&_svg:not([class*='size-'])]:size-4", className),
+		className: cn("flex items-center gap-1.5 rounded-md p-2 text-sm transition-colors outline-none hover:bg-gray-alpha-200 hover:text-primary focus:bg-gray-alpha-200 focus-visible:focus-ring focus-visible:outline-1 data-[active=true]:bg-gray-alpha-300 data-[active=true]:text-primary in-data-[slot=navigation-menu-content]:rounded-sm [&_svg:not([class*='size-'])]:size-4", className),
 		...props
 	});
 }
@@ -9142,6 +9186,7 @@ function CategoryMenuBar({ menu, words, wholesale }) {
 								children: [/* @__PURE__ */ jsx(NavigationMenuLink, {
 									asChild: true,
 									children: /* @__PURE__ */ jsx(Link, {
+										prefetch: true,
 										href: link("storefront.catalog.category", { slug: top.slug }),
 										className: "text-label-14 font-semibold text-foreground",
 										children: top.name
@@ -9149,6 +9194,7 @@ function CategoryMenuBar({ menu, words, wholesale }) {
 								}), top.children.map((child) => /* @__PURE__ */ jsx(NavigationMenuLink, {
 									asChild: true,
 									children: /* @__PURE__ */ jsx(Link, {
+										prefetch: true,
 										href: link("storefront.catalog.category", { slug: child.slug }),
 										className: "text-copy-14 text-muted-foreground",
 										children: child.name
@@ -9160,6 +9206,7 @@ function CategoryMenuBar({ menu, words, wholesale }) {
 							children: /* @__PURE__ */ jsx(NavigationMenuLink, {
 								asChild: true,
 								children: /* @__PURE__ */ jsx(Link, {
+									prefetch: true,
 									href: link("storefront.catalog.category", { slug: top.slug }),
 									className: "text-label-14 whitespace-nowrap",
 									"data-test": "top-category",
@@ -9193,7 +9240,7 @@ function SearchBox({ words }) {
 	const [text, setText] = useState(() => url.includes("/search?") ? new URLSearchParams(url.split("?")[1]).get("q") ?? "" : "");
 	const [Full, setFull] = useState(null);
 	function load() {
-		if (Full === null) import("./assets/SearchSuggest-dw9SZqbC.js").then((loaded) => setFull(() => loaded.SearchSuggest));
+		if (Full === null) import("./assets/SearchSuggest-D-xKR7O_.js").then((loaded) => setFull(() => loaded.SearchSuggest));
 	}
 	if (Full !== null) return /* @__PURE__ */ jsx(Full, {
 		words,
@@ -9222,7 +9269,7 @@ function SearchBox({ words }) {
 				load();
 			},
 			onFocus: load,
-			onPointerEnter: () => void import("./assets/SearchSuggest-dw9SZqbC.js"),
+			onPointerEnter: () => void import("./assets/SearchSuggest-D-xKR7O_.js"),
 			placeholder: words.search_placeholder,
 			"aria-label": words.search,
 			autoComplete: "off",
@@ -9282,11 +9329,11 @@ function ContentLink({ link, store, locale, children, test, className, onClick }
 	});
 }
 // resources/js/layouts/StorefrontLayout.tsx
-var NewsletterBox = lazy(() => import("./assets/NewsletterBox-9wBvWOKE.js"));
-var ShopDrawer = lazy(() => import("./assets/ShopDrawer-B3-PoMx6.js"));
-var TabBar = lazy(() => import("./assets/TabBar-ChZSUi0H.js"));
-var FooterFolds = lazy(() => import("./assets/FooterParts-BjVlnKUG.js"));
-var FooterPreferences = lazy(() => import("./assets/FooterParts-BjVlnKUG.js").then((parts) => ({ default: parts.FooterPreferences })));
+var NewsletterBox = lazy(() => import("./assets/NewsletterBox-CN7Lqtbs.js"));
+var ShopDrawer = lazy(() => import("./assets/ShopDrawer-C7nL0m7u.js"));
+var TabBar = lazy(() => import("./assets/TabBar-ycYk51Fo.js"));
+var FooterFolds = lazy(() => import("./assets/FooterParts-Cu7AnjL2.js"));
+var FooterPreferences = lazy(() => import("./assets/FooterParts-Cu7AnjL2.js").then((parts) => ({ default: parts.FooterPreferences })));
 /** Whether this tab has drawn a page once: only then may the box draw at once (the server never draws it). */
 var boxDrawn = false;
 function StorefrontLayout({ title, children, address, head, bands = false, compact, tabBar = true }) {
@@ -9298,6 +9345,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 	const content = frame?.content;
 	const words = content?.words ?? {};
 	const inStore = shop !== null && shop !== void 0;
+	const { opening, Skeleton } = usePageVisit();
 	const newsletter = !inStore || staffView ? null : bell?.newsletter ?? null;
 	const [drawn, setDrawn] = useState(boxDrawn);
 	const [drawer, setDrawer] = useState(false);
@@ -9320,7 +9368,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 	}, [style]);
 	const shown = content?.popup ?? null;
 	useEffect(() => {
-		if (shown !== null) import("./assets/ShopPopup-S8gggFAh.js").then((loaded) => setPopup(() => loaded.default));
+		if (shown !== null) import("./assets/ShopPopup-CLsDct_5.js").then((loaded) => setPopup(() => loaded.default));
 	}, [shown]);
 	const home = inStore ? `/${shop.code}/${locale}` : "/";
 	const alternates = address?.alternates?.length ? address.alternates : address ? [{
@@ -9397,7 +9445,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 								className: `size-10 md:hidden ${compact ? "max-sm:hidden" : ""}`,
 								"aria-label": catalog?.words.open_menu ?? words.menu,
 								"data-test": "category-sheet-open",
-								onPointerEnter: () => void import("./assets/ShopDrawer-B3-PoMx6.js"),
+								onPointerEnter: () => void import("./assets/ShopDrawer-C7nL0m7u.js"),
 								onClick: () => setDrawer(true),
 								children: /* @__PURE__ */ jsx(IconMenu2, { "aria-hidden": "true" })
 							}) : null,
@@ -9435,7 +9483,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 							] }) : null,
 							/* @__PURE__ */ jsxs(Link, {
 								href: home,
-								className: `flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none ${compact ? "max-sm:hidden" : ""}`,
+								className: `flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none transition-opacity hover:opacity-80 ${compact ? "max-sm:hidden" : ""}`,
 								"data-test": "header-logo",
 								children: [/* @__PURE__ */ jsx(Logo, {
 									tone: "auto",
@@ -9525,7 +9573,11 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 				/* @__PURE__ */ jsx(ShopperLines, { lines: shopperLines ?? [] }),
 				/* @__PURE__ */ jsx("main", {
 					className: bands ? "w-full flex-1 pb-6 sm:pb-8" : "shop-box flex-1 py-6 sm:py-8",
-					children
+					"aria-busy": opening !== null,
+					children: opening !== null && Skeleton !== null ? /* @__PURE__ */ jsx(Skeleton, {
+						path: opening,
+						className: bands ? "shop-box pt-6 sm:pt-8" : ""
+					}) : children
 				}),
 				/* @__PURE__ */ jsxs("footer", {
 					"data-mode": "dark",
@@ -9579,7 +9631,7 @@ function StorefrontLayout({ title, children, address, head, bands = false, compa
 										className: "flex flex-wrap gap-x-4 gap-y-1",
 										children: (content?.policies ?? []).map((policy) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(Link, {
 											href: `/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`,
-											className: "inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline",
+											className: "inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 hover:underline",
 											children: policy.title
 										}) }, policy.slug))
 									})
@@ -9718,7 +9770,7 @@ function StoreFooter({ footer, store, locale, words, drawn }) {
 			link: item.link,
 			store,
 			locale,
-			className: "flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground sm:min-h-0",
+			className: "flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 sm:min-h-0",
 			children: item.text
 		}) }, item.link + item.text))
 	});
@@ -9756,7 +9808,7 @@ function StoreFooter({ footer, store, locale, words, drawn }) {
 									target: "_blank",
 									rel: "noopener noreferrer"
 								} : {},
-								className: "flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground sm:min-h-8",
+								className: "flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 sm:min-h-8",
 								"data-test": line === footer.phone ? "footer-phone" : line === footer.email ? "footer-email" : "footer-address",
 								children: [/* @__PURE__ */ jsx(Sign, {
 									"aria-hidden": "true",
@@ -10055,7 +10107,7 @@ function countryOptions(shop, off) {
 * words in brand, a 3 px brand bar at its start; the others muted, with a sunken ground on hover.
 */
 function accountLinkClass(current) {
-	return cn("relative flex h-9 w-full items-center rounded-md px-3 text-label-14 font-medium transition-colors", "before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary", current ? "bg-navy-100 text-primary before:opacity-100" : "text-muted-foreground before:opacity-0 hover:bg-gray-alpha-100 hover:text-foreground");
+	return cn("relative flex h-9 w-full items-center rounded-md px-3 text-label-14 font-medium transition-colors", "before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary", current ? "bg-navy-100 text-primary before:opacity-100" : "text-muted-foreground before:opacity-0 hover:bg-gray-alpha-200 hover:text-foreground");
 }
 /**
 * The list, folded on a phone into shadcn's Collapsible, shut, so the page's own content is the first
@@ -10169,12 +10221,14 @@ function AccountTabsLayout({ title, subtitle, tab, onTab, children }) {
 				open: menuOpen,
 				onOpenChange: setMenuOpen,
 				children: [/* @__PURE__ */ jsx(AccountPageLinks, {}), /* @__PURE__ */ jsx(TabsList, {
+					variant: "line",
 					"aria-label": title,
+					className: "w-full gap-0.5!",
 					children: (accountMenu?.tabs ?? []).map((each) => /* @__PURE__ */ jsx(TabsTrigger, {
 						value: each.key,
 						onClick: chosen,
 						"data-test": `tab-${each.key}`,
-						className: "relative h-9 flex-none justify-start rounded-md px-3 text-label-14 text-muted-foreground after:hidden before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary before:opacity-0 hover:bg-gray-alpha-100 hover:text-foreground data-[state=active]:shadow-none data-[state=active]:before:opacity-100 group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 dark:data-[state=active]:text-primary",
+						className: "relative h-9! flex-none justify-start rounded-md! px-3! text-label-14 text-muted-foreground after:hidden before:absolute before:inset-y-1.5 before:start-0 before:w-0.75 before:rounded-full before:bg-primary before:opacity-0 data-[state=inactive]:hover:bg-gray-alpha-200! hover:text-foreground data-[state=active]:shadow-none data-[state=active]:before:opacity-100 group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-navy-100 dark:data-[state=active]:text-primary",
 						children: each.label
 					}, each.key))
 				})]
@@ -11149,9 +11203,9 @@ function PlacePicker({ id, label, list, value, shownName, retired = false, other
 							"data-test": `${id}-retired`,
 							children: t("access::account.places.no_longer_listed")
 						}) : null]
-					}), /* @__PURE__ */ jsx(IconSelector, {
+					}), /* @__PURE__ */ jsx(IconChevronDown, {
 						"aria-hidden": "true",
-						className: "opacity-50"
+						className: "size-4 shrink-0 text-muted-foreground"
 					})]
 				})
 			}), /* @__PURE__ */ jsx(PopoverContent, {
@@ -11813,7 +11867,7 @@ function PolicySentence({ text, names }) {
 			href: name.href,
 			target: "_blank",
 			rel: "noopener noreferrer",
-			className: "text-foreground underline underline-offset-4",
+			className: "text-foreground underline underline-offset-4 hover:text-primary hover:decoration-2",
 			"data-test": name.test,
 			children: name.label
 		}, index);
@@ -13939,7 +13993,7 @@ function Row$16({ company }) {
 	const t = useTranslator();
 	return /* @__PURE__ */ jsxs(TableRow, {
 		"data-test": `company-row-${company.id}`,
-		className: "relative hover:bg-gray-alpha-100",
+		className: "relative hover:bg-gray-alpha-200",
 		children: [
 			/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsxs("span", {
 				className: "inline-flex flex-wrap items-center gap-2",
@@ -18428,7 +18482,7 @@ function Row$14({ attribute, reason, first, last, toTop, toBottom, open }) {
 		ref: row.ref,
 		style: row.style,
 		"data-dragging": row.dragging || void 0,
-		className: "relative z-0 hover:bg-gray-alpha-100 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80",
+		className: "relative z-0 hover:bg-gray-alpha-200 data-[dragging=true]:z-10 data-[dragging=true]:opacity-80",
 		"data-test": `attribute-${attribute.id}`,
 		children: [
 			/* @__PURE__ */ jsx(TableCell, {
@@ -20721,9 +20775,9 @@ function SearchCombobox$1({ id, label, options, value, onChange, words, helper, 
 							id: `${id}-value`,
 							className: "truncate",
 							children: chosen === void 0 ? "" : text(chosen.label)
-						}), /* @__PURE__ */ jsx(IconSelector, {
+						}), /* @__PURE__ */ jsx(IconChevronDown, {
 							"aria-hidden": "true",
-							className: "opacity-50"
+							className: "size-4 shrink-0 text-muted-foreground"
 						})]
 					})
 				}), /* @__PURE__ */ jsx(PopoverContent, {
@@ -22141,7 +22195,7 @@ function Index$31({ files, page, more, problems, problemsTotal }) {
 									/* @__PURE__ */ jsx(TableHead, { children: t("catalog::admin_imports.column.state") })
 								] }) }),
 								/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((file) => /* @__PURE__ */ jsxs(TableRow, {
-									className: "relative",
+									className: "relative hover:bg-gray-alpha-200",
 									"data-test": `import-${file.id}`,
 									children: [
 										/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(Link, {
@@ -22389,7 +22443,7 @@ function Names$2({ page }) {
 						return rows.length === 0 ? null : /* @__PURE__ */ jsxs(TableBody, {
 							"data-test": `names-${kind}`,
 							children: [/* @__PURE__ */ jsx(TableRow, {
-								className: "bg-gray-100/50 hover:bg-gray-alpha-100/50",
+								className: "bg-gray-100/50 hover:bg-gray-alpha-200",
 								children: /* @__PURE__ */ jsx(TableCell, {
 									colSpan: deciding ? 5 : 3,
 									className: "text-label-13 text-muted-foreground",
@@ -24000,6 +24054,7 @@ function Index$29(page) {
 	const opener = useRef(null);
 	const list = useLoadMore(products, (row) => row.id);
 	const filtered = Object.values(applied).some((value) => value !== "");
+	const [filtersShown, setFiltersShown] = useState(filtered);
 	const off = (name, active) => active ? name : `${name} (${t("catalog::admin.state.inactive")})`;
 	const asked = (filters) => {
 		const params = {};
@@ -24033,8 +24088,22 @@ function Index$29(page) {
 					all: true,
 					className: "max-w-xs"
 				}),
+				/* @__PURE__ */ jsxs(Button, {
+					type: "button",
+					variant: "outline",
+					className: "justify-self-start sm:hidden",
+					"aria-expanded": filtersShown,
+					"aria-controls": "product-filters",
+					onClick: () => setFiltersShown(!filtersShown),
+					"data-test": "filters-toggle",
+					children: [/* @__PURE__ */ jsx(IconFilter, {
+						"data-icon": "inline-start",
+						"aria-hidden": "true"
+					}), t("catalog::admin_products.filters.title")]
+				}),
 				/* @__PURE__ */ jsx(Card$3, {
-					className: "gap-0 py-0",
+					id: "product-filters",
+					className: filtersShown ? "gap-0 py-0" : "gap-0 py-0 max-sm:hidden",
 					children: /* @__PURE__ */ jsxs("form", {
 						"aria-labelledby": "filters-title",
 						onSubmit: (event) => {
@@ -24252,7 +24321,7 @@ function Row$10({ row, storeChosen }) {
 	const name = nameIn$2(locale, row.nameAr, row.nameEn);
 	const other = locale === "ar" ? row.nameEn : row.nameAr;
 	return /* @__PURE__ */ jsxs(TableRow, {
-		className: "relative hover:bg-gray-alpha-100",
+		className: "relative hover:bg-gray-alpha-200",
 		"data-test": `product-${row.id}`,
 		children: [
 			/* @__PURE__ */ jsx(TableCell, { children: row.photo !== null ? /* @__PURE__ */ jsx("img", {
@@ -24263,18 +24332,21 @@ function Row$10({ row, storeChosen }) {
 				className: "block size-10 rounded-md bg-gray-100",
 				"aria-hidden": "true"
 			}) }),
-			/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsxs("span", {
-				className: "grid",
-				children: [/* @__PURE__ */ jsx(Link, {
-					href: `/admin/products/${row.id}`,
-					className: "text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]",
-					children: name
-				}), other ? /* @__PURE__ */ jsx("span", {
-					className: "text-label-12 text-muted-foreground",
-					dir: locale === "ar" ? "ltr" : "rtl",
-					children: other
-				}) : null]
-			}) }),
+			/* @__PURE__ */ jsx(TableCell, {
+				className: "min-w-48 whitespace-normal",
+				children: /* @__PURE__ */ jsxs("span", {
+					className: "grid",
+					children: [/* @__PURE__ */ jsx(Link, {
+						href: `/admin/products/${row.id}`,
+						className: "text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]",
+						children: name
+					}), other ? /* @__PURE__ */ jsx("span", {
+						className: "text-label-12 text-muted-foreground",
+						dir: locale === "ar" ? "ltr" : "rtl",
+						children: other
+					}) : null]
+				})
+			}),
 			/* @__PURE__ */ jsx(TableCell, {
 				className: "tabular-nums font-mono text-copy-13",
 				dir: "ltr",
@@ -24400,7 +24472,7 @@ function AddProductDialog({ brands, open, onOpenChange, returnFocusTo }) {
 	});
 }
 // resources/js/components/content/sortable.tsx
-var sortable = () => import("./assets/SortableList-Fl2O8V8h.js").then((n) => n.o);
+var sortable = () => import("./assets/SortableList-BM4iuObr.js").then((n) => n.o);
 var Draggable = lazy(() => sortable().then((module) => ({ default: module.SortableList })).catch(() => ({ default: PlainList })));
 var Moves = lazy(() => sortable().then((module) => ({ default: module.MoveItems })).catch(() => ({ default: () => null })));
 /** Move to Top and Move to Bottom, for a row's ⋯ menu: loaded as the menu opens. */
@@ -24449,7 +24521,7 @@ function PlainList({ items, testPrefix = "sortable", layout = "list" }) {
 	});
 }
 // resources/js/components/ui/attachment.tsx
-var attachmentVariants = cva("group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-md bg-background text-foreground shadow-border transition-colors has-[>a,>button]:hover:bg-gray-alpha-100 has-[[data-slot=attachment-trigger]:focus-visible]:focus-ring data-[state=error]:ring-1 data-[state=error]:ring-red-700 data-[state=idle]:border data-[state=idle]:border-dashed data-[state=idle]:shadow-none data-[state=removed]:bg-gray-100", { variants: {
+var attachmentVariants = cva("group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-md bg-background text-foreground shadow-border transition-colors has-[>a,>button]:hover:bg-gray-alpha-200 has-[[data-slot=attachment-trigger]:focus-visible]:focus-ring data-[state=error]:ring-1 data-[state=error]:ring-red-700 data-[state=idle]:border data-[state=idle]:border-dashed data-[state=idle]:shadow-none data-[state=removed]:bg-gray-100", { variants: {
 	size: {
 		default: "gap-2.5 p-1.5 text-sm",
 		sm: "gap-2 p-1 text-xs",
@@ -25293,8 +25365,8 @@ function SearchTabPage(page) {
 // resources/js/pages/Catalog/Admin/Products/store-sections.tsx
 var store_sections_exports = /* @__PURE__ */ __exportAll({ StoreSections: () => StoreSections });
 var FILES = /* #__PURE__ */ Object.assign({
-	"../../../../sections/Inventory/ProductStock.tsx": () => import("./assets/ProductStock-D1Wmn_dx.js"),
-	"../../../../sections/Pricing/ProductPrices.tsx": () => import("./assets/ProductPrices-E82bGlq7.js"),
+	"../../../../sections/Inventory/ProductStock.tsx": () => import("./assets/ProductStock-C_lXqN7t.js"),
+	"../../../../sections/Pricing/ProductPrices.tsx": () => import("./assets/ProductPrices-6wyBwl4A.js"),
 	"../../../../sections/customer/feedback-wishlist.tsx": () => Promise.resolve().then(() => feedback_wishlist_exports),
 	"../../../../sections/customer/loyalty-points.tsx": () => Promise.resolve().then(() => loyalty_points_exports),
 	"../../../../sections/customer/sales-orders.tsx": () => Promise.resolve().then(() => sales_orders_exports)
@@ -27365,7 +27437,7 @@ function Index$27({ files, page, more, storeCode, storeName, stores, problems, p
 									})
 								] }) }),
 								/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((file) => /* @__PURE__ */ jsxs(TableRow, {
-									className: "relative",
+									className: "relative hover:bg-gray-alpha-200",
 									"data-test": `store-file-${file.id}`,
 									children: [
 										/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(Link, {
@@ -29069,7 +29141,7 @@ function ShopPrice({ now, before = null, className }) {
 				}), /* @__PURE__ */ jsx(Money, { value: before })]
 			}) : null,
 			off > 0 ? /* @__PURE__ */ jsx(Badge, {
-				className: tone("red"),
+				className: "bg-red-700 text-white",
 				"data-test": "price-off",
 				children: /* @__PURE__ */ jsx("bdi", {
 					dir: "ltr",
@@ -29146,7 +29218,7 @@ function flagsOf(card, reduced, themeWord, t) {
 		...card.lastPieces ? [{
 			key: "last",
 			text: t("catalog::shop.last_pieces"),
-			className: `bg-copper-100 text-copper-900 ${soft}`,
+			className: "bg-logo-copper-deep text-white",
 			icon: "clock",
 			test: "last-pieces"
 		}] : [],
@@ -29194,16 +29266,19 @@ function ProductCard({ card, test }) {
 	const link = useLink();
 	const { locale, frame, staffView } = usePage().props;
 	const href = link("storefront.catalog.product", { slug: card.slug });
-	const flags = flagsOf(card, isReduced(card.price?.now, card.price?.before), frame?.content?.theme?.badge ?? null, t);
+	const reduced = isReduced(card.price?.now, card.price?.before);
+	const ribbon = reduced ? frame?.content?.theme?.badge ?? null : null;
+	const flags = flagsOf(card, reduced, null, t);
 	const off = card.price?.now && card.price.before ? percentOff(card.price.now, card.price.before) : 0;
 	const photos = [card.photo, ...card.morePhotos];
 	const [shown, setShown] = useState(0);
 	const many = photos.length > 1;
 	return /* @__PURE__ */ jsxs("article", {
-		className: "group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card hover:border-gray-alpha-500",
+		className: "group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow,translate] hover:border-navy-500 hover:shadow-border-medium motion-safe:hover:-translate-y-0.5",
 		"data-test": test,
 		children: [/* @__PURE__ */ jsxs(Link, {
 			href,
+			prefetch: true,
 			className: "relative block aspect-square overflow-hidden bg-gray-100",
 			"aria-hidden": "true",
 			tabIndex: -1,
@@ -29231,14 +29306,26 @@ function ProductCard({ card, test }) {
 						className: index === 3 ? "max-sm:hidden" : ""
 					}, flag.key))
 				}) : null,
-				off > 0 ? /* @__PURE__ */ jsx("span", {
-					className: "absolute start-2 bottom-2 rounded-md bg-red-100 px-1.5 py-0.5 text-label-13 font-semibold text-red-900",
+				ribbon !== null ? /* @__PURE__ */ jsxs("span", {
+					className: "absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-logo-navy px-2.5 py-1 text-label-12 font-semibold text-white",
+					"data-test": "card-ribbon",
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "truncate",
+						children: ribbon
+					}), off > 0 ? /* @__PURE__ */ jsx("bdi", {
+						dir: "ltr",
+						className: "tabular-nums",
+						children: t("catalog::shop.price.off", { percent: figure(locale, off) })
+					}) : null]
+				}) : null,
+				off > 0 && ribbon === null ? /* @__PURE__ */ jsx("span", {
+					className: "absolute start-2 bottom-2 rounded-md bg-red-700 px-1.5 py-0.5 text-label-13 font-semibold text-white",
 					"data-test": "card-off",
 					children: t("catalog::shop.price.off", { percent: figure(locale, off) })
 				}) : null,
 				many ? /* @__PURE__ */ jsx("span", {
 					"aria-hidden": "true",
-					className: "absolute inset-x-3 bottom-1.5 hidden gap-1 group-hover:flex max-sm:!hidden",
+					className: `absolute inset-x-3 hidden gap-1 group-hover:flex max-sm:!hidden ${ribbon !== null ? "bottom-8" : "bottom-1.5"}`,
 					"data-test": "card-photo-bars",
 					children: photos.map((_, index) => /* @__PURE__ */ jsx("i", { className: `h-0.5 flex-1 rounded-full ${index === shown ? "bg-foreground" : "bg-gray-alpha-400"}` }, index))
 				}) : null
@@ -29252,12 +29339,17 @@ function ProductCard({ card, test }) {
 					children: card.brand
 				}) : null,
 				/* @__PURE__ */ jsxs(Link, {
+					prefetch: true,
 					href,
 					className: "line-clamp-2 min-h-[2lh] text-label-12 leading-snug text-foreground hover:underline sm:text-label-14",
 					"data-test": "card-name",
-					children: [card.name, flags.length > 0 || off > 0 ? /* @__PURE__ */ jsx("span", {
+					children: [card.name, flags.length > 0 || off > 0 || ribbon !== null ? /* @__PURE__ */ jsx("span", {
 						className: "sr-only",
-						children: [...flags.map((flag) => flag.text), ...off > 0 ? [t("catalog::shop.price.off", { percent: figure(locale, off) })] : []].map((text) => `, ${text}`).join("")
+						children: [
+							...ribbon !== null ? [ribbon] : [],
+							...flags.map((flag) => flag.text),
+							...off > 0 ? [t("catalog::shop.price.off", { percent: figure(locale, off) })] : []
+						].map((text) => `, ${text}`).join("")
 					}) : null]
 				}),
 				/* @__PURE__ */ jsxs("div", {
@@ -29485,7 +29577,7 @@ function CardHeart({ productId, name, saved }) {
 		"aria-pressed": on,
 		"aria-label": on ? t("catalog::shop.card_save.remove", { name }) : t("catalog::shop.card_save.add", { name }),
 		onClick: press,
-		className: "absolute end-2 top-2 grid size-8 place-items-center rounded-full bg-white shadow-border-small hover:bg-white/90",
+		className: "absolute end-2 top-2 grid size-8 place-items-center rounded-full bg-white shadow-border-small hover:shadow-[0_0_0_1.5px_var(--on-photo-ink)]",
 		"data-test": "card-heart",
 		children: /* @__PURE__ */ jsx(IconHeart, {
 			"aria-hidden": "true",
@@ -29560,6 +29652,7 @@ function CompactRows({ cards, test = "card" }) {
 					/* @__PURE__ */ jsxs("span", {
 						className: "grid min-w-0 gap-0.5",
 						children: [/* @__PURE__ */ jsx(Link, {
+							prefetch: true,
 							href,
 							className: "line-clamp-2 text-label-14 text-foreground hover:underline",
 							"data-test": "card-name",
@@ -29729,7 +29822,7 @@ function ShopTrail({ path, current }) {
 		children: /* @__PURE__ */ jsxs(BreadcrumbList, { children: [
 			/* @__PURE__ */ jsx(BreadcrumbItem, { children: /* @__PURE__ */ jsx(BreadcrumbLink, {
 				asChild: true,
-				className: "font-medium text-muted-foreground hover:text-foreground",
+				className: "font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4",
 				children: /* @__PURE__ */ jsx(Link, {
 					href: shop ? `/${shop.code}/${locale}` : "/",
 					children: t("catalog::shop.home")
@@ -29737,7 +29830,7 @@ function ShopTrail({ path, current }) {
 			}) }),
 			path.map((step) => /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(BreadcrumbSeparator, {}), /* @__PURE__ */ jsx(BreadcrumbItem, { children: /* @__PURE__ */ jsx(BreadcrumbLink, {
 				asChild: true,
-				className: "font-medium text-muted-foreground hover:text-foreground",
+				className: "font-medium text-muted-foreground hover:text-foreground hover:underline underline-offset-4",
 				children: /* @__PURE__ */ jsx(Link, {
 					href: link("storefront.catalog.category", { slug: step.slug }),
 					children: step.name
@@ -30662,7 +30755,7 @@ function AccordionTrigger({ className, children, actions, icon, ...props }) {
 			children: [actions, /* @__PURE__ */ jsx(Accordion.Trigger, {
 				"data-slot": "accordion-trigger",
 				"aria-labelledby": titleId,
-				className: "group/accordion-trigger flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-gray-alpha-100 hover:text-foreground focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-expanded:text-foreground",
+				className: "group/accordion-trigger flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-gray-alpha-200 hover:text-primary focus-visible:focus-ring disabled:pointer-events-none disabled:opacity-50 aria-expanded:text-foreground",
 				...props,
 				children: icon ?? /* @__PURE__ */ jsx(IconChevronDown, { className: "pointer-events-none size-4 shrink-0 transition-transform duration-200 group-aria-expanded/accordion-trigger:rotate-180" })
 			})]
@@ -30789,7 +30882,7 @@ function Product(page) {
 							wishlist: sections["feedback.wishlist"],
 							productId: page.productId,
 							name,
-							className: "size-10 rounded-full border-0 bg-white text-on-photo-ink shadow-border-small hover:bg-white/90",
+							className: "size-10 rounded-full border-0 bg-white text-on-photo-ink shadow-border-small hover:shadow-[0_0_0_1.5px_var(--on-photo-ink)]",
 							test: "gallery-heart"
 						})
 					}, variant?.id ?? "product"), /* @__PURE__ */ jsxs("div", {
@@ -30878,7 +30971,7 @@ function Product(page) {
 												"aria-pressed": isChosen,
 												"aria-label": becomes === null ? t("catalog::shop.product.unavailable_value", { name: value.name }) : soldOutHere ? t("catalog::shop.product.other_option_value", { name: value.name }) : void 0,
 												onClick: () => becomes !== null && setChosen(becomes.values),
-												className: cn("flex h-auto gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-label-14 whitespace-normal text-foreground hover:border-foreground hover:bg-card disabled:cursor-not-allowed disabled:bg-card disabled:text-muted-foreground disabled:line-through disabled:shadow-none", soldOutHere && "text-muted-foreground line-through", isChosen && "border-primary bg-primary text-primary-foreground hover:border-primary hover:bg-primary"),
+												className: cn("flex h-auto gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-label-14 whitespace-normal text-foreground hover:border-foreground not-disabled:hover:bg-gray-alpha-200 disabled:cursor-not-allowed disabled:bg-card disabled:text-muted-foreground disabled:line-through disabled:shadow-none", soldOutHere && "text-muted-foreground line-through", isChosen && "border-primary bg-primary text-primary-foreground hover:border-primary hover:bg-primary"),
 												"data-test": "choice-value",
 												children: [
 													value.swatch !== null ? /* @__PURE__ */ jsx("span", {
@@ -30888,7 +30981,7 @@ function Product(page) {
 													}) : null,
 													value.name,
 													becomes?.lastPieces && !soldOutHere ? /* @__PURE__ */ jsx(Badge, {
-														className: tone("amber"),
+														className: "bg-logo-copper-deep text-white",
 														"data-test": "last-pieces",
 														children: t("catalog::shop.last_pieces")
 													}) : null
@@ -31048,7 +31141,7 @@ function Gallery$1({ photos, videos, name, reduced, back, heart }) {
 			}, here ? "here" : "away")
 		}) : null
 	}, each.id);
-	const thumb = (index) => cn("relative block h-auto px-0 hover:bg-gray-100 aspect-[4/3] w-[calc((100%-(--spacing(6)))/4)] shrink-0 overflow-hidden rounded-lg bg-gray-100", index === shown ? "ring-2 ring-primary" : "shadow-border");
+	const thumb = (index) => cn("relative block h-auto px-0 hover:bg-gray-100 hover:shadow-[0_0_0_1.5px_var(--gray-alpha-600)] aspect-[4/3] w-[calc((100%-(--spacing(6)))/4)] shrink-0 overflow-hidden rounded-lg bg-gray-100", index === shown ? "ring-2 ring-primary" : "shadow-border");
 	useEffect(() => setDrawn(true), []);
 	return /* @__PURE__ */ jsxs("div", {
 		className: "grid min-w-0 content-start gap-3 max-sm:-mx-4",
@@ -31220,7 +31313,7 @@ function BigPrice({ now, before, unit }) {
 					}), /* @__PURE__ */ jsx(Money, { value: before })]
 				}),
 				/* @__PURE__ */ jsx(Badge, {
-					className: tone("red"),
+					className: "bg-red-700 text-white",
 					"data-test": "price-off",
 					children: /* @__PURE__ */ jsx("bdi", {
 						dir: "ltr",
@@ -31617,8 +31710,8 @@ function shopLink(value) {
 var isHttpsLink = (value) => (shopLink(value) ?? "").slice(0, 8).toLowerCase() === "https://";
 var isShopLink = (value) => shopLink(value) !== null;
 // resources/js/components/content/translate.tsx
-var ReplaceDialog = lazy(() => import("./assets/translate-dialogs-kiWd6_oQ.js").then((module) => ({ default: module.ReplaceDialog })));
-var ReadTickDialog$1 = lazy(() => import("./assets/translate-dialogs-kiWd6_oQ.js").then((module) => ({ default: module.ReadTickDialog })));
+var ReplaceDialog = lazy(() => import("./assets/translate-dialogs-BvZ5ukhy.js").then((module) => ({ default: module.ReplaceDialog })));
+var ReadTickDialog$1 = lazy(() => import("./assets/translate-dialogs-BvZ5ukhy.js").then((module) => ({ default: module.ReadTickDialog })));
 /** The mark an item saved earlier still carries: none of its boxes is named, and typing never takes it away. */
 var SAVED_MARK = "*";
 function useTranslation(kind, store, ready, unread = false) {
@@ -31993,7 +32086,7 @@ function timeParts(time) {
 	return [hour ?? 0, minute ?? 0];
 }
 // resources/js/components/DateTimeField.tsx
-var DateCalendar$1 = lazy(() => import("./assets/DateCalendar-dJWNR-tI.js"));
+var DateCalendar$1 = lazy(() => import("./assets/DateCalendar-zqyasjdv.js"));
 /** A plain day as day-picker's local date, or undefined when the text is not one. */
 function asDate$2(day) {
 	const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
@@ -32589,7 +32682,7 @@ function Form$8({ store, storeTimezone, placement: asked, banner, images: savedI
 	});
 }
 // resources/js/components/content/schedule-menu.tsx
-var ScheduleConfirm$5 = lazy(() => import("./assets/schedule-confirm-C80Jpm32.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScheduleConfirm$5 = lazy(() => import("./assets/schedule-confirm-_hjKyeym.js").then((module) => ({ default: module.ScheduleConfirm })));
 function ScheduleMenu({ id, name, state, base, words, extra }) {
 	const more = useRef(null);
 	const [asking, setAsking] = useState(null);
@@ -33210,7 +33303,7 @@ function SmartBarsList({ rows, categories, onOpen, onAdd }) {
 					})
 				] }) }),
 				/* @__PURE__ */ jsx(TableBody, { children: rows.map((row) => /* @__PURE__ */ jsxs(TableRow, {
-					className: "cursor-pointer hover:bg-gray-alpha-100",
+					className: "cursor-pointer hover:bg-gray-alpha-200",
 					onClick: (event) => onOpen(row, event.currentTarget),
 					"data-test": `smart-${row.id}`,
 					children: [
@@ -33553,7 +33646,7 @@ function BlogTabs({ tab, storeCode, posts, categories }) {
 // resources/js/pages/Content/Admin/Blog/Categories.tsx
 var Categories_exports = /* @__PURE__ */ __exportAll({ default: () => Categories });
 var CategoryDialog$1 = lazy(() => Promise.resolve().then(() => category_dialog_exports).then((module) => ({ default: module.CategoryDialog })));
-var ScheduleConfirm$4 = lazy(() => import("./assets/schedule-confirm-C80Jpm32.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScheduleConfirm$4 = lazy(() => import("./assets/schedule-confirm-_hjKyeym.js").then((module) => ({ default: module.ScheduleConfirm })));
 var BASE$1 = "/admin/content/blog/categories";
 function Categories({ stores, storeCode, categories, postsCount, translationReady }) {
 	const t = useTranslator();
@@ -33914,7 +34007,7 @@ function Runs({ runs, href }) {
 	}) });
 }
 // resources/js/components/content/editor.tsx
-var ImageDialog = lazy(() => import("./assets/editor-dialogs-3I5oajih.js").then((module) => ({ default: module.ImageDialog })));
+var ImageDialog = lazy(() => import("./assets/editor-dialogs-nFXfz1Ch.js").then((module) => ({ default: module.ImageDialog })));
 /** The next free `image:N` of a body: after every ref it names and every file it holds. */
 function nextRef(value, images) {
 	const named = [...value.matchAll(/\(image:([0-9]{1,6})\)/g)].map((found) => Number(found[1]));
@@ -34077,7 +34170,7 @@ function RichTextEditor({ id, label, helper, language, value, onChange, images, 
 	});
 }
 // resources/js/components/content/document-form.tsx
-var ScheduleConfirm$3 = lazy(() => import("./assets/schedule-confirm-C80Jpm32.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScheduleConfirm$3 = lazy(() => import("./assets/schedule-confirm-_hjKyeym.js").then((module) => ({ default: module.ScheduleConfirm })));
 function useDocumentData(page) {
 	const document = page.document;
 	const text = (language) => language === "ar" ? document?.ar : document?.en;
@@ -34541,7 +34634,7 @@ function SeoPair({ name, max, rows, placeholder, state }) {
 	});
 }
 // resources/js/components/content/products-field.tsx
-var ProductDialog = lazy(() => import("./assets/products-dialog-CpK23VyG.js").then((module) => ({ default: module.ProductDialog })));
+var ProductDialog = lazy(() => import("./assets/products-dialog-BD8vbFTs.js").then((module) => ({ default: module.ProductDialog })));
 function ProductsField({ products, onChange, max, search, store, error }) {
 	const t = useTranslator();
 	const name = useInLanguage();
@@ -34894,7 +34987,7 @@ function DocumentList({ page, words, base, form, tabs, filter, note }) {
 								posts ? null : /* @__PURE__ */ jsx(TableHead, { children: t("content::admin_documents.columns.by") })
 							] }) }),
 							/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((row) => /* @__PURE__ */ jsxs(TableRow, {
-								className: "cursor-pointer hover:bg-gray-alpha-100",
+								className: "cursor-pointer hover:bg-gray-alpha-200",
 								onClick: () => router.visit(`${form}/${row.id}`),
 								"data-test": `document-${row.id}`,
 								children: [
@@ -35096,10 +35189,10 @@ function CategoryDialog({ storeId, category, translationReady, onClose }) {
 }
 // resources/js/pages/Content/Admin/Campaigns/Form.tsx
 var Form_exports$6 = /* @__PURE__ */ __exportAll({ default: () => Form$6 });
-var CampaignPrices = lazy(() => import("./assets/campaign-prices-BlQDFjWo.js").then((module) => ({ default: module.CampaignPrices })));
+var CampaignPrices = lazy(() => import("./assets/campaign-prices-BZNGqb8d.js").then((module) => ({ default: module.CampaignPrices })));
 var SearchCombobox = lazy(() => Promise.resolve().then(() => SearchCombobox_exports).then((module) => ({ default: module.SearchCombobox })));
-var ScopeDialog = lazy(() => import("./assets/scope-dialog-B8FV1vUj.js").then((module) => ({ default: module.ScopeDialog })));
-var ScheduleConfirm$2 = lazy(() => import("./assets/schedule-confirm-C80Jpm32.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ScopeDialog = lazy(() => import("./assets/scope-dialog-DSHTskYz.js").then((module) => ({ default: module.ScopeDialog })));
+var ScheduleConfirm$2 = lazy(() => import("./assets/schedule-confirm-_hjKyeym.js").then((module) => ({ default: module.ScheduleConfirm })));
 var LIST$28 = "/admin/content/campaigns";
 /** A moment as typed ("YYYY-MM-DD HH:MM"), as the field holds it: no Now, no No End (§1.7 #1). */
 function typedMoment$1(local) {
@@ -35897,7 +35990,7 @@ function Index$23({ stores, storeCode, tab, counts, campaigns, next }) {
 								/* @__PURE__ */ jsx(TableHead, { children: t("content::admin_campaigns.columns.state") })
 							] }) }),
 							/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((row) => /* @__PURE__ */ jsxs(TableRow, {
-								className: "cursor-pointer hover:bg-gray-alpha-100",
+								className: "cursor-pointer hover:bg-gray-alpha-200",
 								onClick: () => router.visit(`${LIST$27}/${row.id}`),
 								"data-test": `campaign-${row.id}`,
 								children: [
@@ -36468,7 +36561,7 @@ function FooterForm({ storeId, footer, translationReady }) {
 // resources/js/pages/Content/Admin/Home/Index.tsx
 var Index_exports$22 = /* @__PURE__ */ __exportAll({ default: () => Index$22 });
 var HOME$1 = "/admin/content/home";
-var ReadTickDialog = lazy(() => import("./assets/translate-dialogs-kiWd6_oQ.js").then((module) => ({ default: module.ReadTickDialog })));
+var ReadTickDialog = lazy(() => import("./assets/translate-dialogs-BvZ5ukhy.js").then((module) => ({ default: module.ReadTickDialog })));
 function Index$22({ stores, storeCode, sections, addable }) {
 	const t = useTranslator();
 	const storeId = stores.find((each) => each.code === storeCode)?.id ?? "";
@@ -37492,8 +37585,8 @@ function Index$21(page) {
 }
 // resources/js/pages/Content/Admin/Policies/Form.tsx
 var Form_exports$4 = /* @__PURE__ */ __exportAll({ default: () => Form$4 });
-var ScheduleConfirm$1 = lazy(() => import("./assets/schedule-confirm-C80Jpm32.js").then((module) => ({ default: module.ScheduleConfirm })));
-var PolicyStoresConfirm = lazy(() => import("./assets/policy-stores-confirm-DFpgjjPn.js").then((module) => ({ default: module.PolicyStoresConfirm })));
+var ScheduleConfirm$1 = lazy(() => import("./assets/schedule-confirm-_hjKyeym.js").then((module) => ({ default: module.ScheduleConfirm })));
+var PolicyStoresConfirm = lazy(() => import("./assets/policy-stores-confirm-aAeuyr7q.js").then((module) => ({ default: module.PolicyStoresConfirm })));
 var LIST$26 = "/admin/content/policies";
 var PREFIX = "/policies/";
 function Form$4(page) {
@@ -37851,7 +37944,7 @@ function Form$4(page) {
 						className: "bg-card rounded-xl shadow-border grid min-w-0 gap-4 p-4",
 						"data-test": "seo",
 						children: [/* @__PURE__ */ jsxs(CollapsibleTrigger, {
-							className: "group flex items-center justify-between gap-2 text-start text-heading-16 text-foreground",
+							className: "group flex items-center justify-between gap-2 rounded-md text-start text-heading-16 text-foreground hover:text-primary",
 							"data-test": "seo-toggle",
 							children: [t("content::admin_documents.fields.seo"), /* @__PURE__ */ jsx(IconChevronDown, {
 								className: "size-4 transition-transform group-data-[state=open]:rotate-180",
@@ -38111,7 +38204,7 @@ function Index$20(page) {
 								/* @__PURE__ */ jsx(TableHead, { children: t("content::admin_documents.columns.by") })
 							] }) }),
 							/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((row) => /* @__PURE__ */ jsxs(TableRow, {
-								className: "cursor-pointer hover:bg-gray-alpha-100",
+								className: "cursor-pointer hover:bg-gray-alpha-200",
 								onClick: () => router.visit(`${LIST$25}/${row.id}`),
 								"data-test": `policy-${row.id}`,
 								children: [
@@ -38687,7 +38780,7 @@ function Index$19({ stores, storeCode, popups, next }) {
 								})
 							] }) }),
 							/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((row) => /* @__PURE__ */ jsxs(TableRow, {
-								className: "cursor-pointer hover:bg-gray-alpha-100",
+								className: "cursor-pointer hover:bg-gray-alpha-200",
 								onClick: () => router.visit(`${LIST$23}/${row.id}`),
 								"data-test": `popup-${row.id}`,
 								children: [
@@ -39180,7 +39273,7 @@ function Index$17({ rows, next, q, checkWaits }) {
 									})
 								] }) }),
 								/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((row) => /* @__PURE__ */ jsxs(TableRow, {
-									className: "cursor-pointer hover:bg-gray-alpha-100",
+									className: "cursor-pointer hover:bg-gray-alpha-200",
 									onClick: () => setAsking({
 										kind: "change",
 										row
@@ -40100,8 +40193,8 @@ function ThemePart({ spec, part, onChange, open, onOpenChange, store, errors, ch
 }
 // resources/js/pages/Content/Admin/Themes/Form.tsx
 var Form_exports$1 = /* @__PURE__ */ __exportAll({ default: () => Form$1 });
-var ThemeCompare = lazy(() => import("./assets/theme-compare-D_ceDwwe.js").then((module) => ({ default: module.ThemeCompare })));
-var ScheduleConfirm = lazy(() => import("./assets/schedule-confirm-C80Jpm32.js").then((module) => ({ default: module.ScheduleConfirm })));
+var ThemeCompare = lazy(() => import("./assets/theme-compare-f7LKBJH-.js").then((module) => ({ default: module.ThemeCompare })));
+var ScheduleConfirm = lazy(() => import("./assets/schedule-confirm-_hjKyeym.js").then((module) => ({ default: module.ScheduleConfirm })));
 var LIST$20 = "/admin/content/themes";
 function typedMoment(local) {
 	if (local === null) return {
@@ -40702,7 +40795,7 @@ function Index$16({ themes, next }) {
 							/* @__PURE__ */ jsx(TableHead, { children: t("content::admin_themes.columns.state") })
 						] }) }),
 						/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((row) => /* @__PURE__ */ jsxs(TableRow, {
-							className: "cursor-pointer hover:bg-gray-alpha-100",
+							className: "cursor-pointer hover:bg-gray-alpha-200",
 							onClick: () => router.visit(`${LIST$19}/${row.id}`),
 							"data-test": `theme-${row.id}`,
 							children: [
@@ -40820,7 +40913,7 @@ function Blog(props) {
 					className: "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
 					children: list.rows.map((post) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(Link, {
 						href: link("storefront.content.post", { slug: post.slug }),
-						className: "group grid h-full content-start gap-3 overflow-hidden rounded-xl bg-card p-3 shadow-border-small hover:shadow-border-medium",
+						className: "group grid h-full content-start gap-3 overflow-hidden rounded-xl bg-card p-3 shadow-border-small transition-[box-shadow,translate] hover:shadow-[0_0_0_1px_var(--navy-500),var(--elevation-medium)] motion-safe:hover:-translate-y-0.5",
 						"data-test": "blog-card",
 						children: [
 							/* @__PURE__ */ jsx(ShopPhoto, {
@@ -41047,7 +41140,7 @@ function BannerSlide({ banner, first, store, locale }) {
 			link: banner.link,
 			store,
 			locale,
-			className: "block",
+			className: "block [&_img]:transition-opacity hover:[&_img]:opacity-85",
 			children: /* @__PURE__ */ jsx(BannerPicture, {
 				wide: banner.image,
 				phone: banner.phone,
@@ -41226,7 +41319,7 @@ function Hero({ words, banners, store, locale }) {
 function Banners({ banners, store, locale }) {
 	const [View, setView] = useState(null);
 	useEffect(() => {
-		if (banners.length > 1) import("./assets/HomeBanners-B4j31eSq.js").then((loaded) => setView(() => loaded.default));
+		if (banners.length > 1) import("./assets/HomeBanners-DgVylYGZ.js").then((loaded) => setView(() => loaded.default));
 	}, [banners.length]);
 	if (View !== null) return /* @__PURE__ */ jsx(View, {
 		banners,
@@ -41291,7 +41384,7 @@ function Tiles({ heading, tiles }) {
 			className: "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6",
 			children: tiles.map((tile) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(Link, {
 				href: link("storefront.catalog.category", { slug: tile.slug }),
-				className: "group grid overflow-hidden rounded-xl bg-card shadow-border-small hover:shadow-border-medium",
+				className: "group grid overflow-hidden rounded-xl bg-card shadow-border-small transition-[box-shadow,translate] hover:shadow-[0_0_0_1px_var(--navy-500),var(--elevation-medium)] motion-safe:hover:-translate-y-0.5",
 				"data-test": "home-tile",
 				children: [/* @__PURE__ */ jsx(ShopPhoto, {
 					photo: tile.photo,
@@ -41322,7 +41415,7 @@ function Projects$1({ heading, project, guides }) {
 			className: "grid gap-4 lg:grid-cols-[1.6fr_1fr]",
 			children: [/* @__PURE__ */ jsxs(Link, {
 				href: link("storefront.content.project", { slug: project.slug }),
-				className: "group grid grid-cols-1 content-start gap-3",
+				className: "group grid grid-cols-1 content-start gap-3 [&_img]:transition-opacity hover:[&_img]:opacity-85",
 				"data-test": "home-project",
 				children: [/* @__PURE__ */ jsx(ShopPhoto, {
 					photo: Array.isArray(project.image) ? null : project.image,
@@ -41347,7 +41440,7 @@ function Projects$1({ heading, project, guides }) {
 					children: t("content::shop.home.guides")
 				}), guides.map((guide) => /* @__PURE__ */ jsxs(Link, {
 					href: link("storefront.content.post", { slug: guide.slug }),
-					className: "group grid grid-cols-[6rem_1fr] items-center gap-3",
+					className: "group grid grid-cols-[6rem_1fr] items-center gap-3 [&_img]:transition-opacity hover:[&_img]:opacity-85",
 					"data-test": "home-guide",
 					children: [/* @__PURE__ */ jsx(ShopPhoto, {
 						photo: Array.isArray(guide.image) ? null : guide.image,
@@ -41618,7 +41711,7 @@ function VideoTile({ video, label, className = "", autoPlay = false, onPress, sm
 		size: "xs",
 		"aria-label": video.title ? `${label}: ${video.title}` : label,
 		onClick: (event) => onPress ? onPress(event.currentTarget) : setPlaying(true),
-		className: cn("block h-auto overflow-hidden rounded-none px-0 hover:bg-transparent", className),
+		className: cn("block h-auto overflow-hidden rounded-none px-0 hover:bg-transparent [&_img]:transition-opacity hover:[&_img]:opacity-85", className),
 		"data-test": test,
 		children: [/* @__PURE__ */ jsx(VideoPicture, {
 			video,
@@ -41628,7 +41721,7 @@ function VideoTile({ video, label, className = "", autoPlay = false, onPress, sm
 }
 // resources/js/pages/Content/Storefront/Project.tsx
 var Project_exports = /* @__PURE__ */ __exportAll({ default: () => Project });
-var PhotoViewer = lazy(() => import("./assets/PhotoViewer-BuvvXXCl.js").then((module) => ({ default: module.PhotoViewer })));
+var PhotoViewer = lazy(() => import("./assets/PhotoViewer-B3VO4C8H.js").then((module) => ({ default: module.PhotoViewer })));
 function Project(props) {
 	const t = useTranslator();
 	const link = useLink();
@@ -41818,7 +41911,7 @@ function Gallery({ photos, videos }) {
 				total
 			}),
 			onClick: (event) => show(index, event.currentTarget),
-			className: cn("h-auto rounded-none px-0 hover:bg-transparent", className),
+			className: cn("h-auto rounded-none px-0 hover:bg-transparent [&_img]:transition-opacity hover:[&_img]:opacity-85", className),
 			"data-test": test,
 			children: [/* @__PURE__ */ jsx(ShopPhoto, {
 				photo: photos[index] ?? null,
@@ -41894,7 +41987,7 @@ function Projects(props) {
 					className: "grid gap-4 sm:grid-cols-2",
 					children: list.rows.map((project) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(Link, {
 						href: link("storefront.content.project", { slug: project.slug }),
-						className: "group grid grid-cols-1 gap-3",
+						className: "group grid grid-cols-1 gap-3 [&_img]:transition-opacity hover:[&_img]:opacity-85",
 						"data-test": "project-card",
 						children: [/* @__PURE__ */ jsx(ShopPhoto, {
 							photo: project.photo,
@@ -43019,7 +43112,7 @@ function Tile$1({ item, storeId, card }) {
 	const [busy, setBusy] = useState(false);
 	const product = item.product;
 	return /* @__PURE__ */ jsxs("li", {
-		className: `relative grid content-start gap-2 rounded-xl border border-border bg-card p-2 transition-colors hover:border-gray-alpha-500 ${card ? "" : "opacity-70"}`,
+		className: `relative grid content-start gap-2 rounded-xl border border-border bg-card p-2 transition-[border-color,box-shadow,translate] hover:border-navy-500 hover:shadow-border-medium motion-safe:hover:-translate-y-0.5 ${card ? "" : "opacity-70"}`,
 		"data-test": "wishlist-item",
 		children: [
 			/* @__PURE__ */ jsx("div", {
@@ -44819,7 +44912,7 @@ function AddSizeDialog({ store, onOpenChange, returnFocusTo }) {
 										size: size.variantId
 									});
 								},
-								className: "flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-gray-alpha-100 focus-visible:ring-[3px] focus-visible:outline-none",
+								className: "flex w-full items-center gap-3 rounded-md px-2 py-1.5 text-start hover:bg-gray-alpha-200 focus-visible:ring-[3px] focus-visible:outline-none",
 								"data-test": `add-size-listed-${size.variantId}`,
 								children: [
 									/* @__PURE__ */ jsx(RowPhoto, { src: size.photo }),
@@ -45380,7 +45473,7 @@ function Row$6({ holder, storeCode }) {
 	const href = `${LIST$15}/${holder.customer.id}?store=${encodeURIComponent(storeCode)}`;
 	return /* @__PURE__ */ jsxs(TableRow, {
 		"data-test": `holder-${holder.customer.id}`,
-		className: "relative hover:bg-gray-alpha-100",
+		className: "relative hover:bg-gray-alpha-200",
 		children: [
 			/* @__PURE__ */ jsxs(TableCell, {
 				className: "min-w-48",
@@ -45701,7 +45794,7 @@ function lastPastDay(store, zones, now = Date.now()) {
 }
 // resources/js/pages/Ops/Admin/DailyReports.tsx
 var DailyReports_exports = /* @__PURE__ */ __exportAll({ default: () => DailyReports });
-var DateCalendar = lazy(() => import("./assets/DateCalendar-dJWNR-tI.js"));
+var DateCalendar = lazy(() => import("./assets/DateCalendar-zqyasjdv.js"));
 var LIST$13 = "/admin/daily-reports";
 var EMAILS = `${LIST$13}/emails`;
 /** The time a row never set shows (Q23). */
@@ -46465,7 +46558,7 @@ function Index$15({ messages, next, stores, storeCode }) {
 								/* @__PURE__ */ jsx(TableHead, { children: t("ops::admin_written.messages.columns.sent") })
 							] }) }),
 							/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((message) => /* @__PURE__ */ jsxs(TableRow, {
-								className: "cursor-pointer hover:bg-gray-alpha-100",
+								className: "cursor-pointer hover:bg-gray-alpha-200",
 								onClick: () => setOpen(message),
 								"data-test": `message-${message.id}`,
 								children: [
@@ -46711,9 +46804,9 @@ function PickerFrame({ id, label, shown, open, onOpen, helper, error, children }
 						id: `${id}-value`,
 						className: "truncate",
 						children: shown
-					}), /* @__PURE__ */ jsx(IconSelector, {
+					}), /* @__PURE__ */ jsx(IconChevronDown, {
 						"aria-hidden": "true",
-						className: "opacity-50"
+						className: "size-4 shrink-0 text-muted-foreground"
 					})]
 				})
 			}), /* @__PURE__ */ jsx(PopoverContent, {
@@ -47692,7 +47785,7 @@ function Index$14({ notices, next, stores, storeCode, storeTimezone }) {
 									})
 								] }) }),
 								/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((notice) => /* @__PURE__ */ jsxs(TableRow, {
-									className: "cursor-pointer hover:bg-gray-alpha-100",
+									className: "cursor-pointer hover:bg-gray-alpha-200",
 									onClick: () => setOpen(notice),
 									"data-test": `notice-${notice.id}`,
 									children: [
@@ -48014,7 +48107,7 @@ function BellRows({ entries, base, words, manyStores = false, whole = false, onG
 					})
 				]
 			});
-			const look = entry.read ? "w-full text-start hover:bg-gray-alpha-100" : "w-full bg-muted text-start hover:bg-gray-alpha-100";
+			const look = entry.read ? "w-full text-start hover:bg-gray-alpha-200" : "w-full bg-muted text-start hover:bg-gray-alpha-200";
 			return /* @__PURE__ */ jsx("div", {
 				role: "listitem",
 				"data-test": "bell-row",
@@ -48124,7 +48217,7 @@ function Notifications$1({ inbox }) {
 	});
 }
 // resources/js/components/DateRangeField.tsx
-var DateRangeCalendar = lazy(() => import("./assets/DateRangeCalendar-BHwhG-_N.js"));
+var DateRangeCalendar = lazy(() => import("./assets/DateRangeCalendar-CuuCICEA.js"));
 var DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** Today in UTC, or in the zone given, as YYYY-MM-DD. */
 function today(timeZone = "UTC") {
@@ -52329,7 +52422,7 @@ function CountryRow({ country, retire }) {
 		children: [
 			/* @__PURE__ */ jsxs(TableCell, { children: [/* @__PURE__ */ jsx(Link, {
 				href,
-				className: "block min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2",
+				className: "block min-w-0 rounded-sm hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2",
 				"data-test": "open-country",
 				children: /* @__PURE__ */ jsx(Names, {
 					name: country.name,
@@ -52654,7 +52747,7 @@ function PlaceLine({ place, href, base, open }) {
 		children: [
 			/* @__PURE__ */ jsxs(TableCell, { children: [href === null ? names : /* @__PURE__ */ jsx(Link, {
 				href,
-				className: "block min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2",
+				className: "block min-w-0 rounded-sm hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2",
 				"data-test": "open-place",
 				children: names
 			}), place.kind === "DISTRICT" ? null : /* @__PURE__ */ jsx("span", {
@@ -54378,7 +54471,7 @@ function DiscountPreview({ preview, loading = false, zone, more }) {
 				products.length > 0 ? /* @__PURE__ */ jsx("ul", {
 					className: "grid gap-1",
 					children: products.map((product) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(Collapsible$1, { children: [/* @__PURE__ */ jsxs(CollapsibleTrigger, {
-						className: "group flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start text-copy-14 text-foreground hover:bg-card focus-visible:ring-[3px] focus-visible:outline-none",
+						className: "group flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start text-copy-14 text-foreground hover:bg-gray-alpha-200 hover:text-primary focus-visible:ring-[3px] focus-visible:outline-none",
 						children: [/* @__PURE__ */ jsx("span", { children: nameIn$4(locale, product.nameAr, product.nameEn) }), /* @__PURE__ */ jsxs("span", {
 							className: "flex items-center gap-2 text-label-12 text-muted-foreground",
 							children: [/* @__PURE__ */ jsx("span", {
@@ -54798,7 +54891,7 @@ function CategoryDiscounts(page) {
 								/* @__PURE__ */ jsx(TableHead, { children: t("pricing::admin_discounts.column.left_out") })
 							] }) }),
 							/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((discount) => /* @__PURE__ */ jsxs(TableRow, {
-								className: "relative hover:bg-gray-alpha-100",
+								className: "relative hover:bg-gray-alpha-200",
 								"data-test": `discount-${discount.id}`,
 								children: [
 									/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(Link, {
@@ -55102,9 +55195,9 @@ function RemoteCombobox({ id, label, path, params, rows, keyOf, labelOf, render,
 						id: `${id}-value`,
 						className: "truncate",
 						children: shown
-					}), /* @__PURE__ */ jsx(IconSelector, {
+					}), /* @__PURE__ */ jsx(IconChevronDown, {
 						"aria-hidden": "true",
-						className: "opacity-50"
+						className: "size-4 shrink-0 text-muted-foreground"
 					})]
 				})
 			}), /* @__PURE__ */ jsx(PopoverContent, {
@@ -59030,7 +59123,7 @@ function Row$2({ coupon }) {
 	const discount = useDiscountWords();
 	return /* @__PURE__ */ jsxs(TableRow, {
 		"data-test": `coupon-${coupon.code}`,
-		className: "relative hover:bg-gray-alpha-100",
+		className: "relative hover:bg-gray-alpha-200",
 		children: [
 			/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(Link, {
 				href: `${LIST$5}/${coupon.id}`,
@@ -59127,7 +59220,7 @@ function RulePicker({ open, onOpenChange, title, categories, brands, products, t
 			const already = taken.has(`${target}:${choice.id}`);
 			return /* @__PURE__ */ jsxs("div", {
 				role: "listitem",
-				className: "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100",
+				className: "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-200",
 				children: [/* @__PURE__ */ jsxs("span", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ jsx("span", {
@@ -59352,7 +59445,7 @@ function HeaderActions$1({ coupon }) {
 				ref: deleteButton,
 				type: "button",
 				variant: "outline",
-				className: "text-red-900",
+				className: "text-red-900 hover:bg-red-100 hover:text-red-900",
 				disabledReason: used ? t("promotions::admin_coupons.show.delete_used") : void 0,
 				onClick: () => setDeleting(true),
 				"data-test": "delete-coupon",
@@ -59560,7 +59653,7 @@ function GiftLevelDialog$1({ open, onOpenChange, page, level }) {
 							const chosen = gift?.id === size.id;
 							return /* @__PURE__ */ jsxs("div", {
 								role: "listitem",
-								className: "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100",
+								className: "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-200",
 								children: [/* @__PURE__ */ jsxs("span", {
 									className: "flex min-w-0 items-center gap-3",
 									children: [/* @__PURE__ */ jsx(Photo, { src: size.photo }), /* @__PURE__ */ jsxs("span", {
@@ -60160,7 +60253,7 @@ function Index$4({ segments, nextAt, nextId, mayManage, storeCode, stores }) {
 						] }) }),
 						/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((segment) => /* @__PURE__ */ jsxs(TableRow, {
 							"data-test": `segment-${segment.id}`,
-							className: "relative hover:bg-gray-alpha-100",
+							className: "relative hover:bg-gray-alpha-200",
 							children: [
 								/* @__PURE__ */ jsx(TableCell, {
 									className: "min-w-40",
@@ -60296,7 +60389,7 @@ function HeaderActions({ segment, storeCode }) {
 				ref: deleteButton,
 				type: "button",
 				variant: "outline",
-				className: "text-red-900",
+				className: "text-red-900 hover:bg-red-100 hover:text-red-900",
 				onClick: () => setDeleting(true),
 				"data-test": "delete-segment",
 				children: `${t("promotions::admin_segments.show.delete")}…`
@@ -60659,7 +60752,7 @@ function AddCustomers({ open, onOpenChange, page, added, removed, onAdd }) {
 						const name = row.customer.name ?? t("promotions::admin_segments.show.deleted_customer");
 						return /* @__PURE__ */ jsxs("div", {
 							role: "listitem",
-							className: "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100",
+							className: "flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-200",
 							children: [/* @__PURE__ */ jsx("span", {
 								className: "truncate text-label-14 text-foreground",
 								children: /* @__PURE__ */ jsx(Name, { customer: row.customer })
@@ -61502,7 +61595,7 @@ function Index$3(page) {
 							})
 						] }) }),
 						/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((order) => /* @__PURE__ */ jsxs(TableRow, {
-							className: "relative hover:bg-gray-alpha-100",
+							className: "relative hover:bg-gray-alpha-200",
 							"data-test": `order-${order.number}`,
 							children: [
 								/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(Link, {
@@ -63901,9 +63994,9 @@ function ClosedUnavailable({ view }) {
 		})
 	});
 }
-var PaymentBlock = lazy(() => import("./assets/PaymentBlock-BOX5VzFb.js").catch(() => ({ default: FormUnavailable })));
+var PaymentBlock = lazy(() => import("./assets/PaymentBlock-D6JERZiH.js").catch(() => ({ default: FormUnavailable })));
 var PaymentInTheWay = lazy(() => import("./assets/PaymentInTheWay-D4e039bg.js").catch(() => ({ default: NoteUnavailable })));
-var ClosedStore = lazy(() => import("./assets/ClosedStore-BEZ9l0Qy.js").catch(() => ({ default: ClosedUnavailable })));
+var ClosedStore = lazy(() => import("./assets/ClosedStore-CNT3BJQH.js").catch(() => ({ default: ClosedUnavailable })));
 // resources/js/pages/Sales/Storefront/Cart.tsx
 var Cart_exports = /* @__PURE__ */ __exportAll({ default: () => Cart });
 function Cart(cart) {
@@ -65160,7 +65253,7 @@ function MyOrders(page) {
 				"data-test": "my-orders",
 				children: list.rows.map((order) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(Link, {
 					href: link("storefront.sales.order", { number: order.number }),
-					className: "grid gap-1 px-4 py-3.5 hover:bg-gray-alpha-100",
+					className: "grid gap-1 px-4 py-3.5 hover:bg-gray-alpha-200",
 					"data-test": `my-order-${order.number}`,
 					children: [/* @__PURE__ */ jsxs("span", {
 						className: "flex flex-wrap items-baseline justify-between gap-2",
@@ -69624,10 +69717,6 @@ function Provider(page) {
 			children: [
 				formShown ? null : /* @__PURE__ */ jsx(FormError, {}),
 				/* @__PURE__ */ jsx(StoreFrame, { frame }),
-				connection.providerReady ? null : /* @__PURE__ */ jsx(Note, {
-					"data-test": "not-ready",
-					children: t(`${P}.not_ready`)
-				}),
 				formShown ? /* @__PURE__ */ jsx(ConnectionForm, {
 					frame,
 					connection,
@@ -70841,7 +70930,7 @@ function ReadsList({ reads, frame }) {
 						/* @__PURE__ */ jsx(TableHead, { children: t(`${C}.codes`) })
 					] }) }),
 					/* @__PURE__ */ jsx(TableBody, { children: list.rows.map((read) => /* @__PURE__ */ jsxs(TableRow, {
-						className: "relative hover:bg-gray-alpha-100",
+						className: "relative hover:bg-gray-alpha-200",
 						"data-test": `read-${read.id}`,
 						children: [
 							/* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(Link, {

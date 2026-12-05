@@ -255,7 +255,7 @@ function Row({ company }: { company: StaffCompanyRowData }) {
     return (
         // The name's link stretches over the whole row (the owner's choice, as the roles list); the
         // warning mark sits above it, so its tooltip can still be reached.
-        <TableRow data-test={`company-row-${company.id}`} className="relative hover:bg-gray-alpha-100">
+        <TableRow data-test={`company-row-${company.id}`} className="relative hover:bg-gray-alpha-200">
             <TableCell>
                 <span className="inline-flex flex-wrap items-center gap-2">
                     <Link

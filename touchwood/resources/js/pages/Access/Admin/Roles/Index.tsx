@@ -50,7 +50,7 @@ export default function Index({ roles, groups, permissions, permissionsByRole, m
                         {roles.map((role, index) => (
                             <div key={role.id} role="listitem">
                                 {index === 0 ? null : <ItemSeparator />}
-                                <Item size="sm" className="relative rounded-none hover:bg-gray-alpha-100" data-test={`role-${role.id}`}>
+                                <Item size="sm" className="relative rounded-none hover:bg-gray-alpha-200" data-test={`role-${role.id}`}>
                                     <ItemContent>
                                         <ItemTitle className="text-label-14 text-foreground">
                                             <Link href={`/admin/roles/${role.id}`} className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-md focus-visible:after:focus-ring">

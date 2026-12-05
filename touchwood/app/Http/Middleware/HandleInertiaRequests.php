@@ -129,13 +129,9 @@ final class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * The campaign the system is wearing.
-     *
-     * The base one for now. Campaigns are made by an admin, with their own colours and poster, and
-     * run between dates - which is Promotions' business (stage 6), not this middleware's. What is
-     * settled here is the shape: everything below this line already asks "which campaign?" rather
-     * than assuming there is only one, so switching it on later adds a lookup and changes no
-     * screen (owner, 2026-09-22).
+     * The campaign the page wears: always the base one here. In the shop, Content's StorefrontTheme middleware puts
+     * the live theme's slug in its place (content.md §1.8); the panel wears no campaign. A theme changes only artwork,
+     * written as CSS variables by Content's ThemeStyle, never a colour (themes.css; owner, 2026-11-10).
      */
     private function campaign(): string
     {

@@ -23,7 +23,6 @@ final class ConnectionData extends Data
         public array $providers,
         public ?string $provider,
         public ?string $providerName,
-        public bool $providerReady,
         public ?string $address,
         public array $settings,
         public array $fields,

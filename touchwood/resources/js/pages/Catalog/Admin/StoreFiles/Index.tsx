@@ -82,7 +82,7 @@ export default function Index({ files, page, more, storeCode, storeName, stores,
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((file) => (
-                                        <TableRow key={file.id} className="relative" data-test={`store-file-${file.id}`}>
+                                        <TableRow key={file.id} className="relative hover:bg-gray-alpha-200" data-test={`store-file-${file.id}`}>
                                             <TableCell>
                                                 <Link href={`/admin/store-files/${file.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">
                                                     <bdi>{file.fileName}</bdi>

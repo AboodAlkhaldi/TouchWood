@@ -122,7 +122,7 @@ function HeaderActions({ coupon }: { coupon: CouponFormData }) {
             >
                 {coupon.active ? t('promotions::admin_coupons.show.turn_off') : t('promotions::admin_coupons.show.turn_on')}
             </ActionButton>
-            <ActionButton ref={deleteButton} type="button" variant="outline" className="text-red-900" disabledReason={used ? t('promotions::admin_coupons.show.delete_used') : undefined} onClick={() => setDeleting(true)} data-test="delete-coupon">
+            <ActionButton ref={deleteButton} type="button" variant="outline" className="text-red-900 hover:bg-red-100 hover:text-red-900" disabledReason={used ? t('promotions::admin_coupons.show.delete_used') : undefined} onClick={() => setDeleting(true)} data-test="delete-coupon">
                 {`${t('promotions::admin_coupons.show.delete')}…`}
             </ActionButton>
             <DestructiveActionDialog

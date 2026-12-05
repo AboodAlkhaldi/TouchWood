@@ -104,7 +104,7 @@ export default function Index(page: OrdersPage) {
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((order) => (
-                                        <TableRow key={order.id} className="relative hover:bg-gray-alpha-100" data-test={`order-${order.number}`}>
+                                        <TableRow key={order.id} className="relative hover:bg-gray-alpha-200" data-test={`order-${order.number}`}>
                                             <TableCell>
                                                 {/* The whole row opens the order (round 3 #12): the number's link stretches over it, as Catalog's lists. */}
                                                 <Link href={`${LIST}/${order.id}`} className="tabular-nums text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">

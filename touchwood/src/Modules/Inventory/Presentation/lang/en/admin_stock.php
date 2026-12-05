@@ -79,7 +79,7 @@ return [
             'other' => ':count changed counts will be lost.',
         ],
         'save' => 'Save Counts',
-        'failed' => 'Failed to save counts. Check the connection and try again.',
+        'failed' => 'Couldn\'t save the counts. Check your connection and try again.',
         'leaves_short' => [
             'zero' => ':count orders hold :pieces of these. This count leaves them short.',
             'one' => ':count order holds :pieces of these. This count leaves it short.',
@@ -252,9 +252,9 @@ return [
     ],
 
     'failed' => [
-        'history' => 'Failed to load the history. Try again.',
-        'sizes' => 'Failed to load the sizes. Try again.',
-        'size' => 'This size could not be shown in this store. Try again, or choose it from the list.',
+        'history' => 'Couldn\'t load the history. Try again.',
+        'sizes' => 'Couldn\'t load the sizes. Try again.',
+        'size' => 'Couldn\'t show this size in this store. Try again, or choose it from the list.',
         'try_again' => 'Try Again',
     ],
 

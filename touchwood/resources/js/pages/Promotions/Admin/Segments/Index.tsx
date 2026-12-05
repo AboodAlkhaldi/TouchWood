@@ -72,7 +72,7 @@ export default function Index({ segments, nextAt, nextId, mayManage, storeCode, 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((segment) => (
-                                        <TableRow key={segment.id} data-test={`segment-${segment.id}`} className="relative hover:bg-gray-alpha-100">
+                                        <TableRow key={segment.id} data-test={`segment-${segment.id}`} className="relative hover:bg-gray-alpha-200">
                                             <TableCell className="min-w-40">
                                                 <Link
                                                     href={`${LIST}/${segment.id}`}

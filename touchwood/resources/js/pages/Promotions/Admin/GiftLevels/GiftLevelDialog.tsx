@@ -169,7 +169,7 @@ export function GiftLevelDialog({ open, onOpenChange, page, level }: Props) {
                                 const chosen = gift?.id === size.id;
 
                                 return (
-                                    <div key={size.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-100">
+                                    <div key={size.id} role="listitem" className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 hover:bg-gray-alpha-200">
                                         <span className="flex min-w-0 items-center gap-3">
                                             <Photo src={size.photo} />
                                             <span className="min-w-0">

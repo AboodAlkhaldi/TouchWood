@@ -102,7 +102,7 @@ export default function Index({ messages, next, stores, storeCode }: MessagesLis
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((message) => (
-                                        <TableRow key={message.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => setOpen(message)} data-test={`message-${message.id}`}>
+                                        <TableRow key={message.id} className="cursor-pointer hover:bg-gray-alpha-200" onClick={() => setOpen(message)} data-test={`message-${message.id}`}>
                                             <TableCell className="text-foreground" data-test="to">
                                                 {audience(message)}
                                             </TableCell>

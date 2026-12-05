@@ -9,7 +9,7 @@ return [
         'title' => 'My Orders',
         'subtitle' => 'Every order you placed, newest first',
         'payment_requested' => 'Payment requested',
-        'empty' => 'You haven\'t placed an order yet.',
+        'empty' => 'No orders yet. Your first one is just a few steps away.',
         'pieces' => ['zero' => ':count pieces', 'one' => ':count piece', 'two' => ':count pieces', 'few' => ':count pieces', 'many' => ':count pieces', 'other' => ':count pieces'],
     ],
     'status' => [
@@ -73,8 +73,8 @@ return [
         'request' => 'Pay the remaining :amount by :time',
         'pay_now' => 'Pay Now',
         'confirming' => 'A payment is being confirmed.',
-        'cannot_cancel' => 'Shipped orders can\'t be cancelled. You can ask for a return after delivery.',
-        'cannot_cancel_closed' => 'This order can no longer be cancelled.',
+        'cannot_cancel' => 'This order has shipped, so it can\'t be cancelled. Once it\'s delivered, you can ask for a return.',
+        'cannot_cancel_closed' => 'Sorry, this order can no longer be cancelled.',
         // The order page to the design (shop-design.md §15.2).
         'mode' => ['RETAIL' => 'Retail', 'WHOLESALE' => 'Wholesale'],
         'cancel_note' => 'You can cancel until it ships. After that, ask for a return.',
@@ -88,8 +88,8 @@ return [
     ],
     'cancel' => [
         'title' => 'Cancel this order?',
-        'body' => 'Tell us why. The order is cancelled at once.',
-        'paid' => 'Our team will contact you about the refund.',
+        'body' => 'We\'re sorry to see this order go. Tell us why, and we\'ll cancel it right away.',
+        'paid' => 'Don\'t worry, our team will contact you about your refund.',
         'reason' => 'Reason',
         'choose' => 'Choose a reason',
         'other' => 'Tell us more',
@@ -105,7 +105,7 @@ return [
     ],
     'returns' => [
         'title' => 'Returns',
-        'until' => 'You can ask for a return until :date.',
+        'until' => 'Not happy with something? You can ask for a return until :date.',
         'ask' => 'Ask for a Return…',
         'none' => 'No returns asked.',
         'asked_on' => 'Asked',
@@ -156,14 +156,14 @@ return [
         'photos' => ['zero' => 'No photos', 'one' => ':count photo', 'two' => ':count photos', 'few' => ':count photos', 'many' => ':count photos', 'other' => ':count photos'],
         'withdraw' => 'Withdraw Return',
         'withdraw_title' => 'Withdraw this return?',
-        'withdraw_body' => 'You can ask again for these pieces while the return window is open.',
+        'withdraw_body' => 'If you change your mind, you can ask to return these pieces again while the return window is open.',
         'keep' => 'Keep It',
         'to_order' => 'View the order',
     ],
     'toast' => [
-        'cancelled' => 'Order cancelled.',
-        'bought_again' => 'Items from order :number added to your cart.',
-        'return_asked' => 'Return asked. We\'ll review it soon.',
+        'cancelled' => 'Your order is cancelled.',
+        'bought_again' => 'Done! Items from order :number are in your cart.',
+        'return_asked' => 'Thanks! We\'ve received your return request and will review it soon.',
         'withdrawn' => 'Return withdrawn.',
     ],
 ];

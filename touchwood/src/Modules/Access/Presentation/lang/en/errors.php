@@ -9,12 +9,12 @@ return [
         'detail' => 'Couldn\'t save: the :attribute isn\'t valid. Check it and try again.',
         'rules' => [
             // Amendment 90: the number's country is not on the Code Countries list.
-            'phone_country' => 'Couldn\'t use this mobile number: we can\'t send codes to numbers from its country. Enter a number from another country.',
+            'phone_country' => 'Sorry, we can\'t send codes to numbers from this country. Please enter a number from another country.',
         ],
     ],
     'invalid_address' => [
         'title' => 'Check the Address',
-        'detail' => 'Couldn\'t save the address: the :field isn\'t valid for this country. Check it and try again.',
+        'detail' => 'We couldn\'t save the address: the :field isn\'t valid for this country. Please check it and try again.',
     ],
     'address_format_needs_places' => [
         'title' => 'Keep the Place Fields',
@@ -22,11 +22,11 @@ return [
     ],
     'address_not_found' => [
         'title' => 'Address Not Found',
-        'detail' => 'Couldn\'t find this address in your address book. Reload the page.',
+        'detail' => 'We couldn\'t find this address in your address book. Please reload the page.',
     ],
     'address_format_missing' => [
         'title' => 'Addresses Are Not Ready',
-        'detail' => 'Failed to find an address form for this store. Try again later.',
+        'detail' => 'We couldn\'t find an address form for this store. Please try again later.',
     ],
     'invalid_customer_status' => [
         'title' => 'Nothing to Change',
@@ -34,11 +34,11 @@ return [
     ],
     'address_country_served_by_another_store' => [
         'title' => 'Served by Another Store',
-        'detail' => 'Couldn\'t save the address: addresses in this country are served by our :store_en store. Order from there.',
+        'detail' => 'We couldn\'t save this address: addresses in this country are served by our :store_en store. Please order from there.',
     ],
     'too_many_addresses' => [
         'title' => 'Address Book Full',
-        'detail' => 'Couldn\'t add the address: you can keep :limit in this store. Delete one to add another.',
+        'detail' => 'You can keep up to :limit addresses in this store. Delete one to add another.',
     ],
     'role_not_found' => [
         'title' => 'Role Not Found',
@@ -98,15 +98,15 @@ return [
     ],
     'verification_email_not_sent' => [
         'title' => 'Link Not Sent',
-        'detail' => 'Couldn\'t send the link just now. Try again in a few minutes.',
+        'detail' => 'We couldn\'t send the link just now. Please try again in a few minutes.',
     ],
     'phone_already_in_use' => [
         'title' => 'Phone Number Already Used',
-        'detail' => 'Couldn\'t use this phone number: another account already has it. Enter a different number.',
+        'detail' => 'This phone number is already used by another account. Please enter a different number.',
     ],
     'customer_blocked' => [
         'title' => 'Account Blocked',
-        'detail' => 'Couldn\'t continue: your account is blocked. Contact us.',
+        'detail' => 'Your account is blocked, so we can\'t continue. Please contact us, and we\'ll help.',
     ],
     'terms_changed' => [
         'title' => 'Terms Updated',
@@ -114,19 +114,19 @@ return [
     ],
     'email_already_registered' => [
         'title' => 'You Already Have an Account',
-        'detail' => 'Couldn\'t create the account: this email already has one. Sign in instead.',
+        'detail' => 'This email already has an account. Sign in instead, and welcome back!',
     ],
     'customer_not_found' => [
         'title' => 'Account Not Found',
-        'detail' => 'Couldn\'t find this account. Check the details and try again.',
+        'detail' => 'We couldn\'t find this account. Please check the details and try again.',
     ],
     'invalid_or_expired_link' => [
         'title' => 'Link Not Valid',
-        'detail' => 'Couldn\'t use this link: it isn\'t valid or has expired. Ask for a new one.',
+        'detail' => 'This link isn\'t valid or has expired. Please ask for a new one.',
     ],
     'invalid_code' => [
         'title' => 'Wrong Code',
-        'detail' => 'Couldn\'t verify the code: it is wrong or has expired. Try again, or ask for a new one.',
+        'detail' => 'That code is wrong or has expired. Please try again, or ask for a new one.',
     ],
     // Said to somebody who is trying to get in, not to somebody pressing "send another code": a
     // sign-in straight after a password reset meets the same limit. So it names the way forward -
@@ -140,7 +140,7 @@ return [
     ],
     'password_too_weak' => [
         'title' => 'Choose Another Password',
-        'detail' => 'Couldn\'t use this password: it needs at least :min characters and must not have appeared in a data breach. Choose another.',
+        'detail' => 'Please choose another password: it needs at least :min characters, and it must not have appeared in a data breach.',
     ],
     'last_super_admin' => [
         'title' => 'The Last Super Admin',
@@ -152,15 +152,15 @@ return [
     ],
     'invalid_credentials' => [
         'title' => 'Couldn\'t Sign In',
-        'detail' => 'Couldn\'t sign in. Check your email and password.',
+        'detail' => 'We couldn\'t sign you in. Please check your email and password.',
     ],
     'account_locked' => [
         'title' => 'Too Many Attempts',
-        'detail' => 'Couldn\'t sign in: too many wrong passwords. Try again in :minutes minutes.',
+        'detail' => 'Too many wrong passwords, so sign-in is paused for now. Please try again in :minutes minutes.',
     ],
     'too_many_requests' => [
         'title' => 'Too Many Attempts',
-        'detail' => 'Couldn\'t continue: too many requests from this connection. Try again in :minutes minutes.',
+        'detail' => 'Too many requests from this connection. Please try again in :minutes minutes.',
     ],
     'sign_in_refused' => [
         'title' => 'Couldn\'t Sign In',

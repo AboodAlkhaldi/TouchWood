@@ -29,7 +29,7 @@ export type PhoneCard = {
 
 export function PhoneCards({ cards, test }: { cards: PhoneCard[]; test: string }) {
     // Stretched over the card (`after:inset-0`): a press anywhere on it is a press on the title.
-    const open = 'min-w-0 flex-1 truncate text-start after:absolute after:inset-0 after:content-[""] focus-visible:outline-none';
+    const open = 'min-w-0 flex-1 truncate text-start after:absolute after:inset-0 after:rounded-[inherit] after:content-[""] hover:after:bg-gray-alpha-200 focus-visible:outline-none';
 
     return (
         <ItemGroup className="grid grid-cols-1 gap-2 sm:hidden" data-test={`${test}-cards`}>

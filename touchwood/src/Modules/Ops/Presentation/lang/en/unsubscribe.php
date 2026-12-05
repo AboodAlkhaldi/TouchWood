@@ -7,17 +7,17 @@ declare(strict_types=1);
 return [
     'unsubscribe' => [
         'title' => 'Unsubscribe from Offers and News',
-        'text' => 'Stop receiving offers and news by email. Messages about your orders and your account still come.',
+        'text' => 'Stop receiving offers and news by email. Don\'t worry: messages about your orders and your account will still reach you.',
         'action' => 'Unsubscribe',
-        'done' => 'You are unsubscribed. You can switch offers and news back on in your account at any time.',
+        'done' => 'You\'re unsubscribed. You can switch offers and news back on in your account whenever you like.',
         // New (2026-11-05), not yet approved: said when the request doesn't go through (ops.md §4.15 O13; owner, 2026-11-05).
         'failed' => 'That didn\'t go through. Try again.',
     ],
     'leave' => [
         'title' => 'Leave the Newsletter',
-        'text' => 'Stop receiving our newsletter at this email address.',
+        'text' => 'Sorry to see you go. Stop receiving our newsletter at this email address.',
         'action' => 'Unsubscribe',
-        'done' => 'You are unsubscribed. You can sign up again at any time.',
+        'done' => 'You\'re unsubscribed, and we\'ll miss you! You can sign up again at any time.',
         'failed' => 'That didn\'t go through. Try again.',
     ],
 ];

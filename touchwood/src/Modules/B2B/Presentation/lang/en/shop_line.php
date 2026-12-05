@@ -7,9 +7,9 @@ declare(strict_types=1);
 return [
     'continue' => 'Continue Company Application',
     'finish' => 'Finish and Send Company Application',
-    'pending' => 'Your account is under review — you can browse and fill your cart; ordering opens once it is approved.',
-    'rejected' => 'Your company application was not approved — see why, and apply again.',
+    'pending' => 'We\'re reviewing your account. Meanwhile, browse the store and fill your cart; you can order as soon as it\'s approved.',
+    'rejected' => 'Your company application wasn\'t approved this time. See why, and apply again whenever you\'re ready.',
     'suspended' => 'Your company account is suspended: :reason',
     // A company in another store, none here: each store approves its own (amendment 19(c)).
-    'apply_here' => 'Apply in this store to order here: each store approves its own companies.',
+    'apply_here' => 'To order here, apply in this store first. Each store approves its own companies.',
 ];

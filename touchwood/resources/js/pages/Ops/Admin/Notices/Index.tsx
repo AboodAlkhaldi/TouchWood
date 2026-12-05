@@ -132,7 +132,7 @@ export default function Index({ notices, next, stores, storeCode, storeTimezone 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((notice) => (
-                                        <TableRow key={notice.id} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => setOpen(notice)} data-test={`notice-${notice.id}`}>
+                                        <TableRow key={notice.id} className="cursor-pointer hover:bg-gray-alpha-200" onClick={() => setOpen(notice)} data-test={`notice-${notice.id}`}>
                                             <TableCell>
                                                 <Button
                                                     type="button"

@@ -146,8 +146,8 @@ final class CatalogServiceProvider extends ServiceProvider
         // Stage 5's store-wide screens: sizes and products paged in Catalog's order (amendment 23).
         $this->app->bind(ApiSearches::class, DatabaseApiSearches::class);
         $this->app->bind(ListingFacts::class, DatabaseListingFacts::class);
-        // Whether a store is wired to Odoo, for its store file (amendment 43): none until Sync, registered
-        // after Catalog, binds its own answer.
+        // Whether a store is wired to Odoo, for its store file (amendment 43): no store, unless Sync - registered
+        // after Catalog - binds its ConnectionWiring over it, as it does.
         $this->app->bind(StoreWiring::class, NoStoreWired::class);
         // One registry for the whole application: the modules above register from their providers.
         $this->app->singleton(InMemoryImportSections::class);

@@ -165,7 +165,7 @@ function Gallery({ photos, videos }: { photos: PhotoSizes[]; videos: ShopVideo[]
                 {extra}
             </VideoTile>
         ) : (
-            <Button type="button" variant="ghost" size="xs" aria-label={t('content::shop.project.photo_open', { number: index + 1, total })} onClick={(event) => show(index, event.currentTarget)} className={cn('h-auto rounded-none px-0 hover:bg-transparent', className)} data-test={test}>
+            <Button type="button" variant="ghost" size="xs" aria-label={t('content::shop.project.photo_open', { number: index + 1, total })} onClick={(event) => show(index, event.currentTarget)} className={cn('h-auto rounded-none px-0 hover:bg-transparent [&_img]:transition-opacity hover:[&_img]:opacity-85', className)} data-test={test}>
                 <ShopPhoto photo={photos[index] ?? null} size={size} alt="" eager={index === 0} className="absolute inset-0 size-full" />
                 {extra}
             </Button>

@@ -20,7 +20,7 @@ return [
 
     'unauthorized' => [
         'title' => 'Not Allowed',
-        'detail' => 'Couldn\'t do that: it isn\'t one of your jobs. Ask an administrator for it.',
+        'detail' => 'You don\'t have permission for this. Ask an administrator if you need it.',
     ],
 
     'invalid_money' => [
@@ -53,10 +53,10 @@ return [
     'page' => [
         // A page refused on permission reads as a page, not an action (owner, 2026-10-20).
         403 => 'You don\'t have access to this page.',
-        404 => 'There\'s nothing at this address: it was removed, or the link is wrong.',
+        404 => 'We couldn\'t find anything at this address. It may have been removed, or the link may be wrong.',
         409 => 'Couldn\'t open this page: something changed meanwhile. Reload it and try again.',
         413 => 'Couldn\'t open this page: what was sent is too large.',
-        415 => 'Couldn\'t open this page: what was sent isn\'t a kind it takes.',
+        415 => 'Couldn\'t open this page: what was sent is in a format it doesn\'t accept.',
         422 => 'Couldn\'t open this page: something in its address isn\'t valid.',
     ],
 
@@ -64,11 +64,11 @@ return [
     // its words are its own rather than the page's (stage 5 step 10).
     'json' => [
         403 => 'Couldn\'t do that: you don\'t have access to it.',
-        404 => 'Couldn\'t do that: what it names isn\'t there.',
+        404 => 'Couldn\'t do that: it can\'t be found. Reload and try again.',
         409 => 'Couldn\'t do that: something changed meanwhile. Reload and try again.',
         413 => 'Couldn\'t do that: what was sent is too large.',
-        415 => 'Couldn\'t do that: what was sent isn\'t a kind it takes.',
-        422 => 'Couldn\'t do that: something sent isn\'t valid.',
+        415 => 'Couldn\'t do that: what was sent is in a format we don\'t accept.',
+        422 => 'Couldn\'t do that: some of what was sent isn\'t valid.',
     ],
 
     // The shop's error page (frontend.md §2.6): the same, in a shopper's words rather than the panel's
@@ -86,11 +86,11 @@ return [
         // Each ends with the fix (frontend.md §1.10). A page refused (403) says the 404's title and sentence,
         // so a refused page can't be told from a missing one (owner, 2026-10-20).
         'sentence' => [
-            404 => 'This page isn\'t available. Check the address, or go back to the store.',
-            409 => 'Couldn\'t open this page: it changed while it loaded. Reload it and try again.',
-            413 => 'Couldn\'t upload the file: it\'s too large. Choose a smaller file.',
-            415 => 'Couldn\'t upload the file: this type isn\'t accepted. Choose another file.',
-            422 => 'Couldn\'t continue: some details aren\'t valid. Check them and try again.',
+            404 => 'We couldn\'t find this page. Check the address, or let\'s get you back to the store.',
+            409 => 'This page changed while it was loading. Please reload it and try again.',
+            413 => 'That file is too large to upload. Please choose a smaller one.',
+            415 => 'We can\'t take this type of file. Please choose another one.',
+            422 => 'Some details aren\'t quite right. Please check them and try again.',
         ],
     ],
 ];

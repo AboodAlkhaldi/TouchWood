@@ -6,15 +6,15 @@ declare(strict_types=1);
 // 2ب، الخطوة 1) تقرأ من هذا الملف: لا توجد ملفات ترجمة منفصلة للواجهة، فتُكتب العبارة مرة واحدة
 // وتُستعمل في الجهتين.
 return [
-    'registered' => 'تم إنشاء الحساب؛ أكّد عنوانك من رسالتنا. إن لم تصلك، اضغط «أكّد بريدك الإلكتروني» لرابط جديد',
+    'registered' => 'أهلًا بك! حسابك جاهز. أكّد بريدك الإلكتروني من الرسالة التي أرسلناها إليك، وإن لم تصلك، اضغط «أكّد بريدك الإلكتروني» لرابط جديد',
     'registered_email_not_sent' => 'تم إنشاء الحساب، لكن تعذّر إرسال رسالة التأكيد الآن. اضغط «أكّد بريدك الإلكتروني» لاحقًا لرابط جديد',
     'verification_sent' => 'تم إرسال رابط التأكيد',
     'email_verified' => 'تم تأكيد بريدك الإلكتروني',
     'code_sent' => 'تم إرسال الرمز إلى جوالك',
     'reset_link_sent' => 'تم إرسال رابط إعادة التعيين، إن كان هذا البريد لحساب لدينا',
-    'password_reset' => 'تم تغيير كلمة المرور؛ سجّل الدخول بالجديدة',
+    'password_reset' => 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة',
     'password_changed' => 'تم تغيير كلمة المرور، وسُجّل الخروج من كل جلسة أخرى',
-    'email_changed' => 'تم تغيير بريدك الإلكتروني؛ سجّل الدخول بالجديد',
+    'email_changed' => 'تم تغيير بريدك الإلكتروني. سجّل الدخول بالبريد الجديد من فضلك',
     'invitation_accepted' => 'تم إنشاء حسابك',
     'signed_out' => 'تم تسجيل خروجك',
 
@@ -38,9 +38,9 @@ return [
     'send_code' => 'أرسل الرمز',
 
     'code_title' => 'أدخل الرمز',
-    'code_sent_to' => 'أُرسل الرمز إلى :phone.',
+    'code_sent_to' => 'أرسلنا الرمز إلى :phone.',
     // The code field's one label: shadcn's InputOTP is one input, not a box per digit.
-    'code_label' => 'رمز واتساب',
+    'code_label' => 'رمز التحقق',
     'code_incomplete' => 'أدخل أرقام الرمز كلها (:count).',
     'trust_browser' => 'الوثوق بهذا المتصفح لمدة :hours ساعة',
     'confirm' => 'التحقق من الرمز',
@@ -48,7 +48,7 @@ return [
     'resend_in' => 'رمز آخر بعد :seconds ثانية',
 
     'forgot_title' => 'اختيار كلمة مرور جديدة',
-    'forgot_subtitle' => 'سنرسل إليك رابطًا على بريدك.',
+    'forgot_subtitle' => 'لا تقلق، سنرسل إليك رابطًا على بريدك لاختيار كلمة مرور جديدة.',
     'send_link' => 'أرسل الرابط',
 
     'reset_title' => 'كلمة المرور الجديدة',
@@ -68,7 +68,7 @@ return [
     | شاشات المتجر نفسها (F3–F6). مفاتيح مستقلة عن مفاتيح اللوحة لأن العبارات تختلف: للمتسوّق بريد
     | إلكتروني لا بريد عمل، وهو يدخل إلى حسابه هو لا إلى لوحة إدارة.
     */
-    'shop_sign_in_subtitle' => 'حسابك وعناوينك وطلباتك.',
+    'shop_sign_in_subtitle' => 'أهلًا بعودتك! حسابك وعناوينك وطلباتك بانتظارك.',
     'customer_email' => 'البريد الإلكتروني',
     'first_name' => 'الاسم الأول',
     'last_name' => 'اسم العائلة',
@@ -81,10 +81,10 @@ return [
     'register_subtitle' => 'حساب واحد لكل الدول التي نبيع فيها.',
     'account_type' => 'نوع الحساب',
     'account_type_individual' => 'لي',
-    'account_type_individual_hint' => 'تسوّق بصفة شخصية.',
+    'account_type_individual_hint' => 'تتسوّق لنفسك.',
     'account_type_company' => 'لشركتي',
     'account_type_company_hint' => 'بيانات الشركة ومستنداتها تأتي بعد ذلك.',
-    'account_type_permanent' => 'لا يمكن تغيير هذا الاختيار لاحقًا.',
+    'account_type_permanent' => 'اختر بعناية، فلا يمكن تغيير هذا الاختيار لاحقًا.',
     'account_type_required' => 'اختر نوع الحساب.',
     // The store's published policies by their names, each a link opening its page (flags-2026-11.md S3.4); a policy
     // the store has not published is its plain name.
@@ -99,7 +99,7 @@ return [
     'verify_title' => 'تأكيد بريدك الإلكتروني',
     'verify_subtitle' => 'يصل الرابط إلى هذا العنوان:',
     'verify_link_hours' => 'الرابط صالح :count ساعة.',
-    'verify_what_next' => 'إلى أن تؤكّده يمكنك التصفّح وملء السلة، لكن لا يمكنك الطلب.',
+    'verify_what_next' => 'إلى أن تؤكّده، تصفّح بحرية واملأ سلتك، وستتمكن من الطلب بعد التأكيد.',
     'verify_resend' => 'إعادة إرسال الرابط',
     'verify_pending' => 'أكّد بريدك الإلكتروني',
     'passwords_differ' => 'كلمتا المرور غير متطابقتين.',
@@ -107,7 +107,7 @@ return [
     // تطلبها شاشات Geist (frontend.md 1.10): عناوين الحالات الفارغة، وأسباب الأزرار المعطّلة،
     // وكلمات النوافذ نفسها.
     'confirm_new_email' => 'تأكيد البريد الجديد',
-    'resend_wait_reason' => 'يمكن إرسال رمز جديد بعد انتهاء الانتظار.',
+    'resend_wait_reason' => 'يمكنك طلب رمز جديد بعد انتهاء الانتظار.',
 
     // The authenticator app at sign-in (amendment 91).
     'app_title' => 'أدخل الرمز من التطبيق',

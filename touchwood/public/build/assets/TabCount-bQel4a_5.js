@@ -1,0 +1,1 @@
+import{n as e}from"./cn-aJQKJ3PQ.js";import{y as t}from"./app-CML4DuwV.js";import{t as n}from"./digits-CSSTHw6r.js";var r=e();function i({count:e,test:i}){let{locale:a}=t().props;return e===void 0?null:(0,r.jsx)(`span`,{className:`tabular-nums text-label-12 text-muted-foreground`,"data-test":i,children:n(a,e)})}export{i as t};

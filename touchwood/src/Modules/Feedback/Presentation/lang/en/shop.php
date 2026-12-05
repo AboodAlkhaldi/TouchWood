@@ -11,7 +11,7 @@ return [
     ],
     'reviews' => [
         'title' => 'Reviews',
-        'none' => 'No reviews yet.',
+        'none' => 'No reviews yet. Tried it? Share what you think.',
         'none_with' => 'No :star-star reviews.',
         'breakdown' => 'Reviews by stars',
         'bar' => ':star stars: :count',
@@ -19,7 +19,7 @@ return [
         'showing' => 'Showing :star-star reviews only.',
         'clear' => 'Show all reviews',
         'write' => 'Write a Review…',
-        'written' => 'You reviewed this product.',
+        'written' => 'You\'ve reviewed this product. Thanks for sharing!',
     ],
     'mark' => [
         'VERIFIED_PURCHASE' => 'Verified purchase',
@@ -27,7 +27,7 @@ return [
     ],
     'questions' => [
         'title' => 'Questions',
-        'none' => 'No answered questions yet.',
+        'none' => 'No answered questions yet. Have one? Ask us.',
         'ask' => 'Ask a Question…',
         'sign_in' => 'Sign in to ask',
         'answer_by' => ':store team',
@@ -38,11 +38,11 @@ return [
         'save' => 'Save',
         'saved' => 'Saved',
         'add' => 'Save :name',
-        'remove' => 'Remove :name from saved',
+        'remove' => 'Remove :name from favourites',
     ],
     'write' => [
         'title' => 'Write a Review',
-        'description' => 'Your review shows once the store approves it.',
+        'description' => 'Your review will appear once we approve it.',
         'stars' => 'Your rating',
         'star' => ['zero' => ':count stars', 'one' => ':count star', 'two' => ':count stars', 'few' => ':count stars', 'many' => ':count stars', 'other' => ':count stars'],
         'body' => 'Your review',
@@ -50,7 +50,7 @@ return [
     ],
     'ask' => [
         'title' => 'Ask a Question',
-        'description' => 'The answer shows here and in your account.',
+        'description' => 'We\'ll answer here, and you\'ll find it in your account too.',
         'body' => 'Your question',
         'submit' => 'Submit Question',
     ],
@@ -61,17 +61,17 @@ return [
         'reviews' => [
             'title' => 'My Reviews',
             'subtitle' => 'The reviews you wrote, in every store',
-            'empty' => 'You haven\'t written a review yet.',
+            'empty' => 'You haven\'t written a review yet. Your opinion helps other shoppers.',
         ],
         'questions' => [
             'title' => 'My Questions',
             'subtitle' => 'The questions you asked, in every store',
-            'empty' => 'You haven\'t asked a question yet.',
+            'empty' => 'No questions yet. Have a question about a product? Ask it on its page.',
         ],
         'wishlist' => [
-            'title' => 'My Wishlist',
+            'title' => 'Favourites',
             'subtitle' => 'The products you saved, by store',
-            'empty' => 'Nothing saved yet.',
+            'empty' => 'Nothing saved yet. Tap the heart on any product to save it here.',
             'store_off' => 'This store is closed for now.',
         ],
         'in_store' => 'In :store',
@@ -91,10 +91,10 @@ return [
     ],
     'reason' => 'The store\'s reason: :reason',
     'toast' => [
-        'reviewed' => 'Thanks — your review shows once the store approves it.',
-        'asked' => 'Thanks — the answer shows here and in your account.',
-        'saved' => 'Saved.',
-        'removed' => 'Removed from saved.',
-        'sign_in_to_save' => 'Sign in, and the product is saved.',
+        'reviewed' => 'Thanks for your review! It\'ll appear once we approve it.',
+        'asked' => 'Thanks for asking! We\'ll answer here and in your account.',
+        'saved' => 'Saved to your favourites.',
+        'removed' => 'Removed from favourites.',
+        'sign_in_to_save' => 'Sign in, and we\'ll save it for you.',
     ],
 ];

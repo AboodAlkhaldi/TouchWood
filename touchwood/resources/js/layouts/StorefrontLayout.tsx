@@ -26,6 +26,7 @@ import { figure, intlLocale } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
 import { ContentLink } from '@/components/content/ContentLink';
 import { useTranslator } from '@/lib/t';
+import { usePageVisit } from '@/lib/use-page-visit';
 import type { ShopAddressData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
 import type { ContentAlternateData, ContentHeadData } from '@/types/generated/Modules/Content/Presentation/Http/Resource';
 import type { ContentFrame, SharedProps, ShopperLine } from '@/types/page';
@@ -96,6 +97,7 @@ export function StorefrontLayout({ title, children, address, head, bands = false
     const content = frame?.content;
     const words = content?.words ?? {};
     const inStore = shop !== null && shop !== undefined;
+    const { opening, Skeleton } = usePageVisit();
     // The newsletter box (ops.md §4.15 O11) loads once the page has drawn, so no shop page carries it on first
     // paint (the page budget; a lazy part drawn by the server would break its render).
     const newsletter = !inStore || staffView ? null : (bell?.newsletter ?? null);
@@ -205,7 +207,7 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                                 ) : null}
                             </>
                         ) : null}
-                        <Link href={home} className={`flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none ${compact ? 'max-sm:hidden' : ''}`} data-test="header-logo">
+                        <Link href={home} className={`flex h-13 min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:h-auto lg:flex-none transition-opacity hover:opacity-80 ${compact ? 'max-sm:hidden' : ''}`} data-test="header-logo">
                             <Logo tone="auto" decorative className="sm:size-11.5" />
                             {/* The design's wordmark (H8): the name in Latin capitals, the Arabic under it. */}
                             <span className="grid leading-none" lang="en">
@@ -258,7 +260,10 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                 {inStore && content?.preview ? <PreviewLine name={content.preview} words={words} store={shop.code} locale={locale} /> : null}
                 <ShopperLines lines={shopperLines ?? []} />
 
-                <main className={bands ? 'w-full flex-1 pb-6 sm:pb-8' : 'shop-box flex-1 py-6 sm:py-8'}>{children}</main>
+                <main className={bands ? 'w-full flex-1 pb-6 sm:pb-8' : 'shop-box flex-1 py-6 sm:py-8'} aria-busy={opening !== null}>
+                    {/* Another page opening: its skeleton in place of this one, the frame staying (shop-design.md §19). */}
+                    {opening !== null && Skeleton !== null ? <Skeleton path={opening} className={bands ? 'shop-box pt-6 sm:pt-8' : ''} /> : children}
+                </main>
 
                 {/* The design's dark footer, in the sidebar's colours in both modes (shop-design.md §2.5). */}
                 <footer data-mode="dark" className="bg-logo-navy text-foreground" data-test="shop-footer">
@@ -292,7 +297,7 @@ export function StorefrontLayout({ title, children, address, head, bands = false
                                 <ul className="flex flex-wrap gap-x-4 gap-y-1">
                                     {(content?.policies ?? []).map((policy) => (
                                         <li key={policy.slug}>
-                                            <Link href={`/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`} className="inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline">
+                                            <Link href={`/${shop.code}/${locale}/policies/${encodeURIComponent(policy.slug)}`} className="inline-flex min-h-6 items-center text-label-12 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 hover:underline">
                                                 {policy.title}
                                             </Link>
                                         </li>
@@ -396,7 +401,7 @@ function StoreFooter({ footer, store, locale, words, drawn }: { footer: NonNulla
         <ul className="grid sm:gap-2">
             {column.links.map((item) => (
                 <li key={item.link + item.text}>
-                    <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground sm:min-h-0">
+                    <ContentLink link={item.link} store={store} locale={locale} className="flex min-h-10 items-center text-copy-14 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 sm:min-h-0">
                         {item.text}
                     </ContentLink>
                 </li>
@@ -424,7 +429,7 @@ function StoreFooter({ footer, store, locale, words, drawn }: { footer: NonNulla
                                 <a
                                     href={href(line)}
                                     {...(away ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                                    className="flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground sm:min-h-8"
+                                    className="flex min-h-10 items-center gap-2 text-copy-13 text-muted-foreground hover:text-foreground hover:underline underline-offset-4 sm:min-h-8"
                                     data-test={line === footer.phone ? 'footer-phone' : line === footer.email ? 'footer-email' : 'footer-address'}
                                 >
                                     <Sign aria-hidden="true" className="size-4 shrink-0" />

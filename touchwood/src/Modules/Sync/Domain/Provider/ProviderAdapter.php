@@ -22,12 +22,6 @@ interface ProviderAdapter
     public function fields(): array;
 
     /**
-     * Whether this provider's connection is built - false until it can read: the Provider page says so
-     * above its form, and its test refuses with its reason (sync.md §4.1 Y3, Q38).
-     */
-    public function ready(): bool;
-
-    /**
      * The address as this provider takes it - its own shape checked, and written as it is kept - once the
      * address is HTTPS with a host (sync.md §1.2, §2.4). Checked before any call.
      *

@@ -2,7 +2,6 @@ import { Money } from '@/components/Money';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/cn';
 import { useTranslator } from '@/lib/t';
-import { tone } from '@/lib/tones';
 import type { ShopCardPriceData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
 import type { MoneyData } from '@/types/generated/Modules/Platform/Public/Dto';
 
@@ -31,7 +30,7 @@ export function ShopPrice({ now, before = null, className }: { now: MoneyData; b
                 </s>
             ) : null}
             {off > 0 ? (
-                <Badge className={tone('red')} data-test="price-off">
+                <Badge className="bg-red-700 text-white" data-test="price-off">
                     <bdi dir="ltr" className="tabular-nums">
                         {t('catalog::shop.price.off', { percent: off })}
                     </bdi>

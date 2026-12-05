@@ -50,7 +50,7 @@ export function VideoTile({ video, label, className = '', autoPlay = false, onPr
             />
         </span>
     ) : (
-        <Button type="button" variant="ghost" size="xs" aria-label={video.title ? `${label}: ${video.title}` : label} onClick={(event) => (onPress ? onPress(event.currentTarget) : setPlaying(true))} className={cn('block h-auto overflow-hidden rounded-none px-0 hover:bg-transparent', className)} data-test={test}>
+        <Button type="button" variant="ghost" size="xs" aria-label={video.title ? `${label}: ${video.title}` : label} onClick={(event) => (onPress ? onPress(event.currentTarget) : setPlaying(true))} className={cn('block h-auto overflow-hidden rounded-none px-0 hover:bg-transparent [&_img]:transition-opacity hover:[&_img]:opacity-85', className)} data-test={test}>
             <VideoPicture video={video} small={small} />
             {children}
         </Button>

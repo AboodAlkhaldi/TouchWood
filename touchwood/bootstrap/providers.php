@@ -44,8 +44,7 @@ return [
     // After Catalog, Pricing and Loyalty: Promotions reads Catalog's lines, sits on Pricing's
     // ceiling, and declares its permissions through Access (handoff §4.4, promotions.md §2).
     PromotionsServiceProvider::class,
-    // Sales's public contract only, for now: Feedback is built against it before Sales (feedback.md
-    // §2.1). Sales's build fills this provider in.
+    // Sales, before Feedback, which asks it for the verified purchase (feedback.md §2.1).
     SalesServiceProvider::class,
     // After Access, Catalog and Sales: Feedback declares its permissions through Access, reads Catalog
     // and asks Sales for the verified purchase (handoff §4.4, feedback.md §2.3).

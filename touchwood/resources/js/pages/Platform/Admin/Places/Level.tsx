@@ -185,7 +185,7 @@ function PlaceLine({ place, href, base, open }: { place: PlaceRow; href: string 
                 {href === null ? (
                     names
                 ) : (
-                    <Link href={href} className="block min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2" data-test="open-place">
+                    <Link href={href} className="block min-w-0 rounded-sm hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2" data-test="open-place">
                         {names}
                     </Link>
                 )}

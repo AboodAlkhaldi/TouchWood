@@ -162,7 +162,6 @@ final readonly class SyncPages
                 $view->providers,
                 $view->provider,
                 $view->providerName,
-                $view->providerReady,
                 $view->address,
                 $view->settings,
                 $view->fields,

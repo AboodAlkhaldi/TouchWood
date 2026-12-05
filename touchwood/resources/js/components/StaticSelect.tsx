@@ -43,7 +43,7 @@ export const SelectButton = forwardRef<HTMLButtonElement, ButtonProps>(function 
             className={cn(
                 'flex w-full min-w-0 items-center gap-1 rounded-md border border-input bg-background px-3 text-start text-sm outline-none',
                 'h-control data-[size=sm]:h-control-sm',
-                'hover-control:border-gray-alpha-500 focus-visible:border-focus focus-visible:shadow-focus-input',
+                'hover-control:border-input-hover focus-visible:border-focus focus-visible:shadow-focus-input',
                 'aria-invalid:border-red-800 aria-invalid:shadow-error-input',
                 'disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-muted-foreground',
                 className,

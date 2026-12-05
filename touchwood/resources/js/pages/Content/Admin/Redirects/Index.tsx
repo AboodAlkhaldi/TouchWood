@@ -161,7 +161,7 @@ export default function Index({ rows, next, q, checkWaits }: RedirectsPageData) 
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((row) => (
-                                        <TableRow key={row.oldPath} className="cursor-pointer hover:bg-gray-alpha-100" onClick={() => setAsking({ kind: 'change', row })} data-test={`line-${row.oldPath}`}>
+                                        <TableRow key={row.oldPath} className="cursor-pointer hover:bg-gray-alpha-200" onClick={() => setAsking({ kind: 'change', row })} data-test={`line-${row.oldPath}`}>
                                             <TableCell className="max-w-64" dir="ltr">
                                                 <MiddleTruncate value={row.oldPath} className="font-mono text-copy-13" />
                                             </TableCell>

@@ -11,7 +11,7 @@ return [
         'categories' => 'Categories',
         'open_menu' => 'Open the Categories',
         'search' => 'Search',
-        'search_placeholder' => 'Search products…',
+        'search_placeholder' => 'What are you looking for?',
         'see_all' => 'See All Results',
         'no_suggestions' => 'No products match yet.',
         'order_wholesale' => 'Order Wholesale',
@@ -29,7 +29,7 @@ return [
         'wholesale' => 'Wholesale',
         'clear_all' => 'Clear All',
         'remove' => 'Remove :name',
-        'none' => 'Nothing here matches these filters.',
+        'none' => 'Nothing matches these filters. Try removing one or two.',
         'open' => 'Show Filters',
         // The phone's sticky bar (shop-design.md §5.4).
         'filter' => 'Filter',
@@ -52,9 +52,9 @@ return [
     // A card's stars, read aloud (feedback.md §4.1 F7).
     'card_rating' => ['zero' => ':rating out of 5 stars, :count reviews', 'one' => ':rating out of 5 stars, :count review', 'two' => ':rating out of 5 stars, :count reviews', 'few' => ':rating out of 5 stars, :count reviews', 'many' => ':rating out of 5 stars, :count reviews', 'other' => ':rating out of 5 stars, :count reviews'],
     // A card's Save heart (feedback.md §4.1 F7; amendment 32).
-    'card_save' => ['add' => 'Save :name', 'remove' => 'Remove :name from saved'],
-    'empty' => 'Nothing is listed here yet.',
-    'nothing_now' => 'Nothing here is available right now.',
+    'card_save' => ['add' => 'Save :name', 'remove' => 'Remove :name from favourites'],
+    'empty' => 'Nothing here yet. Check back soon!',
+    'nothing_now' => 'Nothing here is available right now. Check back soon.',
     // The shop's prices, without VAT (amendment 35; sales.md §4.1 S1).
     'price' => ['from' => 'From', 'wholesale_from' => 'Wholesale from', 'was' => 'Was', 'off' => '−:percent%'],
     'card' => ['add' => 'Add to Cart', 'choose' => 'Choose Options', 'add_name' => 'Add :name to the cart', 'choose_name' => 'Choose the options of :name', 'added' => ':name was added to your cart.', 'wholesale_individual' => 'Wholesale for company accounts', 'save_failed' => "Couldn't save :name. Try again."],
@@ -81,7 +81,7 @@ return [
         'goes_with' => 'Goes With',
         'may_also_like' => 'You May Also Like',
         'not_available' => 'Not Available',
-        'not_available_text' => 'This product cannot be ordered here now.',
+        'not_available_text' => 'Sorry, this product can\'t be ordered here right now.',
         'unavailable_value' => ':name, not available',
         'other_option_value' => ':name, available in another option',
         // The product page to the design (shop-design.md §6).
@@ -101,9 +101,9 @@ return [
         'title' => 'Search',
         'one' => '1 result for “:query”',
         'many' => ':count results for “:query”',
-        'none' => 'No products match “:query”.',
-        'browse' => 'Browse the categories instead:',
-        'short' => 'Type at least two letters to search.',
+        'none' => 'We couldn\'t find any products matching “:query”.',
+        'browse' => 'Or browse our categories:',
+        'short' => 'Type at least two letters, and we\'ll start searching.',
     ],
     'not_found' => [
         'title' => 'Page Not Found',

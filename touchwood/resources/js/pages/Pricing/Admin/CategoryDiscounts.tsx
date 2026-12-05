@@ -136,7 +136,7 @@ export default function CategoryDiscounts(page: DiscountsPage) {
                                 </TableHeader>
                                 <TableBody>
                                     {list.rows.map((discount) => (
-                                        <TableRow key={discount.id} className="relative hover:bg-gray-alpha-100" data-test={`discount-${discount.id}`}>
+                                        <TableRow key={discount.id} className="relative hover:bg-gray-alpha-200" data-test={`discount-${discount.id}`}>
                                             <TableCell>
                                                 {/* The whole row opens the discount's page: the path's link stretches over it. */}
                                                 <Link href={`/admin/category-discounts/${discount.id}`} className="text-label-14 text-foreground after:absolute after:inset-0 focus-visible:after:ring-[3px]">

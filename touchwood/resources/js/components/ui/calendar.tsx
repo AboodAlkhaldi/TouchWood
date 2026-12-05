@@ -51,12 +51,12 @@ function Calendar({
         ),
         button_previous: cn(
           buttonVariants({ variant: buttonVariant }),
-          "pointer-events-auto size-8 min-w-0 p-0 text-muted-foreground transition-none select-none hover:text-foreground aria-disabled:opacity-50",
+          "pointer-events-auto size-8 min-w-0 p-0 text-muted-foreground transition-none select-none hover:bg-gray-alpha-200 hover:text-primary aria-disabled:opacity-50",
           defaultClassNames.button_previous
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant }),
-          "pointer-events-auto size-8 min-w-0 p-0 text-muted-foreground transition-none select-none hover:text-foreground aria-disabled:opacity-50",
+          "pointer-events-auto size-8 min-w-0 p-0 text-muted-foreground transition-none select-none hover:bg-gray-alpha-200 hover:text-primary aria-disabled:opacity-50",
           defaultClassNames.button_next
         ),
         month_caption: cn(
@@ -68,7 +68,7 @@ function Calendar({
           defaultClassNames.dropdowns
         ),
         dropdown_root: cn(
-          "relative rounded-md hover:bg-gray-alpha-100 has-focus-visible:focus-ring",
+          "relative rounded-md hover:bg-gray-alpha-200 has-focus-visible:focus-ring",
           defaultClassNames.dropdown_root
         ),
         dropdown: cn(
@@ -200,7 +200,7 @@ function CalendarDayButton({
         modifiers.today && !modifiers.selected && "ring-1 ring-primary ring-inset",
         modifiers.outside && "text-muted-foreground",
         modifiers.disabled && "text-muted-foreground opacity-50",
-        "data-[range-middle=true]:bg-transparent data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-gray-alpha-100",
+        "data-[range-middle=true]:bg-transparent data-[range-middle=true]:text-foreground data-[range-middle=true]:hover:bg-gray-alpha-200",
         "data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-end=true]:hover:bg-primary data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-start=true]:hover:bg-primary data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary",
         defaultClassNames.day,
         className

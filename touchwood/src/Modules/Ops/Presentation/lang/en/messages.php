@@ -37,7 +37,7 @@ return [
         'subject' => 'Your order :order is approved',
         'lines' => [
             'Hello :name,',
-            'Your order :order is approved and we are preparing it.',
+            'Good news: your order :order is approved, and we\'re preparing it now.',
         ],
     ],
     'order_rejected' => [
@@ -58,14 +58,14 @@ return [
         'subject' => 'Your order :order is on its way',
         'lines' => [
             'Hello :name,',
-            'Your order :order has been shipped with :carrier.',
+            'Great news: your order :order is on its way with :carrier.',
         ],
         // When the order names no carrier.
         'without_carrier' => [
             'line' => 'Your order is on its way.',
             'lines' => [
                 'Hello :name,',
-                'Your order :order has been shipped.',
+                'Great news: your order :order is on its way.',
             ],
         ],
         'optional' => [
@@ -109,7 +109,7 @@ return [
         'lines' => [
             'Hello :name,',
             'Your order :order could not be delivered and came back to us.',
-            'Contact us if you still want it.',
+            'If you\'d still like it, contact us and we\'ll help.',
         ],
     ],
     'return_accepted' => [
@@ -118,7 +118,7 @@ return [
         'subject' => 'Your return for order :order is accepted',
         'lines' => [
             'Hello :name,',
-            'Your return request for order :order is accepted. We will tell you the next steps.',
+            'Good news: your return request for order :order is accepted. We\'ll tell you the next steps.',
         ],
     ],
     'return_refused' => [
@@ -127,7 +127,7 @@ return [
         'subject' => 'Your return for order :order was not accepted',
         'lines' => [
             'Hello :name,',
-            'We could not accept your return request for order :order.',
+            'We\'re sorry, but we couldn\'t accept your return request for order :order.',
         ],
         'optional' => [
             'reason' => 'Reason: :reason',
@@ -192,7 +192,7 @@ return [
         'subject' => 'You earned :points points',
         'lines' => [
             'Hello :name,',
-            'You earned :points points for order :order. You can use them on your next order.',
+            'Nice! You earned :points points for order :order. Use them on your next order.',
         ],
     ],
     'points_changed_by_hand' => [
@@ -213,7 +213,7 @@ return [
         'subject' => 'Your points expire on :date',
         'lines' => [
             'Hello :name,',
-            ':points of your points expire on :date. Use them on an order before then.',
+            'Don\'t let them go to waste: :points of your points expire on :date. Use them on an order before then.',
         ],
     ],
     'coupon_assigned' => [
@@ -222,7 +222,7 @@ return [
         'subject' => 'A coupon for you from :store',
         'lines' => [
             'Hello :name,',
-            'You have a new coupon. Use the code :code at checkout.',
+            'A little something for you: a new coupon! Use :code at checkout.',
         ],
     ],
     'question_answered' => [
@@ -236,21 +236,21 @@ return [
     ],
     'review_not_published' => [
         'title' => 'Your review is not published',
-        'line' => 'Your review of :product is not published.',
+        'line' => 'We\'re sorry, but your review of :product wasn\'t published.',
         'subject' => 'Your review of :product is not published',
         'lines' => [
             'Hello :name,',
-            'Your review of :product is not published.',
+            'We\'re sorry, but your review of :product wasn\'t published.',
             'Reason: :reason',
         ],
     ],
     'question_not_published' => [
         'title' => 'Your question is not published',
-        'line' => 'Your question about :product is not published.',
+        'line' => 'We\'re sorry, but your question about :product wasn\'t published.',
         'subject' => 'Your question about :product is not published',
         'lines' => [
             'Hello :name,',
-            'Your question about :product is not published.',
+            'We\'re sorry, but your question about :product wasn\'t published.',
             'Reason: :reason',
         ],
     ],

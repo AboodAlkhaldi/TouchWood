@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 import { Button } from "@/components/ui/button"
 
 const attachmentVariants = cva(
-  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-md bg-background text-foreground shadow-border transition-colors has-[>a,>button]:hover:bg-gray-alpha-100 has-[[data-slot=attachment-trigger]:focus-visible]:focus-ring data-[state=error]:ring-1 data-[state=error]:ring-red-700 data-[state=idle]:border data-[state=idle]:border-dashed data-[state=idle]:shadow-none data-[state=removed]:bg-gray-100",
+  "group/attachment relative flex w-fit max-w-full min-w-0 shrink-0 flex-wrap rounded-md bg-background text-foreground shadow-border transition-colors has-[>a,>button]:hover:bg-gray-alpha-200 has-[[data-slot=attachment-trigger]:focus-visible]:focus-ring data-[state=error]:ring-1 data-[state=error]:ring-red-700 data-[state=idle]:border data-[state=idle]:border-dashed data-[state=idle]:shadow-none data-[state=removed]:bg-gray-100",
   {
     variants: {
       size: {
@@ -151,7 +151,7 @@ function AttachmentAction({
       data-slot="attachment-action"
       variant={variant ?? "ghost"}
       size={size}
-      className={cn("text-muted-foreground hover:text-foreground", className)}
+      className={cn("text-muted-foreground hover:bg-gray-alpha-200 hover:text-primary", className)}
       {...props}
     />
   )

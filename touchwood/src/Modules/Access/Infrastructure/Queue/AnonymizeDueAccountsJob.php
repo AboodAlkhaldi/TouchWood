@@ -29,6 +29,12 @@ final class AnonymizeDueAccountsJob implements ShouldBeUnique, ShouldQueue
      */
     public int $tries = 1;
 
+    /**
+     * Under the default queue's retry_after (330 s, config/queue.php), so no second worker takes it while it runs; the
+     * backlog is swept in batches of 500 within it, and whatever is left waits for the next night (owner, 2026-12-05).
+     */
+    public int $timeout = 300;
+
     public int $uniqueFor = 3600;
 
     public function handle(AnonymizeDueAccountsHandler $handler): void

@@ -1,1 +1,0 @@
-import{y as e}from"./app-8Ln_4-VY.js";import{t}from"./digits-CSSTHw6r.js";function n(){return e().props.locale}function r(e,t,n){return(e===`ar`?t:n)??``}export{t as figure,r as nameIn,n as useLocale};

@@ -7,15 +7,15 @@ declare(strict_types=1);
 return [
     'points_programme_off' => [
         'title' => 'Points Are Off',
-        'detail' => 'Points can\'t be used in this store right now.',
+        'detail' => 'Sorry, points can\'t be used in this store right now.',
     ],
     'redemption_refused' => [
         'title' => 'Points Can\'t Be Used',
-        'detail' => 'Your points can\'t be used on this order. Check your points and try again.',
+        'detail' => 'Sorry, your points can\'t be used on this order. Please check your points and try again.',
     ],
     'redemption_changed' => [
         'title' => 'Your Points Discount Changed',
-        'detail' => 'Your points discount changed since checkout worked it out. Check it and place the order again.',
+        'detail' => 'Your points discount has changed since we worked out your checkout. Please check it and place the order again.',
     ],
     'points_held' => [
         'title' => 'Points Held for a Payment',
