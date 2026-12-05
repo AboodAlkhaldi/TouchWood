@@ -120,12 +120,6 @@ final class OdooAdapter implements ProviderAdapter
         return [];
     }
 
-    /** Odoo's own API, built against (Q38). */
-    public function ready(): bool
-    {
-        return true;
-    }
-
     /**
      * **The API's full address**, its path included - `https://<account>.odoo.com/json/2/product.product/read`
      * (flags-2026-11.md S6, owner 2026-11-18): a new API version, or another service answering as Odoo does, is a

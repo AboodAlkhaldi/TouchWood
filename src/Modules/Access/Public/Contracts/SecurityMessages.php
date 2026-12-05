@@ -9,8 +9,8 @@ use Modules\Access\Public\Dto\CustomerDto;
 use Modules\Access\Public\Dto\StaffDto;
 
 /**
- * The security messages Access sends (spec §2.3): Access binds a temporary implementation now, and
- * Ops binds its own when it is built — one binding changes (owner's decision, 2026-09-18).
+ * The security messages Access sends (spec §2.3): Ops binds its implementation, OpsSecurityMessages (owner's
+ * decision, 2026-09-18).
  *
  * Codes and links travel only through this interface: never inside events or queued job payloads,
  * which are stored in the database. Each message is in its recipient's communication language.

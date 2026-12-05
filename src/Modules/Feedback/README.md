@@ -121,7 +121,7 @@ The Save heart on every card (§4.2 B5): `CardHeart` in `ProductCards.tsx`, from
 Tests: `tests/Modules/Feedback/Integration` — `FeedbackPermissionsTest`, `FeedbackSchemaTest`,
 `FeedbackMenuSectionTest`, `FeedbackErrorMessagesTest`, `FeedbackSettingsTest`, `ReviewsTest`, `ReviewTablesTest`, `ReviewRaceTest`, `RatingsPushTest` (with Catalog's `CatalogRatingsTest`), `QuestionsTest`, `QuestionTablesTest`, `QuestionRaceTest`, `BulkDecisionsTest`, `RejectReasonsTest`, `WishlistTest`, `WishlistTablesTest`, `WishlistRaceTest`, `FeedbackReadsTest`;
 `tests/Modules/Feedback/Feature/ShopSectionsTest` (the product page, with Catalog's `ShopProductSectionsTest` and `ShopPagesTest`), `SavedHeartsTest` (the hearts on cards: a category page, its Show More, the search results, a product page's related cards); `tests/Modules/Feedback/Unit/RemovedMeanwhileTest`, `FeedbackLanguageTest`;
-Sales is faked by `tests/Modules/Feedback/Support/FakeSales` until it is built.
+Feedback's tests fake Sales with `tests/Modules/Feedback/Support/FakeSales`, so a purchase can be set up without an order; the app uses Sales' own `DatabaseSalesApi`.
 
 ## For Ops (feedback.md §2.5, §6; 2026-10-28)
 

@@ -23,8 +23,8 @@ acts as the person signed in, else as a guest — never as the system.
   password reset — and answers them with redirects. The pages themselves, and the admin and account
   screens that call the rest of these handlers, are built in the frontend foundation stage
   (amendment 12): the address book, the staff and role editors, the customer list.
-- **Sending.** `SecurityMessages` is Access's contract; Ops will bind its own implementation. Until
-  then a temporary sender uses Laravel mail and a logging SMS gateway.
+- **Sending.** `SecurityMessages` is Access's contract; Ops binds its implementation (`OpsSecurityMessages`:
+  email by Brevo, codes by WhatsApp, or to the log under the owner's emergency switch).
 - **Hosting.** Trusted proxies and HTTPS-only cookies wait for the hosting decision (handoff §15.4).
 
 ---

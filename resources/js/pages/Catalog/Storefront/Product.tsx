@@ -21,7 +21,6 @@ import { StorefrontLayout } from '@/layouts/StorefrontLayout';
 import { moneyAs } from '@/lib/money';
 import { useLink } from '@/lib/routes';
 import { useTranslator } from '@/lib/t';
-import { tone } from '@/lib/tones';
 import type { ShopChoiceData, ShopProductPage, ShopVariantData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
 import type { MoneyData } from '@/types/generated/Modules/Platform/Public/Dto';
 import type { ShopWholesaleData, ShopWholesaleSizeData } from '@/types/generated/Modules/Pricing/Presentation/Http/Resource';
@@ -212,7 +211,7 @@ export default function Product(page: ShopProductPage & { sections: FeedbackSect
                                                     {value.name}
                                                     {/* On the option that is ending soon only (amendment 16(h)). */}
                                                     {becomes?.lastPieces && !soldOutHere ? (
-                                                        <Badge className={tone('amber')} data-test="last-pieces">
+                                                        <Badge className="bg-logo-copper-deep text-white" data-test="last-pieces">
                                                             {t('catalog::shop.last_pieces')}
                                                         </Badge>
                                                     ) : null}
@@ -466,7 +465,7 @@ function BigPrice({ now, before, unit }: { now: MoneyData; before: MoneyData | n
                         <span className="sr-only">{t('catalog::shop.price.was')} </span>
                         <Money value={before} />
                     </s>
-                    <Badge className={tone('red')} data-test="price-off">
+                    <Badge className="bg-red-700 text-white" data-test="price-off">
                         <bdi dir="ltr" className="tabular-nums">
                             {t('catalog::shop.price.off', { percent: off })}
                         </bdi>

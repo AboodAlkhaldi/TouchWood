@@ -327,7 +327,7 @@ it('draws the specifications as the design: one box with the tabs inside, rows t
 
     expect(browserUntil($page, "{$box}.querySelectorAll('[data-test=\"detail-row\"]').length === 5"))->toBeTrue()
         ->and($page->script("getComputedStyle({$box}).borderTopWidth"))->toBe('1px')
-        ->and($page->script("getComputedStyle({$box}).borderTopLeftRadius"))->toBe('12px')
+        ->and($page->script("getComputedStyle({$box}).borderTopLeftRadius"))->toBe($page->script("CSS.supports('corner-shape', 'squircle') ? '19px' : '12px'"))
         // Each tab sits inside its segmented track (the strip once stayed 36 px tall while a tab was 52, so the tabs
         // spilled out of it - the review of 3a).
         ->and($page->script("(() => { const list = {$box}.querySelector('[role=\"tablist\"]').getBoundingClientRect(); const tab = document.querySelector('[data-test=\"tab-specs\"]').getBoundingClientRect(); return tab.top >= list.top - 0.5 && tab.bottom <= list.bottom + 0.5; })()"))->toBeTrue('a tab spills out of the strip')

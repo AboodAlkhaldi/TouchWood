@@ -400,8 +400,9 @@
     --warning-foreground: #ffffff;
     --info: var(--blue-700);
     --info-foreground: #ffffff;
-    --input: var(--gray-alpha-400);
-    --input-hover: var(--gray-alpha-500);
+    /* Field edges findable on white, panel and shop alike (owner, 2026-12-03 and 2026-12-05; shop-design.md §18, §19). */
+    --input: var(--gray-alpha-500);
+    --input-hover: var(--gray-alpha-600);
     --ring: var(--focus);
     --chart-1: var(--navy-700);
     --chart-2: var(--copper-700);

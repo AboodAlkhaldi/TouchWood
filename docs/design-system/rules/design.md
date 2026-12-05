@@ -42,6 +42,8 @@ A shadow carries its own hairline ring, so a surface never adds `border` on top.
 | A focused / an invalid field | — | `shadow-focus-input` / `shadow-error-input` |
 
 - `shadow-xs` and the `shadow-sm` … `-2xl` family are for shadcn's code only.
+- Where the browser draws `corner-shape` (Chrome, Edge), every rounded part is a squircle with a larger radius, set once in
+  `app.css`; a page never sets `corner-shape` itself, and `rounded-full` stays a circle (shop-design.md §19).
 - A track holding buttons (segmented tabs, the pager) is as tall as the controls beside it, with 2px padding; its corner is the buttons' corner plus that padding.
 
 ## Type

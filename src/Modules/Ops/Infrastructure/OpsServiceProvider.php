@@ -335,7 +335,7 @@ final class OpsServiceProvider extends ServiceProvider
             Event::listen($event, [AlertStaff::class, 'handle']);
         }
 
-        // Content's moment for a notice (§1.7): nothing fires it until Content is built.
+        // Content's moment for a notice (§1.7): Content fires it when a campaign goes live.
         Event::listen(CampaignWentLive::class, [StartCampaignNotice::class, 'handle']);
 
         // Inbox entries, sent messages and handled events keep twelve months (§5). Scheduled work is

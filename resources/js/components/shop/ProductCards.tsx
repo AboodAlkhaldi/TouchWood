@@ -92,7 +92,8 @@ export function flagsOf(card: Pick<ShopCardData, 'lastPieces' | 'bestSeller' | '
 
     return [
         ...(reduced && themeWord ? [{ key: 'theme', text: themeWord, className: `bg-navy-100 text-navy-900 ${soft}`, test: 'theme-badge' }] : []),
-        ...(card.lastPieces ? [{ key: 'last', text: t('catalog::shop.last_pieces'), className: `bg-copper-100 text-copper-900 ${soft}`, icon: 'clock' as const, test: 'last-pieces' }] : []),
+        // Money and time are solid, the rest soft (owner, 2026-12-05, shop-design.md §19): the logo's copper, fixed in both modes over a photo.
+        ...(card.lastPieces ? [{ key: 'last', text: t('catalog::shop.last_pieces'), className: 'bg-logo-copper-deep text-white', icon: 'clock' as const, test: 'last-pieces' }] : []),
         ...(card.bestSeller ? [{ key: 'best', text: t('catalog::shop.flag.best_seller'), className: `bg-orange-100 text-orange-900 ${soft}`, icon: 'flame' as const, test: 'flag-best-seller' }] : []),
         ...(card.newArrival ? [{ key: 'new', text: t('catalog::shop.flag.new_arrival'), className: `bg-green-100 text-green-900 ${soft}`, test: 'flag-new-arrival' }] : []),
         // A label keeps the tone staff chose (P18); a subtle one gets the white edge too.
@@ -118,7 +119,10 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
     const href = link('storefront.catalog.product', { slug: card.slug });
     // A live theme marks every product showing a reduced price now (content.md Q9 (a)): its word is a flag (§4.3).
     const reduced = isReduced(card.price?.now, card.price?.before);
-    const flags = flagsOf(card, reduced, frame?.content?.theme?.badge ?? null, t);
+    // On a card the campaign's word is a ribbon across the photo's foot, with the percent off (owner, 2026-12-05,
+    // shop-design.md §19); the product page keeps it as a flag.
+    const ribbon = reduced ? (frame?.content?.theme?.badge ?? null) : null;
+    const flags = flagsOf(card, reduced, null, t);
     const off = card.price?.now && card.price.before ? percentOff(card.price.now, card.price.before) : 0;
     // The photo and the next ones, which a desktop's pointer moves through (C14, P4).
     const photos = [card.photo, ...(card.morePhotos as ShopCardData['photo'][])];
@@ -129,6 +133,8 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
         <article className="group grid h-full content-start overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow,translate] hover:border-navy-500 hover:shadow-border-medium motion-safe:hover:-translate-y-0.5" data-test={test}>
             <Link
                 href={href}
+                // Loaded on hover, so the click opens at once (shop-design.md §19).
+                prefetch
                 className="relative block aspect-square overflow-hidden bg-gray-100"
                 // The name's link below is the card's one for a screen reader and the keyboard: this one repeats it.
                 aria-hidden="true"
@@ -156,14 +162,24 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
                         ))}
                     </span>
                 ) : null}
-                {/* The sale's percent at the photo's bottom corner, outside the flags' cap (§4.3). */}
-                {off > 0 ? (
-                    <span className="absolute start-2 bottom-2 rounded-md bg-red-100 px-1.5 py-0.5 text-label-13 font-semibold text-red-900" data-test="card-off">
+                {ribbon !== null ? (
+                    <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-logo-navy px-2.5 py-1 text-label-12 font-semibold text-white" data-test="card-ribbon">
+                        <span className="truncate">{ribbon}</span>
+                        {off > 0 ? (
+                            <bdi dir="ltr" className="tabular-nums">
+                                {t('catalog::shop.price.off', { percent: figure(locale, off) })}
+                            </bdi>
+                        ) : null}
+                    </span>
+                ) : null}
+                {/* The sale's percent at the photo's bottom corner, outside the flags' cap (§4.3); in the ribbon during a campaign. */}
+                {off > 0 && ribbon === null ? (
+                    <span className="absolute start-2 bottom-2 rounded-md bg-red-700 px-1.5 py-0.5 text-label-13 font-semibold text-white" data-test="card-off">
                         {t('catalog::shop.price.off', { percent: figure(locale, off) })}
                     </span>
                 ) : null}
                 {many ? (
-                    <span aria-hidden="true" className="absolute inset-x-3 bottom-1.5 hidden gap-1 group-hover:flex max-sm:!hidden" data-test="card-photo-bars">
+                    <span aria-hidden="true" className={`absolute inset-x-3 hidden gap-1 group-hover:flex max-sm:!hidden ${ribbon !== null ? 'bottom-8' : 'bottom-1.5'}`} data-test="card-photo-bars">
                         {photos.map((_, index) => (
                             <i key={index} className={`h-0.5 flex-1 rounded-full ${index === shown ? 'bg-foreground' : 'bg-gray-alpha-400'}`} />
                         ))}
@@ -174,10 +190,10 @@ function ProductCard({ card, test }: { card: ShopCardData; test: string }) {
             <div className="grid content-start gap-1 p-2 sm:p-3">
                 {card.brand ? <span className="truncate text-label-12 text-muted-foreground" data-test="card-brand">{card.brand}</span> : null}
                 {/* Two lines kept, so cards line up. */}
-                <Link href={href} className="line-clamp-2 min-h-[2lh] text-label-12 leading-snug text-foreground hover:underline sm:text-label-14" data-test="card-name">
+                <Link prefetch href={href} className="line-clamp-2 min-h-[2lh] text-label-12 leading-snug text-foreground hover:underline sm:text-label-14" data-test="card-name">
                     {card.name}
                     {/* The flags and the percent off, read with the card (shop-design.md §4.3): drawn over the photo, hidden there. */}
-                    {flags.length > 0 || off > 0 ? <span className="sr-only">{[...flags.map((flag) => flag.text), ...(off > 0 ? [t('catalog::shop.price.off', { percent: figure(locale, off) })] : [])].map((text) => `, ${text}`).join('')}</span> : null}
+                    {flags.length > 0 || off > 0 || ribbon !== null ? <span className="sr-only">{[...(ribbon !== null ? [ribbon] : []), ...flags.map((flag) => flag.text), ...(off > 0 ? [t('catalog::shop.price.off', { percent: figure(locale, off) })] : [])].map((text) => `, ${text}`).join('')}</span> : null}
                 </Link>
                 {/* On a phone the price and its round button share a row; from 640 px the button stands under them (§16 point 2). */}
                 <div className="flex items-end justify-between gap-2 sm:grid sm:gap-1">
@@ -462,7 +478,7 @@ export function CompactRows({ cards, test = 'card' }: { cards: ShopCardData[]; t
                             <ShopPhoto photo={card.photo} size="card" alt="" className="size-full object-contain" />
                         </Link>
                         <span className="grid min-w-0 gap-0.5">
-                            <Link href={href} className="line-clamp-2 text-label-14 text-foreground hover:underline" data-test="card-name">
+                            <Link prefetch href={href} className="line-clamp-2 text-label-14 text-foreground hover:underline" data-test="card-name">
                                 {card.name}
                             </Link>
                             <CardPriceLine card={card} />

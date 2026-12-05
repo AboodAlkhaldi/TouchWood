@@ -122,11 +122,24 @@
     --corner-3xl: 20px;
 }
 
-/* The panel's field edges, darker than the shop's (owner, 2026-12-03, shop-design.md §18): the new design system's 8.7%
-   edge was hard to find on a white card. Placed on <html> by its area, above themes.css's [data-mode] defaults. */
-:root:not([data-area='shop']) {
-    --input: var(--gray-alpha-500);
-    --input-hover: var(--gray-alpha-600);
+/* G2 corners (owner, 2026-12-05, shop-design.md §19): where the browser draws them (Chrome and Edge from 139), every
+   rounded part takes a squircle's continuous curve, its radius about 1.6 times larger so it reads the same size; a
+   round part (rounded-full: avatars, switches, pills) stays a circle. Other browsers keep the round corners above. */
+@supports (corner-shape: squircle) {
+    :root,
+    :root[data-area='shop'] {
+        --corner-xs: 6px;
+        --corner-sm: 10px;
+        --corner-md: 13px;
+        --corner-lg: 16px;
+        --corner-xl: 19px;
+        --corner-2xl: 26px;
+        --corner-3xl: 32px;
+    }
+
+    [class*='rounded']:not([class*='rounded-full'], [class*='rounded-none']) {
+        corner-shape: squircle;
+    }
 }
 
 @theme inline {

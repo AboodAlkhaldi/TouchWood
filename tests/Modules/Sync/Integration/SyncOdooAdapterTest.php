@@ -262,8 +262,7 @@ describe('the calls (§2.4)', function () {
             && $request->header('Content-Type') === ['application/json']
             && $request->header('Accept') === ['application/json']);
 
-        expect(odooAdapter()->ready())->toBeTrue()
-            ->and(odooAdapter()->fields())->toBe([]);
+        expect(odooAdapter()->fields())->toBe([]);
     });
 
     it('waits 30 seconds at most a read\'s call and 10 the test\'s (§9.3 #21), and follows no redirect', function () {

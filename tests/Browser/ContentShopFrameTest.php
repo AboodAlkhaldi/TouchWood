@@ -310,8 +310,8 @@ it('marks only a reduced price with the theme\'s flag and badge on its card, and
     try {
         $page = visit('/sa/en/categories/'.$slug('category', $category));
         expect(browserSoon($page, "document.querySelectorAll('[data-test=\"card\"]').length === 2"))->toBeTrue()
-            // The card with a price before wears the theme's word as a flag, never its artwork (shop-design.md §4.3); the other neither.
-            ->and($page->script("[...document.querySelectorAll('[data-test=\"card\"]')].map((card) => [card.querySelector('[data-test=\"price-before\"]') !== null, card.querySelector('[data-test=\"theme-flag\"]') !== null, card.querySelector('[data-test=\"theme-badge\"]')?.textContent ?? null]).sort((a, b) => Number(b[0]) - Number(a[0]))"))->toBe([[true, false, 'Offer'], [false, false, null]]);
+            // The card with a price before wears the theme's word in its ribbon (shop-design.md §19), never its artwork; the other neither.
+            ->and($page->script("[...document.querySelectorAll('[data-test=\"card\"]')].map((card) => [card.querySelector('[data-test=\"price-before\"]') !== null, card.querySelector('[data-test=\"theme-flag\"]') !== null, card.querySelector('[data-test=\"card-ribbon\"] span')?.textContent ?? null]).sort((a, b) => Number(b[0]) - Number(a[0]))"))->toBe([[true, false, 'Offer'], [false, false, null]]);
 
         $page->navigate('/sa/en/products/'.$slug('product', $sale['product']), BROWSER_PAGE_LOAD);
         expect(browserSoon($page, "document.querySelector('[data-test=\"gallery\"] [data-test=\"theme-ribbon\"]') !== null"))->toBeTrue()
@@ -321,7 +321,7 @@ it('marks only a reduced price with the theme\'s flag and badge on its card, and
         $page->navigate('/sa/en/products/'.$slug('product', $plain['product']), BROWSER_PAGE_LOAD);
         expect(browserSoon($page, "document.querySelector('[data-test=\"gallery\"]') !== null"))->toBeTrue()
             // Its own gallery and price wear nothing; a related card of the reduced product may, as any card.
-            ->and($page->script("document.querySelector('[data-test=\"gallery\"] [data-test=\"theme-ribbon\"], [data-test=\"gallery\"] [data-test=\"theme-flag\"]') === null && [...document.querySelectorAll('[data-test=\"theme-badge\"]')].every((badge) => badge.closest('[data-test=\"card\"]') !== null)"))->toBeTrue();
+            ->and($page->script("document.querySelector('[data-test=\"gallery\"] [data-test=\"theme-ribbon\"], [data-test=\"gallery\"] [data-test=\"theme-flag\"]') === null && [...document.querySelectorAll('[data-test=\"theme-badge\"]')].length === 0"))->toBeTrue();
         $page->assertNoJavaScriptErrors();
     } finally {
         // The theme leaves Saudi Arabia's shop, which the other browser tests read.

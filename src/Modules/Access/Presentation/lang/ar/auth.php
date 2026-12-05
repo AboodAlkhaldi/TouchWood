@@ -40,7 +40,7 @@ return [
     'code_title' => 'أدخل الرمز',
     'code_sent_to' => 'أرسلنا الرمز إلى :phone.',
     // The code field's one label: shadcn's InputOTP is one input, not a box per digit.
-    'code_label' => 'رمز واتساب',
+    'code_label' => 'رمز التحقق',
     'code_incomplete' => 'أدخل أرقام الرمز كلها (:count).',
     'trust_browser' => 'الوثوق بهذا المتصفح لمدة :hours ساعة',
     'confirm' => 'التحقق من الرمز',
