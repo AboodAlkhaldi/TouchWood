@@ -6,7 +6,6 @@ import { AppUserMenu } from '@/components/AppUserMenu';
 import { LanguageButton } from '@/components/LanguageButton';
 import { Note } from '@/components/Note';
 import { PageHeader, type Crumb } from '@/components/PageHeader';
-import { PageSkeleton } from '@/components/PageSkeleton';
 import { Bell } from '@/components/ops/Bell';
 import { Toasts } from '@/components/Toasts';
 import { SyncDocument } from '@/components/SyncDocument';
@@ -55,7 +54,7 @@ export function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail =
     const here = pathOf(page.url);
     const shownBanners = (banners ?? []).filter((banner) => banner.everywhere || here === '/admin');
     const t = useTranslator();
-    const opening = usePageVisit();
+    const { opening, Skeleton } = usePageVisit();
 
     const trail: Crumb[] = [...(breadcrumbs ?? defaultTrail(menu, here)), { label: title }];
 
@@ -94,8 +93,8 @@ export function AdminLayout({ title, subtitle, action, breadcrumbs, phoneTrail =
                     {/* A div, not a main: SidebarInset is the main landmark already. */}
                     <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 md:p-5" aria-busy={opening !== null}>
                         {/* Another page opening: its skeleton in place of this one's header and content (shop-design.md §19). */}
-                        {opening !== null ? (
-                            <PageSkeleton path={opening} />
+                        {opening !== null && Skeleton !== null ? (
+                            <Skeleton path={opening} />
                         ) : (
                             <>
                                 <div className="flex flex-col gap-1">

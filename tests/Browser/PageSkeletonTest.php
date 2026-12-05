@@ -46,6 +46,8 @@ it('shows the next page as a skeleton inside the panel\'s frame, with no line ac
         ->click('button[type="submit"]')
         ->assertPathIs('/admin');
 
+    // The skeleton is its own file, fetched once the page is shown: a click before it arrives simply keeps the page.
+    expect(browserSoon($page, "performance.getEntriesByType('resource').some((entry) => entry.name.includes('PageSkeleton'))"))->toBeTrue();
     $page->script(SKELETON_WATCH);
     $page->click('[data-test="area-media"]');
 

@@ -47,17 +47,21 @@ const PAGE_BUDGET_EXCEPTIONS = [
     // the wholesale button and the card's options sign in the shop's frame - the footer's folds and switches load later.
     'resources/js/pages/B2B/Storefront/Company/Edit.tsx' => 63_500,
     // The product page to the design (shop-design.md §6, PR B): tabs, the phone's folds and the buy box (owner, 2026-11-17).
-    'resources/js/pages/Catalog/Storefront/Product.tsx' => 68_500,
+    // +0.5 KB from 2026-12-05: the hover round, the solid badges and the hover prefetch (shop-design.md §17, §19).
+    'resources/js/pages/Catalog/Storefront/Product.tsx' => 69_000,
     // Just over once icons shared with the shop's pages were split into files of their own (owner, 2026-11-17).
     // 62 KB from 2026-11-20 (owner): 61.2 KB once the panel's header search button joined every admin page (S7).
     'resources/js/pages/Shipping/Admin/Carriers/Index.tsx' => 62_000,
     // 61.5 KB from 2026-11-27 (owner: a little over is accepted): exactly 61.0 KB with the header's middle size and the chip.
-    'resources/js/pages/Access/Storefront/Account/Account.tsx' => 62_000,
+    // +0.5 KB from 2026-12-05 (owner's hover round and picks, shop-design.md §17-§19; a little over is accepted).
+    'resources/js/pages/Access/Storefront/Account/Account.tsx' => 62_500,
     // 60.1 KB once the shop's header gained its middle size (640-1023 px: the search on its own row, icons for the cart
     // and the account) and the phone's country chip; the owner accepted going a little over 60 KB (owner, 2026-11-27).
-    'resources/js/pages/Catalog/Storefront/Category.tsx' => 60_500,
+    // +0.5 KB from 2026-12-05 (owner's hover round and picks, shop-design.md §17-§19; a little over is accepted).
+    'resources/js/pages/Catalog/Storefront/Category.tsx' => 61_000,
     // 60.2 KB with the frame's additions of 2026-12-02 above (owner: a little over is accepted).
-    'resources/js/pages/Sales/Storefront/Cart.tsx' => 60_500,
+    // +0.5 KB from 2026-12-05 (owner's hover round and picks, shop-design.md §17-§19; a little over is accepted).
+    'resources/js/pages/Sales/Storefront/Cart.tsx' => 61_000,
     // Already 59.3-59.9 KB when the panel's header search button joined every admin page (about 0.84 KB: the button,
     // shadcn's Kbd and the shortcut's rules; its dialog loads on first use) (owner, 2026-11-20; flags-2026-11.md S7).
     'resources/js/pages/Catalog/Admin/Products/VariantsTab.tsx' => 61_000,
@@ -65,6 +69,11 @@ const PAGE_BUDGET_EXCEPTIONS = [
     'resources/js/pages/Catalog/Admin/Warranties/Index.tsx' => 61_000,
     'resources/js/pages/Catalog/Admin/Products/PhotosTab.tsx' => 61_000,
     'resources/js/pages/Catalog/Admin/Products/RelatedTab.tsx' => 61_000,
+    // 60.3 KB from 2026-12-05: the shop's frame with the hover round, the solid badges, the campaign ribbon and the
+    // hover prefetch (owner: a little over is accepted; shop-design.md §17, §19).
+    'resources/js/pages/Content/Storefront/Home.tsx' => 61_000,
+    // 60.0 KB from 2026-12-05: the panel's frame with the hover round (owner: a little over is accepted; §17).
+    'resources/js/pages/Shipping/Admin/Boxes/Index.tsx' => 60_500,
 ];
 const APP_ENTRY = 'resources/js/app.tsx';
 

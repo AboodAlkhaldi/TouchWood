@@ -25,7 +25,7 @@ import { FailureText, plural, R, StoreFrame, StoreStateBadge, useLocale, useT } 
 
 /*
 | **The Provider page** (sync.md §4.1 Y3, `?store=`), a Super Admin's: where a store's prices and stock come
-| from (Odoo's connection is built, #400). A store not wired: **Wire Store** - the provider, its address, the provider's own
+| from (Odoo's connection is built, PR 400). A store not wired: **Wire Store** - the provider, its address, the provider's own
 | settings, the key and the secret - tested first (up to 10 seconds) and saved only if the test read works.
 | A wired store: its Description - never the key or the secret, only that they are set -, **Change
 | Connection** (the same form, filled, the key and the secret left empty to keep them) and ⋯ **Unwire
