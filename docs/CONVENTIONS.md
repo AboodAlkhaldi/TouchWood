@@ -1,6 +1,7 @@
 # TouchWood — working conventions
 
-`docs/HANDOFF.md` is the source of truth. Read it before changing anything.
+`docs/HANDOFF.md` is the source of truth. Read it before changing anything. It and the other
+development hand-off files are kept with the owner, not published in this repository.
 
 - §2 rules and the §16 rejection table are decided. Do not re-propose what they reject.
 - §15 items are open. Ask the owner when you reach one; never invent an answer.

@@ -5,7 +5,7 @@ It changes no module's rules of business: what each module sells, prices, counts
 spec says. It changes **how the shop looks**, and adds the few pieces of data the look needs (§10).
 
 **State:** written 2026-11-16 from the owner's answers of 2026-11-15 and 2026-11-16 (two rounds). **Accepted by
-the owner, 2026-11-16, with all 27 picks** ("Accept picks, go"). Not built. Points marked **[PROPOSED Pn]** are
+the owner, 2026-11-16, with all 27 picks** ("Accept picks, go"). Not built. Points marked **[ACCEPTED Pn]** are
 the builder's picks, listed in §13, now accepted; every other point is the owner's answer. The three questions of §13b were answered on 2026-11-16, all as recommended.
 
 **Sources:**
@@ -73,7 +73,7 @@ set stay (content.md round 3 #7). Sizes are the design's, read from its source.
 
 ### 2.2 Top bar (the announcement bar's row)
 - **38 px.** The announcement at the start; **Track Order** and the language at the end. Track Order opens the
-  customer's orders (a guest is asked to sign in) **[PROPOSED P13]**. The row shows even with
+  customer's orders (a guest is asked to sign in) **[ACCEPTED P13]**. The row shows even with
   no announcement (then only its end links).
 - **Dark mode keeps a deep navy bar** with light text: today it turns `bg-brand` (#6aaae3) with dark text
   (bug 2, §12).
@@ -94,7 +94,7 @@ set stay (content.md round 3 #7). Sizes are the design's, read from its source.
 - **One line, 50 px, 13.5 px items: the first 6 top categories in the store's order** (fewer as the screen
   narrows); every other one under **All Categories**.
 - **At the row's end:** a copper «اطلب بالجملة» (Order wholesale) link to B2B's company page (`storefront.company`),
-  shown to guests and individuals; a company account doesn't see it **[PROPOSED P21]**.
+  shown to guests and individuals; a company account doesn't see it **[ACCEPTED P21]**.
 - **All Categories opens full width, in 4 columns.** No promo card (H13).
 
 ### 2.5 Footer
@@ -111,14 +111,14 @@ set stay (content.md round 3 #7). Sizes are the design's, read from its source.
 - **The tab bar's current tab in navy, bold.** Today only its icon fills.
 - **The "phone first" redraw is the phone reference** (H1): stacked sections, 2-column grids, the dark footer,
   labelled tabs. What is already decided stays (the banners, Explore, the drawer). The original phone design's
-  round category row is not added **[PROPOSED P14]**.
+  round category row is not added **[ACCEPTED P14]**.
 - **Compact top bars** on the category page and the cart, and buttons over the product photo (C12; §5.4, §6.6).
 
 ### 2.7 New colour tokens
 **The footer reuses the sidebar's tokens** (`--tw-sidebar`, `-ink`, `-ink-muted`, `-line`); **the copper is
 `--tw-accent`** (#864720 light, #dca071 dark), as built. New in `resources/css/themes.css`, light and dark, each a
 role (frontend.md §1.10): **a warm border** and **the newsletter card's sand ground and ink**, their values taken
-from the design when built and recorded there **[PROPOSED P1]**.
+from the design when built and recorded there **[ACCEPTED P1]**.
 
 ---
 
@@ -131,7 +131,7 @@ The most important part of the store: **news, events and big sales**, one image 
   5 lets the short text be read; owner's yes to the recommendation).
 - **Arrows and dots** choose a banner. **It pauses** while the pointer is over it and while a finger is on it,
   and **doesn't move by itself** for a person whose device asks for reduced motion (the owner's yes). It also
-  pauses while it has the keyboard's focus and while the browser tab is hidden **[PROPOSED P15]**.
+  pauses while it has the keyboard's focus and while the browser tab is hidden **[ACCEPTED P15]**.
 - **Each banner's title, one short line and an optional button are real text over the image**, not written into
   it, on a dark band that keeps them readable in both themes (as drawn, 2026-11-15). They can then be translated, and search engines
   read them.
@@ -139,8 +139,8 @@ The most important part of the store: **news, events and big sales**, one image 
   split between `HOME_HERO` (one desktop banner beside the words) and `HOME_PHONE` (up to 3 swiped banners).
 - **A live theme's hero artwork comes first, at both widths** (content.md §1.8 part 2, amended: today it replaces
   the desktop banner and leads the phone row).
-- **At most 5 live banners**, the theme's artwork taking one of the places **[PROPOSED P2]**.
-- **With no banner,** the section shows only the slim title line **[PROPOSED P16]**.
+- **At most 5 live banners**, the theme's artwork taking one of the places **[ACCEPTED P2]**.
+- **With no banner,** the section shows only the slim title line **[ACCEPTED P16]**.
 - **The slim title line under the banners:** the hero's title stays the page's H1, for search engines and screen
   readers. The eyebrow, the line and the two buttons go (option (b): only the title kept); each banner has its
   own button.
@@ -154,7 +154,7 @@ The most important part of the store: **news, events and big sales**, one image 
 ### 3.2 The other sections
 | Section | To the design |
 |---|---|
-| Service strip | Edge to edge with a bottom border; the promises in 4 columns, 2 up to 820 px; **the hero's facts as one slim row under them** **[PROPOSED P3]** |
+| Service strip | Edge to edge with a bottom border; the promises in 4 columns, 2 up to 820 px; **the hero's facts as one slim row under them** **[ACCEPTED P3]** |
 | Category tiles | 28 px heading with an "All categories" link; about 6 columns; the photo edge to edge, 4:3 |
 | Best sellers | 28 px heading with a link; 5 columns at 1440; **a grid/list switch, as the category page's** (H10, since C7 is built) |
 | Individuals and companies | Small headings; the companies block warm with a copper button; one button each (H4) |
@@ -171,7 +171,7 @@ The most important part of the store: **news, events and big sales**, one image 
 - **The photo reaches the card's edges**, radius 12 px; **square, the whole product shown** (`object-contain`)
   on a grey well. Today it is cropped: `ShopPhoto.tsx:41` forces `object-cover`; it becomes the caller's choice.
 - **On desktop, more photos while the pointer is over it** (C14): the product's next photos, up to 4 in all,
-  with small bars at the photo's foot marking which one shows **[PROPOSED P4]**. Phones keep one photo. *Not
+  with small bars at the photo's foot marking which one shows **[ACCEPTED P4]**. Phones keep one photo. *Not
   verified: the reference shop's exact behaviour; the owner's example is DeFacto.*
 - **The brand**: a small grey line above the name, the house brand (TouchWood) included (C5).
 - **The name**: kept at 2 lines, so cards line up.
@@ -184,7 +184,7 @@ The most important part of the store: **news, events and big sales**, one image 
   - **one size this viewer can order now: «أضف إلى السلة», filled navy.** It adds what the product page would
     start with: the same way of buying, its minimum quantity (D3).
   - **several: «اختر الخيارات», outlined**, opening the product page.
-  - **in the staff view** (which can't order), the product page, as «اختر الخيارات» does **[PROPOSED P20]**.
+  - **in the staff view** (which can't order), the product page, as «اختر الخيارات» does **[ACCEPTED P20]**.
 
   Added, the shop's toast says so (§6.4) and the cart count goes up.
 - **The phone card:** no border; a 12 px name; a 14.5 px price; a 32 px «+» button doing the same as the button.
@@ -197,8 +197,8 @@ The most important part of the store: **news, events and big sales**, one image 
   figures, as drawn.*
 - **The −% goes onto the photo** (§4.3).
 - **To check at 375 px:** where «وفّر» doesn't fit beside the old price it wraps under it, and on the phone card it
-  is left out **[PROPOSED P5]**.
-- A company's "Wholesale from" on a sale keeps amendment 45's rule (as built), in this look **[PROPOSED P17]**.
+  is left out **[ACCEPTED P5]**.
+- A company's "Wholesale from" on a sale keeps amendment 45's rule (as built), in this look **[ACCEPTED P17]**.
 
 ### 4.3 Flags over the photo (owner, 2026-11-16)
 
@@ -209,10 +209,10 @@ The most important part of the store: **news, events and big sales**, one image 
 | «آخر القطع» (Last pieces) | A size this viewer can order is ending soon | **Strong:** copper, with a clock icon | As built (inventory.md §1.2; catalog.md amendment 16(h)) |
 | «الأكثر مبيعاً» (Best seller) | Among the store's top sellers | **Soft:** pale amber, with a flame icon | **New, automatic** (§10.4) |
 | «وصل حديثاً» (New arrival) | Listed in this store within the last N days | **Soft:** pale green | **New, automatic** (§10.4) |
-| Store labels | Attached by staff | **In the tone staff chose** (catalog.md §1.8: five meanings, each strong or subtle); a new label's form starts on a subtle tone **[PROPOSED P18]** | As built |
+| Store labels | Attached by staff | **In the tone staff chose** (catalog.md §1.8: five meanings, each strong or subtle); a new label's form starts on a subtle tone **[ACCEPTED P18]** | As built |
 
 - **Where:** the text flags stack at the photo's **top-start corner**, in the table's order (campaign word, Last
-  pieces, Best seller, New arrival, then the labels in the store's order) **[PROPOSED P19: the order]**. **The
+  pieces, Best seller, New arrival, then the labels in the store's order) **[ACCEPTED P19: the order]**. **The
   heart at the top-end corner.**
   The −% at the bottom-start corner.
 - **How many:** **at most 4 text flags on desktop and 3 on phones** (the −% not counted); the rest are left off
@@ -226,7 +226,7 @@ The most important part of the store: **news, events and big sales**, one image 
 ### 4.4 The heart (feedback.md F7)
 - **32 px, at the photo's top-end corner, on a white disc.**
 - **No spinner.** Pressed, it fills or empties at once; the save goes in the background; a failed save puts it
-  back and says so in a toast. Pressed twice quickly, the last press wins **[PROPOSED P6]**.
+  back and says so in a toast. Pressed twice quickly, the last press wins **[ACCEPTED P6]**.
 - A guest's press still goes to sign in and comes back with it saved (feedback.md Q18 (a), as built).
 - The same on the product page, and wherever a heart is.
 
@@ -252,7 +252,7 @@ The most important part of the store: **news, events and big sales**, one image 
   ratings switch is on, feedback.md F7) as built, **plus price low to high and high to low** (C8). The price is this viewer's card price.
 - **A grid / technical list switch** (C7) for contractors. The list's columns are photo · product and brand ·
   size · how sold · price · button. No code, no stock. The page remembers the choice per browser
-  **[PROPOSED P7]**.
+  **[ACCEPTED P7]**.
 - **The grid's columns fill the width** (4 at 1400), gap 18; 2 columns up to 1024.
 - **Show More stays** (C9), restyled to the design's button.
 
@@ -303,7 +303,7 @@ The most important part of the store: **news, events and big sales**, one image 
 - Questions as built.
 
 ### 6.6 Phone
-- **A swipe gallery with «1/4»**; buttons over the photo (C12): back and the heart **[PROPOSED P22]** (sharing
+- **A swipe gallery with «1/4»**; buttons over the photo (C12): back and the heart **[ACCEPTED P22]** (sharing
   stays off, content.md §1.17 row 6).
 - **The buy bar fixed at the bottom**, with the tab bar hidden on this page.
 - **The sections fold open** (shadcn's Accordion, added by its CLI).
@@ -316,7 +316,7 @@ Not available now; the greyed and Last-pieces choices; how it is sold; the canon
 
 ## 7 · The cart (sales.md S4)
 
-- **Heading 34 px plus the count of products, as the header's** (Q2; the design's «N قطعة» counted pieces) **[PROPOSED P27]**.
+- **Heading 34 px plus the count of products, as the header's** (Q2; the design's «N قطعة» counted pieces) **[ACCEPTED P27]**.
 - **Columns:** the lines, and a **392 px summary**.
 - **The lines as one bordered list:** a 96 px photo; the brand; **a chip for each chosen value and for the way of
   buying**; one stepper box; «إزالة» (Remove) as text.
@@ -357,7 +357,7 @@ Each piece is added by its own module's code, in its own PR (§14), with its tes
   changed here with the owner's word).
 - Shown after the price **wherever a line's price shows** (Q2, owner 2026-11-16): the card, the product page, the
   cart's lines, checkout, the order's lines (customer's and staff's) and the order emails: «ر.س / للحبة»,
-  «ر.س / للطقم», and the same for the others. A line's quantity is in its unit («3 أمتار», «2 كرتون») **[PROPOSED P26]**.
+  «ر.س / للطقم», and the same for the others. A line's quantity is in its unit («3 أمتار», «2 كرتون») **[ACCEPTED P26]**.
 - **The header's cart count counts products (lines), not pieces** (Q2), since metres and cartons don't add up to
   pieces.
 - *Not checked:* whether Odoo carries a unit. The sync doesn't read one (sync.md); none is added.
@@ -366,23 +366,23 @@ Each piece is added by its own module's code, in its own PR (§14), with its tes
 - **A store setting, «مدة التوصيل (أيام عمل)», an integer, default 4** (C11, D1), **owned by Content** (Q3, owner
   2026-11-16). Proposed: key `content.delivery.working_days`, scope Store, 1 to 60, edited under
   `content.homepage.manage`, in a new `ContentSettings` (as `SalesSettings`; Content registers none today)
-  **[PROPOSED P8]**.
+  **[ACCEPTED P8]**.
 - Text on the product page only. Nothing to do with the carriers or the checkout's shipping (owner).
 
 ### 10.3 Banners (Content)
 - `HOME_HERO` takes **both a wide and a phone image**; `HOME_PHONE` goes, its rows moved into `HOME_HERO` (the
   data is mock only before launch).
 - **New per-language fields:** a title (60 characters), a line (120 characters), a button's text (24 characters)
-  **[PROPOSED P9: the lengths]**; the link as built.
-- **Sizes [PROPOSED P10]:** wide **upload 2400 × 800** (3:1), shown up to 1320 × 440; phone **upload 1200 ×
+  **[ACCEPTED P9: the lengths]**; the link as built.
+- **Sizes [ACCEPTED P10]:** wide **upload 2400 × 800** (3:1), shown up to 1320 × 440; phone **upload 1200 ×
   600** (2:1), as `HOME_PHONE` today.
 
 ### 10.4 The automatic flags (Catalog)
 - **Best seller:** the store's top **N** products by its sales rank (`sales_rank`, already on the listing row),
-  among what is listed; a store setting, **default 10** **[PROPOSED P11]**: `catalog.flags.best_seller_top`,
+  among what is listed; a store setting, **default 10** **[ACCEPTED P11]**: `catalog.flags.best_seller_top`,
   scope Store, 0 (off) to 100, under `catalog.listing.labels`, in a new `CatalogSettings`.
 - **New arrival:** listed in this store within the last **N days**; a store setting, **default 30**
-  **[PROPOSED P12]**: `catalog.flags.new_arrival_days`, scope Store, 0 (off) to 365, under
+  **[ACCEPTED P12]**: `catalog.flags.new_arrival_days`, scope Store, 0 (off) to 365, under
   `catalog.listing.labels`. *Not checked:* which date the listing row can carry for "listed in this store"; checked in
   the card PR before it is built.
 - **Decided when the card is read, not stored as a yes or no**, so neither goes stale: the row already reads its
@@ -393,7 +393,7 @@ Each piece is added by its own module's code, in its own PR (§14), with its tes
 ### 10.5 Category description (Catalog)
 - **A text per language on each category, optional** (C16), set in the category's panel screen; shown under the
   category page's heading. The import names categories only by their path and may create new ones
-  (`import-format/guide.md`), so the description is set in the panel only **[PROPOSED P23]**.
+  (`import-format/guide.md`), so the description is set in the panel only **[ACCEPTED P23]**.
 
 ### 10.6 The card's facts (Catalog)
 Read in the listing row as built (`DatabaseListingRows`), each side's (individuals; companies and guests):
@@ -408,7 +408,7 @@ Read in the listing row as built (`DatabaseListingRows`), each side's (individua
 ### 10.7 The cart's lines (Sales)
 `CartLineData` gains the brand, the chosen values as a list (today one string) and the unit (§10.1). The order's
 lines keep the unit as it was when ordered, so a later change to the product doesn't rewrite an order
-**[PROPOSED P25]**; checkout and the order emails show it.
+**[ACCEPTED P25]**; checkout and the order emails show it.
 
 ### 10.8 The product page's reads (Catalog)
 The returns window (`sales.returns.window_days`) and the delivery days (§10.2), read through `PlatformApi::setting`
@@ -416,7 +416,7 @@ as Content reads Loyalty's (content.md §1.4 POINTS).
 
 ### 10.9 The hero's facts (Content)
 - **They stay `HERO`'s** (content.md §1.4: up to 3), each now **a figure and a caption per language** (H2)
-  **[PROPOSED P24]**. Drawn in the service strip's slim row (§3.2); with `PROMISES` hidden they are drawn alone
+  **[ACCEPTED P24]**. Drawn in the service strip's slim row (§3.2); with `PROMISES` hidden they are drawn alone
   in that row; with `HERO` hidden, not at all.
 
 ---

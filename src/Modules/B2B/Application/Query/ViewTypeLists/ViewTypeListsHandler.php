@@ -23,7 +23,7 @@ use Shared\Domain\ValueObject\StoreId;
  * notice (amendment 6(a)); for company types, how many companies hold each; and what the reader may
  * do to the list.
  *
- * **Reading a list is part of every job on it** [PROVISIONAL, amendment 21(c)]: whoever holds, in that
+ * **Reading a list is part of every job on it** [ACCEPTED 2026-12-06, amendment 21(c)]: whoever holds, in that
  * store, any job on that list may read it — no permission of its own. Someone holding none of them
  * anywhere is refused by its name before anything is read; a store they do not hold one in is
  * refused as not allowed, as a store they name always is (§3.2). A store that does not exist is

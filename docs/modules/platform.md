@@ -10,7 +10,7 @@ Platform owns the things every other module needs before it can do anything: whi
 exist, what currency they use, their tax rate, configurable settings, uploaded media, and the
 audit log. It also owns **store context** — how a request or a job knows which store it is in.
 
-Items marked **[PROPOSED]** are design choices where the handoff is silent. Items marked
+Items once marked **[ACCEPTED]** were design choices where the handoff is silent; all are accepted (owner, 2026-12-06). Items marked
 **[DECIDED]** are the owner's answers to this spec's questions; §9 records them. Items marked
 **[QUESTION n]** still need an answer.
 

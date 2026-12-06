@@ -464,8 +464,8 @@ order is never delivered or returned.
 ### 4.1 The screens (stage 6's screens)
 
 **Written 2026-10-19** from the owner's answers of 2026-10-19 (§9.4, answers 1–15), all as
-recommended. What is marked **[PROPOSED Pn]** is mine, listed in §9.5, built as written unless the
-owner says otherwise. The use cases behind every button are §3's. A screen offers only what the reader
+recommended. What is marked **[ACCEPTED Pn]** is mine, listed in §9.5, built as written and accepted by the
+owner (2026-12-06). The use cases behind every button are §3's. A screen offers only what the reader
 may do next — asked of an Application query (`LoyaltyActionsForReader`), never of the authorizer from
 the screen (`tests/Architecture/AccessDecisionsTest`) — and every handler asks again.
 
@@ -513,7 +513,7 @@ row** (frontend.md §5: 15 queries an admin page, the page's own; 8 a shop page)
 | `ViewCustomerPoints` | §3's, **tightened** (below) | as built: the balance, its worth, every live lot (all of them, unpaged — they are few), the history newest first with staff names and reasons |
 | `CustomerPointsInStores` (new) | `loyalty.points.view`, each store asked | one customer's live points, worth and soonest expiry in each store the reader holds the job in where the customer has an account — **one query** for all of them (the customer page's section, below) |
 | `ListRedemptions` | §3's | as built, with each row's customer name (below) |
-| `ViewMyPoints` | §3's | as built, plus whether the programme is on and its two rates, for the off note and the "how it works" line **[PROPOSED P3]** |
+| `ViewMyPoints` | §3's | as built, plus whether the programme is on and its two rates, for the off note and the "how it works" line **[ACCEPTED P3]** |
 | `LoyaltyActionsForReader` (new) | — (asks the authorizer for the reader) | for a store: whether the reader may change points by hand there (`loyalty.points.adjust`) **and** open L2 there (`loyalty.points.view`); for a customer, whether the reader may open the customer's own page (Access's `access.customer.view` in the customer's home store) |
 
 **"Expiring next"**, wherever it shows: the points of every live lot whose date falls on the **soonest
@@ -525,22 +525,22 @@ on one day.
 `AccessApi::customer`. **A store's staff see the name of a customer who has an account in that store
 though registered in another** — the owner's answer 7, the same widening Promotions has (access.md
 amendment 72(c)); **only the name**: the email shows only for a customer whose page the reader may
-open **[PROPOSED P1]**. An anonymized customer reads "Deleted customer" · "عميل محذوف", with no link
+open **[ACCEPTED P1]**. An anonymized customer reads "Deleted customer" · "عميل محذوف", with no link
 (answer 7).
 
 **The search** (answer 2) asks Access for the customers matching the text (access.md amendment 72(b)):
 **by name, any store; by email or phone, only among the customers the reader may already view** — so
-typing someone's email never names a customer the reader could not see **[PROPOSED P6]**. Access
+typing someone's email never names a customer the reader could not see **[ACCEPTED P6]**. Access
 answers at most 1,000 ids; Loyalty keeps those with an account in the store and lists them as above,
 with **Show More**. When Access answers 1,000, the list says "Too many customers match — type more of
-the name, email or phone." and shows none **[PROPOSED P2]**.
+the name, email or phone." and shows none **[ACCEPTED P2]**.
 
 **`ViewCustomerPoints`, tightened** (review of 2026-10-19): today it answers any existing customer, an
 empty account where they have none — so any holder of `loyalty.points.view` could learn that an id is a
 customer and read their name on L2. From the screens on, **a customer with no account in the store is
 `PointsAccountNotFound`** unless the reader may view that customer's own page (`access.customer.view`
 in their home store), as access.md amendment 44(c) answers a customer who is not the reader's
-**[PROPOSED P7]**. A Loyalty change, told to the stage 6 backend session.
+**[ACCEPTED P7]**. A Loyalty change, told to the stage 6 backend session.
 
 #### L1 · Points › Customers — `/admin/points/customers?store=&search=`
 
@@ -599,7 +599,7 @@ in their home store), as access.md amendment 44(c) answers a customer who is not
   as typed from the page's balance; the server's answer is the truth.
 - **Buttons**: Cancel · **Add Points** / **Remove Points** (the main button names the action; out of
   reach, saying why, until both boxes pass). Enter in the points box sends. No second "Are you sure"
-  (answer 8). **Remove is not red**: a correction, not a deletion **[PROPOSED P4]**.
+  (answer 8). **Remove is not red**: a correction, not a deletion **[ACCEPTED P4]**.
 - **After**: the dialog closes, a toast "1,200 points added." / "300 points removed.", the card and the
   history show the new entry at the top; focus goes back to Change Points….
 - **Refused** — the dialog stays open, the boxes as typed, the message in it (`DialogError`), and the
@@ -630,7 +630,7 @@ in their home store), as access.md amendment 44(c) answers a customer who is not
 - **Giving a first point**: for a reader who may change points by hand **and** open L2 in a store where
   the customer has no account yet, the section ends with **Give Points…**, a link to L2 in that store
   (the first such store; the filter there reaches the others), where Change Points… starts on Add
-  **[PROPOSED P5]**. That reader may view the customer (they are on G2), so L2 answers them.
+  **[ACCEPTED P5]**. That reader may view the customer (they are on G2), so L2 answers them.
 - One query for every block (`CustomerPointsInStores`), plus the reader's stores already read.
 
 #### L6 · Settings — on Store Settings only
@@ -652,7 +652,7 @@ and the page still scrolls to a card named in the address. The settings themselv
   the address when it is not offered gets the shop's 404.
 - **Drawn in `AccountLayout`**, as B2B's company page. Title "My Points" · "نقاطي".
 - **Balance card**: the live points, large · "Worth {money}" · expiring next, "1,200 points expire on 3
-  Jan 2027" (answer 11). **How it works** — one line from the store's two rates **[PROPOSED P3]**: "You
+  Jan 2027" (answer 11). **How it works** — one line from the store's two rates **[ACCEPTED P3]**: "You
   earn 1 point for every 1.00 SAR. 100 points take 1.00 SAR off an order." — shown only while the
   programme is on.
 - **Programme off** but points left: a Note, "Points are paused in this store. You cannot earn or use
