@@ -5,7 +5,7 @@ period chosen, then the work waiting. It changes no module's rules of business: 
 already counts for the daily report (ops.md §1.11), read the same way, plus the few reads listed in §6.
 
 **State:** written 2026-11-18 from the owner's answers of 2026-11-17 and 2026-11-18. **Accepted by the owner,
-2026-11-18, with all 11 picks** ("Accept all picks"). Points marked **[PROPOSED Dn]** are the builder's picks,
+2026-11-18, with all 11 picks** ("Accept all picks"). Points marked **[ACCEPTED Dn]** are the builder's picks,
 listed in §9, now accepted; every other point is the owner's answer. Not built.
 
 **Sources:**
@@ -46,16 +46,16 @@ the full width.
 
 | # | Section | What it shows | From the references |
 |---|---|---|---|
-| A | **Greeting row** | "Good morning, <name>" (the reader's first name; morning, afternoon or evening by the store's clock) **[PROPOSED D1]**; Home's store switcher as built (platform.md §9.10); the **period** menu (§3.3); **Today's Report (PDF)** (§2.1) | Analytics' greeting with "View Full Report" |
+| A | **Greeting row** | "Good morning, <name>" (the reader's first name; morning, afternoon or evening by the store's clock) **[ACCEPTED D1]**; Home's store switcher as built (platform.md §9.10); the **period** menu (§3.3); **Today's Report (PDF)** (§2.1) | Analytics' greeting with "View Full Report" |
 | B | **Four figure cards** | Sales · Orders · Average Order · New Customers. Each: the figure, its change against the period before (§3.4), and a **small trend line** of the period by day (by month for Year) | eCommerce's top cards with their small charts |
 | C | **Sales and orders by day** | One line chart, days along the bottom (months for Year): Sales, Orders, and the period before's Sales dotted. A tooltip names the day and its figures | eCommerce's Order Overview |
 | D | **Individuals and companies** | A ring: each one's share of Sales, the total in its middle; under it each one's Sales and its change | eCommerce's Customer Segmentation |
-| E | **Orders now** | Four small cards: **Waiting** (placed, not yet approved or rejected) · **To Ship** (approved, not shipped) · **On the Way** (shipped, not delivered) · **Cancelled and Came Back** (in the period). The first three are now, whatever the period **[PROPOSED D2]**; each of those three links to Orders filtered the same way (Cancelled and Came Back links nowhere: §10 #2) | eCommerce's Total Orders / Orders Shipped; the hand-off's "not yet shipped" |
-| F | **Average rating** | The store's approved reviews' average, out of 5, and their count; its change against the period before is not shown (a rating is an average of all time) **[PROPOSED D3]** | eCommerce's Customer Satisfaction 4.9 / 5 |
-| G | **Recent orders** | The last 8 placed **[PROPOSED D4]**: the first line's photo and name ("+2 more" when there are more), the customer, pieces, the way to pay, the status badge, the total; **View All Orders** | eCommerce's Recent Sales Orders |
+| E | **Orders now** | Four small cards: **Waiting** (placed, not yet approved or rejected) · **To Ship** (approved, not shipped) · **On the Way** (shipped, not delivered) · **Cancelled and Came Back** (in the period). The first three are now, whatever the period **[ACCEPTED D2]**; each of those three links to Orders filtered the same way (Cancelled and Came Back links nowhere: §10 #2) | eCommerce's Total Orders / Orders Shipped; the hand-off's "not yet shipped" |
+| F | **Average rating** | The store's approved reviews' average, out of 5, and their count; its change against the period before is not shown (a rating is an average of all time) **[ACCEPTED D3]** | eCommerce's Customer Satisfaction 4.9 / 5 |
+| G | **Recent orders** | The last 8 placed **[ACCEPTED D4]**: the first line's photo and name ("+2 more" when there are more), the customer, pieces, the way to pay, the status badge, the total; **View All Orders** | eCommerce's Recent Sales Orders |
 | H | **Best sellers** | The 10 sizes sold most in the period (ops.md §1.11's product read): photo, name and size, rating, pieces sold, their Sales | Analytics' Top Selling Products |
-| I | **Two split bars** | **Sales by category** (top-level categories, the smallest past the fifth joined as "Other" **[PROPOSED D5]**) and **money received by way** (online, transfer, other; the period's payments, as the daily report's Money section) | Analytics' Sales Distribution, eCommerce's Distribution |
-| J | **Needs attention** | The three cards built today (Company Approvals, Stores and System, Low Stock) and four more: **Transfers Overdue** (Sales), **Questions Waiting** (Feedback), **Sync Problems** (Sync), **Returns Waiting** (Sales) **[PROPOSED D6]**. A card with nothing to say is not shown, as today | — |
+| I | **Two split bars** | **Sales by category** (top-level categories, the smallest past the fifth joined as "Other" **[ACCEPTED D5]**) and **money received by way** (online, transfer, other; the period's payments, as the daily report's Money section) | Analytics' Sales Distribution, eCommerce's Distribution |
+| J | **Needs attention** | The three cards built today (Company Approvals, Stores and System, Low Stock) and four more: **Transfers Overdue** (Sales), **Questions Waiting** (Feedback), **Sync Problems** (Sync), **Returns Waiting** (Sales) **[ACCEPTED D6]**. A card with nothing to say is not shown, as today | — |
 
 Left out (§8): monthly target, visitors and everything built on them, campaign performance by channel, latest
 products, profit.
@@ -77,7 +77,7 @@ Every figure is read **in each store's own day** (its time zone, ops.md §1.11) 
 | Figure | Is | Read from |
 |---|---|---|
 | **Sales** | What customers pay for the goods after the coupon and the points, **without VAT and without shipping**, of the orders placed in the period that count (never cancelled, rejected or came back, judged by what each is now) | `SalesReports::revenueByDay` (`revenue`), summed |
-| Refunds | Shown under Sales in small text ("Refunds 120.00 SAR"), **not taken off it**, as the daily report shows them apart **[PROPOSED D7]** | the same read (`refunds`) |
+| Refunds | Shown under Sales in small text ("Refunds 120.00 SAR"), **not taken off it**, as the daily report shows them apart **[ACCEPTED D7]** | the same read (`refunds`) |
 | **Orders** | Orders placed in the period that count | `counts` (`counted`) |
 | **Average Order** | Sales ÷ Orders; "—" with no order | worked out |
 | **New Customers** | Accounts registered in the store in the period, individuals and companies | `AccessApi::customersRegisteredByDay` for the period and its trend line, `customersRegistered` for the period before (§10 #1) |
@@ -92,7 +92,7 @@ Every figure is read **in each store's own day** (its time zone, ops.md §1.11) 
 Each figure in its store's currency, written as the panel writes money (Latin digits, the currency's sign).
 **All Stores** (§1 #4): each figure card lists **one line per store**, its own currency; the chart, the ring and
 the split bars show **one store at a time** with small store tabs in the section, the first the base store
-**[PROPOSED D8]**, because one axis cannot hold three currencies. Counts (orders, customers, orders now) add
+**[ACCEPTED D8]**, because one axis cannot hold three currencies. Counts (orders, customers, orders now) add
 up across stores and also show a total.
 
 ### 3.3 Periods
@@ -101,7 +101,7 @@ up across stores and also show a total.
 |---|---|---|
 | Today | Midnight to now | Yesterday, midnight to the same time |
 | 7 days | Today and the 6 days before | The 7 days before those |
-| This month (opens on it **[PROPOSED D9]**) | The 1st to now | The month before, from its 1st to the same day and time (the last day of a shorter month when it has fewer days) |
+| This month (opens on it **[ACCEPTED D9]**) | The 1st to now | The month before, from its 1st to the same day and time (the last day of a shorter month when it has fewer days) |
 | 3 months | This month and the two before it, to now | The three months before those, to the same point |
 | Year | 1 January to now | The year before, to the same day and time |
 
@@ -138,7 +138,7 @@ The home-card rule stays (platform.md §2.6): a section shows when the reader ho
 | Today's Report | `ops.report.daily` |
 | J's cards | each its own, as built; Transfers Overdue `sales.payment.record`, Questions Waiting `feedback.question.answer`, Sync Problems `sync.report.view`, Returns Waiting `sales.return.manage` |
 
-New Customers rides with Sales' cards (`sales.order.view`) **[PROPOSED D10]**. Someone holding none sees what
+New Customers rides with Sales' cards (`sales.order.view`) **[ACCEPTED D10]**. Someone holding none sees what
 today's Home says to someone with no card.
 
 ---
@@ -180,7 +180,7 @@ new:
   rendering).
 - **Queries:** an admin page's own budget is 15 (frontend.md §5). A dashboard reading every section for three
   stores and two periods will pass it, so **each section's figures are kept 5 minutes per store, period and
-  language** **[PROPOSED D11]** (a "Updated 3 minutes ago" line and a Refresh button in the greeting row), and
+  language** **[ACCEPTED D11]** (a "Updated 3 minutes ago" line and a Refresh button in the greeting row), and
   the count is measured warm and recorded in the test, as the owner's rule on budgets asks (exceeded only when
   there is no choice, the number recorded).
 
