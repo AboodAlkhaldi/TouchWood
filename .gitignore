@@ -31,3 +31,10 @@ Thumbs.db
 
 # What a failed browser test saves locally (lesson 118): committed, it fails the next browser run.
 /tests/Browser/Screenshots
+
+# The development hand-off files stay on the owner's machine, off GitHub (owner, 2026-12-06).
+/docs/HANDOFF.md
+/docs/AGENT-BRIEF.md
+/docs/AGENT-HANDOFF.md
+/docs/handoff/
+/wording-friendly-proposals-*.xlsx

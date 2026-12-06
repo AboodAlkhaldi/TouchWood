@@ -22,7 +22,7 @@ touchwood/
 ├── routes/                   Thin. Each module registers its own routes.php.
 ├── config/
 ├── docs/
-│   ├── HANDOFF.md            The source of truth. Wins over this file.
+│   ├── HANDOFF.md            The source of truth. Wins over this file. Kept locally, not published.
 │   ├── architecture/adr/     Architecture Decision Records
 │   └── modules/              One specification per module
 ├── tests/
