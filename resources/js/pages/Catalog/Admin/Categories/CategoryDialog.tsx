@@ -9,6 +9,7 @@ import { useTranslator } from '@/lib/t';
 import { useChecks } from '@/lib/use-checks';
 import type { CategoryData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
 import { ImageField } from '../ImageField';
+import { BannerBlock, type BannerForm, bannerForm } from './BannerBlock';
 import { nameIn, useLocale } from '../parts';
 import { SLUG_RULES, slugsWrong } from '../slugs';
 
@@ -29,7 +30,7 @@ type CategoryForm = {
     description_en: string;
     image: File | null;
     remove_image: boolean;
-};
+} & BannerForm;
 
 /** Add a category (under a parent, or at the top), edit one's names and photo, or move one. */
 export function CategoryDialog({
@@ -65,6 +66,7 @@ export function CategoryDialog({
         description_en: category?.descriptionEn ?? '',
         image: null,
         remove_image: false,
+        ...bannerForm(category?.banner ?? null),
     });
     const form = useForm<CategoryForm>(initial());
     const [addresses, setAddresses] = useState(false);
@@ -95,6 +97,9 @@ export function CategoryDialog({
         { id: 'category-name-en', label: t('catalog::admin.field.name_en'), value: form.data.name_en, rules: name, off: mode === 'move' },
         { id: 'category-slug-ar', label: t('catalog::admin.field.slug_ar'), value: form.data.slug_ar, rules: SLUG_RULES.ar, off: mode === 'move' },
         { id: 'category-slug-en', label: t('catalog::admin.field.slug_en'), value: form.data.slug_en, rules: SLUG_RULES.en, off: mode === 'move' },
+        // The line under the slogan, 120 characters (CategoryBanner::LINE_MAX): the photo form's only.
+        { id: 'category-banner-line-ar', label: t('catalog::admin_categories.banner.line_ar'), value: form.data.banner_line_ar, rules: { length: { max: 120 } }, off: mode === 'move' || form.data.banner_has_words },
+        { id: 'category-banner-line-en', label: t('catalog::admin_categories.banner.line_en'), value: form.data.banner_line_en, rules: { length: { max: 120 } }, off: mode === 'move' || form.data.banner_has_words },
     ]);
 
     function submit() {
@@ -150,6 +155,18 @@ export function CategoryDialog({
                             onRemove={(remove) => form.setData('remove_image', remove)}
                             error={form.errors.image_media_id}
                         />
+                        {/* The banner on top of its shop page, a photo or artwork per language, and its line (changes-2026-12.md §5). */}
+                        <div className="grid gap-3" data-test="category-banner-section">
+                            <h3 className="text-label-14 font-semibold text-foreground">{t('catalog::admin_categories.banner.title')}</h3>
+                            <BannerBlock
+                                idPrefix="category"
+                                data={form.data}
+                                set={(patch) => form.setData((data) => ({ ...data, ...patch }))}
+                                current={category?.banner ?? null}
+                                errors={form.errors}
+                                lines={{ ar: checks.box('category-banner-line-ar', form.errors.banner_line_ar), en: checks.box('category-banner-line-en', form.errors.banner_line_en) }}
+                            />
+                        </div>
                         {/* The line under its shop page's heading, each language optional (shop-design.md §10.5): set here only. */}
                         {mode === 'edit' ? (
                             <>

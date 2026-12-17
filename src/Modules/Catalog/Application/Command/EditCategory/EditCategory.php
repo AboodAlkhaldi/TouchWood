@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Command\EditCategory;
 
+use Modules\Catalog\Application\Lists\BannerFields;
+
 /**
  * A category's names, slugs and photo (catalog.md §1.5), sent whole. Where it sits is MoveCategory.
  */
@@ -20,5 +22,7 @@ final readonly class EditCategory
         public ?string $descriptionAr = null,
         public ?string $descriptionEn = null,
         public bool $withDescription = false,
+        /** Its banner (changes-2026-12.md §5), sent whole; null keeps it. */
+        public ?BannerFields $banner = null,
     ) {}
 }

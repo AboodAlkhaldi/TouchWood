@@ -45,6 +45,20 @@ return [
         'description_en' => 'English Description',
         'description_helper' => "One line under the category's name in the shop, 300 characters at most. Optional.",
     ],
+    'banner' => [
+        'title' => 'Banner',
+        'has_words' => 'This image has words on it',
+        'size' => '1600 × 400. On phones the middle is shown.',
+        'photo' => 'Banner Photo',
+        'art_ar' => 'Arabic Artwork',
+        'art_en' => 'English Artwork',
+        'line_ar' => 'Arabic Line Under the Slogan',
+        'line_en' => 'English Line Under the Slogan',
+        'line_helper' => 'Written under the slogan in the shop, 120 characters at most. Optional.',
+        'default_title' => 'Default Banner for This Store',
+        'default_body' => 'Shown on a category page when the category and every category above it have no banner. The slogan is changed in Settings.',
+        'default_save' => 'Save Default Banner',
+    ],
     'toast' => [
         'added' => 'Category added',
         'edited' => 'Category saved',
@@ -53,6 +67,7 @@ return [
         'activated' => 'Category activated',
         'deactivated' => 'Category deactivated',
         'deleted' => 'Category deleted',
+        'default_banner_set' => 'Default banner saved',
         'audience_set' => 'Switch saved',
     ],
     // Who sees each category in the store shown (amendment 14): two switches a row, each saved as it flips.

@@ -16,7 +16,7 @@ import { figure } from '@/lib/digits';
 import { useLink } from '@/lib/routes';
 import { useTranslator } from '@/lib/t';
 import { useLoadMore } from '@/lib/use-load-more';
-import type { ShopCardData, ShopCategoryPage, ShopFilterChoiceData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
+import type { ShopBannerData, ShopCardData, ShopCategoryPage, ShopFilterChoiceData } from '@/types/generated/Modules/Catalog/Presentation/Http/Resource';
 import type { SharedProps } from '@/types/page';
 
 /*
@@ -46,7 +46,7 @@ function query(chosen: Chosen): Record<string, string> {
     return Object.fromEntries(entries.filter((entry): entry is [string, string] => entry[1] !== null));
 }
 
-export default function Category({ name, slug, path, children, products, next, filters, address, cardFacts, soldOut, slots, description, total }: ShopCategoryPage & { slots?: ListingSlotsData }) {
+export default function Category({ name, slug, path, children, products, next, filters, address, cardFacts, soldOut, slots, description, total, banner }: ShopCategoryPage & { slots?: ListingSlotsData }) {
     const t = useTranslator();
     const link = useLink();
     const { locale } = usePage<SharedProps>().props;
@@ -124,11 +124,13 @@ export default function Category({ name, slug, path, children, products, next, f
     return (
         <StorefrontLayout title={name} address={address} compact={{ back: parent }}>
             <div className="grid gap-5 sm:gap-6">
+                {banner !== null ? <CategoryBanner banner={banner} name={name} /> : null}
                 <div className="max-sm:hidden">
                     <ShopTrail path={path} current={name} />
                 </div>
                 <header className="grid gap-2 border-b border-border pb-5" data-test="category-head">
-                    <h1 className="text-heading-24 text-foreground sm:text-heading-32">{name}</h1>
+                    {/* With a photo banner the name is the banner's own heading; with artwork it stays for readers and search. */}
+                    {banner === null ? <h1 className="text-heading-24 text-foreground sm:text-heading-32">{name}</h1> : banner.hasWords ? <h1 className="sr-only">{name}</h1> : null}
                     {description ? (
                         <p className="max-w-3xl text-copy-14 text-muted-foreground sm:text-copy-16" data-test="category-description">
                             {description}
@@ -252,6 +254,43 @@ export default function Category({ name, slug, path, children, products, next, f
                 </SheetContent>
             </Sheet>
         </StorefrontLayout>
+    );
+}
+
+/** Below Tailwind's `sm` (640 px) a phone: the same line as the layout's. */
+const PHONE = '(max-width: 639.98px)';
+
+/**
+ * The banner on top of the page (changes-2026-12.md §5), above the fold so fetched at once. A photo carries the category's name
+ * as the page's heading, then the store's slogan and the category's line, on a dark gradient; artwork carries its own
+ * words, so the name is its description. A phone gets the smaller size in a shorter box, cropped to the middle.
+ */
+function CategoryBanner({ banner, name }: { banner: ShopBannerData; name: string }) {
+    const wide = banner.image.zoom ?? banner.image.detail ?? {};
+    const small = banner.image.detail ?? wide;
+    const src = wide.jpg ?? wide.webp ?? wide.avif;
+
+    if (src === undefined) {
+        return null;
+    }
+
+    return (
+        <div className="relative overflow-hidden bg-gray-100 sm:rounded-xl" data-test="category-banner">
+            <picture>
+                {small.avif ? <source media={PHONE} type="image/avif" srcSet={small.avif} /> : null}
+                {small.webp ? <source media={PHONE} type="image/webp" srcSet={small.webp} /> : null}
+                {wide.avif ? <source type="image/avif" srcSet={wide.avif} /> : null}
+                {wide.webp ? <source type="image/webp" srcSet={wide.webp} /> : null}
+                <img src={src} alt={banner.hasWords ? name : ''} loading="eager" decoding="async" fetchPriority="high" className="aspect-[12/5] w-full object-cover object-center sm:aspect-[4/1]" />
+            </picture>
+            {banner.hasWords ? null : (
+                <div data-mode="dark" className="absolute inset-x-0 bottom-0 grid gap-1 bg-linear-to-t from-black/75 to-transparent p-4 pt-12 text-white sm:p-8 sm:pt-16" data-test="category-banner-words">
+                    <h1 className="text-heading-24 sm:text-heading-32">{name}</h1>
+                    {banner.slogan ? <p className="text-label-14 sm:text-label-16">{banner.slogan}</p> : null}
+                    {banner.line ? <p className="text-copy-13 sm:text-copy-14">{banner.line}</p> : null}
+                </div>
+            )}
+        </div>
     );
 }
 

@@ -35,6 +35,14 @@ interface ShopReader
     public function menu(string $storeId, ?string $baseStoreId, string $locale, ShopperKind $viewer): array;
 
     /**
+     * Every banner a category's page may show (changes-2026-12.md §5), in **one read**: those of the categories that have one, and the
+     * store's default, `owner` empty. Few rows - only what was given a banner - so they ride in the menu's kept copy.
+     *
+     * @return list<array{owner: string, has_words: bool, photo: string|null, art_ar: string|null, art_en: string|null, line_ar: string|null, line_en: string|null}>
+     */
+    public function banners(string $storeId): array;
+
+    /**
      * Whether the store lists any product with a wholesale price (shop-design.md §16 point 4): «Order wholesale» shows
      * only then.
      */

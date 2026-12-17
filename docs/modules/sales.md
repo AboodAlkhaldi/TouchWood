@@ -768,6 +768,7 @@ order's or cart's store — Promotions and Loyalty build their scope from it, lo
 | `sales.order.manage_own` | every customer | per store | — | — |
 | `sales.order.view_own` | every customer | global | — | — |
 | `sales.order.view` | Role | per store | `Orders` | no |
+| `sales.cart.view` | Role | per store | `Orders` | no |
 | `sales.order.approve` | Role | per store | `Orders` | no |
 | `sales.order.edit` | Role | per store | `Orders` | no |
 | `sales.order.cancel` | Role | per store | `Orders` | no |
@@ -893,6 +894,20 @@ the order's store.
   `CustomerOrdersSectionData{customerId, orders: list<OrderRowData>}` — each order as the panel's list draws it,
   its total written by the server in the store's own way (§4.1 P7; the screens' change of PR A's first shape); no section
   for a reader who views no orders.
+- **`ListCarts(storeId, after?)`** (`sales.cart.view` in the store) → `StaffCartsPage{carts, next}` (built 2026-12-17;
+  changes-2026-12.md §4.2, owner 2026-12-17): the store's **signed-in customers' carts that hold at least one line**
+  (never a guest's, never an anonymized customer's), the last change first, **25 a page**, `after` an opaque word holding where the last page ended (that cart's last change and id), so a cart
+  changed or emptied meanwhile never repeats or ends the next page.
+  Each `StaffCartRow{cartId, customerId, customerName, accountType, phone, mayOpen, lines, pieces, value, updatedAt}`:
+  `value` is the lines **at today's prices, before VAT** (the priced lines' net subtotal) from `PricingApi::prices` (read now, never kept; one price for everyone,
+  pricing.md, so no audience changes it), null when no line has a price. The customer is read for the page in one
+  `AccessApi::customers`; **the phone and the link to the customer's page only when the reader may view that
+  customer** (`customerViewStores`, access.md amendment 72(e)), the name always. Read only — no command changes a cart.
+- **`ViewCustomerCarts(customerId, locale)`** (`sales.cart.view`) → `list<CustomerCart{storeId, lines, value, updatedAt,
+  phone}>`: the staff customer page's **`sales.carts`** section, one block per store where the reader holds the
+  permission (a reader of one store never sees another's), each line `{variantId, name, code, mode, quantity, total}`
+  at today's price (a size Catalog no longer has is left out). No store with the permission → `Unauthorized`, so the
+  section is not drawn; a customer the reader may not see, an anonymized one or no such customer → no carts.
 - **`ViewOrder(orderId)`** → `StaffOrderView`: the own view's facts (§3.1) plus the customer by name and **the
   contact the order was placed with** (name and phone — to call them before shipping, §1.7; **the email only
   to staff who may view the customer**, as Loyalty's names: access.md amendment 72(e); owner, 2026-10-26,
@@ -1205,6 +1220,19 @@ with the refund due, recording on the order (R1-52).
 
 **P7 · A customer's orders on the staff customer page** — a section under the others (access.md amendment
 72): their latest 10 orders, each linked, and "See all of this customer's orders" (R1-5; B5).
+
+**P8 · Carts (changes-2026-12.md §4.2, owner 2026-12-17; built 2026-12-17)** — Customers › **Carts**, `/admin/carts?store=`, shown
+to holders of `sales.cart.view` (the store chooser of the Favourites page; the panel's money, Latin digits). A row per cart: the
+customer (account type under the name), the lines and pieces, the value at today's prices, the last change, and **Open
+customer**, **Message**, **Call** (`tel:` the E.164 phone) and **WhatsApp** (`https://wa.me/` and the digits, a new tab,
+`noopener noreferrer`). **Message** opens Ops's composer with the customer chosen (`/admin/messages/new?store=<code>&customer=<id>`,
+ops.md §4.15 O4) and is shown only to holders of `ops.message.send_one` in that store, and on the list only for a customer the reader may view
+(Ops's composer takes no other); Call and WhatsApp need the phone, which the
+reader sees only for a customer they may view. 25 a page with Show More; empty: "No customer has anything in a cart in this store."
+**A Cart section on the staff customer page** (access.md amendment 72(a)): a block per store the reader may read carts in — each
+line (product, size code, retail or wholesale, quantity, today's line price), the value, the last change, and the same actions
+but Open customer. None of it changes a cart. Query counts measured in `tests/Modules/Sales/Feature/StaffCartsScreensTest.php`:
+the page reads 15 queries with one cart and 20 with six (one more a cart: Pricing prices each cart on its own); the section adds 8.
 
 ### 4.2 What the screens need from the backend (the owner's answers, 2026-10-26 and 2026-10-27)
 
