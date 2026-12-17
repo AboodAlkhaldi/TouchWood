@@ -28,9 +28,10 @@ Route::prefix('{store}/{locale}')
         Route::get('blog/{slug}', [ShopPagesController::class, 'post'])->name('storefront.content.post');
         Route::get('projects', [ShopPagesController::class, 'projects'])->name('storefront.content.projects');
         Route::get('projects/{slug}', [ShopPagesController::class, 'project'])->name('storefront.content.project');
-        // changes-2026-12.md §2.3: the partners, filtered by `?kind=` and `?country=`, and each one's page.
-        Route::get('partners', [ShopPagesController::class, 'partners'])->name('storefront.content.partners');
-        Route::get('partners/{slug}', [ShopPagesController::class, 'partner'])->name('storefront.content.partner');
+        // changes-2026-12.md §2.3: our clients and dealerships (`partner` in code; owner 2026-12-17: the shop says /clients),
+        // filtered by `?kind=client|dealership` and `?country=`, and each one's page.
+        Route::get('clients', [ShopPagesController::class, 'partners'])->name('storefront.content.partners');
+        Route::get('clients/{slug}', [ShopPagesController::class, 'partner'])->name('storefront.content.partner');
         // A policy (flags-2026-11.md S3.1): a past version of its text at `?version=N` (owner, 2026-11-20).
         Route::get('policies/{slug}', [ShopPagesController::class, 'policy'])->name('storefront.content.policy');
         Route::get('campaigns/{slug}', [ShopPagesController::class, 'campaign'])->name('storefront.content.campaign');

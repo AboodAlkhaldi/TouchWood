@@ -42,10 +42,10 @@ return [
         'video_title_en' => 'English Title',
         'videos_full' => 'At most 10 videos.',
         'no_videos' => 'No videos yet.',
-        // changes-2026-12.md §2.4: the partner it was made with.
-        'partner' => 'Partner',
-        'partner_helper' => 'Optional. One of this store\'s partners: the "With" chip then opens its page while it is published.',
-        'no_partner' => 'No partner',
+        // changes-2026-12.md §2.4: the client or dealership it was made with.
+        'partner' => 'Linked Client',
+        'partner_helper' => 'Optional. One of this store\'s clients or dealerships: the "With" chip then opens its page while it is published.',
+        'no_partner' => 'No linked client',
         'partner_draft' => 'draft',
     ],
     'unpublish' => [
