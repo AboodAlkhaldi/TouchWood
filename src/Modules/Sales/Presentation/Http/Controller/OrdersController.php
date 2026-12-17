@@ -50,6 +50,8 @@ use Modules\Sales\Application\Query\ListCarriers\ListCarriersHandler;
 use Modules\Sales\Application\Query\ListOrders\ListOrdersHandler;
 use Modules\Sales\Application\Query\OpenOrderFile\OpenOrderFile;
 use Modules\Sales\Application\Query\OpenOrderFile\OpenOrderFileHandler;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdf;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdfHandler;
 use Modules\Sales\Application\Query\PreviewOrderEdit\PreviewOrderEditHandler;
 use Modules\Sales\Application\Query\PrintOrder\PrintOrderHandler;
 use Modules\Sales\Application\Query\SearchEditSizes\SearchEditSizesHandler;
@@ -58,6 +60,7 @@ use Modules\Sales\Presentation\Http\Resource\EditPages;
 use Modules\Sales\Presentation\Http\Resource\EditSizeData;
 use Modules\Sales\Presentation\Http\Resource\OrderPages;
 use Shared\Domain\Error\DomainError;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /*
 | P1–P3 - the panel's orders, an order and its packing slip (sales.md §4.1), and every change an order's page
@@ -88,6 +91,24 @@ final readonly class OrdersController
     public function print(string $order, PrintOrderHandler $print): Response
     {
         return $this->page->render('Sales/Admin/Orders/Print', $this->pages->print($order, $print)->toArray(), self::WORDS);
+    }
+
+    /**
+     * The order's PDF in the language picked at download (`?lang=ar|en`), made now and never stored (changes-2026-12.md §6).
+     * Any other language is refused rather than guessed.
+     */
+    public function pdf(Request $request, string $order, OrderPdfHandler $pdf): HttpResponse
+    {
+        $language = $request->query('lang');
+        abort_unless(in_array($language, ['ar', 'en'], true), 422);
+
+        $file = $pdf->handle(new OrderPdf($order, (string) $language));
+
+        return response($file->content, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.preg_replace('/[^A-Za-z0-9-]/', '', (string) preg_replace('/\.pdf$/', '', $file->filename)).'.pdf"',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 
     /** A transfer receipt, through Platform's expiring link (§3.2 `OpenOrderFile`). */
