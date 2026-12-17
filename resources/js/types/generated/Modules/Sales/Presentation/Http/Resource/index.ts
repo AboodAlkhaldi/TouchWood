@@ -67,6 +67,10 @@ bestSellers: Record<string, any>[],
 cardFacts: Record<string, Record<string, Record<string, any>>>,
 payment: CheckoutTryData | null,
 };
+export type CartsCustomerSectionData = {
+customerId: string,
+stores: StaffCustomerCartData[],
+};
 export type CheckoutAddressData = {
 id: string,
 label: string,
@@ -660,4 +664,42 @@ retail: ShopCartLimitsData | null,
 wholesale: ShopCartLimitsData | null,
 outOfStock: boolean,
 inCart: number,
+};
+export type StaffCartLineData = {
+variantId: string,
+name: string,
+code: string,
+mode: string,
+quantity: number,
+total: MoneyData | null,
+};
+export type StaffCartRowData = {
+id: string,
+customerId: string,
+customerName: string,
+accountType: string,
+phone: string | null,
+mayOpen: boolean,
+lines: number,
+pieces: number,
+value: MoneyData | null,
+updatedAt: string,
+};
+export type StaffCartsPageData = {
+carts: StaffCartRowData[],
+next: string | null,
+storeCode: string,
+stores: SalesStoreData[],
+storeTimezone: string,
+mayMessage: boolean,
+};
+export type StaffCustomerCartData = {
+storeCode: string,
+storeName: string,
+storeOpen: boolean,
+lines: StaffCartLineData[],
+value: MoneyData | null,
+updatedAt: string,
+phone: string | null,
+mayMessage: boolean,
 };

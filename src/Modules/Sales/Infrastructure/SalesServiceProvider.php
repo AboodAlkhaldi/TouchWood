@@ -32,6 +32,7 @@ use Modules\Platform\Public\Enums\HomeBand;
 use Modules\Platform\Public\Events\StoreCreated;
 use Modules\Sales\Application\Query\Home\SalesHomeReads;
 use Modules\Sales\Application\Query\Own\OwnReads;
+use Modules\Sales\Application\Query\Staff\CartReads;
 use Modules\Sales\Application\Query\Staff\StaffReads;
 use Modules\Sales\Application\Query\Staff\StaffReturnReads;
 use Modules\Sales\Application\SalesPermissions;
@@ -43,6 +44,7 @@ use Modules\Sales\Domain\Repository\OrderNumbers;
 use Modules\Sales\Domain\Repository\Orders;
 use Modules\Sales\Domain\Repository\Quotes;
 use Modules\Sales\Domain\Repository\Returns;
+use Modules\Sales\Infrastructure\Eloquent\DatabaseCartReads;
 use Modules\Sales\Infrastructure\Eloquent\DatabaseCarts;
 use Modules\Sales\Infrastructure\Eloquent\DatabaseCheckoutTries;
 use Modules\Sales\Infrastructure\Eloquent\DatabaseMoneyRecords;
@@ -86,6 +88,7 @@ use Modules\Sales\Presentation\Home\SalesFigureCard;
 use Modules\Sales\Presentation\Home\SalesHome;
 use Modules\Sales\Presentation\Home\TermsMissingCard;
 use Modules\Sales\Presentation\Home\TransfersOverdueCard;
+use Modules\Sales\Presentation\Http\Resource\CartsCustomerSection;
 use Modules\Sales\Presentation\Http\Resource\OrdersCustomerSection;
 use Modules\Sales\Presentation\Storefront\CartSection;
 use Modules\Sales\Presentation\Storefront\SalesFramePart;
@@ -115,6 +118,7 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->bind(MoneyRecords::class, DatabaseMoneyRecords::class);
         $this->app->bind(OwnReads::class, DatabaseOwnReads::class);
         $this->app->bind(StaffReads::class, DatabaseStaffReads::class);
+        $this->app->bind(CartReads::class, DatabaseCartReads::class);
         $this->app->bind(StaffReturnReads::class, DatabaseStaffReturnReads::class);
         // Home's own reads, and its sections' shared figures, kept for the request answering (dashboard.md §6.2).
         $this->app->bind(SalesHomeReads::class, DatabaseSalesHomeReads::class);
@@ -133,6 +137,8 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->make(MediaUsages::class)->register('sales', SalesFilesUsage::class);
         // A customer's latest orders on the staff customer page (§3.2; access.md amendment 72(a)).
         $this->app->make(CustomerPageSections::class)->register(new CustomerPageSectionDto('sales', 'orders', OrdersCustomerSection::class, ['sales::admin_orders'], 30));
+        // A customer's carts on the staff customer page, a block per store the reader covers (changes-2026-12.md §4.2).
+        $this->app->make(CustomerPageSections::class)->register(new CustomerPageSectionDto('sales', 'carts', CartsCustomerSection::class, ['sales::admin_carts'], 40));
         // The header's cart on every shop page (§4.1 S3).
         $this->app->make(ShopFrameParts::class)->register('sales', SalesFramePart::class);
         // Add to Cart on a product's page (§4.1 S2, §4.2 B15; catalog.md amendment 36): not on a "Not available now" page.
@@ -175,6 +181,8 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->make(AdminMenu::class)->register(
             new MenuEntryDto('sales', 'orders', 'orders', 'sales.admin.orders', SalesPermissions::ORDER_VIEW, 10, icon: 'orders'),
             new MenuEntryDto('sales', 'returns', 'orders', 'sales.admin.returns', SalesPermissions::ORDER_VIEW, 20, icon: 'returns'),
+            // Customers' carts, read only (changes-2026-12.md §4.2): for whoever holds `sales.cart.view` in a store.
+            new MenuEntryDto('sales', 'carts', 'customers', 'sales.admin.carts', SalesPermissions::CART_VIEW, 40, icon: 'carts'),
         );
 
         // Its sections of the admin home (dashboard.md §2 B-I, J; §5, §6.2; flags-2026-11.md S3.3 F17): the period's
