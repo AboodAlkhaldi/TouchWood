@@ -543,6 +543,59 @@ describe('the categories', function () {
             ->and(DB::table('catalog.categories')->where('id', $kitchens)->value('image_media_id'))->toBeNull();
     });
 
+    it('gives a category a banner from its dialog - a photo with its lines, or artwork in both languages - and says what is wrong beside its field', function () {
+        $kitchens = Px::category('Kitchens');
+        $browser = catalogListScreens([P::CATEGORY_MANAGE]);
+        $form = ['name_ar' => 'مطابخ', 'name_en' => 'Kitchens'];
+        $banner = static fn (): ?object => DB::table('catalog.categories')->where('id', $kitchens)->first(['banner_has_words', 'banner_photo_media_id', 'banner_art_ar_media_id', 'banner_art_en_media_id', 'banner_line_ar', 'banner_line_en']);
+
+        expect(catalogListScreensToast($browser->post("/admin/categories/{$kitchens}", [...$form, 'banner_has_words' => false, 'banner_photo' => UploadedFile::fake()->image('banner.jpg', 1600, 400), 'banner_line_ar' => 'مطابخ عصرية', 'banner_line_en' => 'Modern kitchens'])))->toBe('Category saved');
+
+        $photo = $banner()?->banner_photo_media_id;
+
+        expect($photo)->not->toBeNull()
+            ->and($banner()?->banner_line_en)->toBe('Modern kitchens')
+            ->and(catalogListScreensErrors($browser->post("/admin/categories/{$kitchens}", [...$form, 'banner_has_words' => false, 'banner_photo_media_id' => $photo, 'banner_line_en' => str_repeat('a', 121)])))->toHaveKey('banner_line_en')
+            ->and(catalogListScreensErrors($browser->post("/admin/categories/{$kitchens}", [...$form, 'banner_has_words' => true, 'banner_art_ar' => UploadedFile::fake()->image('ar.jpg', 1600, 400)])))->toHaveKey('banner_art_en_media_id')
+            ->and($banner()?->banner_photo_media_id)->toBe($photo);
+
+        expect(catalogListScreensToast($browser->post("/admin/categories/{$kitchens}", [...$form, 'banner_has_words' => true, 'banner_art_ar' => UploadedFile::fake()->image('ar.jpg', 1600, 400), 'banner_art_en' => UploadedFile::fake()->image('en.jpg', 1600, 401)])))->toBe('Category saved')
+            ->and([$banner()?->banner_has_words, $banner()?->banner_photo_media_id, $banner()?->banner_line_en])->toBe([true, null, null])
+            ->and($banner()?->banner_art_ar_media_id)->not->toBeNull()
+            ->and($banner()?->banner_art_en_media_id)->not->toBeNull();
+
+        // A form with no banner field keeps it; the page reads it back.
+        $browser->post("/admin/categories/{$kitchens}", $form);
+        expect($banner()?->banner_has_words)->toBeTrue();
+        $browser->get('/admin/categories')->assertInertia(fn (AssertableInertia $page) => $page->where('categories.0.banner.hasWords', true)->where('categories.0.banner.photoMediaId', null));
+    });
+
+    it('sets and clears a store\'s default banner on the categories page, in the store it shows', function () {
+        $browser = catalogListScreens([P::CATEGORY_MANAGE, P::CATEGORY_RANK]);
+        $store = Fx::storeId('sa');
+
+        expect(catalogListScreensToast($browser->post('/admin/categories/default-banner', ['store' => 'sa', 'banner_has_words' => false, 'banner_photo' => UploadedFile::fake()->image('default.jpg', 1600, 400)])))->toBe('Default banner saved');
+
+        $photo = DB::table('catalog.store_category_banners')->where('store_id', $store)->value('banner_photo_media_id');
+
+        expect($photo)->not->toBeNull();
+        $browser->get('/admin/categories?store=sa')->assertInertia(fn (AssertableInertia $page) => $page->where('defaultBanner.photoMediaId', $photo)->where('defaultBanner.hasWords', false));
+        $browser->get('/admin/categories?store=eg')->assertInertia(fn (AssertableInertia $page) => $page->where('defaultBanner', null));
+
+        expect(AdminBrowser::formError($browser->post('/admin/categories/default-banner', ['banner_has_words' => false, 'banner_photo_media_id' => $photo])))->not->toBeNull()
+            // A form without the tick is refused: never read as "no banner", so the store's default stays.
+            ->and(AdminBrowser::formError($browser->post('/admin/categories/default-banner', ['store' => 'sa'])))->not->toBeNull()
+            ->and(DB::table('catalog.store_category_banners')->count())->toBe(1)
+            ->and(catalogListScreensToast($browser->post('/admin/categories/default-banner', ['store' => 'sa', 'banner_has_words' => false])))->toBe('Default banner saved')
+            ->and(DB::table('catalog.store_category_banners')->count())->toBe(0);
+
+        // Someone who only orders the menu may not change it: refused, nothing written.
+        $refused = catalogListScreens([P::CATEGORY_RANK])->post('/admin/categories/default-banner', ['store' => 'sa', 'banner_has_words' => false, 'banner_photo' => UploadedFile::fake()->image('x.jpg', 1600, 400)]);
+
+        expect(AdminBrowser::formError($refused))->not->toBeNull()
+            ->and(DB::table('catalog.store_category_banners')->count())->toBe(0);
+    });
+
     it('deactivates a category leaving its products in it, says a missing target beside it, activates it, and deletes an empty one', function () {
         $drawers = Px::category('Drawers');
         $empty = Px::category('Sinks');
@@ -874,7 +927,7 @@ describe('the query budget (frontend.md §5, P21)', function () {
         expect(catalogListScreensOwnQueries($browser, $uri))->toBe($recorded);
     })->with([
         'brands' => ['/admin/brands', 2],
-        'categories' => ['/admin/categories', 3],
+        'categories' => ['/admin/categories', 4], // 4 since 2026-12-17: the chosen store's default banner (changes-2026-12.md §5)
         'attributes' => ['/admin/attributes', 1],
         'one attribute' => ['/admin/attributes/{width}', 2],
         'labels' => ['/admin/labels', 1],

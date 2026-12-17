@@ -39,5 +39,7 @@ final class CategoryData extends Data
         /** The line under its shop page's heading (shop-design.md §10.5). */
         public ?string $descriptionAr = null,
         public ?string $descriptionEn = null,
+        /** The banner on top of its shop page; none when it has none of its own. */
+        public ?BannerData $banner = null,
     ) {}
 }

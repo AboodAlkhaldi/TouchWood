@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application\Command\AddCategory;
 
 use Modules\Catalog\Application\Audit\ListAudit;
 use Modules\Catalog\Application\CatalogPermissions;
+use Modules\Catalog\Application\Lists\BannerInput;
 use Modules\Catalog\Application\Lists\CatalogImages;
 use Modules\Catalog\Application\Lists\CategoryAudiences;
 use Modules\Catalog\Application\Lists\CategoryInput;
@@ -38,6 +39,7 @@ final readonly class AddCategoryHandler
         private CategoryInput $input,
         private CatalogImages $images,
         private CategoryAudiences $audiences,
+        private BannerInput $banners,
     ) {}
 
     /**
@@ -59,6 +61,12 @@ final readonly class AddCategoryHandler
             $this->input->requireFreeSlugs($slugs);
 
             $category = Category::add($id, $parentId, $name, $slugs, $image);
+
+            if ($command->banner !== null) {
+                [$banner, $lineAr, $lineEn] = $this->banners->of($command->banner);
+                $category->setBanner($banner, $lineAr, $lineEn);
+            }
+
             $this->categories->add($category);
             $placed = $this->input->placeLast($id, $parentId);
             // Under a parent, it takes the parent's switches in every store (P24).

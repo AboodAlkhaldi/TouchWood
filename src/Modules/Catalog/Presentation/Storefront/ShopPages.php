@@ -27,6 +27,7 @@ use Modules\Catalog\Application\Query\Shop\ShopVariant;
 use Modules\Catalog\Application\Query\Shop\VariantDetail;
 use Modules\Catalog\Domain\Exception\InvalidCatalogAttribute;
 use Modules\Catalog\Presentation\Http\Resource\ShopAddressData;
+use Modules\Catalog\Presentation\Http\Resource\ShopBannerData;
 use Modules\Catalog\Presentation\Http\Resource\ShopBrandPage;
 use Modules\Catalog\Presentation\Http\Resource\ShopCardData;
 use Modules\Catalog\Presentation\Http\Resource\ShopCardPriceData;
@@ -108,7 +109,22 @@ final readonly class ShopPages
             $ids,
             $page->description,
             $page->total,
+            $this->banner($store, $locale, $ids),
         );
+    }
+
+    /**
+     * The banner on top of a category's page, in the page's language (changes-2026-12.md §5): chosen from the menu's copy, so only
+     * the file's addresses are read, and only when there is a banner. A file whose sizes are not ready draws nothing.
+     *
+     * @param  list<string>  $ids  the category and those above it, from the top
+     */
+    private function banner(StoreId $store, string $locale, array $ids): ?ShopBannerData
+    {
+        $banner = $this->visit->banner($store, $locale, $ids);
+        $image = $banner === null ? [] : array_intersect_key($this->platform->mediaUrlsOf([$banner['media']])[strtolower($banner['media'])]->variants ?? [], ['detail' => 1, 'zoom' => 1]);
+
+        return $banner === null || $image === [] ? null : new ShopBannerData($banner['words'], $image, $banner['slogan'], $banner['line']);
     }
 
     /**

@@ -24,6 +24,9 @@ return [
     'category.ranked' => 'رُتّب قسم في قائمة المتجر',
     'category.audience_set' => 'تغيّر من يرى القسم في المتجر',
     'category.image_detached' => 'أُزيلت صورة القسم مع ملفها',
+    'category.banner_detached' => 'أُزيلت لافتة القسم مع ملفها',
+    'category.default_banner_set' => 'تغيّرت اللافتة الافتراضية للأقسام في المتجر',
+    'category.default_banner_detached' => 'أُزيلت اللافتة الافتراضية للأقسام في المتجر مع ملفها',
 
     'attribute.added' => 'أُضيفت خاصية',
     'attribute.edited' => 'عُدّلت خاصية',
