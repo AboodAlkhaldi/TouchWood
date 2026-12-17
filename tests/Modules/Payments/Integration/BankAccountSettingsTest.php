@@ -158,7 +158,7 @@ it('names each section and every one of its settings on the settings screen, in 
         }
     }
 })->with([
-    'Payments: the timers, the check hours and the bank account\'s three' => ['payments', 8],
+    'Payments: the timers, the check hours, the bank account\'s three and the six ways to pay' => ['payments', 14],
     'Companies: the form\'s five minimums (b2b.md amendment 16(b))' => ['b2b', 6],
 ]);
 
@@ -174,8 +174,8 @@ it('gives the settings section no line on a page showing no store: the account i
     expect(app(SettingsSectionLines::class))->toBe(app(InMemorySettingsSectionLines::class))
         ->and(app(InMemorySettingsSectionLines::class)->for('b2b'))->toBeNull()
         ->and($line?->line(null))->toBeNull()
-        ->and($line?->line(bankSettingStore('sa')))->toEndWith(' · Bank transfer: on')
-        ->and($line?->line(bankSettingStore('eg')))->toEndWith(' · Bank transfer: temporarily off — fill in all three to turn it on.');
+        ->and($line?->line(bankSettingStore('sa')))->toContain(' · Bank transfer: on · ')
+        ->and($line?->line(bankSettingStore('eg')))->toContain(' · Bank transfer: temporarily off — fill in all three to turn it on. · ');
 });
 
 it('keeps the job per store, in the Payments group, and for admin roles only (b2b.md amendments 32, 33)', function () {

@@ -127,6 +127,15 @@ function Scope({ setting, store }: { setting: SettingRowData; store: Store }) {
     );
 }
 
+/** Why a setting that is on cannot do its work in this store, from its module (SettingNotes): "The gateway is off". */
+function SettingNote({ id, setting }: { id: string; setting: SettingRowData }) {
+    return setting.note === null ? null : (
+        <FieldDescription id={id} className="text-copy-13 text-orange-900" data-test={`note-${setting.key}`}>
+            {setting.note}
+        </FieldDescription>
+    );
+}
+
 /** A yes-or-no setting: saved the moment it flips (Geist's Toggle). */
 function Toggle({ setting, store }: { setting: SettingRowData; store: Store }) {
     const t = useTranslator();
@@ -166,6 +175,7 @@ function Toggle({ setting, store }: { setting: SettingRowData; store: Store }) {
                 <FieldDescription id={`${id}-scope`} className="text-copy-13 text-muted-foreground">
                     <Scope setting={setting} store={store} />
                 </FieldDescription>
+                <SettingNote id={`${id}-note`} setting={setting} />
                 {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
             </FieldContent>
             {/* On a span, never on the switch: both are Radix parts writing data-state (lesson 141).
@@ -178,7 +188,7 @@ function Toggle({ setting, store }: { setting: SettingRowData; store: Store }) {
                             // The server's answer, never a guess (the switches show what is stored).
                             checked={on}
                             aria-disabled={busy === undefined ? undefined : true}
-                            aria-describedby={[`${id}-scope`, error ? `${id}-error` : null, busy === undefined ? null : `${id}-busy`].filter(Boolean).join(' ')}
+                            aria-describedby={[`${id}-scope`, setting.note === null ? null : `${id}-note`, error ? `${id}-error` : null, busy === undefined ? null : `${id}-busy`].filter(Boolean).join(' ')}
                             onCheckedChange={flip}
                             className="data-[state=unchecked]:bg-gray-700 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                             data-test={`switch-${setting.key}`}
@@ -255,6 +265,7 @@ function Value({ setting, store }: { setting: SettingRowData; store: Store }) {
                         <FieldDescription id={`${setting.key}-scope`} className="text-copy-13 text-muted-foreground">
                             <Scope setting={setting} store={store} />
                         </FieldDescription>
+                        <SettingNote id={`${setting.key}-note`} setting={setting} />
                     </FieldContent>
                     {/* In a box of its own, so the field's row keeps its width rules and the input
                         its own: a number's box is narrow, a text's wider (Geist's Input sizes). */}
@@ -272,7 +283,7 @@ function Value({ setting, store }: { setting: SettingRowData; store: Store }) {
                             // scope sit beside it, which the shared TextField does not lay out.
                             aria-required={check.required ? true : undefined}
                             aria-invalid={check.message ? true : undefined}
-                            aria-describedby={describedBy(setting.key, helper, check.message, `${setting.key}-scope`)}
+                            aria-describedby={describedBy(setting.key, helper, check.message, setting.note === null ? `${setting.key}-scope` : `${setting.key}-scope ${setting.key}-note`)}
                             value={form.data.value}
                             onChange={(event) => {
                                 form.setData('value', isNumber ? toLatinDigits(event.target.value) : event.target.value);

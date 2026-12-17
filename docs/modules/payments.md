@@ -248,8 +248,8 @@ These hold for every gateway, and every one has its tests in §8.
   makes the charge** afterwards, with the session. This puts our checks between "Pay" and the money:
   nothing is charged unless the cart, the prices and the stock are still exactly what the customer saw
   (§1.4 step 3).
-- **Online is for individuals only** — companies pay by transfer or through staff, never online (owner,
-  2026-10-09; sales.md §1.9).
+- ~~**Online is for individuals only**~~ — **amended (changes-2026-12.md §1, owner 2026-12-17; §9.16)**: who may
+  pay online is the store's ways-to-pay switch for the account type; a company may pay online once its switch is on.
 - **No minimum or maximum per method** (owner, 2026-10-27).
 - **The first build step tries every method in MyFatoorah's test account** — cards (the Mada test card),
   Apple Pay, STC Pay (test mobile and code — notes §0 #10) — in Collect Details mode, before anything is
@@ -421,8 +421,8 @@ These hold for every gateway, and every one has its tests in §8.
 - An order whose shipping fee is "to be set" (shipping.md §1.2, `NOT_COVERED`/`OUTSIDE`) is **never
   offered online payment at checkout** — its total is not known (owner, 2026-10-19 S10). **Once staff set
   the fee, staff choose as above** (owner, 2026-10-27, §9.3 #5: (b)): a request for the whole amount due,
-  or by hand. Only for an individual's order in a store whose gateway is on; a company's order pays by
-  transfer (shipping.md §9.3 #7).
+  or by hand. For an individual's order or a company's (**amended: changes-2026-12.md §1.2 #6, owner 2026-12-17,
+  Q5 (a); §9.16**) in a store whose gateway is on, in the order's own mode.
 
 ### 1.6 Test mode
 
@@ -534,11 +534,12 @@ request is successful")
 
 - **The store's bank account moves from B2B to Payments** (P10): the IBAN, the bank's name and the
   holder's name, with B2B's rules unchanged (b2b.md §2.3: IBAN checked; bank transfer on only while all
-  three are filled in; shown only to an approved company). `B2BApi::bankAccount` becomes
+  three are filled in; shown to a company only while it is approved). **From changes-2026-12.md §1 (owner,
+  2026-12-17) an individual may pay by transfer too, when the store's switch allows it (§9.16)**, with the same receipts. `B2BApi::bankAccount` becomes
   `PaymentsApi::bankAccount` (B2B and Sales amendments, §9.2). Its line in the settings moves with it.
   **Admins change it** (accepted, 2026-10-28, as B2B had it).
-- **The target time to check a transfer: 72 hours** (owner, 2026-10-27), **counted from the company's
-  upload of its receipt** (P28). Past it, the order is marked **overdue** in the staff's order list
+- **The target time to check a transfer: 72 hours** (owner, 2026-10-27), **counted from the customer's
+  upload of its receipt** (P28) — a company's or, since changes-2026-12.md §1.2 #7, an individual's. Past it, the order is marked **overdue** in the staff's order list
   (P8 (a)); messages to staff come with Ops (stage 8).
 - **"Hold stock while verifying" is dropped** (P9): every placed order already holds its stock
   (handoff §12.1).
@@ -573,8 +574,12 @@ change with it (Sales amendment, §9.2).
 ```php
 interface PaymentsApi
 {
-    /** Whether this store takes online payment now, for this buyer: live or test, and how it is shown (§1.2, §1.3). */
+    /** Whether this store takes online payment now, for this buyer: live or test, and how it is shown (§1.2, §1.3). The
+     *  same answer for a company since changes-2026-12.md §1.2 #5 (§9.16): its switch decides. */
     public function availability(StoreId $store, PaymentAudience $audience): OnlinePaymentDto;
+
+    /** The store's three ways-to-pay switches for this account type (§9.16): online, transfer, staff. */
+    public function waysSwitchedOn(StoreId $store, PaymentAudience $audience): PaymentWaysDto;
 
     /** A session for the form on a checkout page or a request page (§1.4 step 0). Nothing is held or charged. */
     public function openSession(SessionRequestDto $request): PaymentSessionDto;
@@ -911,7 +916,7 @@ Every error extends `PaymentsError` → `DomainError` ("payments.*"), with both 
 
 | Error | Category | When |
 |---|---|---|
-| `NoOnlinePayment` | CONFLICT | A session or a charge in a store with no gateway on, or for a company |
+| `NoOnlinePayment` | CONFLICT | A session or a charge in a store with no gateway on (no longer for a company: §9.16) |
 | `PaymentInProgress` | CONFLICT | A charge while another attempt of the same try or request is open (rule 3) — "A payment is already in progress" |
 | `SessionNotUsable` | INVALID | A session id we did not open for this buyer and page, of another store or mode, expired, or used (rule 7) |
 | `GatewayUnreachable` | **UNAVAILABLE** — a new category (HTTP 503) in Shared's `ErrorCategory` (accepted, 2026-10-28: none of today's six fits a gateway that is down) | The gateway did not answer after the retries (§1.4 step 4) |
@@ -981,7 +986,8 @@ account before going live (§9.3 #6).
 25. **Keys**: tested before saving; never returned; only the last 6 shown; a missing permission named;
     the expiry warnings at 30, 7 and 1 days; a key refused → online payment off by itself, back with a
     new key.
-26. **No gateway / gateway off / a company**: no online payment offered; the settings line.
+26. **No gateway / gateway off**: no online payment offered; the settings line. A company is answered as an individual
+    (§9.16: its switch decides, `WaysToPaySettingsTest`).
 27. **Rate limits**: Pay and sessions over the limit answered 429; the checks' cap.
 28. **Isolation and permissions**: two stores' gateways, keys, sessions and notices never cross; a
     notice signed with another store's secret refused; each use case only with its permission.
@@ -1525,3 +1531,38 @@ The owner answered **(a) for all twenty-two** (2026-11-01: "All as recommended")
 9. **A request's page says a refusal it can't change in the form's place**, with no reload: the gateway off or its key refused (`NoOnlinePayment`), a request no longer open in this mode (`RequestNotOpen`). Only an ended link, a payment already open or a moved amount reloads the page. Without it, the page asked and reloaded for ever (the review, 2026-11-05).
 10. **The attempt's page shows no customer details at all without `access.customer.view`**, not even the name (§9.14 #11); the list keeps the name, as orders do.
 11. **Checkout's "can still go through" note says "Pay opens again after that" when it has no time to give**, where it said nothing before.
+
+### 9.16 Ways to pay as per-store switches (changes-2026-12.md §1, owner 2026-12-17) — built
+
+The owner's answers to changes-2026-12.md §1 (Q2 (b), Q3 (c), Q4 (a), Q5 (a), Q6 (a), R2-1 (a), R2-2 (b), R3-7 (a); picks
+P1-P3), built. Sales decides what checkout offers (sales.md §9.12); Payments keeps the switches and stops refusing companies.
+
+1. **Six Boolean settings per store** (`WaysToPaySettings`, Platform's settings, `SettingScope::Store`):
+   `payments.ways.individual.online`, `.individual.transfer`, `.individual.staff`, `payments.ways.company.online`,
+   `.company.transfer`, `.company.staff`. **They start as the ways were (P2)**: individuals Online on, Transfer off, Staff
+   on; companies Online off, Transfer on, Staff on. Nothing is stored until a Super Admin flips one.
+2. **Only a Super Admin flips them** (R2-2 (b)): the new reserved per-store permission `payments.ways.manage`
+   (`PaymentsPermissions::WAYS_MANAGE`), never offered in the role editor. **The bank account stays the store's admins'**
+   (`payments.bank_account.update`, R3-7 (a)); the gateway stays a Super Admin's (§1.2).
+3. **`PaymentsApi::waysSwitchedOn(store, audience)`** answers the three switches of one account type
+   (`PaymentWaysDto`: `online`, `transfer`, `staff`). A switch only allows its way: Sales offers it while the way can also
+   work (sales.md §9.12).
+4. **`availability` no longer refuses a company** (§1.2 #5): its answer is the store's gateway, the same for both account
+   types. `OnlinePaymentReason::Company` is gone. Sessions, attempts and requests never looked at the account type.
+5. **Where they are edited** (P3, **builder's pick of the page**): Settings › the store › Payments — Platform's settings
+   page draws the six as switches by itself, so no new screen was built. **Beside a switch that is on and cannot work its
+   reason is written** ("The gateway is off", "The gateway is not set up", "The gateway is stopped: MyFatoorah refused its
+   key", "The bank account is not filled in"), and beside a Staff contact switched off while nothing else can be offered,
+   "Offered all the same: no other way can be offered" **[builder's pick]**. The reasons come from `PaymentsSettingsLine`,
+   which also implements Platform's new `SettingNotes` (src/Modules/Platform/README.md; `SettingRowData::$note`).
+   **Read-only for everyone else through the section's line** (P3; the settings page lists only the settings its reader
+   may change): after the gateway and the bank account it says, per account type, the ways offered now — each switched
+   on and able to work, Staff contact by itself when nothing else is — "Individuals: Online, Staff contact · Companies:
+   Bank transfer, Staff contact". A 2 × 3 table was not drawn: a Super Admin's six are rows named "Individuals: Online
+   Payment" and so on.
+6. **The words without "companies only"**: the IBAN's label ("IBAN Customers Transfer To"), the settings line ("checkout
+   offers the store's other ways"), the gateway's on and off confirmations, in Arabic and English.
+7. Tests: `WaysToPaySettingsTest` (the declarations and starting values, Super Admin only while an admin still edits the
+   bank account, two stores, a company's availability, the reasons), `PaymentsSettingsLineTest` (the six on the page with
+   their reasons), `GatewayTest` (a company answered as an individual).
+

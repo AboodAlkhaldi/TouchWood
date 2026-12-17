@@ -15,14 +15,19 @@ use Modules\Payments\Application\Command\SwitchMode\SwitchMode;
 use Modules\Payments\Application\Command\SwitchMode\SwitchModeHandler;
 use Modules\Payments\Application\Gateway\KeyTester;
 use Modules\Payments\Application\PaymentsPermissions;
+use Modules\Payments\Application\PaymentsSettings;
 use Modules\Payments\Application\Settings\BankAccountSettings;
+use Modules\Payments\Application\Settings\WaysToPaySettings;
 use Modules\Platform\Application\Command\UpdateSetting\UpdateSetting;
 use Modules\Platform\Application\Command\UpdateSetting\UpdateSettingHandler;
+use Modules\Platform\Application\Settings\InMemorySettingsSectionLines;
 use Modules\Platform\Public\PlatformPermissions;
+use Shared\Domain\ValueObject\StoreId;
 use Tests\Modules\Access\Support\AccessFixtures as Fx;
 use Tests\Modules\Access\Support\AdminBrowser;
 use Tests\Modules\Access\Support\FakeBreachList;
 use Tests\Modules\Access\Support\RecordingSecurityMessages;
+use Tests\Modules\Sales\Support\CheckoutFixtures as Cx;
 
 use function Pest\Laravel\seed;
 
@@ -35,9 +40,12 @@ use function Pest\Laravel\seed;
 
 uses(RefreshDatabase::class);
 
-const PAYMENTS_LINE_OFF = 'Online payment: off — individuals pay through staff until a gateway is set up';
+const PAYMENTS_LINE_OFF = 'Online payment: off — checkout offers the store\'s other ways until a gateway is set up';
 
 const PAYMENTS_LINE_NO_TRANSFER = 'Bank transfer: temporarily off — fill in all three to turn it on.';
+
+/** The ways offered now with no gateway and no bank account, the switches as they start (changes-2026-12.md §1.3, P3). */
+const PAYMENTS_LINE_STAFF_ONLY = 'Individuals: Staff contact · Companies: Staff contact';
 
 beforeEach(function () {
     config(['session.driver' => 'database']);
@@ -110,9 +118,9 @@ it('says bank transfer is temporarily off while any of the three is empty, and o
     $three = paymentsLineSections($browser);
 
     expect($empty['payments']['keys'])->toContain(BankAccountSettings::IBAN, BankAccountSettings::BANK, BankAccountSettings::HOLDER)
-        ->and($empty['payments']['line'])->toBe(PAYMENTS_LINE_OFF.' · '.PAYMENTS_LINE_NO_TRANSFER)
-        ->and($two['payments']['line'])->toBe(PAYMENTS_LINE_OFF.' · '.PAYMENTS_LINE_NO_TRANSFER)
-        ->and($three['payments']['line'])->toBe(PAYMENTS_LINE_OFF.' · Bank transfer: on');
+        ->and($empty['payments']['line'])->toBe(PAYMENTS_LINE_OFF.' · '.PAYMENTS_LINE_NO_TRANSFER.' · '.PAYMENTS_LINE_STAFF_ONLY)
+        ->and($two['payments']['line'])->toBe(PAYMENTS_LINE_OFF.' · '.PAYMENTS_LINE_NO_TRANSFER.' · '.PAYMENTS_LINE_STAFF_ONLY)
+        ->and($three['payments']['line'])->toBe(PAYMENTS_LINE_OFF.' · Bank transfer: on · Individuals: Staff contact · Companies: Bank transfer, Staff contact');
 });
 
 it('says how the store takes online payment: off, test, live, or stopped by a refused key', function () {
@@ -143,14 +151,16 @@ it('says how the store takes online payment: off, test, live, or stopped by a re
     app(SwitchGatewayHandler::class)->handle(new SwitchGateway($store, false));
     $online[] = $line();
 
-    expect($online)->toBe(array_map(static fn (string $words): string => $words.' · '.PAYMENTS_LINE_NO_TRANSFER, [
-        PAYMENTS_LINE_OFF,
-        PAYMENTS_LINE_OFF,
-        'Online payment: TEST mode — no real money is taken',
-        'Online payment: on',
-        'Online payment: stopped — MyFatoorah refused the key; individuals pay through staff until a new one is saved',
-        'Online payment: stopped — MyFatoorah refused the key; individuals pay through staff until a new one is saved',
-        PAYMENTS_LINE_OFF,
+    $taking = 'Individuals: Online, Staff contact · Companies: Staff contact';
+
+    expect($online)->toBe(array_map(static fn (array $words): string => $words[0].' · '.PAYMENTS_LINE_NO_TRANSFER.' · '.$words[1], [
+        [PAYMENTS_LINE_OFF, PAYMENTS_LINE_STAFF_ONLY],
+        [PAYMENTS_LINE_OFF, PAYMENTS_LINE_STAFF_ONLY],
+        ['Online payment: TEST mode — no real money is taken', $taking],
+        ['Online payment: on', $taking],
+        ['Online payment: stopped — MyFatoorah refused the key; checkout offers the store\'s other ways until a new one is saved', PAYMENTS_LINE_STAFF_ONLY],
+        ['Online payment: stopped — MyFatoorah refused the key; checkout offers the store\'s other ways until a new one is saved', PAYMENTS_LINE_STAFF_ONLY],
+        [PAYMENTS_LINE_OFF, PAYMENTS_LINE_STAFF_ONLY],
     ]));
 });
 
@@ -166,7 +176,59 @@ it('shows an admin holding only the bank account\'s job its three fields and the
     $section = paymentsLineSections($browser)['payments'];
 
     expect($section['keys'])->toBe([BankAccountSettings::IBAN, BankAccountSettings::BANK, BankAccountSettings::HOLDER])
-        ->and($section['line'])->toBe(PAYMENTS_LINE_OFF.' · '.PAYMENTS_LINE_NO_TRANSFER);
+        ->and($section['line'])->toBe(PAYMENTS_LINE_OFF.' · '.PAYMENTS_LINE_NO_TRANSFER.' · '.PAYMENTS_LINE_STAFF_ONLY);
+});
+
+it('shows an admin the ways offered now, by the switches a Super Admin flipped and what can work (changes-2026-12.md §1.3, P3)', function () {
+    $browser = paymentsLineSignIn();
+    $store = Fx::storeId('sa');
+    // As a Super Admin, the actor put back after: the page is then read as the admin signed in.
+    Cx::asSuperAdmin(function () use ($store): void {
+        app(ChangeKeysHandler::class)->handle(new ChangeKeys($store, 'LIVE', 'sk_live_key_ABC123', 'whsec_secret_2', '2027-12-31'));
+        app(SwitchGatewayHandler::class)->handle(new SwitchGateway($store, true));
+        paymentsLineFill(BankAccountSettings::IBAN, 'GB82 WEST 1234 5698 7654 32');
+        paymentsLineFill(BankAccountSettings::BANK, 'Al Noor Bank');
+        paymentsLineFill(BankAccountSettings::HOLDER, 'TouchWood Trading');
+        app(UpdateSettingHandler::class)->handle(new UpdateSetting(WaysToPaySettings::INDIVIDUAL_TRANSFER, 'sa', true));
+        app(UpdateSettingHandler::class)->handle(new UpdateSetting(WaysToPaySettings::INDIVIDUAL_STAFF, 'sa', false));
+        app(UpdateSettingHandler::class)->handle(new UpdateSetting(WaysToPaySettings::COMPANY_ONLINE, 'sa', true));
+    });
+
+    $section = paymentsLineSections($browser)['payments'];
+
+    // The admin never gets the six switches to change: only the line says what they are.
+    expect($section['keys'])->toBe([PaymentsSettings::TRANSFER_CHECK_HOURS, BankAccountSettings::IBAN, BankAccountSettings::BANK, BankAccountSettings::HOLDER])
+        ->and($section['line'])->toBe('Online payment: on · Bank transfer: on · Individuals: Online, Bank transfer · Companies: Online, Bank transfer, Staff contact');
+
+    app()->setLocale('ar');
+    $arabic = app(InMemorySettingsSectionLines::class)->for('payments')?->line(StoreId::fromString($store));
+
+    expect($arabic)->toEndWith('الأفراد: الدفع الإلكتروني، التحويل البنكي · الشركات: الدفع الإلكتروني، التحويل البنكي، تواصل الموظفين');
+});
+
+it('shows a Super Admin the six ways-to-pay switches, each that cannot work with its reason (changes-2026-12.md §1.2)', function () {
+    $notes = [];
+
+    paymentsLineSignInSuperAdmin()->get('/admin/settings?store=sa')->assertOk()->assertInertia(function (AssertableInertia $inertia) use (&$notes) {
+        foreach ($inertia->toArray()['props']['groups'] as $group) {
+            if (is_array($group) && ($group['module'] ?? null) === 'payments') {
+                foreach ($group['settings'] as $setting) {
+                    if (is_array($setting) && str_starts_with((string) $setting['key'], 'payments.ways.')) {
+                        $notes[(string) $setting['key']] = [$setting['value'], $setting['note']];
+                    }
+                }
+            }
+        }
+    });
+
+    expect($notes)->toBe([
+        WaysToPaySettings::INDIVIDUAL_ONLINE => [true, 'The gateway is not set up'],
+        WaysToPaySettings::INDIVIDUAL_TRANSFER => [false, null],
+        WaysToPaySettings::INDIVIDUAL_STAFF => [true, null],
+        WaysToPaySettings::COMPANY_ONLINE => [false, null],
+        WaysToPaySettings::COMPANY_TRANSFER => [true, 'The bank account is not filled in'],
+        WaysToPaySettings::COMPANY_STAFF => [true, null],
+    ]);
 });
 
 it('keeps the Companies section\'s form minimums, with no bank account and no line', function () {

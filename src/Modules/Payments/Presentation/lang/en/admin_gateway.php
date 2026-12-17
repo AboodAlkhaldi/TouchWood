@@ -25,9 +25,9 @@ return [
     ],
     'confirm' => [
         'on_title' => 'Switch Online Payment On',
-        'on_body' => 'Individuals can pay online at checkout, in :mode mode.',
+        'on_body' => 'Customers whose way to pay online is switched on can pay online at checkout, in :mode mode.',
         'off_title' => 'Switch Online Payment Off',
-        'off_body' => 'Individuals pay through staff until it is on again. Attempts already open still finish.',
+        'off_body' => 'Checkout offers the store\'s other ways until it is on again. Attempts already open still finish.',
         'live_title' => 'Switch to Live',
         'live_body' => 'Real money will be taken. Attempts already open finish as they started.',
         'test_title' => 'Switch to Test',

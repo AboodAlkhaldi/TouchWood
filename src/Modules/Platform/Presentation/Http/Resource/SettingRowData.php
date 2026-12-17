@@ -30,5 +30,7 @@ final class SettingRowData extends Data
         public bool $sensitive,
         public ?int $min,
         public ?int $max,
+        /** Why it cannot do its work in this store though it is on, in the panel's language (SettingNotes); null for none. */
+        public ?string $note = null,
     ) {}
 }
