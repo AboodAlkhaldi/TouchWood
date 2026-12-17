@@ -14,13 +14,16 @@ import type { ShopPartnersPageData } from '@/types/generated/Modules/Content/Pre
 | own address. No page at all until the first partner is published (P6).
 */
 
+const SHOP_KINDS: Record<string, string> = { PARTNER: 'client', DEALERSHIP: 'dealership' };
+
 type Partner = { id: string; kind: string; name: string; slug: string; city: string | null; country: string | null; logo: PhotoSizes | null };
 
 export default function Partners(props: ShopPartnersPageData) {
     const t = useTranslator();
     const link = useLink();
     const partners = props.partners as Partner[];
-    const href = (kind: string | null, country: string | null) => link('storefront.content.partners', { ...(kind === null ? {} : { kind }), ...(country === null ? {} : { country }) });
+    // The address says client or dealership; the code's kind stays PARTNER (owner 2026-12-17).
+    const href = (kind: string | null, country: string | null) => link('storefront.content.partners', { ...(kind === null ? {} : { kind: SHOP_KINDS[kind] ?? kind.toLowerCase() }), ...(country === null ? {} : { country }) });
     const chip = (key: string, label: string, chosen: boolean, to: string) => (
         <li key={key}>
             <Badge asChild variant={chosen ? 'default' : 'outline'} className="text-label-13">
