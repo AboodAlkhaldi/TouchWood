@@ -79,6 +79,9 @@ Content.
     `OrderBlogCategories`;
   - projects: `SaveProject`, `PublishProject`, `UnpublishProject`, `DeleteProject`, `UploadProjectImage`; pages, blog and
     projects share the query `Documents` (with `LinkMatch`);
+  - partners (changes-2026-12.md §2, content.md §1.13b): `SavePartner`, `PublishPartner`, `UnpublishPartner`, `DeletePartner`,
+    `OrderPartners` (the home strip's order), under `content.project.manage`; a partner is the fourth `DocumentKind`, its
+    own facts in `PartnerFacts` and `MapPoint`; Content › Partners is `PartnersController`, its page `DocumentsController`;
   - SEO: `SaveSeoDefaults`, `UploadSeoImage`; query `Seo`;
   - sitemaps: `BuildSitemaps`, `QueueWantedSitemaps`, `RequestSitemapRebuild`; `Application/Sitemap/{SitemapBuilder,
     SitemapSources, SitemapFiles, RobotsFile}`;

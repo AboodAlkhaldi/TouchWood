@@ -51,5 +51,8 @@ it('has no decimal, float or money column but the three that are not money', fun
         'access.addresses.latitude (numeric)',
         'access.addresses.longitude (numeric)',
         'catalog.variant_details.number (numeric)',
+        // A partner's map point (changes-2026-12.md §2.2): degrees, not money.
+        'content.partners.latitude (numeric)',
+        'content.partners.longitude (numeric)',
     ]);
 });

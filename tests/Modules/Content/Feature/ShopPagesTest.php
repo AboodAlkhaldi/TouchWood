@@ -466,7 +466,7 @@ function contentShopSection(string $type, array $settings): void
 {
     Cx::editor([ContentPermissions::HOMEPAGE_MANAGE]);
     $section = DB::table('content.home_sections')->where('store_id', Fx::storeId('sa'))->where('type', $type)->first() ?? throw new LogicException("No {$type}.");
-    app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $section->id, (int) $section->version, $settings, []));
+    app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $section->id, (int) $section->version, $settings));
     app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection((string) $section->id, true));
 }
 

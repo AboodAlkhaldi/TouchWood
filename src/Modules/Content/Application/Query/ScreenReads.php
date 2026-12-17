@@ -47,6 +47,23 @@ interface ScreenReads
     public function documents(DocumentKind $kind, string $storeId, ?Publication $tab, ?string $after, ?string $categoryId): array;
 
     /**
+     * Content › Partners' rows (changes-2026-12.md §2.5): every partner of the store in the home strip's order, each
+     * with its kind, state, tick, names, countries and logo. One query; a store holds tens of partners, not thousands,
+     * so the list is not paged (the builder's pick).
+     *
+     * @return list<array{id: string, kind: string, status: string, onStrip: bool, nameAr: string, nameEn: string|null, countryAr: string|null, countryEn: string|null, logoMediaId: string|null}>
+     */
+    public function partners(string $storeId): array;
+
+    /**
+     * The store's partners a project may pick (changes-2026-12.md §2.4), by name, in the strip's order, each with its
+     * state. One query.
+     *
+     * @return list<array{id: string, nameAr: string, nameEn: string|null, published: bool}>
+     */
+    public function partnerChoices(string $storeId): array;
+
+    /**
      * Content › Policies' rows of one tab (flags-2026-11.md S3.7): the policies serving any of these stores (null: every
      * policy), last changed first, each with its kind, the number of its published text, its stores' ids, its titles,
      * when and by whom it was last changed; and each tab's count among the same policies.

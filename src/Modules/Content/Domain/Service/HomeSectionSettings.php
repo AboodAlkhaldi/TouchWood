@@ -6,7 +6,6 @@ namespace Modules\Content\Domain\Service;
 
 use Modules\Content\Domain\Exception\InvalidContentInput;
 use Modules\Content\Domain\Exception\MissingEnglish;
-use Modules\Content\Domain\Model\HomeLogo;
 use Modules\Content\Domain\Model\HomeSectionType;
 use Modules\Content\Domain\ValueObject\Words;
 
@@ -23,7 +22,7 @@ use Modules\Content\Domain\ValueObject\Words;
  * | `PROJECTS` | heading |
  * | `AUDIENCE` | the individuals' and the companies' block: title, line, button text and link |
  * | `POINTS` | small heading, heading, line; the figures are read from the Points settings, never typed (Q16 (b)) |
- * | `CLIENT_LOGOS` | heading; the logos are files of their own (`HomeLogo`), 6 to 40 |
+ * | `CLIENT_LOGOS` | heading; the logos are the store's partners ticked for the strip, drawn from 6 (changes-2026-12.md §2.4) |
  *
  * **Saved with Arabic** wherever anything is typed; **shown only with English beside every Arabic** and the type's
  * own minimum (§1.1 rule 2: "a home section can't be shown without both").
@@ -39,9 +38,8 @@ final class HomeSectionSettings
 
     public const int MAX_PROMISES = 5;
 
+    /** The home strip is drawn from 6 published partners ticked for it (changes-2026-12.md §2.4, P7). */
     public const int MIN_LOGOS = 6;
-
-    public const int MAX_LOGOS = 40;
 
     /** @var array<string, array{0: int, 1: int, 2: int}> type => [min, max, default] of its count */
     public const array COUNTS = ['CATEGORIES' => [4, 12, 8], 'BEST_SELLERS' => [4, 20, 8]];
@@ -97,11 +95,10 @@ final class HomeSectionSettings
      * Refuses to show a section missing what it needs: English beside every Arabic, and the type's minimum.
      *
      * @param  array<string, mixed>  $settings
-     * @param  list<HomeLogo>  $logos
      *
      * @throws InvalidContentInput|MissingEnglish
      */
-    public static function requireShowable(HomeSectionType $type, array $settings, array $logos): void
+    public static function requireShowable(HomeSectionType $type, array $settings): void
     {
         self::requireEnglish($settings);
 
@@ -120,16 +117,6 @@ final class HomeSectionSettings
 
         if ($type === HomeSectionType::Promises && count(is_array($settings['promises'] ?? null) ? $settings['promises'] : []) < self::MIN_PROMISES) {
             throw new InvalidContentInput('promises', InvalidContentInput::TOO_FEW, values: ['min' => self::MIN_PROMISES]);
-        }
-
-        if ($type === HomeSectionType::ClientLogos) {
-            if (count($logos) < self::MIN_LOGOS) {
-                throw new InvalidContentInput('logos', InvalidContentInput::TOO_FEW, values: ['min' => self::MIN_LOGOS]);
-            }
-
-            foreach ($logos as $logo) {
-                Words::requireEnglish('logo_name', $logo->nameAr, $logo->nameEn);
-            }
         }
     }
 

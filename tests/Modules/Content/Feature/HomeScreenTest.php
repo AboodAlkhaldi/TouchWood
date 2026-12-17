@@ -14,7 +14,6 @@ use Tests\Modules\Access\Support\AccessFixtures as Fx;
 use Tests\Modules\Access\Support\AdminBrowser;
 use Tests\Modules\Access\Support\FakeBreachList;
 use Tests\Modules\Access\Support\RecordingSecurityMessages;
-use Tests\Modules\Content\Support\ContentFixtures as Cx;
 use Tests\Modules\Content\Support\ContentScreen as Screen;
 
 use function Pest\Laravel\seed;
@@ -100,14 +99,11 @@ it('fills a section, refuses showing it without English, then shows it', functio
         ->and((bool) DB::table('content.home_sections')->where('id', $id)->value('is_visible'))->toBeTrue();
 });
 
-it('refuses a logo\'s missing Arabic name and its link each under its own box', function () {
+it('draws the logos band\'s page with its heading and how many partners its strip shows (changes-2026-12.md §2.4)', function () {
     $browser = Screen::as(homeScreenEditor());
     $id = homeScreenSection('CLIENT_LOGOS');
-    $version = (int) DB::table('content.home_sections')->where('id', $id)->value('version');
-    $fill = static fn (array $logo): array => ['store' => Fx::storeId('sa'), 'version' => $version, 'settings' => ['heading' => ['ar' => '', 'en' => '']], 'logos' => [['mediaId' => Cx::image(mime: 'image/png'), 'nameAr' => 'أكمي', 'nameEn' => 'Acme', 'link' => '', ...$logo]]];
 
-    expect(Screen::errors($browser->post(HOME_SCREEN."/{$id}", $fill(['nameAr' => '']), Screen::fromPage(HOME_SCREEN."/{$id}"))))->toHaveKey('logo_name_ar')
-        ->and(Screen::errors($browser->post(HOME_SCREEN."/{$id}", $fill(['link' => '/a b']), Screen::fromPage(HOME_SCREEN."/{$id}"))))->toHaveKey('logo_link');
+    $browser->get(HOME_SCREEN."/{$id}")->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->component('Content/Admin/Home/Logos')->where('strip', 0)->where('stripMinimum', 6)->missing('logos'));
 });
 
 it('orders the sections only whole, removes one and adds it back', function () {

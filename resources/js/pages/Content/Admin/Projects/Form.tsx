@@ -1,16 +1,15 @@
 import { type ComponentProps, type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
-import { IconX } from '@tabler/icons-react';
 import { DocumentForm } from '@/components/content/document-form';
 import { ImageBox } from '@/components/content/image-box';
 import { httpsLinkRule, PairFields } from '@/components/content/parts';
-import { ProductsField } from '@/components/content/products-field';
-import { SortableList } from '@/components/content/sortable';
-import { Button } from '@/components/ui/button';
+import type { PhotosField as Photos } from '@/components/content/photos-field';
+import type { ProductsField as Products } from '@/components/content/products-field';
 import { TextField } from '@/components/Fields';
+import type { PartnerChoice as Choice } from '@/components/content/partner-choice';
 import type { VideosField as Field } from '@/components/VideosField';
-import { FieldDescription, FieldError, FieldLegend, FieldSet } from '@/components/ui/field';
+import { FieldLegend, FieldSet } from '@/components/ui/field';
 import { useTranslator } from '@/lib/t';
-import type { ContentImageData, DocumentFormPageData } from '@/types/generated/Modules/Content/Presentation/Http/Resource';
+import type { DocumentFormPageData } from '@/types/generated/Modules/Content/Presentation/Http/Resource';
 
 /*
 | W9 · New Project and a project's own page (content.md §4.4, §1.13): as a page, plus its city per language, its client
@@ -26,14 +25,32 @@ const VideosField = lazy<ComponentType<ComponentProps<typeof Field>>>(() =>
         .then((module) => ({ default: module.VideosField }))
         .catch(() => ({ default: () => null })),
 );
+// The partner's choice too (changes-2026-12.md §2.4), the same way: its legend first.
+const PartnerChoice = lazy<ComponentType<ComponentProps<typeof Choice>>>(() =>
+    import('@/components/content/partner-choice')
+        .then((module) => ({ default: module.PartnerChoice }))
+        .catch(() => ({ default: () => null })),
+);
+// The products' picker too, with its search dialog: its legend first.
+const ProductsField = lazy<ComponentType<ComponentProps<typeof Products>>>(() =>
+    import('@/components/content/products-field')
+        .then((module) => ({ default: module.ProductsField }))
+        .catch(() => ({ default: () => null })),
+);
+// The photos' grid too, with its dragging (the form's 60 KB): its legend first, as the videos'.
+const PhotosField = lazy<ComponentType<ComponentProps<typeof Photos>>>(() =>
+    import('@/components/content/photos-field')
+        .then((module) => ({ default: module.PhotosField }))
+        .catch(() => ({ default: () => null })),
+);
 const videoTitleBox = (language: 'ar' | 'en', videoId: string) => `video_title_${language}_${videoId}`;
 
 export default function Form(page: DocumentFormPageData) {
     const t = useTranslator();
     const [drawn, setDrawn] = useState(false);
-    const waiting = (
+    const waitingFor = (key: string) => (
         <FieldSet className="min-w-0">
-            <FieldLegend variant="label">{t('content::admin_projects.fields.videos')}</FieldLegend>
+            <FieldLegend variant="label">{t(key)}</FieldLegend>
         </FieldSet>
     );
 
@@ -69,98 +86,69 @@ export default function Form(page: DocumentFormPageData) {
                 ]),
             ]}
         >
-            {({ form, errors, checks, translation, set, clientLogo, setClientLogo, photos, setPhotos, products, setProducts, uploadKind, storeId }) => (
-                <>
-                    <PairFields name="city" labelAr={t('content::admin_projects.fields.city_ar')} labelEn={t('content::admin_projects.fields.city_en')} helper={t('content::admin_projects.fields.city_rule')} ar={form.data.city_ar} en={form.data.city_en} onChange={set('city')} errors={errors} checks={checks} translation={translation} />
-                    <PairFields name="client_name" labelAr={t('content::admin_projects.fields.client_name_ar')} labelEn={t('content::admin_projects.fields.client_name_en')} helper={t('content::admin_projects.fields.client_name_rule')} ar={form.data.client_name_ar} en={form.data.client_name_en} onChange={set('client_name')} errors={errors} checks={checks} translation={translation} />
-                    <ImageBox id="client_logo" label={t('content::admin_projects.fields.client_logo')} helper={t('content::admin_projects.fields.client_logo_helper')} kind={uploadKind} store={storeId} image={clientLogo} onChange={setClientLogo} size={{ width: 360, height: 156, png: true }} error={errors.client_logo} />
-                    <TextField id="client_link" type="url" dir="ltr" label={t('content::admin_projects.fields.client_link')} helper={t('content::admin_projects.fields.client_link_helper')} value={form.data.client_link} onChange={(event) => form.setData('client_link', event.target.value)} error={errors.client_link} check={checks.box('client_link', errors.client_link)} data-test="client_link" />
-                    <Photos photos={photos} onChange={setPhotos} kind={uploadKind} store={storeId} error={errors.photos} />
-                    {drawn ? (
-                        <Suspense fallback={waiting}>
-                            <VideosField
-                                videos={form.data.videos}
-                                onChange={(next) => form.setData('videos', next)}
-                                titleBox={videoTitleBox}
-                                words={{
-                                    legend: t('content::admin_projects.fields.videos'),
-                                    helper: t('content::admin_projects.fields.videos_helper'),
-                                    link: t('content::admin_projects.fields.video_link'),
-                                    linkHelper: t('content::admin_projects.fields.video_link_helper'),
-                                    add: t('content::admin_projects.fields.add_video'),
-                                    titleAr: t('content::admin_projects.fields.video_title_ar'),
-                                    titleEn: t('content::admin_projects.fields.video_title_en'),
-                                    none: t('content::admin_projects.fields.no_videos'),
-                                    max: t('content::admin_projects.fields.videos_full'),
-                                    pasteKey: 'content::admin_projects.fields.video_paste',
-                                    onceKey: 'content::admin_projects.fields.video_once',
-                                    video: (number) => t('content::admin_projects.fields.video', { number }),
-                                    removeNamed: (name) => t('content::admin_documents.fields.remove_named', { name }),
-                                }}
-                                checks={checks}
-                                errors={errors}
-                                max={10}
-                            />
-                        </Suspense>
-                    ) : (
-                        waiting
-                    )}
-                    <ProductsField products={products} onChange={setProducts} max={20} search="/admin/content/projects/products" store={storeId} error={errors.products} />
-                </>
-            )}
+            {(state) => {
+                const { form, errors, checks, translation, set, clientLogo, setClientLogo, photos, setPhotos, products, setProducts, uploadKind, storeId } = state;
+
+                return (
+                    <>
+                        <PairFields name="city" labelAr={t('content::admin_projects.fields.city_ar')} labelEn={t('content::admin_projects.fields.city_en')} helper={t('content::admin_projects.fields.city_rule')} ar={form.data.city_ar} en={form.data.city_en} onChange={set('city')} errors={errors} checks={checks} translation={translation} />
+                        <PairFields name="client_name" labelAr={t('content::admin_projects.fields.client_name_ar')} labelEn={t('content::admin_projects.fields.client_name_en')} helper={t('content::admin_projects.fields.client_name_rule')} ar={form.data.client_name_ar} en={form.data.client_name_en} onChange={set('client_name')} errors={errors} checks={checks} translation={translation} />
+                        <ImageBox id="client_logo" label={t('content::admin_projects.fields.client_logo')} helper={t('content::admin_projects.fields.client_logo_helper')} kind={uploadKind} store={storeId} image={clientLogo} onChange={setClientLogo} size={{ width: 360, height: 156, png: true }} error={errors.client_logo} />
+                        <TextField id="client_link" type="url" dir="ltr" label={t('content::admin_projects.fields.client_link')} helper={t('content::admin_projects.fields.client_link_helper')} value={form.data.client_link} onChange={(event) => form.setData('client_link', event.target.value)} error={errors.client_link} check={checks.box('client_link', errors.client_link)} data-test="client_link" />
+                        {/* The partner it was made with (changes-2026-12.md §2.4): its "With" chip then opens the partner's page. */}
+                        {drawn ? (
+                            <Suspense fallback={waitingFor('content::admin_projects.fields.partner')}>
+                                <PartnerChoice state={state} partners={page.partners} />
+                            </Suspense>
+                        ) : (
+                            waitingFor('content::admin_projects.fields.partner')
+                        )}
+                        {drawn ? (
+                            <Suspense fallback={waitingFor('content::admin_projects.fields.photos')}>
+                                <PhotosField photos={photos} onChange={setPhotos} kind={uploadKind} store={storeId} error={errors.photos} />
+                            </Suspense>
+                        ) : (
+                            waitingFor('content::admin_projects.fields.photos')
+                        )}
+                        {drawn ? (
+                            <Suspense fallback={waitingFor('content::admin_projects.fields.videos')}>
+                                <VideosField
+                                    videos={form.data.videos}
+                                    onChange={(next) => form.setData('videos', next)}
+                                    titleBox={videoTitleBox}
+                                    words={{
+                                        legend: t('content::admin_projects.fields.videos'),
+                                        helper: t('content::admin_projects.fields.videos_helper'),
+                                        link: t('content::admin_projects.fields.video_link'),
+                                        linkHelper: t('content::admin_projects.fields.video_link_helper'),
+                                        add: t('content::admin_projects.fields.add_video'),
+                                        titleAr: t('content::admin_projects.fields.video_title_ar'),
+                                        titleEn: t('content::admin_projects.fields.video_title_en'),
+                                        none: t('content::admin_projects.fields.no_videos'),
+                                        max: t('content::admin_projects.fields.videos_full'),
+                                        pasteKey: 'content::admin_projects.fields.video_paste',
+                                        onceKey: 'content::admin_projects.fields.video_once',
+                                        video: (number) => t('content::admin_projects.fields.video', { number }),
+                                        removeNamed: (name) => t('content::admin_documents.fields.remove_named', { name }),
+                                    }}
+                                    checks={checks}
+                                    errors={errors}
+                                    max={10}
+                                />
+                            </Suspense>
+                        ) : (
+                            waitingFor('content::admin_projects.fields.videos')
+                        )}
+                        {drawn ? (
+                            <Suspense fallback={waitingFor('content::admin_documents.fields.products')}>
+                                <ProductsField products={products} onChange={setProducts} max={20} search="/admin/content/projects/products" store={storeId} error={errors.products} />
+                            </Suspense>
+                        ) : (
+                            waitingFor('content::admin_documents.fields.products')
+                        )}
+                    </>
+                );
+            }}
         </DocumentForm>
-    );
-}
-
-/** The project's photos: a grid dragged into order, a new one uploaded into the box under it, each removable. */
-function Photos({ photos, onChange, kind, store, error }: { photos: ContentImageData[]; onChange: (photos: ContentImageData[]) => void; kind: string; store: string; error?: string }) {
-    const t = useTranslator();
-    // A fresh box after each upload: it holds only the file being added.
-    const [round, setRound] = useState(0);
-
-    return (
-        <FieldSet className="min-w-0" data-test="photos">
-            <FieldLegend variant="label">{t('content::admin_projects.fields.photos')}</FieldLegend>
-            <FieldDescription>{t('content::admin_projects.fields.photos_helper')}</FieldDescription>
-            {photos.length === 0 ? (
-                <p className="text-copy-14 text-muted-foreground">{t('content::admin_projects.fields.no_photos')}</p>
-            ) : (
-                <SortableList
-                    layout="grid"
-                    testPrefix="photo"
-                    items={photos.map((photo, index) => ({
-                        id: photo.id,
-                        label: t('content::admin_projects.fields.photo', { number: index + 1 }),
-                        content: photo.thumbnail ? <img src={photo.thumbnail} alt="" className="aspect-square w-full rounded-md object-cover" /> : <span className="text-copy-13 break-all text-muted-foreground">{photo.name}</span>,
-                        extra: (
-                            <Button type="button" variant="ghost" size="icon-sm" aria-label={t('content::admin_documents.fields.remove_named', { name: t('content::admin_projects.fields.photo', { number: index + 1 }) })} onClick={() => onChange(photos.filter((each) => each.id !== photo.id))} data-test={`remove-photo-${index}`}>
-                                <IconX aria-hidden="true" />
-                            </Button>
-                        ),
-                    }))}
-                    onChange={(ids) => onChange(ids.flatMap((id) => photos.filter((photo) => photo.id === id)))}
-                />
-            )}
-            {error ? <FieldError>{error}</FieldError> : null}
-            {photos.length >= 20 ? (
-                <p className="text-copy-14 text-muted-foreground">{t('content::admin_projects.fields.photos_full')}</p>
-            ) : (
-                <ImageBox
-                    key={round}
-                    id="add-photo"
-                    label={t('content::admin_projects.fields.add_photo')}
-                    kind={kind}
-                    store={store}
-                    image={null}
-                    onChange={(image) => {
-                        if (image !== null && !photos.some((photo) => photo.id === image.id)) {
-                            onChange([...photos, image]);
-                        }
-
-                        setRound((was) => was + 1);
-                    }}
-                />
-            )}
-        </FieldSet>
     );
 }

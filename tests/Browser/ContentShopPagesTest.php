@@ -75,7 +75,7 @@ function contentShopBrowserItems(): array
 
         foreach (['BEST_SELLERS' => ['heading' => ['ar' => 'الأكثر طلبًا', 'en' => 'Best Sellers'], 'count' => 8], 'CATEGORIES' => ['heading' => ['ar' => 'تسوق حسب الفئة', 'en' => 'Shop by Category'], 'count' => 8], 'PROJECTS' => ['heading' => ['ar' => 'مشاريع نفذت بقطعنا', 'en' => 'Projects Built With Our Parts']]] as $type => $settings) {
             $section = DB::table('content.home_sections')->where('store_id', $store)->where('type', $type)->first() ?? throw new LogicException("No {$type}.");
-            app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $section->id, (int) $section->version, $settings, []));
+            app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $section->id, (int) $section->version, $settings));
             app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection((string) $section->id, true));
         }
 
@@ -358,7 +358,7 @@ it('turns the home banners every 5 seconds with their words, the arrows and dots
 
     Fx::asSystem(function () use ($store): void {
         $hero = DB::table('content.home_sections')->where('store_id', $store)->where('type', 'HERO')->first() ?? throw new LogicException('No HERO.');
-        app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $hero->id, (int) $hero->version, ['title' => ['ar' => 'إكسسوارات المطابخ', 'en' => 'Kitchen hardware']], []));
+        app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $hero->id, (int) $hero->version, ['title' => ['ar' => 'إكسسوارات المطابخ', 'en' => 'Kitchen hardware']]));
         app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection((string) $hero->id, true));
 
         foreach (['A', 'B'] as $name) {

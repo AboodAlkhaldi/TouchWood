@@ -30,4 +30,21 @@ interface Documents
 
     /** How many posts a blog category holds. */
     public function postsInCategory(string $categoryId): int;
+
+    /**
+     * The store's partners' ids in the home strip's order (changes-2026-12.md §2.4), every state.
+     *
+     * @return list<string>
+     */
+    public function partnerOrder(string $storeId): array;
+
+    /** How many of the store's partners are ticked for the home strip, any state, this one left out. */
+    public function partnersOnStrip(string $storeId, ?string $exceptId): int;
+
+    /**
+     * Writes the strip's order: each partner's place is its index here.
+     *
+     * @param  list<string>  $partnerIds  first to last
+     */
+    public function orderPartners(array $partnerIds): void;
 }

@@ -10,7 +10,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * A page, post or project as its form shows it (content.md §1.11-§1.13, W7-W9): its state, the version it saves at, its
  * words per language (English none until typed), its share images, a post's category and cover, a project's photos, a
- * post's or project's products, a project's YouTube videos (flags-2026-11.md S4.4), and whether Translate's English on it
+ * post's or project's products, a project's YouTube videos (flags-2026-11.md S4.4) and partner, a partner's own fields
+ * (changes-2026-12.md §2.2), and whether Translate's English on it
  * is still unread (§1.3, P14).
  */
 #[TypeScript]
@@ -38,6 +39,8 @@ final class DocumentData extends Data
         public ?string $clientLogoMediaId = null,
         public ?string $clientLink = null,
         public array $videos = [],
+        public ?string $partnerId = null,
+        public ?PartnerFieldsData $partner = null,
     ) {}
 
     /**
@@ -66,6 +69,8 @@ final class DocumentData extends Data
             $text('client_logo_media'),
             $text('client_link'),
             self::videos($read['videos'] ?? []),
+            $text('partnerId'),
+            PartnerFieldsData::fromRead($read['partner'] ?? null),
         );
     }
 
@@ -93,6 +98,6 @@ final class DocumentData extends Data
      */
     public function mediaIds(): array
     {
-        return array_values(array_filter([$this->shareAr, $this->shareEn, $this->coverMediaId, $this->clientLogoMediaId, ...$this->photos, ...array_values($this->ar->images), ...array_values($this->en->images ?? [])]));
+        return array_values(array_filter([$this->shareAr, $this->shareEn, $this->coverMediaId, $this->clientLogoMediaId, $this->partner?->logoMediaId, ...$this->photos, ...array_values($this->ar->images), ...array_values($this->en->images ?? [])]));
     }
 }

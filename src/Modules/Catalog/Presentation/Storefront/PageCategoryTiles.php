@@ -10,8 +10,9 @@ use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Domain\ValueObject\StoreId;
 
 /**
- * `ShopCategoryTiles` from this viewer's cached menu (amendment 46(b)): its top categories in its order, and their
- * photos' sizes in one read of Platform's (`mediaUrlsOf`), none while a photo's sizes are not ready.
+ * `ShopCategoryTiles` from this viewer's cached menu (amendment 46(b)): its top categories in its order - or the
+ * categories asked, in theirs (amendment 51) - and their photos' sizes in one read of Platform's (`mediaUrlsOf`), none
+ * while a photo's sizes are not ready.
  */
 final readonly class PageCategoryTiles implements ShopCategoryTiles
 {
@@ -24,7 +25,20 @@ final readonly class PageCategoryTiles implements ShopCategoryTiles
 
     public function read(StoreId $store, string $locale, int $limit): array
     {
-        $tops = $this->visit->topCategories($store, ShopLocale::of($locale), min(max($limit, 1), self::MAX));
+        return $this->tiles($this->visit->topCategories($store, ShopLocale::of($locale), min(max($limit, 1), self::MAX)));
+    }
+
+    public function chosen(StoreId $store, string $locale, array $categoryIds): array
+    {
+        return $categoryIds === [] ? [] : $this->tiles($this->visit->chosenCategories($store, ShopLocale::of($locale), array_slice($categoryIds, 0, 20)));
+    }
+
+    /**
+     * @param  list<array{name: string, slug: string, image: string|null}>  $tops
+     * @return list<array{name: string, slug: string, photo: array<string, array<string, string>>|null}>
+     */
+    private function tiles(array $tops): array
+    {
         $ids = array_values(array_unique(array_filter(array_map(static fn (array $top): ?string => $top['image'], $tops))));
         $urls = $ids === [] ? [] : $this->platform->mediaUrlsOf($ids);
 

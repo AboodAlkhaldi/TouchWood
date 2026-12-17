@@ -49,6 +49,7 @@ final readonly class DatabaseSitemapSources implements SitemapSources
         $rows = $published(self::PAGE, 'pages', 'page_translations', 'page_id')
             ->unionAll($published(self::POST, 'blog_posts', 'blog_post_translations', 'post_id'))
             ->unionAll($published(self::PROJECT, 'projects', 'project_translations', 'project_id'))
+            ->unionAll($published(self::PARTNER, 'partners', 'partner_translations', 'partner_id'))
             ->unionAll($categories)
             ->unionAll($policies)
             ->orderBy('kind')->orderBy('id')

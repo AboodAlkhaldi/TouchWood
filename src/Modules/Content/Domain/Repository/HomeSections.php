@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Content\Domain\Repository;
 
-use Modules\Content\Domain\Model\HomeLogo;
 use Modules\Content\Domain\Model\HomeSection;
 
 /** A store's home sections and their logos (content.md §1.4, §5: `content.home_sections`, `home_section_media`). */
@@ -34,14 +33,4 @@ interface HomeSections
      * @param  list<string>  $ids
      */
     public function reorder(array $ids): void;
-
-    /**
-     * @return list<HomeLogo> in order
-     */
-    public function logos(string $sectionId): array;
-
-    /**
-     * @param  list<HomeLogo>  $logos  in order
-     */
-    public function replaceLogos(string $sectionId, array $logos): void;
 }

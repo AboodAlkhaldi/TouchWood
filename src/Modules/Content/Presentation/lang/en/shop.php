@@ -27,6 +27,37 @@ return [
     'projects' => [
         'title' => 'Projects',
     ],
+    // changes-2026-12.md §2.3: the partners and a partner's page. The map loads from Google only once Show Map is pressed.
+    'partners' => [
+        'title' => 'Partners',
+        'kind' => 'Kind',
+        'country' => 'Country',
+        'all_kinds' => 'All kinds',
+        'all_countries' => 'All countries',
+        'empty' => 'No partners match these choices.',
+        'clear' => 'Show all',
+    ],
+    'partner' => [
+        'back' => 'Partners',
+        'kinds' => [
+            'PARTNER' => 'Partner',
+            'DEALERSHIP' => 'Dealership',
+        ],
+        'photos' => 'Photos',
+        'viewer_title' => 'Partner photos',
+        'contact' => 'Contact',
+        'phones' => 'Phones',
+        'hours' => 'Opening hours',
+        'website' => 'Website',
+        'address' => 'Address',
+        'map' => 'Map',
+        'show_map' => 'Show Map',
+        'map_note' => 'The map loads from Google Maps when you press Show Map.',
+        'open_map' => 'Open in Google Maps',
+        'map_title' => 'The map of :name',
+        'categories' => 'Categories We Worked On',
+        'products' => 'Products',
+    ],
     'post' => [
         'published' => 'Published :date',
         'products' => 'Products in This Post',

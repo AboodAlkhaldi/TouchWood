@@ -21,6 +21,7 @@ use Modules\Content\Domain\Repository\Documents;
 use Modules\Content\Domain\Repository\SlugHistory;
 use Modules\Content\Domain\Repository\UnreadTranslations;
 use Modules\Platform\Public\Contracts\StaffNames;
+use Modules\Platform\Public\Dto\TranslatedTextDto;
 use Shared\Application\Unauthorized;
 use Shared\Domain\ValueObject\StoreId;
 
@@ -52,7 +53,8 @@ final readonly class DocumentsHandler
         return match ($kind) {
             DocumentKind::Page => ContentPermissions::PAGE_MANAGE,
             DocumentKind::Post => ContentPermissions::BLOG_MANAGE,
-            DocumentKind::Project => ContentPermissions::PROJECT_MANAGE,
+            // A partner's page is under the projects' key, the same holders (changes-2026-12.md §2.5, P9).
+            DocumentKind::Project, DocumentKind::Partner => ContentPermissions::PROJECT_MANAGE,
         };
     }
 
@@ -106,12 +108,77 @@ final readonly class DocumentsHandler
                 'coverAlt' => $text->coverAlt,
                 'city' => $text->city,
                 'clientName' => $text->clientName,
+                'country' => $text->country,
+                'address' => $text->address,
+                'hours' => $text->hours,
             ], $document->texts),
             'products' => $document->products,
             'photos' => $document->photos,
             // A project's videos (flags-2026-11.md S4.4), in place of their audited summary.
             'videos' => array_map(static fn (ProjectVideo $video): array => ['videoId' => $video->videoId, 'titleAr' => $video->titleAr, 'titleEn' => $video->titleEn], $document->videos),
+            'partnerId' => $document->partnerId,
+            // A partner's own (changes-2026-12.md §2.2), in place of their audited summary.
+            'partner' => $document->partner === null ? null : [
+                'kind' => $document->partner->kind->value,
+                'logoMediaId' => $document->partner->logoMediaId,
+                'mapPoint' => $document->partner->point?->text(),
+                'phones' => $document->partner->phones,
+                'website' => $document->partner->website,
+                'categories' => $document->partner->categories,
+                'onStrip' => $document->partner->onStrip,
+            ],
         ];
+    }
+
+    /**
+     * Content › Partners' rows (changes-2026-12.md §2.5): the store's partners in the strip's order, under the projects'
+     * permission there (P9).
+     *
+     * @return list<array{id: string, kind: string, status: string, onStrip: bool, nameAr: string, nameEn: string|null, countryAr: string|null, countryEn: string|null, logoMediaId: string|null}>
+     *
+     * @throws ContentError|Unauthorized
+     */
+    public function partners(?string $storeId): array
+    {
+        $store = $this->access->authorize(ContentPermissions::PROJECT_MANAGE, $storeId);
+
+        return $this->reads->partners($store->id);
+    }
+
+    /**
+     * The partners a project of this store may pick (§2.4); called once the project's form has been authorized.
+     *
+     * @return list<array{id: string, nameAr: string, nameEn: string|null, published: bool}>
+     */
+    public function partnerChoices(string $storeId): array
+    {
+        return $this->reads->partnerChoices($storeId);
+    }
+
+    /**
+     * The categories a partner's form offers (§2.2, Q13 (a)): every one Catalog has switched on, with the path to it, and
+     * those the partner picked before whatever they are now. Two queries for the offer (Catalog's `activeCategories`) and
+     * one for those picked; called once the partner's form has been authorized.
+     *
+     * @param  list<string>  $picked
+     * @return list<array{id: string, nameAr: string, nameEn: string, pathAr: string, pathEn: string, active: bool}>
+     */
+    public function categoryChoices(array $picked): array
+    {
+        $choices = [];
+
+        foreach ([...$this->catalog->activeCategories(), ...($picked === [] ? [] : array_values($this->catalog->categoriesWithPaths($picked)))] as $category) {
+            $choices[strtolower($category->id)] ??= [
+                'id' => strtolower($category->id),
+                'nameAr' => $category->nameAr,
+                'nameEn' => $category->nameEn,
+                'pathAr' => implode(' › ', array_map(static fn (TranslatedTextDto $step): string => $step->ar, $category->path)),
+                'pathEn' => implode(' › ', array_map(static fn (TranslatedTextDto $step): string => $step->en, $category->path)),
+                'active' => $category->isActive,
+            ];
+        }
+
+        return array_values($choices);
     }
 
     /**
