@@ -5,8 +5,9 @@ The owner's six points of 2026-12-16 and 2026-12-17, investigated read-only and 
 and every question together**, so the owner accepts once and the build then runs without stopping (as
 `flags-2026-11.md`).
 
-**State:** written 2026-12-17. **Not accepted yet.** Points marked **[PICK Pn]** are the builder's picks, waiting for
-the owner (§9). Points marked **(owner)** are the owner's answers. Everything else follows from them or from the
+**State:** written 2026-12-17. **Accepted by the owner, 2026-12-17, with all 31 picks and the three questions
+answered as recommended** ("All as recommended"; §9, §10). Points marked **[ACCEPTED Pn]** are the builder's picks,
+now accepted. Points marked **(owner)** are the owner's answers. Everything else follows from them or from the
 code as it is. **Nothing here is built.**
 
 **After acceptance** each part is written into its module's document as an amendment (§11) **in the build PR that
@@ -63,14 +64,14 @@ Maps Embed API pages ([overview](https://developers.google.com/maps/documentatio
 3. **Staff contact is offered by itself whenever nothing else can be offered (owner, Q3 (c))**, even with its
    switch off, so a customer is never left with no way. Otherwise it is offered while its switch is on.
 4. **Checkout picks Online first when it is offered, for everyone (owner, Q4 (a))**; otherwise the first offered
-   way in the order Online, Bank transfer, Staff contact **[PICK P1]**.
+   way in the order Online, Bank transfer, Staff contact **[ACCEPTED P1]**.
 5. **Companies may pay online** when their switch is on: Payments stops refusing companies. The reads change
    with it: `waysToPay` reads the store's switches for the order's audience (individual or company), and
    `PaymentsApiImpl::availability` loses its company refusal.
 6. **The "pay the rest" link** staff send after editing an order opens to companies too (owner, Q5 (a)).
 7. **An individual paying by transfer** gets the same receipt upload (3 files) and the same overdue alert as a
    company (owner, Q6 (a)). The existing rule that a company sees the bank account only while it is approved stays.
-8. **Starting values, so nothing changes on the day it ships [PICK P2]**: individuals Online on, Transfer off,
+8. **Starting values, so nothing changes on the day it ships [ACCEPTED P2]**: individuals Online on, Transfer off,
    Staff on; companies Online off, Transfer on, Staff on.
 9. Orders already placed keep the way they were placed with.
 10. **A dealerships store with "staff contact only" on** overrides the six (§3.6).
@@ -78,7 +79,7 @@ Maps Embed API pages ([overview](https://developers.google.com/maps/documentatio
 ### 1.3 Screens
 
 - **Settings › the store › Payments** gets a "Ways to pay" card: the 2 × 3 table of switches above, each with its
-  reason when it cannot work, Super Admin only (others see it read-only) **[PICK P3]**.
+  reason when it cannot work, Super Admin only (others see it read-only) **[ACCEPTED P3]**.
 - Checkout, the order page, the receipt upload and the staff screens lose their "companies only" wording.
 
 ### 1.4 Scenarios to test
@@ -112,17 +113,17 @@ with (like today's logos), or **Dealership**, the same page plus the order side 
 - name (ar/en, 100), kind (Partner / Dealership, shown as a label and a filter, owner Q8 (a)), logo (required);
 - country and city (ar/en), the address line (ar/en, 200) and **optional map coordinates** pasted from Google
   Maps; the map uses the coordinates when set, otherwise the address line (owner, Q11 (a));
-- about (the story editor, as projects), photos (0-20 **[PICK P4]**), products worked on (up to 20, the existing
+- about (the story editor, as projects), photos (0-20 **[ACCEPTED P4]**), products worked on (up to 20, the existing
   picker), **categories worked on** (our categories, shown as tiles linking to our category pages, owner Q13 (a));
 - **phones 1 to 3, at least one required for a Dealership, optional for a Partner (owner, R2-4 (a))**;
-- **opening hours, optional, free text per language (owner, Q12, R2-5 (a))**, 200 characters each **[PICK P5]**;
-- **website, optional (owner, Q12)**, HTTPS only **[PICK P29]**, opened in a new tab with `noopener noreferrer`;
+- **opening hours, optional, free text per language (owner, Q12, R2-5 (a))**, 200 characters each **[ACCEPTED P5]**;
+- **website, optional (owner, Q12)**, HTTPS only **[ACCEPTED P29]**, opened in a new tab with `noopener noreferrer`;
 - slug per language, SEO, Draft/Published, "Show on the home strip" tick and its dragged order.
 
 ### 2.3 The pages
 
 - `/{store}/{locale}/partners`: the list, filtered by kind and country (owner, Q14 (a)), with a footer link; in the
-  sitemap. Hidden (404, no link) until the store's first partner is published, as projects **[PICK P6]**.
+  sitemap. Hidden (404, no link) until the store's first partner is published, as projects **[ACCEPTED P6]**.
 - `/{store}/{locale}/partners/{slug}`: logo, name, kind label, city; about; photos (the projects' gallery and
   viewer); phones as `tel:` links; opening hours; website; the map; categories as tiles; products as shop cards.
 - **The map (owner, Q10 (a))**: Google's Maps Embed API, free with unlimited use, needs an API key the owner makes
@@ -135,9 +136,9 @@ with (like today's logos), or **Dealership**, the same page plus the order side 
 
 - **It reads the published partners ticked "Show on the home strip", in their dragged order (owner, Q15 (a)).**
   Each logo opens **our** partner page, never the partner's site.
-- The section keeps its heading. With fewer than 6 ticked the strip is not drawn **[PICK P7]** (today's minimum).
-  So with today's logos moved in as drafts, **the strip is gone until 6 partners are published and ticked**: §10 Q3.
-- **Today's strip logos become draft Partners** (logo and name kept, link dropped) by a migration (owner, Q16 (a)).
+- The section keeps its heading. With fewer than 6 ticked the strip is not drawn **[ACCEPTED P7]** (today's minimum).
+- **Today's strip logos become Partners, published and ticked for the strip** (logo and name kept, link dropped)
+  by a migration, so the strip stays; staff fill in their pages after (owner, §10 Q3 (a), replacing Q16's drafts).
 - **A project may pick a partner, optional (owner, Q17 (b))**: its "With <client>" chip then links to the partner's
   page; the project's own client fields stay for clients who are not partners.
 
@@ -145,8 +146,8 @@ with (like today's logos), or **Dealership**, the same page plus the order side 
 
 - **Content › Partners**: list (kind, country, published, on the strip), drag order for the strip, the form.
 - **A Dealership's page has two tabs, "Page" and "Orders"**: Page is §2.2 (Content); Orders is §3.3 (Shipping),
-  each with its own Save **[PICK P8]**. Both under one address, one record, typed once.
-- Permissions **[PICK P9]**: the Page tab under Content's `content.project.manage` (the projects' key, the same
+  each with its own Save **[ACCEPTED P8]**. Both under one address, one record, typed once.
+- Permissions **[ACCEPTED P9]**: the Page tab under Content's `content.project.manage` (the projects' key, the same
   holders); the Orders tab and the Dealerships page under Shipping's `shipping.carriers.manage`.
 
 ### 2.6 Scenarios to test
@@ -179,7 +180,7 @@ with (like today's logos), or **Dealership**, the same page plus the order side 
    for the other mode shows "This store delivers by dealerships/carriers" and a button to the other page. The mode
    and the switch of §3.6 sit at the top of the Dealerships page.
 4. Changing the mode never changes orders already placed. A checkout opened before the change is refused at
-   placing with the usual "something changed, review your order" **[PICK P10]**.
+   placing with the usual "something changed, review your order" **[ACCEPTED P10]**.
 
 ### 3.3 The dealership's order side (Shipping)
 
@@ -187,7 +188,7 @@ On the dealership's "Orders" tab:
 - **order emails, 1 to 3 (owner, Q29 (a))**; **the language of its emails, Arabic or English (owner, Q27 (a))**;
 - **the areas it serves**: governorates or cities, with the carriers' place picker. **Each area belongs to one
   dealership in the store** (owner, Q18 (a)); a city set on one dealership wins over its governorate set on
-  another **[PICK P26]**;
+  another **[ACCEPTED P26]**;
 - **a delivery fee per area, optional (owner, Q19 (a) "but optional", R2-6 (a))**, in price groups like carriers';
   an area with no fee means "agreed with the dealership";
 - active on/off; internal notes (staff only).
@@ -215,10 +216,10 @@ On the dealership's "Orders" tab:
 3. **Contents (owner, Q22 (a))**: the order number and date; items with quantities, codes and prices; totals;
    the way to pay and the payment status; the customer's name, phone and email; the address with a Google Maps
    link to its pin when one is stored; the customer's note; the fee or "agreed with the dealership". **The order
-   PDF of §6 is attached [PICK P11].**
+   PDF of §6 is attached [ACCEPTED P11].**
 4. **No copy to the Egypt admin (owner, Q30 (a))**: they already get the new-order alert (S1).
 5. **A failed email alerts the store's staff holding `sales.order.fulfil`** with "Dealership email failed" and the
-   order's link, so they can send the PDF by hand **[PICK P12]**.
+   order's link, so they can send the PDF by hand **[ACCEPTED P12]**.
 6. These are messages to an outside address: `ops.sent_messages` gains a recipient kind for a dealership (the
    partner's id), not a customer or staff member.
 7. **Privacy:** the store's privacy policy must say that a customer's name, phone, email and address are sent to
@@ -236,9 +237,9 @@ On the dealership's "Orders" tab:
 - **Off**: the store's six switches (§1.2) apply as normal; **the customer pays us**, and the dealership only
   delivers. A one-dealership store (Qatar, for example) might use this.
 - **The order keeps who receives its money**, fixed at placing from the switch: `money_to` = `STORE` or
-  `DEALERSHIP` **[PICK P13]**. Changing the switch later never moves an order already placed. An order placed with
+  `DEALERSHIP` **[ACCEPTED P13]**. Changing the switch later never moves an order already placed. An order placed with
   no dealership yet (§3.4 #4) keeps its `money_to` too; "Paid to the dealership" and the handover wait until a
-  dealership is assigned **[PICK P25]**.
+  dealership is assigned **[ACCEPTED P25]**.
 - Paying the dealership directly without staff is a later feature, not in this document (owner).
 
 **When the money goes to the dealership:**
@@ -256,9 +257,10 @@ On the dealership's "Orders" tab:
 - **Approval stays for every order (owner, R2-7 (a)).** Approve and Reject as today.
 - **The follow-up steps (owner, Q26 (a))**: "Handed to the dealership" (the dealership shown, which the Egypt admin
   can change until then), then Delivered or Came back, by the Egypt admin: staff holding `sales.order.fulfil` in
-  that store **[PICK P30]**. The customer's status
-  reads "With the dealership" where a carrier order reads "Shipped" **[PICK P14]**; there is no tracking number.
-- Returns: see §10 Q1.
+  that store **[ACCEPTED P30]**. The customer's status
+  reads "With the dealership" where a carrier order reads "Shipped" **[ACCEPTED P14]**; there is no tracking number.
+- **Returns (owner, §10 Q1 (a))**: the same return flow as today, run by the Egypt admin; the pieces go back to the
+  dealership; with `money_to = DEALERSHIP` the refund is recorded "through the dealership".
 
 ### 3.8 Seeing the dealerships' money (owner, R4-2 (c), R5-1 (a))
 
@@ -268,10 +270,10 @@ On the dealership's "Orders" tab:
 3. **The panel's home dashboard** gains a choice at the top, **All / Site / Dealerships**, starting on All, and
    **every number and chart says which one it shows**. "Site" is the orders whose money comes to us
    (`money_to = STORE`); "Dealerships" is `money_to = DEALERSHIP`. The choice shows only when the scope holds a
-   dealerships store **[PICK P15]**. The owner named the Super Admin's dashboard; the panel has one dashboard
+   dealerships store **[ACCEPTED P15]**. The owner named the Super Admin's dashboard; the panel has one dashboard
    shared by everyone who holds its sections (dashboard.md §5), so the choice shows to all of them
-   **[PICK P24]**.
-4. **The daily report** (ops.md) shows dealership money on its own line, apart from the store's **[PICK P16]**.
+   **[ACCEPTED P24]**.
+4. **The daily report** (ops.md) shows dealership money on its own line, apart from the store's **[ACCEPTED P16]**.
 
 ### 3.9 Scenarios to test
 
@@ -315,16 +317,16 @@ On the dealership's "Orders" tab:
   **`sales.order.place_for_customer`**, through roles (owner, Q36 (a)).
 - Steps: the customer's page → "Place an order" → the cart's lines as they are → **one of the customer's saved
   addresses (owner, Q39 (a))** → the delivery (carrier, or the dealership by area) → a way to pay → **a required
-  note (owner, Q37 (a))**, 1-500 characters **[PICK P27]** → Place.
+  note (owner, Q37 (a))**, 1-500 characters **[ACCEPTED P27]** → Place.
 - **Ways to pay**: the ways the store's switches give that customer (§1.2, §3.6). Online becomes a "pay online"
-  link sent at once (the existing payment request, 60 minutes) **[PICK P17]** (owner, Q38 (a)).
+  link sent at once (the existing payment request, 60 minutes) **[ACCEPTED P17]** (owner, Q38 (a)).
 - **Blockers staff may pass (owner, Q35)**: the email not verified; the terms tick; the waiting-orders limit. Each
   is passed by its own tick naming it, and for the terms ("The customer agreed to the Terms by phone") the order
-  keeps the published version and who confirmed it **[PICK P28]**. **Staff never pass the phone**: it follows the temporary switch, and once WhatsApp codes
+  keeps the published version and who confirmed it **[ACCEPTED P28]**. **Staff never pass the phone**: it follows the temporary switch, and once WhatsApp codes
   work a verified phone is required again (owner). **Never passed**: stock, prices, a store that is off, a blocked
   or deleting account, an unapproved company.
 - **No coupon and no points** on a staff-placed order; staff may edit it afterwards under the existing rules
-  **[PICK P18]**.
+  **[ACCEPTED P18]**.
 - The order shows **"Placed by <staff>"** with the note, and the audit log keeps both.
 - **The customer gets the usual order email and bell, saying our team placed it for them (owner, Q40 (a)).**
 - The cart empties as when the customer places.
@@ -355,15 +357,15 @@ On the dealership's "Orders" tab:
    - **ticked: finished artwork, one per language**, on which the site writes nothing.
 2. **The slogan, one per store, per language, changeable in Settings (owner, Q42)**. Arabic «تاتش وود اكسسوارات بلا
    حدود»; English **"Accessories Without Limits"** (owner, R2-12 (a)), starting as "TouchWood: Accessories Without
-   Limits" to match the Arabic's brand name **[PICK P31]**.
-3. **The optional line**: per category, per language, 120 characters **[PICK P19]**.
-4. The banner is per category, the same in every store **[PICK P20]**, since categories are shared; the slogan is
+   Limits" to match the Arabic's brand name **[ACCEPTED P31]**.
+3. **The optional line**: per category, per language, 120 characters **[ACCEPTED P19]**.
+4. The banner is per category, the same in every store **[ACCEPTED P20]**, since categories are shared; the slogan is
    the store's.
 5. **A category with no banner (owner, Q43 (a))**: its parent's, else the store's default banner, else today's plain
    heading.
 6. **Not on brand pages (owner, Q44 (a))**.
 7. **On phones (owner, Q45 (a))**: a shorter banner, the same image cropped to the middle.
-8. Sizes: desktop 1600 × 400, phone crop 1200 × 500 **[PICK P21]**; served at the screen's size in modern formats
+8. Sizes: desktop 1600 × 400, phone crop 1200 × 500 **[ACCEPTED P21]**; served at the screen's size in modern formats
    as the site's other images. The h1 stays a real heading for search engines.
 9. **The category page may go a little over its JavaScript ceiling for this (owner, round 1)**: the test's named
    exception is raised by what the banner needs, measured and written in the PR.
@@ -404,7 +406,7 @@ On the dealership's "Orders" tab:
    the warehouse.
 4. Made by the server with mpdf on each press, never stored; named `order-<number>.pdf`. Permission
    `sales.order.view`, as the print page. Each download is written in the audit log, since it carries a
-   customer's details **[PICK P22]**.
+   customer's details **[ACCEPTED P22]**.
 5. It is the same document attached to the dealership's email (§3.5 #3).
 
 ### 6.3 Scenarios to test
@@ -417,7 +419,7 @@ On the dealership's "Orders" tab:
 ## 7 · Build order and size
 
 Suggested order (owner, Q46 (a)): **5, 4A, 1, 2, 3, 4B**, and 6 before 3 since the dealership email attaches it
-**[PICK P23]**.
+**[ACCEPTED P23]**.
 
 | Part | PRs |
 |---|---|
@@ -442,7 +444,7 @@ About 13 to 14 PRs, each with its own execution plan and the owner's go.
 
 ---
 
-## 9 · The builder's picks, waiting for the owner
+## 9 · The builder's picks (accepted 2026-12-17)
 
 | # | Pick |
 |---|---|
@@ -480,7 +482,7 @@ About 13 to 14 PRs, each with its own execution plan and the owner's go.
 
 ---
 
-## 10 · Questions left
+## 10 · Questions: answered 2026-12-17, all (a)
 
 **Q1. Returns of a dealership order.** (a) The same return flow as today, run by the Egypt admin; the pieces go back
 to the dealership, and when the money went to the dealership the refund is recorded "through the dealership"
