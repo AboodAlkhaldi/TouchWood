@@ -7,6 +7,7 @@ namespace Modules\Catalog\Application\Command\EditCategory;
 use Modules\Catalog\Application\Audit\ListAudit;
 use Modules\Catalog\Application\CatalogPermissions;
 use Modules\Catalog\Application\Listing\ListingRows;
+use Modules\Catalog\Application\Lists\BannerInput;
 use Modules\Catalog\Application\Lists\CatalogImages;
 use Modules\Catalog\Application\Lists\CategoryInput;
 use Modules\Catalog\Application\Lists\SharedListChange;
@@ -39,6 +40,7 @@ final readonly class EditCategoryHandler
         private CatalogImages $images,
         private ProductRepository $products,
         private ListingRows $listingRows,
+        private BannerInput $banners,
     ) {}
 
     /**
@@ -62,6 +64,12 @@ final readonly class EditCategoryHandler
 
             $before = $category->snapshot();
             $category->edit($name, $slugs, $image, $description);
+
+            if ($command->banner !== null) {
+                [$banner, $lineAr, $lineEn] = $this->banners->of($command->banner);
+                $category->setBanner($banner, $lineAr, $lineEn);
+            }
+
             $entry = ListAudit::changed('category', 'edited', $category->id(), $category->pullChanges(), $category->snapshot());
 
             if ($entry === null) {

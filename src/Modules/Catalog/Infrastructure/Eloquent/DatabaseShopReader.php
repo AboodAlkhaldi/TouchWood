@@ -95,6 +95,27 @@ final readonly class DatabaseShopReader implements ShopReader
         ], $rows));
     }
 
+    public function banners(string $storeId): array
+    {
+        $columns = ['banner_has_words', 'banner_photo_media_id', 'banner_art_ar_media_id', 'banner_art_en_media_id'];
+        $own = $this->db->table('catalog.categories')->selectRaw('CAST(id AS varchar) AS owner')->addSelect($columns)
+            ->selectRaw('banner_line_ar, banner_line_en')
+            ->where(static fn ($query) => $query->whereNotNull('banner_photo_media_id')->orWhereNotNull('banner_art_ar_media_id'));
+        $store = $this->db->table('catalog.store_category_banners')->selectRaw("CAST('' AS varchar) AS owner")->addSelect($columns)
+            ->selectRaw('CAST(NULL AS varchar) AS banner_line_ar, CAST(NULL AS varchar) AS banner_line_en')
+            ->where('store_id', $storeId);
+
+        return array_values(array_map(static fn (stdClass $row): array => [
+            'owner' => (string) $row->owner,
+            'has_words' => (bool) $row->banner_has_words,
+            'photo' => $row->banner_photo_media_id === null ? null : (string) $row->banner_photo_media_id,
+            'art_ar' => $row->banner_art_ar_media_id === null ? null : (string) $row->banner_art_ar_media_id,
+            'art_en' => $row->banner_art_en_media_id === null ? null : (string) $row->banner_art_en_media_id,
+            'line_ar' => $row->banner_line_ar === null ? null : (string) $row->banner_line_ar,
+            'line_en' => $row->banner_line_en === null ? null : (string) $row->banner_line_en,
+        ], $own->unionAll($store)->get()->all()));
+    }
+
     public function slugOwner(string $kind, string $locale, string $slug): ?array
     {
         [$table, $owner] = self::SLUGS[$kind];

@@ -21,14 +21,14 @@ const LIST = '/admin/messages';
 
 type Audience = 'ONE' | 'STORE' | 'SEGMENT';
 
-export default function New({ toOne, toMany, storeCode }: MessageFormPageData) {
+export default function New({ toOne, toMany, storeCode, customer: named }: MessageFormPageData) {
     const t = useTranslator();
     const stores = [...toOne, ...toMany.filter((store) => !toOne.some((other) => other.code === store.code))];
     const allowedIn = (code: string): Audience[] => [...(toOne.some((store) => store.code === code) ? (['ONE'] as const) : []), ...(toMany.some((store) => store.code === code) ? (['STORE', 'SEGMENT'] as const) : [])];
     const form = useForm({
         store: storeCode,
         audience: allowedIn(storeCode)[0] ?? ('ONE' as Audience),
-        customer: '',
+        customer: named?.id ?? '',
         segment: '',
         title_ar: '',
         title_en: '',
@@ -37,7 +37,7 @@ export default function New({ toOne, toMany, storeCode }: MessageFormPageData) {
         by_bell: true,
         by_email: true,
     });
-    const [customer, setCustomer] = useState<CustomerToMessageData | null>(null);
+    const [customer, setCustomer] = useState<CustomerToMessageData | null>(named ?? null);
     const [segment, setSegment] = useState<SegmentChoiceData | null>(null);
     const [picking, setPicking] = useState(0);
     const [asking, setAsking] = useState(false);
@@ -46,7 +46,7 @@ export default function New({ toOne, toMany, storeCode }: MessageFormPageData) {
     const errors = form.errors as Record<string, string | undefined>;
     const store = stores.find((other) => other.code === form.data.store);
     // What would be lost: words typed, a customer or a segment chosen. A store or an audience alone is no message.
-    const written = [form.data.title_ar, form.data.title_en, form.data.body_ar, form.data.body_en, form.data.customer, form.data.segment].some((value) => value !== '');
+    const written = [form.data.title_ar, form.data.title_en, form.data.body_ar, form.data.body_en, form.data.segment].some((value) => value !== '') || form.data.customer !== (named?.id ?? '');
     const leave = useLeaveGuard(written, { description: t('ops::admin_written.messages.leave') });
 
     const send = () => {

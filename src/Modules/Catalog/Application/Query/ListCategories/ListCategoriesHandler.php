@@ -8,6 +8,7 @@ use InvalidArgumentException;
 use Modules\Catalog\Application\CatalogPermissions;
 use Modules\Catalog\Application\Query\Lists\CatalogListReads;
 use Modules\Catalog\Application\Query\Lists\ListReaders;
+use Modules\Catalog\Domain\Repository\StoreCategoryBannerRepository;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Shared\Application\Authorizer;
 use Shared\Application\Unauthorized;
@@ -34,6 +35,7 @@ final readonly class ListCategoriesHandler
         private Authorizer $authorizer,
         private CatalogListReads $reads,
         private PlatformApi $platform,
+        private StoreCategoryBannerRepository $banners,
     ) {}
 
     /**
@@ -69,7 +71,7 @@ final readonly class ListCategoriesHandler
             throw new Unauthorized(CatalogPermissions::CATEGORY_RANK);
         }
 
-        return new CategoryList($this->reads->categories($store?->value, $base), $store?->value, $mayManage, $mayRank, $mayChooseAudience);
+        return new CategoryList($this->reads->categories($store?->value, $base), $store?->value, $mayManage, $mayRank, $mayChooseAudience, $mayManage && $store !== null ? $this->banners->in($store->value) : null);
     }
 
     /** Whether the reader holds this per-store job in this store; null from storesWith() is every store. */

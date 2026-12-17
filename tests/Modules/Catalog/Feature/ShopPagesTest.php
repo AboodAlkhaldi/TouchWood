@@ -31,6 +31,9 @@ use Modules\Catalog\Application\Command\SetCategoryAudiences\SetCategoryAudience
 use Modules\Catalog\Application\Command\SetCategoryAudiences\SetCategoryAudiencesHandler;
 use Modules\Catalog\Application\Command\SetSellingTerms\SetSellingTerms;
 use Modules\Catalog\Application\Command\SetSellingTerms\SetSellingTermsHandler;
+use Modules\Catalog\Application\Command\SetStoreCategoryBanner\SetStoreCategoryBanner;
+use Modules\Catalog\Application\Command\SetStoreCategoryBanner\SetStoreCategoryBannerHandler;
+use Modules\Catalog\Application\Lists\BannerFields;
 use Modules\Catalog\Domain\Repository\ProductRepository;
 use Modules\Catalog\Infrastructure\Queue\PruneShopPagesJob;
 use Modules\Catalog\Public\Contracts\ListingFacts;
@@ -42,6 +45,7 @@ use Tests\Modules\Access\Support\AccessFixtures as Fx;
 use Tests\Modules\Access\Support\AdminBrowser;
 use Tests\Modules\Access\Support\FakeBreachList;
 use Tests\Modules\Access\Support\RecordingSecurityMessages;
+use Tests\Modules\Catalog\Support\CatalogFixtures as Cx;
 use Tests\Modules\Catalog\Support\CatalogProducts as Px;
 
 use function Pest\Laravel\get;
@@ -961,5 +965,95 @@ describe('the other language\'s slug (amendment 38: a notice carries one link)',
 
             expect($queries("/sa/en/{$path}/".rawurlencode($slug)))->toBe($unknown + ($path === 'categories' ? 2 : 1));
         }
+    });
+});
+
+describe('the category banner (changes-2026-12.md §5)', function () {
+    /** A listed category, with the banner it has been given: a photo with its lines, or artwork per language. */
+    function shopPagesBannered(?BannerFields $banner = null, ?string $parent = null, bool $listed = true): string
+    {
+        $id = Px::category('Kitchens', $parent);
+
+        if ($listed) {
+            shopPagesProduct($id);
+        }
+
+        if ($banner !== null) {
+            $row = DB::table('catalog.categories')->where('id', $id)->first() ?? throw new LogicException('No category.');
+            Fx::asSystem(fn () => app(EditCategoryHandler::class)->handle(new EditCategory($id, (string) $row->name_ar, (string) $row->name_en, banner: $banner)));
+        }
+
+        return $id;
+    }
+
+    function shopPagesCategoryUrl(string $id, string $locale = 'en'): string
+    {
+        return "/sa/{$locale}/categories/".shopPagesSlug('category', $id, $locale);
+    }
+
+    it('writes the slogan and the category\'s line over a photo, in the page\'s language', function () {
+        $id = shopPagesBannered(new BannerFields(false, Cx::media(), null, null, 'مطابخ عصرية', 'Modern kitchens'));
+
+        get(shopPagesCategoryUrl($id))->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('banner.hasWords', false)
+            ->where('banner.slogan', 'TouchWood: Accessories Without Limits')
+            ->where('banner.line', 'Modern kitchens')
+            ->has('banner.image.zoom')->has('banner.image.detail')->missing('banner.image.thumb'));
+        get(shopPagesCategoryUrl($id, 'ar'))->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('banner.slogan', 'تاتش وود اكسسوارات بلا حدود')
+            ->where('banner.line', 'مطابخ عصرية'));
+    });
+
+    it('shows the page\'s language\'s artwork and writes nothing over it', function () {
+        [$ar, $en] = [Cx::media(), Cx::media()];
+        $id = shopPagesBannered(new BannerFields(true, null, $ar, $en));
+        $urls = static fn (string $media): array => (array) DB::table('platform.media')->where('id', $media)->first(['id']);
+
+        $english = [];
+        $arabic = [];
+        get(shopPagesCategoryUrl($id))->assertInertia(function (AssertableInertia $page) use (&$english): void {
+            $english = $page->toArray()['props']['banner'];
+        });
+        get(shopPagesCategoryUrl($id, 'ar'))->assertInertia(function (AssertableInertia $page) use (&$arabic): void {
+            $arabic = $page->toArray()['props']['banner'];
+        });
+
+        expect($english['hasWords'])->toBeTrue()->and($english['slogan'])->toBeNull()->and($english['line'])->toBeNull()
+            ->and(str_contains((string) json_encode($english['image']), $en))->toBeTrue()->and(str_contains((string) json_encode($english['image']), $ar))->toBeFalse()
+            ->and(str_contains((string) json_encode($arabic['image']), $ar))->toBeTrue()->and(str_contains((string) json_encode($arabic['image']), $en))->toBeFalse()
+            ->and($urls($ar))->not->toBeEmpty();
+    });
+
+    it('takes the nearest banner above, then the store\'s default, then none - and the plain heading is the page as it was', function () {
+        $top = shopPagesBannered(new BannerFields(false, Cx::media(), null, null, null, 'Top line'), null, false);
+        $middle = shopPagesBannered(null, $top, false);
+        $leaf = shopPagesBannered(null, $middle);
+        $loose = shopPagesBannered();
+
+        get(shopPagesCategoryUrl($leaf))->assertInertia(fn (AssertableInertia $page) => $page->where('banner.line', 'Top line'));
+        get(shopPagesCategoryUrl($loose))->assertInertia(fn (AssertableInertia $page) => $page->where('banner', null));
+
+        Fx::asSystem(fn () => app(SetStoreCategoryBannerHandler::class)->handle(new SetStoreCategoryBanner(Fx::storeId('sa'), new BannerFields(false, Cx::media()))));
+
+        get(shopPagesCategoryUrl($loose))->assertInertia(fn (AssertableInertia $page) => $page->where('banner.hasWords', false)->where('banner.line', null)->where('banner.slogan', 'TouchWood: Accessories Without Limits'));
+        get(shopPagesCategoryUrl($leaf))->assertInertia(fn (AssertableInertia $page) => $page->where('banner.line', 'Top line'));
+    });
+
+    it('keeps the plain heading when the file\'s sizes are not ready, and shows no banner on a brand page', function () {
+        $id = shopPagesBannered(new BannerFields(false, Cx::media()));
+        DB::table('platform.media')->where('id', DB::table('catalog.categories')->where('id', $id)->value('banner_photo_media_id'))->update(['variants_status' => 'PENDING', 'variants_generated_at' => null]);
+        $p = shopPagesProduct(Px::category('Sinks'));
+
+        get(shopPagesCategoryUrl($id))->assertInertia(fn (AssertableInertia $page) => $page->where('banner', null));
+        get('/sa/en/brands/'.shopPagesSlug('brand', shopPagesBrandOf($p['product'])))->assertInertia(fn (AssertableInertia $page) => $page->missing('banner'));
+    });
+
+    it('asks nothing more of a page with no banner, and one query for the addresses of one with, warm', function () {
+        $plain = shopPagesBannered();
+        $with = shopPagesBannered(new BannerFields(false, Cx::media()));
+
+        expect(shopPagesQueries(shopPagesCategoryUrl($plain)))->toBe(8)
+            ->and(shopPagesQueries(shopPagesCategoryUrl($with)))->toBe(9)
+            ->and(shopPagesQueries(shopPagesCategoryUrl($with, 'ar')))->toBe(9);
     });
 });
