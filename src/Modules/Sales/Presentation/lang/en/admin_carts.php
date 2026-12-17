@@ -28,6 +28,7 @@ return [
         'message' => 'Message',
         'call' => 'Call',
         'whatsapp' => 'WhatsApp',
+        'place' => 'Place an order',
     ],
     'section' => [
         'title' => 'Cart',

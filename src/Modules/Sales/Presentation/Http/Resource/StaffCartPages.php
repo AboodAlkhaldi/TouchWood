@@ -14,6 +14,7 @@ use Modules\Platform\Public\Dto\MoneyData;
 use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Sales\Application\Query\ListCarts\ListCarts;
 use Modules\Sales\Application\Query\ListCarts\ListCartsHandler;
+use Modules\Sales\Application\Query\SalesActions\SalesActionsForReader;
 use Modules\Sales\Application\Query\Staff\CartMessageReach;
 use Modules\Sales\Application\Query\Staff\StaffCartRow;
 use Modules\Sales\Application\Query\ViewCustomerCarts\CustomerCartLine;
@@ -37,6 +38,7 @@ final readonly class StaffCartPages
         private PlatformApi $platform,
         private StoreChoices $choices,
         private CartMessageReach $reach,
+        private SalesActionsForReader $actions,
     ) {}
 
     /**
@@ -67,7 +69,6 @@ final readonly class StaffCartPages
     public function customerSection(string $customerId, ViewCustomerCartsHandler $carts): CartsCustomerSectionData
     {
         $groups = [];
-
         foreach ($carts->handle(new ViewCustomerCarts($customerId, $this->locale())) as $cart) {
             $store = $this->platform->store(StoreId::fromString($cart->storeId));
 
@@ -82,6 +83,8 @@ final readonly class StaffCartPages
                 ), $cart->lines),
                 $cart->value === null ? null : $this->money($cart->value, $store),
                 self::moment($cart->updatedAt), $cart->phone, $this->reach->in($store->id),
+                // "Place an order" where the reader holds the job (changes-2026-12.md §4.3).
+                $this->actions->forStore(StoreId::fromString($store->id))->mayPlaceForCustomer,
             );
         }
 

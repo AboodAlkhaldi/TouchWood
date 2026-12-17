@@ -18,5 +18,9 @@ final readonly class SalesActions
         public bool $mayFulfil,
         public bool $mayRecordMoney,
         public bool $mayManageReturns,
+        /** Open the store's orders (`sales.order.view`). */
+        public bool $mayViewOrders = false,
+        /** Place an order for a customer from their cart (`sales.order.place_for_customer`, changes-2026-12.md §4.3). */
+        public bool $mayPlaceForCustomer = false,
     ) {}
 }

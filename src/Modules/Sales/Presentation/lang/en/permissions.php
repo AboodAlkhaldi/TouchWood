@@ -14,6 +14,7 @@ return [
     ],
     'order' => [
         'place' => 'Place orders',
+        'place_for_customer' => 'Place an order for a customer',
         'manage_own' => 'Cancel my orders and ask for returns',
         'view_own' => 'View my orders and returns',
         'view' => 'View the store\'s orders and returns',

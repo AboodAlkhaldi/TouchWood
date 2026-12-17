@@ -101,6 +101,10 @@ return [
         'title' => 'Too Many Wrong Codes',
         'detail' => 'Too many codes didn\'t match a coupon. Please try again in :minutes minutes.',
     ],
+    'blocker_not_passed' => [
+        'title' => 'Tick Needed',
+        'detail' => 'The customer has something that stops this order. Tick the box that passes it to place the order.',
+    ],
     'too_many_waiting_orders' => [
         'title' => 'Too Many Orders Waiting',
         'detail' => 'You already have :most orders waiting for approval in this store. You can order again once the store approves or rejects one of them, or you cancel one.',
@@ -191,5 +195,6 @@ return [
         'filter' => 'filter',
         'status' => 'status',
         'search' => 'search',
+        'customer' => 'customer',
     ],
 ];

@@ -151,6 +151,11 @@ return [
         'vat' => 'VAT',
         'total' => 'Total',
         'way_to_pay' => 'Way to pay',
+        // An order our team placed for the customer (changes-2026-12.md §4.3).
+        'placed_by' => 'Placed by :name',
+        'placed_by_team' => 'our team',
+        'placed_note_forgotten' => 'The note was removed with the customer\'s account.',
+        'terms_by_phone' => 'Agreed by phone, confirmed by :name',
         // The terms ticked at checkout (flags-2026-11.md S3.3, F16), each linking to that version's text.
         'terms_accepted' => 'Terms v:version, accepted :when',
         'returns_accepted' => 'Returns and Refunds v:version',

@@ -181,6 +181,12 @@ read with `couponCode`, a coupon deleted since sends nothing. C1 shows the recip
 the email only, never the bell; an order with no address has no such line, never a stand-in. C1's "paid" line shows on an order whose way to
 pay is online: such an order exists only once its money came (sales.md §9.5 #4, #320).
 
+**C1 of an order our team placed for the customer (changes-2026-12.md §4.3, owner 2026-12-17, Q40 (a); built).** When the
+order has `placed_by` (`OrderMessageDto::$placedByStaff`, sales.md §9.16), C1 adds one line, "Our team placed this order for
+you." / «قدّم فريقنا هذا الطلب نيابةً عنك.» (`ops::messages.order_taken.placed_by_staff`): after the bell's line and under
+the email's greeting, as the test mark is placed (a test order's mark comes first). Such an order paid by "a pay-online link"
+is not paid yet, so it never has the "paid" line; its link comes as C11, told after C1. Tested in `EventMessagesTest`.
+
 **C11 is built (2026-11-03).** "Sent at once" means no delay and no batching: the event leaves the outbox within the
 minute (the relay), and the listener and the email job run straight off the queue. Only C18 is sent outside the queue. The
 words give the amount the request asks, read through `PaymentsApi::openRequests`, which writes nothing, and say its 60

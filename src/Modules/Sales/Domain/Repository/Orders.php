@@ -169,6 +169,12 @@ interface Orders
     public function forgetEmail(string $customerId): void;
 
     /**
+     * An anonymized account's orders placed by staff keep who placed them, never the staff member's note, which may name the
+     * customer (changes-2026-12.md §4.3): it becomes `PlacedByStaff::NOTE_FORGOTTEN`.
+     */
+    public function forgetPlacedNotes(string $customerId): void;
+
+    /**
      * One change of the order, once, never changed (§5 `order_history`). Its detail never holds the
      * customer's email or phone: anonymizing could not clear it.
      *

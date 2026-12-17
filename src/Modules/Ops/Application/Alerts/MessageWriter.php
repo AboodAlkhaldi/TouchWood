@@ -134,10 +134,17 @@ final readonly class MessageWriter
 
         $kind = $to->message->kind;
         $values = [...$values, 'order' => $order->number, 'amount' => self::money($order->total, $to->store, $locale), 'recipient' => $order->recipientName];
-        // An online order exists only once its money came (sales.md §9.5 #4): C1 is its one email (§1.5).
-        $optional = $kind === MessageKind::OrderTaken ? ['paid' => $order->wayToPay === 'ONLINE' ? $values['amount'] : null, 'address' => $order->deliveryAddress, ...self::dealershipLines($order)] : [];
+        // An online order exists only once its money came (sales.md §9.5 #4): C1 is its one email (§1.5) - but one our team
+        // placed for the customer is paid by the link sent with it (changes-2026-12.md §4.3, P17): nothing is paid yet.
+        $paidOnline = $order->wayToPay === 'ONLINE' && ! $order->placedByStaff;
+        $optional = $kind === MessageKind::OrderTaken ? ['paid' => $paidOnline ? $values['amount'] : null, 'address' => $order->deliveryAddress, ...self::dealershipLines($order)] : [];
         $text = $this->text($kind, $locale, $values, self::shop($to->store, $locale, 'account/orders/'.$order->number), $optional);
         $text = new MessageText($text->title, $text->line, $text->subject, $text->lines, $text->link, $text->action, $this->summary($order, $to->store, $locale));
+
+        // C1 of an order our team placed for the customer says so, in the bell's line and the email (§4.3, owner Q40 (a)).
+        if ($kind === MessageKind::OrderTaken && $order->placedByStaff) {
+            $text = $this->placedForYou($text, $locale);
+        }
 
         return $order->isTest ? $this->testMarked($text, $locale) : $text;
     }
@@ -590,6 +597,16 @@ final readonly class MessageWriter
             $link === null ? null : (string) $this->translator->get('ops::messages.open', [], $locale),
             sms: $sms ? (string) $this->translator->get("{$key}.sms", $values, $locale) : null,
         );
+    }
+
+    /** C1's line for an order our team placed (changes-2026-12.md §4.3): after the bell's line, and under the email's greeting. */
+    private function placedForYou(MessageText $text, string $locale): MessageText
+    {
+        $line = (string) $this->translator->get('ops::messages.order_taken.placed_by_staff', [], $locale);
+        $lines = $text->lines;
+        array_splice($lines, 1, 0, [$line]);
+
+        return new MessageText($text->title, $text->line.' '.$line, $text->subject, $lines, $text->link, $text->action, $text->summary, $text->sms, $text->trackLink, $text->trackAction);
     }
 
     /** The message with the test mark: after the bell's line, and under the email's greeting. */

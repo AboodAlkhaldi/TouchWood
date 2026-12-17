@@ -56,7 +56,7 @@ export function Section({ data }: { data: Record<string, unknown> }) {
                                 {t(`${W}.section.value`)}: {store.value === null ? '—' : <Money value={store.value} />}
                             </span>
                         </p>
-                        <CartActions customerId={section.customerId} storeCode={store.storeCode} phone={store.phone} mayMessage={store.mayMessage} test={`carts-${store.storeCode}`} />
+                        <CartActions customerId={section.customerId} storeCode={store.storeCode} phone={store.phone} mayMessage={store.mayMessage} mayPlace={store.mayPlace} test={`carts-${store.storeCode}`} />
                     </div>
                 ))
             )}

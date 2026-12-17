@@ -37,6 +37,7 @@ use Modules\Sales\Application\Query\Staff\StaffOrderRow;
 use Modules\Sales\Application\Query\ViewOrder\ViewOrder;
 use Modules\Sales\Application\Query\ViewOrder\ViewOrderHandler;
 use Modules\Sales\Domain\Model\AcceptedTerms;
+use Modules\Sales\Domain\Model\PlacedByStaff;
 use Modules\Shipping\Public\Dto\DealershipDto;
 use Shared\Application\Unauthorized;
 use Shared\Domain\ValueObject\Money;
@@ -258,6 +259,12 @@ final readonly class OrderPages
             $actions->mayFulfil && ($order->delivery->byDealership ?? false) && $order->shipment === 'NOT_SHIPPED' && in_array($order->status, ['PENDING_APPROVAL', 'APPROVED'], true)
                 ? array_map(fn (DealershipDto $each): DealershipChoiceData => new DealershipChoiceData($each->partnerId, $this->locale() === 'en' ? $each->nameEn : $each->nameAr), $this->dealerships->handle(new ListDealershipChoices($order->storeId, $this->locale())))
                 : [],
+            $order->placedBy === null ? null : new OrderPlacedByData(
+                $order->placedBy->name,
+                // Gone with the customer's account (`ForgetCustomer`): said in the reader's language.
+                $order->placedBy->note === PlacedByStaff::NOTE_FORGOTTEN ? (string) __('sales::admin_orders.show.placed_note_forgotten') : $order->placedBy->note,
+                $order->placedBy->termsConfirmedBy,
+            ),
         );
     }
 

@@ -410,6 +410,12 @@ mayRequestPayment: boolean,
 terms: OrderTermsData | null,
 delivery: OrderDeliveryData | null,
 dealerships: DealershipChoiceData[],
+placedBy: OrderPlacedByData | null,
+};
+export type OrderPlacedByData = {
+name: string | null,
+note: string,
+termsConfirmedBy: string | null,
 };
 export type OrderRequestData = {
 amount: MoneyData,
@@ -582,6 +588,35 @@ export type PaymentFormData = {
 sessionId: string,
 scriptUrl: string,
 };
+export type PlaceBlockerData = {
+code: string,
+passable: boolean,
+};
+export type PlaceForCustomerPage = {
+customerId: string,
+customerName: string,
+storeId: string,
+store: SalesStoreData,
+cart: StaffCustomerCartData | null,
+addresses: CheckoutAddressData[],
+addressId: string | null,
+blockers: PlaceBlockerData[],
+quoteId: string | null,
+refusal: string | null,
+carriers: CheckoutCarrierData[],
+carrierId: string | null,
+shippingPending: boolean,
+dealership: CheckoutDealershipData | null,
+ways: string[],
+way: string | null,
+subtotal: MoneyData | null,
+shipping: MoneyData | null,
+vat: MoneyData | null,
+total: MoneyData | null,
+terms: ShopPolicyLinkData | null,
+returns: ShopPolicyLinkData | null,
+testMode: boolean,
+};
 export type PlacedPage = {
 number: string,
 total: MoneyData,
@@ -744,4 +779,5 @@ value: MoneyData | null,
 updatedAt: string,
 phone: string | null,
 mayMessage: boolean,
+mayPlace: boolean,
 };

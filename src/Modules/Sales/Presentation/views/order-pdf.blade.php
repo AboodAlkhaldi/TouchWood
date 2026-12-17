@@ -75,7 +75,7 @@
     <tr><td class="k">{{ $w('status') }}</td><td>{{ $a('status.'.$order->status) }} · {{ $a('shipment.'.$order->shipment) }} · {{ $a('payment.'.$order->payment) }}</td></tr>
     <tr><td class="k">{{ $w('audience') }}</td><td>{{ $a('audience.'.$order->audience) }}</td></tr>
     @if ($order->extra?->placedBy !== null)
-        <tr><td class="k">{{ $w('placed_by') }}</td><td>{!! $f::safe($order->extra->placedBy) !!}</td></tr>
+        <tr><td class="k">{{ $w('placed_by') }}</td><td>@if ($order->extra->placedBy === ''){{ $w('placed_by_team') }}@else{!! $f::safe($order->extra->placedBy) !!}@endif</td></tr>
     @endif
 </table>
 

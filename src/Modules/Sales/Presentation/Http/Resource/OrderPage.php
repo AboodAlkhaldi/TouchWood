@@ -116,5 +116,7 @@ final class OrderPage extends Data
         public ?OrderDeliveryData $delivery = null,
         /** @var list<DealershipChoiceData> the store's switched-on dealerships, for Assign Dealership; none once handed over, or for a reader who does not ship */
         public array $dealerships = [],
+        /** Placed by a staff member for the customer, with their note (changes-2026-12.md §4.3); null for the customer's own. */
+        public ?OrderPlacedByData $placedBy = null,
     ) {}
 }

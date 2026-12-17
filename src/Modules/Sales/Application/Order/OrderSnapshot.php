@@ -19,6 +19,7 @@ use Modules\Sales\Domain\Model\NewOrder;
 use Modules\Sales\Domain\Model\NewOrderLine;
 use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderShipping;
+use Modules\Sales\Domain\Model\PlacedByStaff;
 use Modules\Sales\Domain\Service\OrderShares;
 use Shared\Domain\Text\LatinDigits;
 use Shared\Domain\ValueObject\Money;
@@ -31,7 +32,7 @@ use Shared\Domain\ValueObject\StoreId;
  * languages (the English name falling back to the Arabic, answer 44) and its code, its
  * prices and kind, its shares of the coupon, the points and the VAT (§1.8); the gift; every total; the
  * rules it was placed under; the carrier and its names, or the shipping fee to be set (§9.5 #2, #11); the terms
- * ticked (flags-2026-11.md S3.3, F16).
+ * ticked (flags-2026-11.md S3.3, F16); the staff member who placed it for the customer, with their note (changes-2026-12.md §4.3).
  */
 final readonly class OrderSnapshot
 {
@@ -42,7 +43,7 @@ final readonly class OrderSnapshot
     ) {}
 
     /** @throws QuoteChanged when a size of the quote no longer exists */
-    public function of(QuoteView $quote, string $orderId, string $number, OrderContact $contact, AddressDto $address, DateTimeImmutable $placedAt, bool $isTest = false, ?AcceptedTerms $terms = null): NewOrder
+    public function of(QuoteView $quote, string $orderId, string $number, OrderContact $contact, AddressDto $address, DateTimeImmutable $placedAt, bool $isTest = false, ?AcceptedTerms $terms = null, ?PlacedByStaff $placedBy = null): NewOrder
     {
         $prices = $quote->prices;
         $totals = $quote->totals;
@@ -125,6 +126,7 @@ final readonly class OrderSnapshot
             $isTest,
             $terms,
             self::delivery($quote),
+            $placedBy,
         );
     }
 

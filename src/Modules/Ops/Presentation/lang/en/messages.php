@@ -26,6 +26,8 @@ return [
             'Thank you for your order from :store. Its number is :order.',
             'We will let you know as soon as it is approved.',
         ],
+        // An order our team placed for the customer (changes-2026-12.md §4.3).
+        'placed_by_staff' => 'Our team placed this order for you.',
         'optional' => [
             'paid' => 'Your payment of :amount is received.',
             'address' => "Delivery to:\n:recipient\n:address",

@@ -60,13 +60,23 @@ final readonly class QuoteBuilder
      * carrier asked for is picked when it serves the address, else the cheapest (gap 6.9). No way to pay asked is
      * the first offered (changes-2026-12.md §1.2 #4).
      *
+     * **Staff placing an order for the customer** (`$forStaff`, changes-2026-12.md §4.3): the email not verified and the
+     * waiting-orders limit are not refused here - placing asks each its tick (Q35, P28) -, and **no coupon and no points**
+     * (P18): the cart's coupon is left out, points never used.
+     *
      * @throws MayNotOrder|TooManyWaitingOrders|NotForYourAccount|NotOrderable|AddressNotUsable|AddressInOtherStore|WayToPayNotOffered|QuoteExpired
      */
-    public function build(StoreId $store, string $customerId, string $addressId, bool $usePoints, ?int $pointsAsked, ?WayToPay $wayToPay, ?string $carrierId = null, int $attempt = 1): QuoteView
+    public function build(StoreId $store, string $customerId, string $addressId, bool $usePoints, ?int $pointsAsked, ?WayToPay $wayToPay, ?string $carrierId = null, bool $forStaff = false, int $attempt = 1): QuoteView
     {
         // 1. The store is on, who may order, and fewer orders waiting than allowed.
-        $audience = $this->rules->audience($store, $customerId);
-        $this->rules->waiting($store, $customerId);
+        $audience = $this->rules->audience($store, $customerId, $forStaff);
+
+        if ($forStaff) {
+            $usePoints = false;
+            $pointsAsked = null;
+        } else {
+            $this->rules->waiting($store, $customerId);
+        }
 
         // 2. What may be bought — a cart with something in it first.
         $cart = $this->carts->find($store, $customerId, null);
@@ -86,7 +96,7 @@ final readonly class QuoteBuilder
         $zero = Money::zero($prices->currencyCode);
 
         // 5. The coupon — the ceiling applied by Promotions; refused, the quote carries why.
-        $couponCode = $cart?->couponCode;
+        $couponCode = $forStaff ? null : $cart?->couponCode;
         $coupon = $couponCode === null ? null : $this->promotions->applyCoupon(new CouponRequest(
             $store->value, $couponCode, $customerId, PromotionsAudience::from($audience->value), $prices,
         ));
@@ -134,7 +144,7 @@ final readonly class QuoteBuilder
         }
 
         if ($expiresAt <= $now) {
-            return $attempt === 1 ? $this->build($store, $customerId, $addressId, $usePoints, $pointsAsked, $wayToPay, $carrierId, 2) : throw new QuoteExpired;
+            return $attempt === 1 ? $this->build($store, $customerId, $addressId, $usePoints, $pointsAsked, $wayToPay, $carrierId, $forStaff, 2) : throw new QuoteExpired;
         }
 
         return new QuoteView(

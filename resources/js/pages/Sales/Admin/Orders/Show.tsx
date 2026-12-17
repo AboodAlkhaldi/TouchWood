@@ -175,6 +175,13 @@ export default function Show(order: OrderPage) {
                     <span className="text-copy-13 text-muted-foreground">{order.store.name}</span>
                 </div>
 
+                {order.placedBy === null ? null : (
+                    // An order our team placed for the customer, with the note they left (changes-2026-12.md §4.3).
+                    <Note label={t(`${W}.show.placed_by`, { name: order.placedBy.name ?? t(`${W}.show.placed_by_team`) })} data-test="placed-by">
+                        <span className="whitespace-pre-line">{order.placedBy.note}</span>
+                    </Note>
+                )}
+
                 {order.shortOfStockAt !== null ? (
                     <Note variant="warning" label={t(`${W}.orders.short`)} data-test="short-banner">
                         <span className="flex flex-wrap items-center justify-between gap-3">
@@ -374,6 +381,11 @@ function AcceptedTerms({ order, terms }: { order: OrderPage; terms: OrderTermsDa
 
     if (terms.returnsVersion !== null) {
         lines.push([t(`${W}.show.returns_accepted`, { version: figure('en', terms.returnsVersion) }), terms.returnsUrl, 'order-returns']);
+    }
+
+    // Placed by our team: the customer agreed by phone, as the staff member confirmed (changes-2026-12.md §4.3, P28).
+    if (order.placedBy !== null) {
+        lines.push([t(`${W}.show.terms_by_phone`, { name: order.placedBy.termsConfirmedBy ?? t(`${W}.show.placed_by_team`) }), null, 'order-terms-by-phone']);
     }
 
     return (

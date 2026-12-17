@@ -151,6 +151,11 @@ return [
         'vat' => 'ضريبة القيمة المضافة',
         'total' => 'الإجمالي',
         'way_to_pay' => 'طريقة الدفع',
+        // طلب قدّمه فريقنا نيابةً عن العميل (changes-2026-12.md §4.3).
+        'placed_by' => 'قدّمه :name',
+        'placed_by_team' => 'فريقنا',
+        'placed_note_forgotten' => 'حُذفت الملاحظة مع حساب العميل.',
+        'terms_by_phone' => 'وافق هاتفيًا، وأكّد ذلك :name',
         // The terms ticked at checkout (flags-2026-11.md S3.3, F16), each linking to that version's text.
         'terms_accepted' => 'الشروط والأحكام، الإصدار :version، تمت الموافقة عليها :when',
         'returns_accepted' => 'سياسة الاستبدال والاسترجاع، الإصدار :version',

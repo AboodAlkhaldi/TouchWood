@@ -28,5 +28,7 @@ final readonly class Quote
         public DateTimeImmutable $expiresAt,
         public DateTimeImmutable $createdAt,
         public int $cartVersion = 0,
+        /** The staff member who built it for the customer (changes-2026-12.md §4.3); null: the customer's own checkout. */
+        public ?string $staffId = null,
     ) {}
 }
