@@ -191,7 +191,8 @@ it('subscribes a guest from the footer, then confirms from the emailed link, on 
     $link = $match[1] ?? throw new LogicException('No confirmation link.');
     $page->navigate($link, BROWSER_PAGE_LOAD);
     expect(browserSoon($page, "document.querySelector('[data-test=\"email-link-action\"]')?.textContent === 'Confirm'"))->toBeTrue()
-        ->and((string) $page->script("document.querySelector('meta[name=\"robots\"]')?.content ?? ''"))->toBe('noindex')
+        // Inertia's <Head> sets the tag just after the page renders: wait for it.
+        ->and(browserSoon($page, "document.querySelector('meta[name=\"robots\"]')?.content === 'noindex'"))->toBeTrue()
         ->and((string) $page->script('document.documentElement.dir'))->toBe('ltr')
         ->and(DB::table('ops.subscribers')->where('email', $email)->value('confirmed_at'))->toBeNull();
 
