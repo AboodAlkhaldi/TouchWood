@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-// Content › Partners (changes-2026-12.md §2, content.md §1.13b). Wording approved for now; the owner checks the whole
+// Content › Our Clients and Dealerships (changes-2026-12.md §2, content.md §1.13b). Wording approved for now; the owner checks the whole
 // site's wording later.
 return [
-    'title' => 'Partners',
+    'title' => 'Our Clients and Dealerships',
     'subtitle' => 'Companies we worked with and dealerships, each with its own page. Their order here is the home strip\'s.',
-    'new' => 'New Partner',
-    'empty' => 'No partners yet.',
-    'empty_body' => 'A partner is published at once, with its logo.',
-    'hidden' => 'The Partners pages stay hidden until the first partner is published.',
-    'strip_count' => 'The home strip shows :count partners: the published ones ticked for it, in this order.',
-    'strip_short' => 'The home strip shows from :min partners. :count published partners are ticked for it now, so it is not drawn.',
+    'new' => 'New Client',
+    'empty' => 'No clients or dealerships yet.',
+    'empty_body' => 'A client is published at once, with its logo.',
+    'hidden' => 'The Our Clients and Dealerships pages stay hidden until the first one is published.',
+    'strip_count' => 'The home strip shows :count logos: the published ones ticked for it, in this order.',
+    'strip_short' => 'The home strip shows from :min logos. :count published ones are ticked for it now, so it is not drawn.',
     'on_strip' => 'On the strip',
     'open' => 'Open',
-    'item' => 'partner',
-    'publish' => 'Publish Partner',
-    'tabs_label' => 'The partner\'s parts',
+    'item' => 'client',
+    'publish' => 'Publish Client',
+    'tabs_label' => 'The client\'s parts',
     'tabs' => [
         'page' => 'Page',
     ],
     'kind' => [
-        'PARTNER' => 'Partner',
+        'PARTNER' => 'Client',
         'DEALERSHIP' => 'Dealership',
     ],
     'fields' => [
@@ -32,11 +32,11 @@ return [
         'about_ar' => 'About (Arabic)',
         'about_en' => 'About (English)',
         'kind' => 'Kind',
-        'kind_helper' => 'Shown on its page and as a filter on the Partners page.',
+        'kind_helper' => 'Shown on its page and as a filter on the Our Clients and Dealerships page.',
         'logo' => 'Logo',
         'logo_helper' => 'Required to publish. Shown on the home strip and on its page.',
         'on_strip' => 'Show on the home strip',
-        'on_strip_helper' => 'Its logo opens its page. Drag the partners on the Partners list to order the strip.',
+        'on_strip_helper' => 'Its logo opens its page. Drag them on the Our Clients and Dealerships list to order the strip.',
         'country_ar' => 'Country (Arabic)',
         'country_en' => 'Country (English)',
         'city_ar' => 'City (Arabic)',
@@ -63,15 +63,15 @@ return [
         'category_off' => 'switched off',
     ],
     'unpublish' => [
-        'menu' => 'Unpublish Partner',
-        'title' => 'Unpublish this partner?',
-        'body' => 'Shoppers can no longer open its page, and it leaves the home strip. It stays here as a draft. With none published, the Partners pages are hidden again.',
-        'confirm' => 'Unpublish Partner',
+        'menu' => 'Unpublish Client',
+        'title' => 'Unpublish this client?',
+        'body' => 'Shoppers can no longer open its page, and it leaves the home strip. It stays here as a draft. With none published, the Our Clients and Dealerships pages are hidden again.',
+        'confirm' => 'Unpublish Client',
     ],
     'delete' => [
-        'menu' => 'Delete Partner',
-        'title' => 'Delete this partner?',
+        'menu' => 'Delete Client',
+        'title' => 'Delete this client?',
         'body' => 'The draft is deleted for good, and its addresses are free again. A project that named it names none.',
-        'confirm' => 'Delete Partner',
+        'confirm' => 'Delete Client',
     ],
 ];

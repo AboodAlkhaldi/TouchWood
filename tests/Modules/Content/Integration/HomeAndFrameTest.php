@@ -234,7 +234,7 @@ describe('§1.5 the frame', function () {
         $footer = app(ContentFrame::class)->for(Cx::store('sa'), 'en')['footer'] ?? throw new LogicException('No footer.');
 
         // The partners' list too (changes-2026-12.md §2.3): hidden until the first partner is published.
-        expect($footer)->toMatchArray(['hidden' => ['/projects', '/blog', '/partners'], 'phone' => '+966 11 000 0000', 'email' => 'hello@example.com'])
+        expect($footer)->toMatchArray(['hidden' => ['/projects', '/blog', '/clients'], 'phone' => '+966 11 000 0000', 'email' => 'hello@example.com'])
             ->and((string) json_encode($footer['columns'] ?? null, JSON_UNESCAPED_SLASHES))->toContain('/brands/blum');
     });
 
