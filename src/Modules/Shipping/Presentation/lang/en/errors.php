@@ -55,7 +55,7 @@ return [
     ],
     'not_a_dealership' => [
         'title' => 'Dealership Not Found',
-        'detail' => 'This partner isn\'t a dealership of this store. Reload the page.',
+        'detail' => 'This isn\'t a dealership of this store. Reload the page.',
     ],
     'area_taken' => [
         'title' => 'Area Already Served',

@@ -49,7 +49,7 @@ final readonly class SitemapBuilder
         SitemapSources::PAGE => 'pages',
         SitemapSources::POST => 'blog',
         SitemapSources::PROJECT => 'projects',
-        SitemapSources::PARTNER => 'partners',
+        SitemapSources::PARTNER => 'clients',
         SitemapSources::BLOG_CATEGORY => 'blog/categories',
         SitemapSources::POLICY => 'policies',
     ];

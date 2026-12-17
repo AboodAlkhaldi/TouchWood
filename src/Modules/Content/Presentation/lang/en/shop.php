@@ -27,24 +27,24 @@ return [
     'projects' => [
         'title' => 'Projects',
     ],
-    // changes-2026-12.md §2.3: the partners and a partner's page. The map loads from Google only once Show Map is pressed.
+    // changes-2026-12.md §2.3: our clients and dealerships, and each one's page (`partner` in code). The map loads from Google only once Show Map is pressed.
     'partners' => [
-        'title' => 'Partners',
+        'title' => 'Our Clients and Dealerships',
         'kind' => 'Kind',
         'country' => 'Country',
         'all_kinds' => 'All kinds',
         'all_countries' => 'All countries',
-        'empty' => 'No partners match these choices.',
+        'empty' => 'No clients or dealerships match these choices.',
         'clear' => 'Show all',
     ],
     'partner' => [
-        'back' => 'Partners',
+        'back' => 'Our Clients and Dealerships',
         'kinds' => [
-            'PARTNER' => 'Partner',
+            'PARTNER' => 'Client',
             'DEALERSHIP' => 'Dealership',
         ],
         'photos' => 'Photos',
-        'viewer_title' => 'Partner photos',
+        'viewer_title' => 'Photos',
         'contact' => 'Contact',
         'phones' => 'Phones',
         'hours' => 'Opening hours',

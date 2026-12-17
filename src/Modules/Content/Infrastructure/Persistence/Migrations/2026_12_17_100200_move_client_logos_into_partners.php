@@ -51,7 +51,7 @@ return new class extends Migration
             }
 
             $next[$store] ??= (int) DB::table('content.partners')->where('store_id', $store)->max('strip_position') + (DB::table('content.partners')->where('store_id', $store)->exists() ? 1 : 0);
-            $nameAr = self::name($logo->name_ar) ?? self::name($logo->name_en) ?? 'شريك';
+            $nameAr = self::name($logo->name_ar) ?? self::name($logo->name_en) ?? 'عميل';
             $nameEn = self::name($logo->name_en) ?? $nameAr;
             $id = strtolower((string) Str::ulid());
 
@@ -146,7 +146,7 @@ return new class extends Migration
         try {
             $base = Slug::fromTitle("slug_{$locale}", $locale, $name)->value;
         } catch (InvalidContentInput) {
-            $base = $locale === 'ar' ? 'شريك' : 'partner';
+            $base = $locale === 'ar' ? 'عميل' : 'client';
         }
 
         $base = mb_substr($base, 0, 190);

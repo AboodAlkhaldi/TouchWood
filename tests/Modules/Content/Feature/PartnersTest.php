@@ -186,7 +186,7 @@ function partnerStripShown(string $code = 'sa'): void
 {
     Cx::editor([ContentPermissions::HOMEPAGE_MANAGE], [$code]);
     $section = DB::table('content.home_sections')->where('store_id', Fx::storeId($code))->where('type', 'CLIENT_LOGOS')->first() ?? throw new LogicException('No logos band.');
-    app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $section->id, (int) $section->version, ['heading' => ['ar' => 'شركاؤنا', 'en' => 'Our partners']]));
+    app(FillHomeSectionHandler::class)->handle(new FillHomeSection((string) $section->id, (int) $section->version, ['heading' => ['ar' => 'عملاؤنا', 'en' => 'Our clients']]));
     app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection((string) $section->id, true));
 }
 
@@ -290,7 +290,7 @@ describe('the home strip (§2.4)', function () {
         $strip = partnerStrip();
 
         expect(array_column($strip ?? [], 'name'))->toBe(array_map(static fn (int $n): string => "Partner {$n}", range(1, 7)))
-            ->and($strip[0]['link'] ?? null)->toBe('/partners/'.partnerSlug($ids[0]));
+            ->and($strip[0]['link'] ?? null)->toBe('/clients/'.partnerSlug($ids[0]));
 
         // Dragged: the last first.
         Cx::editor([ContentPermissions::PROJECT_MANAGE]);
@@ -367,8 +367,8 @@ describe('the logos moved in (§2.4, §10 Q3 (a))', function () {
             // A language missing takes the other's; an address made from the name, a fallback where it gives no letters.
             ->and(array_map(static fn (stdClass $row): array => [$row->name_ar, $row->name_en, $row->slug_ar, $row->slug_en], $rows))->toBe([
                 ['أكمي', 'Acme', 'أكمي', 'acme'],
-                ['الأفق', 'الأفق', 'الأفق', 'partner'],
-                ['Häfele', 'Häfele', 'شريك', 'hafele'],
+                ['الأفق', 'الأفق', 'الأفق', 'client'],
+                ['Häfele', 'Häfele', 'عميل', 'hafele'],
             ])
             ->and(DB::table('content.home_section_media')->count())->toBe(0)
             ->and(DB::table('content.slug_history')->where('kind', 'PARTNER')->count())->toBe(6);
@@ -428,15 +428,15 @@ describe('a project\'s partner (§2.4)', function () {
 
 describe('the pages (§2.3)', function () {
     it('hides the partners - 404 - until the first is published, then lists it (the footer\'s link: HomeAndFrameTest)', function () {
-        expect(partnerStatus('/sa/en/partners'))->toBe(404);
+        expect(partnerStatus('/sa/en/clients'))->toBe(404);
 
         $draft = partnerDraft('Draft');
 
-        expect(partnerStatus('/sa/en/partners'))->toBe(404)
-            ->and(partnerStatus('/sa/en/partners/'.partnerSlug($draft)))->toBe(404);
+        expect(partnerStatus('/sa/en/clients'))->toBe(404)
+            ->and(partnerStatus('/sa/en/clients/'.partnerSlug($draft)))->toBe(404);
 
         $id = partnerPublished('Horizon', ['cityAr' => 'جدة', 'cityEn' => 'Jeddah', 'countryAr' => 'السعودية', 'countryEn' => 'Saudi Arabia']);
-        $list = partnerPage('/sa/en/partners', 'Content/Storefront/Partners');
+        $list = partnerPage('/sa/en/clients', 'Content/Storefront/Partners');
 
         expect($list['partners'])->toHaveCount(1)
             ->and($list['partners'][0])->toMatchArray(['name' => 'Horizon', 'kind' => 'PARTNER', 'city' => 'Jeddah', 'country' => 'Saudi Arabia', 'slug' => partnerSlug($id)])
@@ -447,9 +447,9 @@ describe('the pages (§2.3)', function () {
         partnerPublished('Horizon', ['countryAr' => 'السعودية', 'countryEn' => 'Saudi Arabia']);
         partnerPublished('Delta', ['partnerKind' => 'DEALERSHIP', 'phones' => ['+966551234567'], 'countryAr' => 'الإمارات', 'countryEn' => 'UAE']);
 
-        $all = partnerPage('/sa/en/partners', 'Content/Storefront/Partners');
-        $dealers = partnerPage('/sa/en/partners?kind=DEALERSHIP', 'Content/Storefront/Partners');
-        $saudi = partnerPage('/sa/en/partners?country=Saudi%20Arabia', 'Content/Storefront/Partners');
+        $all = partnerPage('/sa/en/clients', 'Content/Storefront/Partners');
+        $dealers = partnerPage('/sa/en/clients?kind=dealership', 'Content/Storefront/Partners');
+        $saudi = partnerPage('/sa/en/clients?country=Saudi%20Arabia', 'Content/Storefront/Partners');
 
         expect(array_column($all['partners'], 'name'))->toBe(['Horizon', 'Delta'])
             ->and($all['kinds'])->toBe(['PARTNER', 'DEALERSHIP'])
@@ -469,14 +469,14 @@ describe('the pages (§2.3)', function () {
             'bodyAr' => 'نبذة', 'bodyEn' => 'About us', 'photos' => [Cx::image(), Cx::image()], 'categories' => [$category], 'products' => [$p['product']],
         ]);
 
-        $page = partnerPage('/sa/en/partners/'.partnerSlug($id), 'Content/Storefront/Partner');
+        $page = partnerPage('/sa/en/clients/'.partnerSlug($id), 'Content/Storefront/Partner');
 
         expect($page)->toMatchArray(['name' => 'Delta', 'kind' => 'DEALERSHIP', 'city' => 'Riyadh', 'country' => 'Saudi Arabia', 'addressLine' => 'King Fahd Road', 'phones' => ['+966551234567', '+966112345678'], 'hours' => 'Saturday to Thursday', 'website' => 'https://delta.example'])
             ->and($page['photos'])->toHaveCount(2)
             ->and($page['logo'])->not->toBeNull()
             ->and(array_column($page['categories'], 'slug'))->toBe([(string) DB::table('catalog.category_slugs')->where('category_id', $category)->where('locale', 'en')->where('is_current', true)->value('slug')])
             ->and($page['products'])->toHaveCount(1)
-            ->and($page['address']['alternate'])->toBe(url('/sa/ar/partners/'.rawurlencode(partnerSlug($id, 'ar'))));
+            ->and($page['address']['alternate'])->toBe(url('/sa/ar/clients/'.rawurlencode(partnerSlug($id, 'ar'))));
     });
 
     it('draws a partner\'s words as plain text: markup and a javascript: line are words, never code', function () {
@@ -485,8 +485,8 @@ describe('the pages (§2.3)', function () {
             'cityAr' => '<b>جدة</b>', 'cityEn' => '<b>Jeddah</b>',
         ]);
         app()->forgetScopedInstances();
-        $html = (string) get('/sa/en/partners/scripted')->assertOk()->getContent();
-        $page = partnerPage('/sa/en/partners/scripted', 'Content/Storefront/Partner');
+        $html = (string) get('/sa/en/clients/scripted')->assertOk()->getContent();
+        $page = partnerPage('/sa/en/clients/scripted', 'Content/Storefront/Partner');
 
         expect($page)->toMatchArray(['name' => '<script>alert(1)</script>', 'addressLine' => 'javascript:alert(2)', 'hours' => '<img src=x onerror=alert(3)>', 'city' => '<b>Jeddah</b>'])
             ->and($html)->not->toContain('<script>alert(1)', '<img src=x', '<b>Jeddah', 'href="javascript:')
@@ -500,15 +500,15 @@ describe('the pages (§2.3)', function () {
         app(SavePartnerHandler::class)->handle(new SavePartner(new DocumentInput(id: $id, storeId: null, version: 2, titleAr: 'شريك Horizon', titleEn: 'Horizon', slugEn: 'horizon-co', partnerKind: 'PARTNER', logoMediaId: Cx::image())));
 
         app()->forgetScopedInstances();
-        get("/sa/en/partners/{$old}")->assertStatus(301)->assertRedirect(url('/sa/en/partners/horizon-co'));
+        get("/sa/en/clients/{$old}")->assertStatus(301)->assertRedirect(url('/sa/en/clients/horizon-co'));
     });
 
     it('shows a partner only in its own store: an Egypt partner never in Saudi Arabia', function () {
         $egypt = partnerPublished('Nile', ['onStrip' => true], code: 'eg');
 
-        expect(partnerStatus('/sa/en/partners'))->toBe(404)
-            ->and(partnerStatus('/sa/en/partners/'.partnerSlug($egypt)))->toBe(404)
-            ->and(partnerStatus('/eg/en/partners/'.partnerSlug($egypt)))->toBe(200);
+        expect(partnerStatus('/sa/en/clients'))->toBe(404)
+            ->and(partnerStatus('/sa/en/clients/'.partnerSlug($egypt)))->toBe(404)
+            ->and(partnerStatus('/eg/en/clients/'.partnerSlug($egypt)))->toBe(200);
     });
 
     it('lists the partners and each published partner in the store\'s sitemap, in both languages', function () {
@@ -519,8 +519,8 @@ describe('the pages (§2.3)', function () {
 
         $xml = implode('', array_column(app(SitemapBuilder::class)->build($store, app(PlatformApi::class)->stores(), 'https://touchwood.test'), 'xml'));
 
-        expect($xml)->toContain('<loc>https://touchwood.test/sa/en/partners</loc>', '<loc>https://touchwood.test/sa/ar/partners</loc>', '<loc>https://touchwood.test/sa/en/partners/'.partnerSlug($id).'</loc>')
-            ->and($xml)->not->toContain('/partners/'.partnerSlug(DB::table('content.partners')->where('status', 'DRAFT')->value('id')));
+        expect($xml)->toContain('<loc>https://touchwood.test/sa/en/clients</loc>', '<loc>https://touchwood.test/sa/ar/clients</loc>', '<loc>https://touchwood.test/sa/en/clients/'.partnerSlug($id).'</loc>')
+            ->and($xml)->not->toContain('/clients/'.partnerSlug(DB::table('content.partners')->where('status', 'DRAFT')->value('id')));
     });
 });
 
@@ -531,22 +531,22 @@ describe('the map (§2.3)', function () {
         $street = partnerPublished('Street', ['addressAr' => 'طريق الملك فهد', 'addressEn' => 'King Fahd Road', 'cityAr' => 'الرياض', 'cityEn' => 'Riyadh']);
         $nowhere = partnerPublished('Nowhere');
 
-        expect(partnerPage('/sa/en/partners/'.partnerSlug($point), 'Content/Storefront/Partner')['map'])->toBe('https://www.google.com/maps/embed/v1/place?key=test-key&q=24.7136%2C46.6753&language=en')
-            ->and(partnerPage('/sa/ar/partners/'.rawurlencode(partnerSlug($street, 'ar')), 'Content/Storefront/Partner')['map'])->toBe('https://www.google.com/maps/embed/v1/place?key=test-key&q='.rawurlencode('طريق الملك فهد, الرياض').'&language=ar')
-            ->and(partnerPage('/sa/en/partners/'.partnerSlug($nowhere), 'Content/Storefront/Partner'))->toMatchArray(['map' => null, 'mapLink' => null]);
+        expect(partnerPage('/sa/en/clients/'.partnerSlug($point), 'Content/Storefront/Partner')['map'])->toBe('https://www.google.com/maps/embed/v1/place?key=test-key&q=24.7136%2C46.6753&language=en')
+            ->and(partnerPage('/sa/ar/clients/'.rawurlencode(partnerSlug($street, 'ar')), 'Content/Storefront/Partner')['map'])->toBe('https://www.google.com/maps/embed/v1/place?key=test-key&q='.rawurlencode('طريق الملك فهد, الرياض').'&language=ar')
+            ->and(partnerPage('/sa/en/clients/'.partnerSlug($nowhere), 'Content/Storefront/Partner'))->toMatchArray(['map' => null, 'mapLink' => null]);
     });
 
     it('is a link to Google Maps with no key on the server', function () {
         $id = partnerPublished('Point', ['mapPoint' => '24.7136, 46.6753']);
 
-        expect(partnerPage('/sa/en/partners/'.partnerSlug($id), 'Content/Storefront/Partner'))->toMatchArray(['map' => null, 'mapLink' => 'https://www.google.com/maps/search/?api=1&query=24.7136%2C46.6753']);
+        expect(partnerPage('/sa/en/clients/'.partnerSlug($id), 'Content/Storefront/Partner'))->toMatchArray(['map' => null, 'mapLink' => 'https://www.google.com/maps/search/?api=1&query=24.7136%2C46.6753']);
     });
 
     it('draws no frame from Google before Show Map is pressed', function () {
         config(['services.google_maps.embed_key' => 'test-key']);
         $id = partnerPublished('Point', ['mapPoint' => '24.7136, 46.6753']);
         app()->forgetScopedInstances();
-        $html = (string) get('/sa/en/partners/'.partnerSlug($id))->assertOk()->getContent();
+        $html = (string) get('/sa/en/clients/'.partnerSlug($id))->assertOk()->getContent();
 
         expect($html)->not->toContain('<iframe')
             ->and(preg_match('#<(iframe|script|link|img)[^>]+(src|href)="https://(www\.)?google\.com#i', $html))->toBe(0);
@@ -583,8 +583,8 @@ describe('the queries (owner, 2026-10-19: 8 a shop page is a target, not a cap)'
         $counts = [
             'home before' => $home,
             'home' => partnerQueries('/sa/en'),
-            'partners' => partnerQueries('/sa/en/partners'),
-            'partner' => partnerQueries('/sa/en/partners/'.partnerSlug($id)),
+            'partners' => partnerQueries('/sa/en/clients'),
+            'partner' => partnerQueries('/sa/en/clients/'.partnerSlug($id)),
         ];
 
         // Measured 2026-12-17, warm, as ShopPagesTest's: every page the frame's 6. The home's strip rides its cached Content

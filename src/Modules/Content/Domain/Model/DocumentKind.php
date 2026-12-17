@@ -25,7 +25,7 @@ enum DocumentKind: string
             self::Page => '/pages/',
             self::Post => '/blog/',
             self::Project => '/projects/',
-            self::Partner => '/partners/',
+            self::Partner => '/clients/',
         };
     }
 
