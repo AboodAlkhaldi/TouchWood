@@ -19,5 +19,7 @@ final class MessageFormPageData extends Data
         public array $toOne,
         public array $toMany,
         public string $storeCode,
+        /** The customer a link named (a customer's cart), when the writer may write to them in this store: chosen already. */
+        public ?CustomerToMessageData $customer = null,
     ) {}
 }
