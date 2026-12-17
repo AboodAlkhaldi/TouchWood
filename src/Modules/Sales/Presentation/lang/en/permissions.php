@@ -6,6 +6,7 @@ declare(strict_types=1);
 // store's shop, the jobs the role editor shows under Orders, the admin-only settings, the system's work.
 return [
     'cart' => [
+        'view' => 'View customers\' carts',
         'manage' => 'Keep my cart',
     ],
     'guest_cart' => [

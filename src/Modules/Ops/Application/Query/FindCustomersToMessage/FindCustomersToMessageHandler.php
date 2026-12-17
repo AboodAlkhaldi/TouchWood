@@ -12,6 +12,7 @@ use Shared\Application\Authorizer;
 use Shared\Application\PermissionScope;
 use Shared\Application\Unauthorized;
 use Shared\Domain\Error\DomainError;
+use Shared\Infrastructure\Persistence\Ulids;
 
 /**
  * Finds the customer a message goes to (ops.md §1.8: "found by name, email or phone"), under
@@ -60,5 +61,26 @@ final readonly class FindCustomersToMessageHandler
         }
 
         return $found;
+    }
+
+    /**
+     * One customer by id, for the composer opened from a link (a customer's cart): the same answer the search gives -
+     * registered in the chosen store, one the reader may view and write to, never an anonymized one - or null,
+     * and the composer opens as if none was named.
+     *
+     * @throws DomainError|InvalidOpsInput|Unauthorized
+     */
+    public function one(string $storeId, string $customerId): ?CustomerToMessage
+    {
+        $store = $this->writers->store($storeId);
+        $this->authorizer->authorize(OpsPermissions::MESSAGE_SEND_ONE, PermissionScope::store($store->storeId()));
+        $customerId = strtolower(trim($customerId));
+        $customer = Ulids::valid($customerId) ? $this->access->customer($customerId) : null;
+
+        if ($customer === null || strtolower($customer->homeStoreId) !== $store->id || ! $this->writers->mayWriteToOne($customer)) {
+            return null;
+        }
+
+        return new CustomerToMessage(strtolower($customer->id), $customer->firstName, $customer->lastName, $customer->email, $customer->phone, $store->code);
     }
 }

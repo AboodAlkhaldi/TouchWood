@@ -24,6 +24,9 @@ return [
     'category.ranked' => 'Category placed in the store menu',
     'category.audience_set' => 'Who sees the category in the store changed',
     'category.image_detached' => 'Category photo removed with its file',
+    'category.banner_detached' => 'Category banner removed with its file',
+    'category.default_banner_set' => 'The store\'s default category banner changed',
+    'category.default_banner_detached' => 'The store\'s default category banner removed with its file',
 
     'attribute.added' => 'Attribute added',
     'attribute.edited' => 'Attribute edited',

@@ -17,6 +17,7 @@ use Modules\Catalog\Application\Query\Lists\ReachedProductRow;
 use Modules\Catalog\Application\Query\Lists\ValueRow;
 use Modules\Catalog\Application\Query\Lists\WarrantyRow;
 use Modules\Catalog\Application\Query\Lists\WordPairRow;
+use Modules\Catalog\Domain\ValueObject\CategoryBanner;
 use Shared\Infrastructure\Persistence\Ulids;
 use stdClass;
 
@@ -67,7 +68,7 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
     public function categories(?string $storeId, ?string $baseStoreId): array
     {
         $rows = $this->db->table('catalog.categories as c')
-            ->select(['c.id', 'c.parent_id', 'c.name_ar', 'c.name_en', 'c.is_active', 'c.deactivated_with_parent', 'c.image_media_id', 'c.description_ar', 'c.description_en'])
+            ->select(['c.id', 'c.parent_id', 'c.name_ar', 'c.name_en', 'c.is_active', 'c.deactivated_with_parent', 'c.image_media_id', 'c.description_ar', 'c.description_en', 'c.banner_photo_media_id', 'c.banner_has_words', 'c.banner_art_ar_media_id', 'c.banner_art_en_media_id', 'c.banner_line_ar', 'c.banner_line_en'])
             ->selectSub($this->slug('catalog.category_slugs', 's.category_id', 'c.id', 'ar'), 'slug_ar')
             ->selectSub($this->slug('catalog.category_slugs', 's.category_id', 'c.id', 'en'), 'slug_en')
             ->selectSub($this->count('catalog.products as p', 'p.category_id', 'c.id'), 'products')
@@ -96,6 +97,9 @@ final readonly class DatabaseCatalogListReads implements CatalogListReads
             (bool) $row->for_companies,
             self::text($row->description_ar),
             self::text($row->description_en),
+            CategoryBanner::reconstitute((bool) $row->banner_has_words, self::text($row->banner_photo_media_id), self::text($row->banner_art_ar_media_id), self::text($row->banner_art_en_media_id)),
+            self::text($row->banner_line_ar),
+            self::text($row->banner_line_en),
         ))->all());
     }
 

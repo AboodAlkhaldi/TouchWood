@@ -66,6 +66,44 @@ final readonly class ShopCatalog
         return $this->reader->sellsWholesale($store->value);
     }
 
+    /**
+     * Every banner a category's page may show in the store, by who holds it - a category's id, or empty for the store's
+     * default (changes-2026-12.md §5).
+     *
+     * @return array<string, array{owner: string, has_words: bool, photo: string|null, art_ar: string|null, art_en: string|null, line_ar: string|null, line_en: string|null}>
+     */
+    public function banners(StoreId $store): array
+    {
+        $found = [];
+
+        foreach ($this->reader->banners($store->value) as $row) {
+            $found[$row['owner']] = $row;
+        }
+
+        return $found;
+    }
+
+    /**
+     * The banner a category's page shows: its own, else the nearest category above it that has one, else the store's
+     * default, else none.
+     *
+     * @template T of array<string, mixed>
+     *
+     * @param  array<string, T>  $banners  by who holds it, as banners() answers
+     * @param  list<string>  $ids  the category and those above it, from the top
+     * @return T|null
+     */
+    public static function nearest(array $banners, array $ids): ?array
+    {
+        foreach ([...array_reverse($ids), ''] as $owner) {
+            if (isset($banners[$owner])) {
+                return $banners[$owner];
+            }
+        }
+
+        return null;
+    }
+
     /** The base store, whose menu order a store follows until its admins place it (amendment 5(a)). */
     public function baseStore(): ?string
     {
