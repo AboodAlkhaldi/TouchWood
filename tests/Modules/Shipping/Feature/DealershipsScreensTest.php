@@ -42,9 +42,10 @@ use function Pest\Laravel\seed;
 // are three (the mode, the order sides with their area counts, Content's dealerships); the tab's are its partner, its order
 // side and its areas, the places and the places above them, the mode, and the store's countries with their names. The rest
 // is the panel's frame (the session, the menu and its counts, the bell), as on every page. Neither grows with the
-// dealerships or their areas.
+// dealerships or their areas. The tab's Money block (changes-2026-12.md §3.8 #1, 2026-12-17) adds Sales' read of the
+// dealership's money: one query with nothing in the days (46 measured), two with something - 47 at most.
 const DEALERSHIPS_SCREEN_LIST_QUERIES = 40;
-const DEALERSHIPS_SCREEN_PAGE_QUERIES = 45;
+const DEALERSHIPS_SCREEN_PAGE_QUERIES = 47;
 
 uses(RefreshDatabase::class);
 

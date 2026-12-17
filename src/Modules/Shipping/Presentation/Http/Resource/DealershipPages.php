@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Shipping\Presentation\Http\Resource;
 
+use Carbon\CarbonImmutable;
+use DateTimeImmutable;
 use Illuminate\Contracts\Foundation\Application;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Contracts\StoreChoices;
@@ -17,6 +19,7 @@ use Modules\Shipping\Application\Query\PlaceRow;
 use Modules\Shipping\Application\Query\ViewDealership\ViewDealership;
 use Modules\Shipping\Application\Query\ViewDealership\ViewDealershipHandler;
 use Modules\Shipping\Application\ShippingPermissions;
+use Modules\Shipping\Public\Contracts\DealershipMoney;
 use Shared\Application\Unauthorized;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
@@ -40,6 +43,7 @@ final readonly class DealershipPages
         private Application $app,
         private StoreChoices $choices,
         private PlatformApi $platform,
+        private DealershipMoney $money,
     ) {}
 
     /**
@@ -79,11 +83,12 @@ final readonly class DealershipPages
     }
 
     /**
-     * A dealership's Orders tab. A partner that is no dealership of the store is not found there.
+     * A dealership's Orders tab, with its Money block over the days asked (changes-2026-12.md §3.8 #1). A partner that is
+     * no dealership of the store is not found there.
      *
      * @throws Unauthorized
      */
-    public function dealership(?string $storeCode, string $partnerId, ViewDealershipHandler $view): DealershipPage
+    public function dealership(?string $storeCode, string $partnerId, ViewDealershipHandler $view, ?string $from = null, ?string $to = null): DealershipPage
     {
         [$store] = $this->store($storeCode, self::ORDERS_JOBS);
         $locale = $this->locale();
@@ -115,7 +120,31 @@ final readonly class DealershipPages
             $store->currencySymbol($locale),
             $store->currencyExponent,
             route('content.admin.partners.edit', ['document' => $read->partner->id], false),
+            $this->moneyOf($store, $read->partner->id, $from, $to, $locale),
         );
+    }
+
+    /** The Money block: this month so far unless both days are asked; null for a reader who may not see it. */
+    private function moneyOf(StoreDto $store, string $partnerId, ?string $from, ?string $to, string $locale): ?DealershipMoneyData
+    {
+        $today = CarbonImmutable::now($store->timezone)->format('Y-m-d');
+        [$first, $last] = [self::day($from), self::day($to)];
+        [$first, $last] = $first === null || $last === null ? [substr($today, 0, 8).'01', $today] : ($first <= $last ? [$first, $last] : [$last, $first]);
+        $read = $this->money->of(StoreId::fromString($store->id), $partnerId, new DateTimeImmutable($first), new DateTimeImmutable($last));
+
+        return $read === null ? null : new DealershipMoneyData(
+            $first, $last, $today, $read->orders,
+            MoneyData::of($read->ordersTotal, $store, $locale), MoneyData::of($read->paidTo, $store, $locale), MoneyData::of($read->refundsThrough, $store, $locale),
+            $store->timezone,
+        );
+    }
+
+    /** A day as `Y-m-d`, or null. */
+    private static function day(?string $value): ?string
+    {
+        $parsed = $value !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? DateTimeImmutable::createFromFormat('!Y-m-d', $value) : false;
+
+        return $parsed !== false && $parsed->format('Y-m-d') === $value ? $value : null;
     }
 
     /**

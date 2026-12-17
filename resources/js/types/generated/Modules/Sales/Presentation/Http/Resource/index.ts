@@ -155,6 +155,25 @@ export type DealershipChoiceData = {
 id: string,
 name: string,
 };
+export type DealershipMoneyRowData = {
+partnerId: string | null,
+name: string,
+orders: number,
+ordersTotal: MoneyData,
+paidTo: MoneyData,
+refundsThrough: MoneyData,
+};
+export type DealershipsReportPage = {
+storeCode: string,
+stores: SalesStoreData[],
+from: string,
+to: string,
+today: string,
+rows: DealershipMoneyRowData[],
+total: DealershipMoneyRowData,
+byDealerships: boolean,
+storeTimezone: string,
+};
 export type EditGiftData = {
 levelId: string,
 name: string,
@@ -631,6 +650,7 @@ refundDueDecimal: string | null,
 storeTimezone: string,
 exponent: number,
 preview: ReturnPreviewData | null,
+throughDealership: boolean,
 };
 export type ReturnPhotoData = {
 mediaId: string,

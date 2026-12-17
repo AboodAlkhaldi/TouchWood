@@ -54,6 +54,15 @@ interface ShippingApi
     public function deliveryMode(StoreId $store): DeliveryMode;
 
     /**
+     * Which of these stores deliver by dealerships now (changes-2026-12.md §3.8 #3: the admin home's All / Site /
+     * Dealerships), their ids lower-cased. One query, however many stores.
+     *
+     * @param  list<StoreId>  $stores
+     * @return list<string>
+     */
+    public function dealershipStores(array $stores): array;
+
+    /**
      * "Dealership orders: staff contact only" (§3.6): on, a dealership order's only way to pay is Staff contact and its
      * money goes to the dealership (`money_to = DEALERSHIP`); off, the store's ways to pay apply and the money comes to
      * us. Meant for a store in dealerships mode; read once at placing (P13). One query.

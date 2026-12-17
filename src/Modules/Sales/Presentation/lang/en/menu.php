@@ -6,4 +6,5 @@ declare(strict_types=1);
 return [
     'returns' => 'Returns',
     'orders' => 'Orders',
+    'dealerships_report' => 'Dealerships',
 ];

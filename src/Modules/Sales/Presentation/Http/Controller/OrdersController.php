@@ -32,10 +32,14 @@ use Modules\Sales\Application\Command\MarkCameBack\MarkCameBack;
 use Modules\Sales\Application\Command\MarkCameBack\MarkCameBackHandler;
 use Modules\Sales\Application\Command\MarkDelivered\MarkDelivered;
 use Modules\Sales\Application\Command\MarkDelivered\MarkDeliveredHandler;
+use Modules\Sales\Application\Command\MarkPaidToDealership\MarkPaidToDealership;
+use Modules\Sales\Application\Command\MarkPaidToDealership\MarkPaidToDealershipHandler;
 use Modules\Sales\Application\Command\RecordPayment\RecordPayment;
 use Modules\Sales\Application\Command\RecordPayment\RecordPaymentHandler;
 use Modules\Sales\Application\Command\RecordRefund\RecordRefund;
 use Modules\Sales\Application\Command\RecordRefund\RecordRefundHandler;
+use Modules\Sales\Application\Command\RefundThroughDealership\RefundThroughDealership;
+use Modules\Sales\Application\Command\RefundThroughDealership\RefundThroughDealershipHandler;
 use Modules\Sales\Application\Command\RejectOrder\RejectOrder;
 use Modules\Sales\Application\Command\RejectOrder\RejectOrderHandler;
 use Modules\Sales\Application\Command\RequestOrderPayment\RequestOrderPayment;
@@ -236,6 +240,22 @@ final readonly class OrdersController
             $order, self::text($request, 'amount'), self::text($request, 'way'), self::optional($request, 'reference'), self::optional($request, 'note'),
             self::text($request, 'happened_on'), self::requestId($request),
         )), 'refund');
+    }
+
+    /** Paid to the dealership (changes-2026-12.md §3.6 #1): the amount it confirmed, the balance owed to start with. */
+    public function dealershipPayment(Request $request, string $order, MarkPaidToDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new MarkPaidToDealership(
+            $order, self::text($request, 'amount'), self::text($request, 'happened_on'), self::optional($request, 'note'), self::requestId($request),
+        )), 'dealership_payment');
+    }
+
+    /** Refund through the dealership (changes-2026-12.md §3.6 #2). */
+    public function dealershipRefund(Request $request, string $order, RefundThroughDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new RefundThroughDealership(
+            $order, self::text($request, 'amount'), self::text($request, 'happened_on'), self::optional($request, 'note'), self::requestId($request),
+        )), 'dealership_refund');
     }
 
     public function void(Request $request, string $order, VoidMoneyRecordHandler $handler, ViewOrderHandler $view, ListCarriersHandler $carriers): RedirectResponse

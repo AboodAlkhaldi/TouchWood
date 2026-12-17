@@ -37,5 +37,7 @@ final class HomeCardBlock extends Data
         /** @var list<HomeStorePanel> */
         public array $panels = [],
         public ?HomeAction $action = null,
+        /** Whose money its figures show - "All", "Site" or "Dealerships" - while the home offers the choice (dashboard.md §11). */
+        public ?string $money = null,
     ) {}
 }

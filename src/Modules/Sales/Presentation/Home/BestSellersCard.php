@@ -50,13 +50,13 @@ final readonly class BestSellersCard implements HomeCard
             strtolower($store->code),
             SalesHome::name($store),
             table: $this->table($store, $scope),
-        ), $stores));
+        ), $stores), byMoney: true);
     }
 
     private function table(StoreDto $store, HomeScope $scope): HomeTable
     {
         $range = $scope->range($store->timezone);
-        $sold = $this->reports->productSales($store->storeId(), $range->from, $range->to, null, self::LISTED)->rows;
+        $sold = $this->reports->productSales($store->storeId(), $range->from, $range->to, null, self::LISTED, SalesHome::moneyScope($scope))->rows;
         $locale = SalesHome::locale();
         $rows = [];
 

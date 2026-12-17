@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\AdminArea;
 use Illuminate\Support\Facades\Route;
+use Modules\Sales\Presentation\Http\Controller\DealershipsReportController;
 use Modules\Sales\Presentation\Http\Controller\OrdersController;
 use Modules\Sales\Presentation\Http\Controller\ReturnsController;
 
@@ -44,8 +45,14 @@ Route::prefix(AdminArea::PREFIX)
         Route::post('orders/{order}/request-payment', [OrdersController::class, 'requestPayment'])->name('sales.admin.orders.request-payment');
         Route::post('orders/{order}/withdraw-request', [OrdersController::class, 'withdrawRequest'])->name('sales.admin.orders.withdraw-request');
         Route::post('orders/{order}/refund', [OrdersController::class, 'refund'])->name('sales.admin.orders.refund');
+        // Money in a dealerships store (changes-2026-12.md §3.6): paid to the dealership, and refunds through it.
+        Route::post('orders/{order}/dealership-payment', [OrdersController::class, 'dealershipPayment'])->name('sales.admin.orders.dealership-payment');
+        Route::post('orders/{order}/dealership-refund', [OrdersController::class, 'dealershipRefund'])->name('sales.admin.orders.dealership-refund');
         Route::post('orders/{order}/void', [OrdersController::class, 'void'])->name('sales.admin.orders.void');
         Route::post('orders/{order}/clear-short', [OrdersController::class, 'clearShort'])->name('sales.admin.orders.clear-short');
+
+        // The Dealerships report (changes-2026-12.md §3.8 #2), beside Ops' reports.
+        Route::get('reports/dealerships', [DealershipsReportController::class, 'index'])->name('sales.admin.dealerships-report');
 
         Route::get('returns', [ReturnsController::class, 'index'])->name('sales.admin.returns');
         Route::get('returns/{return}', [ReturnsController::class, 'show'])->name('sales.admin.returns.show');

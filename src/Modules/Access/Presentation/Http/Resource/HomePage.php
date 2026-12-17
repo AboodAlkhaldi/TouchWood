@@ -39,5 +39,9 @@ final class HomePage extends Data
         public array $actions = [],
         /** When the oldest figure shown was read (§7, D11), ISO 8601; null with nothing shown. */
         public ?string $readAt = null,
+        /** Whose money the figures read: a HomeMoney (dashboard.md §11). */
+        public string $money = 'all',
+        /** @var list<HomePeriodBlock> All / Site / Dealerships; none while the scope holds no dealerships store (P15) */
+        public array $moneys = [],
     ) {}
 }

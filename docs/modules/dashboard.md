@@ -243,3 +243,31 @@ new:
 | 9 | Each card's figures kept per **reader**, store, period and language (D11 named store, period and language) | Who may see what differs by reader; the reader in the key keeps one person's figures from another's. Each reader pays one cold read |
 | 10 | Today's Report on a day still running | Ops' own "Today So Far" (ops.md, Daily Reports) |
 | 1, 6 | No trend line on New Customers; no link on Cancelled and Came Back | Decided by the owner above |
+
+---
+
+## 11 · Amendment: All / Site / Dealerships (changes-2026-12.md §3.8, owner 2026-12-17)
+
+The owner's answer R5-1 (a), picks P15 and P24; built 2026-12-17.
+
+1. **A choice at the top, All / Site / Dealerships** (`HomeMoney`), beside the period, **starting on All**, kept in the
+   address like the period (`/admin?store=eg&period=month&money=site`; anything else reads as All). "Site" is the orders
+   whose money comes to us (`money_to = STORE`), "Dealerships" those whose customers pay a dealership
+   (`money_to = DEALERSHIP`; sales.md §9.15).
+2. **Shown only when the scope holds a store that delivers by dealerships now (P15)** — the store chosen, or for All Stores
+   any store the reader's Sales sections speak for — asked of Shipping in one query on every visit (`HomeMoneyChoice`,
+   bound by Sales; Platform's default offers none). Otherwise the home reads All whatever the address asks.
+3. **To everyone who sees the dashboard (P24)**: the choice changes only Sales' sections, so a reader without
+   `sales.order.view` has nothing it would change and is not offered it.
+4. **Every number and chart says which one it shows** (R5-1 (a)): each section that follows the choice (B Sales, Orders,
+   Average Order; C; D; E; G; H; I) carries a label "All", "Site" or "Dealerships" by its title while the choice is offered
+   (`HomeCardData::$byMoney`, `HomeCardBlock::$money`). **New Customers, the rating and Needs Attention follow no choice**
+   (Returns Waiting and Transfers Overdue included): under All they carry no label, and while Site or Dealerships is chosen
+   they say **"Whole store"** (the builder's pick, the simplest after review: no other read takes the scope). Orders Now's
+   links open the Orders list unfiltered by it.
+5. **"Money received by way"** (I) shows a dealership's money as its own part, "Through the dealership", under All and
+   Dealerships — never under Site.
+6. **Kept 5 minutes** (D11) per reader, store, period, language **and the choice** while it is offered; Refresh keeps it.
+7. **Queries (warm):** +1 on every visit for the choice — a Super Admin 16 → **17**, staff viewing one store's orders 11 →
+   **12** (`AdminDashboardTest`, recorded as the owner's rule on budgets asks).
+

@@ -18,6 +18,7 @@ use Tests\Modules\Access\Support\AdminBrowser;
 use Tests\Modules\Access\Support\FakeBreachList;
 use Tests\Modules\Access\Support\RecordingSecurityMessages;
 use Tests\Modules\Sales\Support\CheckoutFixtures as Cx;
+use Tests\Modules\Sales\Support\DealershipFixtures as Dx;
 use Tests\TestCase;
 
 use function Pest\Laravel\seed;
@@ -250,6 +251,47 @@ it('refuses Refresh for a store that is not the reader\'s, as the home does', fu
     $browser->post('/admin/home/refresh', ['store' => 'eg', 'period' => 'month'])->assertForbidden();
 });
 
+it('offers All / Site / Dealerships only with a dealerships store, every Sales section saying which it shows (dashboard.md §11)', function () {
+    // Saudi Arabia: a carriers order, then the store turns to dealerships and takes a dealership order (P15). Egypt
+    // delivers by carriers.
+    adminDashboardOrder();
+    Fx::asSystem(static function (): void {
+        Dx::mode('DEALERSHIPS');
+        Dx::serve(Dx::partner('City Motors'), [Dx::region()]);
+        Dx::order();
+    });
+    adminDashboardLater();
+    $browser = adminDashboardSignIn(Fx::staffWith([SalesPermissions::ORDER_VIEW, OpsPermissions::REPORT_DAILY], ['sa', 'eg']));
+
+    // A carriers store: no choice, whatever the address asks, and no section labelled.
+    $carriers = adminDashboardPage($browser, '/admin?store=eg&money=dealerships');
+
+    expect($carriers['moneys'])->toBe([])
+        ->and($carriers['money'])->toBe('all')
+        ->and(array_filter(array_column($carriers['sections'], 'money')))->toBe([]);
+
+    $orders = static function (array $page): int {
+        $section = array_values(array_filter($page['sections'], static fn (array $one): bool => $one['key'] === 'sales.orders'))[0];
+
+        return (int) $section['metrics'][0]['lines'][0]['value']['value'];
+    };
+    $all = adminDashboardPage($browser, '/admin?store=sa&period=today');
+    $site = adminDashboardPage($browser, '/admin?store=sa&period=today&money=site');
+    $dealerships = adminDashboardPage($browser, '/admin?store=sa&period=today&money=dealerships');
+
+    expect(array_column($all['moneys'], 'value'))->toBe(['all', 'site', 'dealerships'])
+        ->and(array_column($all['moneys'], 'label'))->toBe(['All', 'Site', 'Dealerships'])
+        ->and($all['money'])->toBe('all')
+        ->and($dealerships['money'])->toBe('dealerships')
+        // Every number and chart of Sales says which it shows; New Customers follows no choice.
+        ->and(array_column(array_filter($all['sections'], static fn (array $one): bool => $one['key'] !== 'sales.new_customers'), 'money', 'key'))->each->toBe('All')
+        ->and(array_column($all['sections'], 'money', 'key')['sales.new_customers'])->toBeNull()
+        ->and(array_column($dealerships['sections'], 'money', 'key')['sales.sales'])->toBe('Dealerships')
+        // A section that follows no choice says so while Site or Dealerships is chosen.
+        ->and(array_column($dealerships['sections'], 'money', 'key')['sales.new_customers'])->toBe('Whole store')
+        ->and([$orders($all), $orders($site), $orders($dealerships)])->toBe([2, 1, 1]);
+});
+
 it('reads a warm home in a recorded number of queries, whatever the sections', function (Closure $reader, int $recorded) {
     adminDashboardOrder();
     adminDashboardLater();
@@ -271,6 +313,8 @@ it('reads a warm home in a recorded number of queries, whatever the sections', f
     // reads its own. The rest is the panel's frame: the session (2: its row, its write), the cache reads of the
     // stores, permissions and settings (6), the person (1), and the menu's counts the reader is shown - for a Super
     // Admin low stock, prices, sync, shipping, failed jobs and the inbox (6); for this staff member the inbox (1).
-    'a Super Admin, every section' => [fn () => Fx::staff(superAdmin: true), 16],
-    'staff viewing one store\'s orders' => [fn () => Fx::staffWith([SalesPermissions::ORDER_VIEW], ['sa']), 11],
+    // +1 from 2026-12-17 for both (dashboard.md §11): whether a store of the scope delivers by dealerships, for All / Site /
+    // Dealerships - one read of Shipping for every store, asked on every visit as who may see what is.
+    'a Super Admin, every section' => [fn () => Fx::staff(superAdmin: true), 17],
+    'staff viewing one store\'s orders' => [fn () => Fx::staffWith([SalesPermissions::ORDER_VIEW], ['sa']), 12],
 ]);

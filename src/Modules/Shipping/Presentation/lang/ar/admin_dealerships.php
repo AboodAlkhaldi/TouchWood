@@ -57,6 +57,22 @@ return [
         'page' => 'الصفحة',
         'orders' => 'الطلبات',
     ],
+    // A dealership's Money block (changes-2026-12.md §3.8 #1): its orders and money over the days chosen.
+    'money' => [
+        'title' => 'الأموال',
+        'body' => 'طلباته المحتسبة التي قُدّمت في هذه الأيام، وما سُجّل أنه دُفع له، والمسترد عن طريقه. لا شيء منها مال استلمه المتجر.',
+        'days' => 'الأيام',
+        'any_date' => 'اختر الأيام',
+        'preset_today' => 'اليوم',
+        'preset_week' => 'آخر 7 أيام',
+        'preset_month' => 'آخر 30 يومًا',
+        'preset_month_to_date' => 'الشهر حتى اليوم',
+        'days_helper' => 'تُحسب الأيام بتوقيت المتجر.',
+        'orders' => 'الطلبات',
+        'orders_total' => 'إجمالي الطلبات',
+        'paid_to' => 'المدفوع للوكيل',
+        'refunds_through' => 'المسترد عن طريقه',
+    ],
     'form' => [
         'emails' => 'بريد الطلبات',
         'emails_help' => 'العناوين التي تُرسل إليها طلباته: من 1 إلى 3.',

@@ -49,6 +49,6 @@ final readonly class SalesFigureCard implements HomeCard
             );
         }
 
-        return new HomeCardData([], size: HomeSize::Quarter, metrics: [new HomeMetric((string) __('sales::home.sales.title'), $lines)]);
+        return new HomeCardData([], size: HomeSize::Quarter, byMoney: true, metrics: [new HomeMetric((string) __('sales::home.sales.title'), $lines)]);
     }
 }

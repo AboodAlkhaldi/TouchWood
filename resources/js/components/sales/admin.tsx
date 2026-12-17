@@ -236,9 +236,11 @@ function today(zone: string): string {
 
 /**
  * Record Payment… and Record Refund… (§1.9). A payment is the whole amount still owed, shown and never typed
- * (the owner's R3-1, §4.2 B1); a refund any amount up to what the order holds.
+ * (the owner's R3-1, §4.2 B1); a refund any amount up to what the order holds. On an order whose money goes to its
+ * dealership (changes-2026-12.md §3.6), Paid to the Dealership… - the amount it confirmed, the balance owed to start
+ * with - and Refund Through the Dealership…: an amount, the day and an optional note, no way and no reference.
  */
-export function MoneyDialog({ open, onOpenChange, url, kind, amount, zone, exponent, initial = '', feePending = false }: Open & { url: string; kind: 'payment' | 'refund'; amount: MoneyData; zone: string; /** The order currency's decimals. */ exponent: number; /** A refund's amount to start with (a completed return's); a payment's, the owed amount shown, sent back to be checked. */ initial?: string; /** The fee is still to be set: a payment says it leaves it out (E14). */ feePending?: boolean }) {
+export function MoneyDialog({ open, onOpenChange, url, kind, amount, zone, exponent, initial = '', feePending = false }: Open & { url: string; kind: 'payment' | 'refund' | 'dealership_payment' | 'dealership_refund'; amount: MoneyData; zone: string; /** The order currency's decimals. */ exponent: number; /** A refund's amount to start with (a completed return's); a payment's, the owed amount shown, sent back to be checked. */ initial?: string; /** The fee is still to be set: a payment says it leaves it out (E14). */ feePending?: boolean }) {
     const t = useTranslator();
     const requestId = useRequestId(open);
     const [typed, setTyped] = useState('');
@@ -247,12 +249,14 @@ export function MoneyDialog({ open, onOpenChange, url, kind, amount, zone, expon
     const [note, setNote] = useState('');
     const [day, setDay] = useState(() => today(zone));
     const { busy, send } = useSend(url, () => onOpenChange(false));
-    const refund = kind === 'refund';
+    const dealership = kind === 'dealership_payment' || kind === 'dealership_refund';
+    const refund = kind === 'refund' || kind === 'dealership_refund';
+    const typedAmount = refund || dealership;
     const checks = useChecks(
         [
-            ...(refund ? [{ id: 'amount', label: t(`${W}.dialog.amount`), value: typed, rules: { required: true, number: { decimals: exponent } } }] : []),
-            { id: 'reference', label: t(`${W}.dialog.reference`), value: reference, rules: { length: { max: 100 } } },
-            { id: 'note', label: t(`${W}.dialog.note`), value: note, rules: { required: way === 'OTHER', length: { max: 500 } } },
+            ...(typedAmount ? [{ id: 'amount', label: t(`${W}.dialog.amount`), value: typed, rules: { required: true, number: { decimals: exponent } } }] : []),
+            ...(dealership ? [] : [{ id: 'reference', label: t(`${W}.dialog.reference`), value: reference, rules: { length: { max: 100 } } }]),
+            { id: 'note', label: t(`${W}.dialog.note`), value: note, rules: { required: !dealership && way === 'OTHER', length: { max: 500 } } },
             { id: 'happened_on', label: t(`${W}.dialog.happened_on`), value: day, rules: { required: true } },
         ],
         open,
@@ -273,13 +277,17 @@ export function MoneyDialog({ open, onOpenChange, url, kind, amount, zone, expon
             open={open}
             onOpenChange={onOpenChange}
             title={t(`${W}.dialog.${kind}_title`)}
-            description={refund ? t(`${W}.dialog.refund_body`, { amount: amount.text }) : t(`${W}.dialog.payment_body`)}
+            description={refund ? t(`${W}.dialog.${kind}_body`, { amount: amount.text }) : t(`${W}.dialog.${kind}_body`)}
             busy={busy}
             confirm={
                 <ActionButton
                     loading={busy}
                     disabledReason={checks.reason}
-                    onClick={() => checks.submit(() => send({ ...(refund ? { amount: typed } : { shown: initial }), way, reference, note, happened_on: day, request_id: requestId }))}
+                    onClick={() =>
+                        checks.submit(() =>
+                            send(dealership ? { amount: typed, note, happened_on: day, request_id: requestId } : { ...(refund ? { amount: typed } : { shown: initial }), way, reference, note, happened_on: day, request_id: requestId }),
+                        )
+                    }
                     data-test={`confirm-${kind}`}
                 >
                     {t(`${W}.dialog.${kind}_title`)}
@@ -287,7 +295,7 @@ export function MoneyDialog({ open, onOpenChange, url, kind, amount, zone, expon
             }
         >
             <div className="grid gap-4">
-                {refund ? (
+                {typedAmount ? (
                     <TextField id="amount" dir="ltr" inputMode="decimal" inputClassName="tabular-nums" label={t(`${W}.dialog.amount`)} value={typed} check={checks.box('amount')} onChange={(event) => setTyped(event.target.value)} data-test="amount" />
                 ) : (
                     <p className="flex items-baseline justify-between gap-3 text-copy-14 text-foreground" data-test="amount-owed">
@@ -300,17 +308,21 @@ export function MoneyDialog({ open, onOpenChange, url, kind, amount, zone, expon
                         {t(`${W}.dialog.fee_payment`)}
                     </p>
                 ) : null}
-                <SelectField
-                    id="way"
-                    label={t(`${W}.dialog.way`)}
-                    value={way}
-                    options={WAYS.map((each) => ({ value: each, label: t(`${W}.money_way.${each}`) }))}
-                    onValueChange={(value) => setWay(value as (typeof WAYS)[number])}
-                    data-test="way"
-                />
-                <TextField id="reference" dir="ltr" label={t(`${W}.dialog.reference`)} value={reference} check={checks.box('reference')} onChange={(event) => setReference(event.target.value)} data-test="reference" />
-                <TextareaField id="note" rows={2} label={way === 'OTHER' ? t(`${W}.dialog.note_other`) : t(`${W}.dialog.note`)} value={note} check={checks.box('note')} onChange={(event) => setNote(event.target.value)} data-test="note" />
-                <TextField id="happened_on" type="date" max={today(zone)} label={refund ? t(`${W}.dialog.refunded_on`) : t(`${W}.dialog.happened_on`)} value={day} check={checks.box('happened_on')} onChange={(event) => setDay(event.target.value)} data-test="happened-on" />
+                {dealership ? null : (
+                    <>
+                        <SelectField
+                            id="way"
+                            label={t(`${W}.dialog.way`)}
+                            value={way}
+                            options={WAYS.map((each) => ({ value: each, label: t(`${W}.money_way.${each}`) }))}
+                            onValueChange={(value) => setWay(value as (typeof WAYS)[number])}
+                            data-test="way"
+                        />
+                        <TextField id="reference" dir="ltr" label={t(`${W}.dialog.reference`)} value={reference} check={checks.box('reference')} onChange={(event) => setReference(event.target.value)} data-test="reference" />
+                    </>
+                )}
+                <TextareaField id="note" rows={2} label={dealership ? t(`${W}.dialog.note_optional`) : way === 'OTHER' ? t(`${W}.dialog.note_other`) : t(`${W}.dialog.note`)} value={note} check={checks.box('note')} onChange={(event) => setNote(event.target.value)} data-test="note" />
+                <TextField id="happened_on" type="date" max={today(zone)} label={refund ? t(`${W}.dialog.refunded_on`) : dealership ? t(`${W}.dialog.paid_on`) : t(`${W}.dialog.happened_on`)} value={day} check={checks.box('happened_on')} onChange={(event) => setDay(event.target.value)} data-test="happened-on" />
             </div>
         </PanelDialog>
     );

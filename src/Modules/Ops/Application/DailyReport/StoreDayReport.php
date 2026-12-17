@@ -63,7 +63,7 @@ final readonly class StoreDayReport
         public Money $waitingRefundsVat,
         public array $waitingRefunds,
 
-        // 3. Money received.
+        // 3. Money received: by the store, never a dealership's (`MoneyScope::Site`; changes-2026-12.md §3.8 #4).
         public MoneyDaysDto $money,
         public TransfersWaitingDto $transfersWaiting,
         public TransfersWaitingDto $transfersOverdue,
@@ -101,5 +101,8 @@ final readonly class StoreDayReport
 
         // 10. Month to date.
         public PeriodFigures $monthToDate,
+
+        // 3. The dealerships' money, apart from the store's (changes-2026-12.md §3.8 #4, P16): null without any that day.
+        public ?DealershipsMoney $dealerships = null,
     ) {}
 }

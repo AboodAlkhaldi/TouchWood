@@ -484,6 +484,17 @@ is. The Excel reports do not: they cover a range of days, and this figure has no
 **Every store's report includes the switched-off stores** (owner, 2026-10-30): each marked "switched off", its
 figures in the totals per currency (`PlatformApi::allStores()`, which returns the stores on and off).
 
+**The dealerships' money on its own line** (changes-2026-12.md §3.8 #4, P16, owner 2026-12-17): item 3's money received is
+**the store's own** — `moneyOn` over the orders whose money comes to us (`MoneyScope::Site`; sales.md §9.15), so the payments
+in, the refunds sent and the totals per currency never hold what a customer paid a dealership. Under it, **only for a store
+with a dealership order placed that day or dealership money that day**, a line "Dealerships' money": those orders that count
+and their revenue (net of the refunds asked that day and completed, as the report's revenue), what the dealerships were
+marked paid and the refunds through them that day. Every other figure reads every order, as always; a carriers store's
+report is unchanged. **The Revenue Excel (§1.10)** does the same: its "Money received" sheet is the store's own
+(`MoneyScope::Site`), and a last sheet, **"Paid to dealerships"**, lists what was paid to the dealerships and refunded
+through them, by day or month and way (`DEALERSHIP`, "Through a dealership (not received by the store)"), with its totals.
+One more `moneyByDay` (and `moneyOn` for the totals) per store.
+
 ### 1.12 Messages to dealerships (changes-2026-12.md §3.5, owner 2026-12-17)
 
 In a store that delivers by **dealerships** (changes-2026-12.md §3; shipping.md §1.8), the order's dealership is told by

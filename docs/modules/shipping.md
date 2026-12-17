@@ -271,6 +271,12 @@ dealership's emails (Ops) and its money come in the next steps.)
   emails and the staff-only notes. A viewer of the carriers sees the Dealerships list without the emails. It is saved
   whole, at the version the page read (`DealershipChanged` when another save came first), and audited `shipping.dealership.created` / `changed` — the emails, the notes and
   which places only as changed (the audit log is kept forever), the language, on/off, the areas' count and the fees.
+- **The Money block** (changes-2026-12.md §3.8 #1, owner 2026-12-17): the Orders tab shows, for the days chosen (this month
+  so far to start with, the store's own days, in the address `?from=…&to=…`), the dealership's orders that count and their
+  totals, what it was paid and the refunds through it. Shipping holds no order: it declares `DealershipMoney` in its public
+  surface and Sales binds it (sales.md §9.15 #7), answering only for readers holding `sales.order.view` in the store — the
+  block is not drawn for anyone else. `ShippingApi::dealershipStores(stores)` (one query) tells the admin home which stores
+  deliver by dealerships (dashboard.md §11).
 
 ---
 

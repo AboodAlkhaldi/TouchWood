@@ -35,5 +35,7 @@ final readonly class HomeCardData
         public array $metrics = [],
         public array $panels = [],
         public ?HomeAction $action = null,
+        /** Its figures follow the home's All / Site / Dealerships (dashboard.md §11): the home says which one they show. */
+        public bool $byMoney = false,
     ) {}
 }

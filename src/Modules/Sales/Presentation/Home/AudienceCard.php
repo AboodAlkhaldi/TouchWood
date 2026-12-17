@@ -38,8 +38,8 @@ final readonly class AudienceCard implements HomeCard
 
         foreach ($stores as $store) {
             $range = $scope->range($store->timezone);
-            $now = $this->reads->byAudience($store->storeId(), $store->currencyCode, $range->from, $range->to);
-            $before = $this->reads->byAudience($store->storeId(), $store->currencyCode, $range->beforeFrom, $range->beforeTo);
+            $now = $this->reads->byAudience($store->storeId(), $store->currencyCode, $range->from, $range->to, SalesHome::moneyScope($scope));
+            $before = $this->reads->byAudience($store->storeId(), $store->currencyCode, $range->beforeFrom, $range->beforeTo, SalesHome::moneyScope($scope));
             [$individuals, $companies] = HomeSplit::shares([$now->individuals->minorUnits, $now->companies->minorUnits]);
 
             $panels[] = new HomeStorePanel(strtolower($store->code), SalesHome::name($store), splits: [new HomeSplit(
@@ -53,6 +53,6 @@ final readonly class AudienceCard implements HomeCard
             )]);
         }
 
-        return new HomeCardData([], size: HomeSize::Third, panels: $panels);
+        return new HomeCardData([], size: HomeSize::Third, panels: $panels, byMoney: true);
     }
 }

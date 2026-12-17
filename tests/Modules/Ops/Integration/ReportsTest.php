@@ -75,6 +75,7 @@ use Modules\Sales\Public\Dto\RevenueDayDto;
 use Modules\Sales\Public\Dto\SalesCountsDto;
 use Modules\Sales\Public\Dto\TransfersWaitingDto;
 use Modules\Sales\Public\Dto\WaitingRefundDto;
+use Modules\Sales\Public\Enums\MoneyScope;
 use Shared\Application\Unauthorized;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
@@ -153,9 +154,9 @@ it('counts revenue as the orders counted by hand: the cancelled and rejected lef
     $paid = (int) $order?->paid_minor;
     $time = CarbonImmutable::now('Asia/Riyadh')->format('Y-m-d H:i');
 
-    expect(array_map(static fn ($sheet): string => $sheet->name, $preview->report->sheets))->toBe(['Revenue', 'Money received', 'Waiting refunds', 'By category'])
+    expect(array_map(static fn ($sheet): string => $sheet->name, $preview->report->sheets))->toBe(['Revenue', 'Money received', 'Waiting refunds', 'By category', 'Paid to dealerships'])
         // Today is read until the moment asked, and every sheet says so.
-        ->and(array_map(static fn ($sheet): string => $sheet->notes[0], $preview->report->sheets))->toBe(array_fill(0, 4, "The range includes today: it is counted until {$time}."))
+        ->and(array_map(static fn ($sheet): string => $sheet->notes[0], $preview->report->sheets))->toBe(array_fill(0, 5, "The range includes today: it is counted until {$time}."))
         ->and([$preview->report->title, $preview->report->subtitle, $preview->report->locale, $preview->report->filename])
         ->toBe(['Revenue', "Saudi Arabia · {$today} to {$today}", 'en', "revenue-sa-{$today}-{$today}.xlsx"])
         // One order counts: 250.00 sold, 100.00 refunded, 50.00 waiting - 150.00, and 100.00 if the waiting go through.
@@ -432,7 +433,7 @@ it('writes the reader\'s language: Arabic headers and words, the sheet right to 
     $file = Rx::download('revenue', Fx::storeId('sa'), $today, $today);
     $sheet = $file['sheets']['الإيرادات'];
 
-    expect(array_keys($file['sheets']))->toBe(['الإيرادات', 'المبالغ المستلمة', 'مبالغ مستردة منتظرة', 'حسب الفئة'])
+    expect(array_keys($file['sheets']))->toBe(['الإيرادات', 'المبالغ المستلمة', 'مبالغ مستردة منتظرة', 'حسب الفئة', 'المدفوع للوكلاء'])
         ->and($sheet[0])->toBe(['الإيرادات'])
         ->and($sheet[1][0])->toBe("السعودية · من {$today} إلى {$today}")
         ->and($sheet[2][0])->toStartWith('تشمل الفترة اليوم: يُحتسب حتى ')
@@ -607,17 +608,17 @@ function reportsOneDayEach(string $day): void
             return null;
         }
 
-        public function counts(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): SalesCountsDto
+        public function counts(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): SalesCountsDto
         {
             throw new LogicException('Not read by the reports.');
         }
 
-        public function moneyOn(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay): MoneyDaysDto
+        public function moneyOn(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, MoneyScope $scope = MoneyScope::All): MoneyDaysDto
         {
             return new MoneyDaysDto([], []);
         }
 
-        public function moneyByDay(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay): array
+        public function moneyByDay(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, MoneyScope $scope = MoneyScope::All): array
         {
             return [];
         }
@@ -632,26 +633,31 @@ function reportsOneDayEach(string $day): void
             throw new LogicException('Not read by the reports.');
         }
 
-        public function revenueByDay(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): array
+        public function revenueByDay(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): array
         {
             $sar = static fn (int $minor): Money => Money::of($minor, 'SAR');
 
             return [new RevenueDayDto($this->day, 2, $sar(300_00), $sar(45_00), $sar(20_00), $sar(50_00), $sar(0), [], $sar(7_50), $sar(0))];
         }
 
-        public function productSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductSalesPageDto
+        public function productSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100, MoneyScope $scope = MoneyScope::All): ProductSalesPageDto
         {
             return new ProductSalesPageDto([], null);
         }
 
-        public function productSalesTotals(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): ProductSalesTotalsDto
+        public function productSalesTotals(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): ProductSalesTotalsDto
         {
             throw new LogicException('Not read by a sheet that ends within the rows shown.');
         }
 
-        public function productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductNetSalesPageDto
+        public function productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100, MoneyScope $scope = MoneyScope::All): ProductNetSalesPageDto
         {
             return new ProductNetSalesPageDto([], null);
+        }
+
+        public function dealershipMoney(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, ?string $partnerId = null): array
+        {
+            return [];
         }
     });
 }
@@ -700,8 +706,9 @@ it('reads a preview in a fixed number of queries', function () {
     // (1) = 6, however many days. Every store: the reader, revenueByDay (4 for the store with orders, 2 for
     // each of the two without), moneyByDay for each (3) = 12. Product sales: the reader, productSales (1),
     // the names (3) = 5. By category adds, measured 2026-11-01: for a store with sales productNetSales (4), its
-    // products (1) and their categories' paths (1) = 6; for a store without, productNetSales (1).
-    expect($counts)->toBe([12, 20, 5]);
+    // products (1) and their categories' paths (1) = 6; for a store without, productNetSales (1). Paid to dealerships adds
+    // moneyByDay once more for each store (changes-2026-12.md §3.8, 2026-12-17): 13 and 23.
+    expect($counts)->toBe([13, 23, 5]);
 });
 
 it('reads money received day by day over any range in one read, and sums a month\'s days when asked by month', function () {
@@ -736,8 +743,8 @@ it('reads money received day by day over any range in one read, and sums a month
             [$today, 'Bank transfer', 1, $amount(1)],
             [null, 'Bank transfer', 3, $amount(3)],
         ])
-        // One read of the money, however many days.
-        ->and($moneyReads)->toBe(1)
+        // One read of the money a sheet - Money received and Paid to dealerships - however many days.
+        ->and($moneyReads)->toBe(2)
         ->and(array_slice($byDay->report->sheets[1]->notes, 1))->toBe(['The money that moved, by the day it moved: payments in and refunds out, by way. Test payments never count.'])
         // By month: the month's two days summed.
         ->and($byMonth->report->sheets[1]->columns[1]->key)->toBe('month')
@@ -1017,8 +1024,9 @@ describe('totals in the preview (ops.md §4.6; owner, 2026-11-02)', function () 
         $revenue = Rx::preview('revenue', 'all', '2026-01-01', '2026-03-01');
         expect(array_column(Rx::totals($revenue, 3), 3))->toBe(['5400.00', '5400.00', '5400.00'])
             ->and(array_column(Rx::totals($revenue, 1), 5))->toBe(['1200.00', '0.00', '1200.00', '0.00', '1200.00', '0.00'])
-            // Each store's days once, to sum; only the first store's money and products, for the rows shown.
-            ->and([$asked->revenueByDay, $asked->moneyByDay, $asked->productNetSales, $asked->moneyOn])->toBe([3, 1, 1, 3]);
+            // Each store's days once, to sum; only the first store's money and products, for the rows shown. The money twice:
+            // Money received and Paid to dealerships (changes-2026-12.md §3.8, 2026-12-17).
+            ->and([$asked->revenueByDay, $asked->moneyByDay, $asked->productNetSales, $asked->moneyOn])->toBe([3, 2, 1, 6]);
     });
 
     it('reads the same figures apart as the file\'s walk sums, to the unit, with a return asked on an order placed earlier', function () {
@@ -1070,7 +1078,8 @@ describe('totals in the preview (ops.md §4.6; owner, 2026-11-02)', function () 
                 foreach ([['revenue', 'day'], ['revenue', 'month'], ['product-sales', null]] as [$report, $by]) {
                     $file = array_values(Rx::download($report, $store, $from, $today, $by)['sheets']);
                     foreach (reportsTotalsBothWays($report, $store, $from, $today, $by) as $sheet => [$walked, $read]) {
-                        $inFile = array_slice($file[$sheet], -count($walked));
+                        // A sheet with nothing to total has no total rows in the file (a slice of -0 would take them all).
+                        $inFile = $walked === [] ? [] : array_slice($file[$sheet], -count($walked));
 
                         expect($read)->toBe($walked, "{$report} by {$by}, sheet {$sheet}, from {$from}")
                             ->and($sorted(array_map(reportsFileRow(...), $read)))->toBe($sorted(array_map(reportsFileRow(...), $inFile)), "{$report} by {$by}, sheet {$sheet}, from {$from}, against the file");

@@ -53,10 +53,10 @@ final readonly class RecentOrdersCard implements HomeCard
         $panels = array_map(fn (StoreDto $store): HomeStorePanel => new HomeStorePanel(
             strtolower($store->code),
             SalesHome::name($store),
-            table: $this->table($store, $this->reads->recentOrders($store->storeId(), self::LISTED)),
+            table: $this->table($store, $this->reads->recentOrders($store->storeId(), self::LISTED, SalesHome::moneyScope($scope))),
         ), $stores);
 
-        return new HomeCardData([], href: SalesHome::ordersHref(count($stores) > 1 ? null : $stores[0], 'ALL'), size: HomeSize::Full, panels: $panels);
+        return new HomeCardData([], href: SalesHome::ordersHref(count($stores) > 1 ? null : $stores[0], 'ALL'), size: HomeSize::Full, panels: $panels, byMoney: true);
     }
 
     /** @param  list<RecentOrder>  $orders */

@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * side - emails, their language, on or off, notes, and its areas by fee, picked with the carriers' place picker from the
  * store's countries (`countries`). `version` is sent back with Save (0 while not set up); `mayManage` offers the form,
  * read-only without it. In a carriers store the page says the dealership is not used until the store turns
- * dealerships on (`deliveryMode`).
+ * dealerships on (`deliveryMode`). Its Money block (`money`; changes-2026-12.md §3.8 #1) follows the days in the address.
  */
 #[TypeScript]
 final class DealershipPage extends Data
@@ -44,5 +44,7 @@ final class DealershipPage extends Data
         public string $currency,
         public int $decimals,
         public string $pageHref,
+        /** Its money over the days chosen (changes-2026-12.md §3.8 #1); null for a reader who may not see the store's money. */
+        public ?DealershipMoneyData $money = null,
     ) {}
 }

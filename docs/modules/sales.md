@@ -2257,3 +2257,43 @@ Ops sends the emails (ops.md §1.12); Sales adds what they need, from its Public
 5. Tests: Ops' `DealershipEmailsTest` (placing, assigning, changing, rejecting, cancelling and editing through the outbox; the
    PDF contract's store rule and null).
 
+### 9.15 Dealerships mode: the money (changes-2026-12.md §3.6, §3.8, owner 2026-12-17) — built (step 4 of 4)
+
+Owner's answers R2-10 (a), R2-11 (a), R4-2 (c), R5-1 (a); picks P15, P16, P24, P25; Q1 (a).
+
+1. **"Paid to the dealership"** (`MarkPaidToDealership`, `sales.payment.record` in the order's store): on an order with
+   `money_to = DEALERSHIP` and a dealership assigned (P25; `NoDealership` before), a **payment of the way `DEALERSHIP`**
+   (`sales.payments`, migration `2026_12_17_600000_add_dealership_money_way`) — an amount staff type, the balance owed to
+   start with, **never above it** (`InvalidSalesAttribute`; nothing owed: `InvalidOrderChange`), the day, an optional note.
+   It moves `paid_minor` as any payment, so **it settles what is due for every rule that reads paid and due** (the payment
+   status, the hand-over, returns, the customer's status); in the history as `PAYMENT_RECORDED` with its way, audited
+   `sales.payment.recorded`, voided as any record. **The dealership is not changed while it holds money** (a payment or a
+   refund of the way `DEALERSHIP` not voided): `AssignDealership` refuses (`DealershipHasMoney`, 409) until it is voided. A typed amount below the balance leaves the rest owed (the builder's
+   pick: the owner's "no partial payments" of 2026-10-27 is about money we receive, whose amount is never typed).
+2. **"Refund through the dealership"** (`RefundThroughDealership`): a **refund of the way `DEALERSHIP`**, never above what
+   the order holds (`RefundTooLarge`), with the day and an optional note. A return on such an order completes as today, and
+   its refund is recorded this way (Q1 (a)): the return's page offers "Refund Through the Dealership…".
+3. **Not money we received or sent:** neither records `PaymentRecorded` / `RefundRecorded`, so the customer gets no
+   "we received" message; every read of money received tells them apart by their way.
+4. **Who receives the money decides the way** (`MoneyRecording`): an order with `money_to = DEALERSHIP` takes only the way
+   `DEALERSHIP` — Record Payment, Record Refund and Request Payment are refused there (`MoneyGoesToDealership`, 409) and
+   **hidden** on its page, which offers "Paid to the Dealership…" and "Refund Through the Dealership…" in their place
+   (`mayRequestPayment` false); an order whose money comes to us never takes it (`MoneyComesToStore`, 409).
+5. **`SalesReports` takes a scope** (`MoneyScope`: `All`, the default and today's reading; `Site` = `money_to = STORE`;
+   `Dealerships` = `money_to = DEALERSHIP`) on `counts`, `moneyOn`, `moneyByDay`, `revenueByDay`, `productSales`,
+   `productSalesTotals` and `productNetSales`; Sales' own home reads (`SalesHomeReads::byAudience`, `ordersNow`,
+   `recentOrders`) too. Site and Dealerships add up to All, figure by figure. `transfersWaiting` / `transfersOverdue` take
+   none: a dealership's order is paid by staff contact only.
+6. **`SalesReports::dealershipMoney(store, fromDay, toDay, ?partnerId)`**: over the orders with `money_to = DEALERSHIP` only,
+   per dealership - and one **Unassigned** row (`partnerId` null) for those with none yet, so the totals are the Dealerships
+   scope's figures - its orders placed in the days that count and their totals, what it was paid and the refunds through it on those days, voided records and test orders
+   never. Two queries.
+7. **Each dealership's money on its page** (Shipping's Orders tab, shipping.md §1.8): Sales implements Shipping's
+   `DealershipMoney` (`SalesDealershipMoney`), for readers holding **`sales.order.view`** in the store — the permission
+   behind the dashboard's Sales figures (dashboard.md §5) — null for anyone else.
+8. **The Dealerships report** (`/admin/reports/dealerships?store=eg&from=…&to=…`, menu Reports › Dealerships,
+   `sales.order.view`; R4-2 (c)): every switched-on dealership of the store and every other with money in the days, side
+   by side, then their total; this month so far to start with, the store's own days.
+9. **The home's All / Site / Dealerships** is Sales' answer to Platform's `HomeMoneyChoice` (dashboard.md §11).
+10. Tests: `DealershipMoneyTest` (Sales), `OrderScreensTest`'s dealership money over HTTP, `AdminDashboardTest`'s choice.
+

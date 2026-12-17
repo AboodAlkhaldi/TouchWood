@@ -210,6 +210,7 @@ size: string,
 metrics: HomeMetric[],
 panels: HomeStorePanel[],
 action: HomeAction | null,
+money: string | null,
 };
 export type HomeFigureBlock = {
 label: string,
@@ -230,6 +231,8 @@ greeting: string,
 sections: HomeCardBlock[],
 actions: HomeCardBlock[],
 readAt: string | null,
+money: string,
+moneys: HomePeriodBlock[],
 };
 export type HomePeriodBlock = {
 value: string,

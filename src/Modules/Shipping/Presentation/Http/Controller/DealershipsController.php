@@ -55,7 +55,7 @@ final readonly class DealershipsController
 
     public function show(Request $request, string $partner, DealershipPages $pages, ViewDealershipHandler $view): Response
     {
-        return $this->page->render('Shipping/Admin/Dealerships/Show', $pages->dealership(self::query($request, 'store'), $partner, $view)->toArray(), self::WORDS);
+        return $this->page->render('Shipping/Admin/Dealerships/Show', $pages->dealership(self::query($request, 'store'), $partner, $view, self::query($request, 'from'), self::query($request, 'to'))->toArray(), self::WORDS);
     }
 
     /** The area picker: a country's regions (`?country=`), or a region's cities (`&region=`). */
