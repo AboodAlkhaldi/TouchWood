@@ -140,6 +140,17 @@ step branches under them: they left a tangled history, with no version marking w
   the person's own permission for that change and audits it. Every media id sits in its own column or
   a link table with a `RESTRICT` foreign key to `platform.media` — never inside JSON (owner, 2026-09-18).
 
+## Names in code that people never see (owner, 2026-12-17)
+
+Some things keep an older name in the code while the screens say something else. Use the code
+name in code (classes, tables, columns, permissions, route names, events, test names) and the
+screen name in every word a person reads (both languages, page titles, shop addresses, emails,
+audit and error wording). Never rename the code to match, and never show the code name.
+
+| Code says | Screens say | Notes |
+|---|---|---|
+| `partner`, `Partner`, `content.partners`, `dealership_partner_id`, kind `PARTNER` | **Client** / «عميل» (kind `PARTNER`) and **Dealership** / «وكيل» (kind `DEALERSHIP`); the section is **Our Clients and Dealerships** / «عملاؤنا ووكلاؤنا» | They are TouchWood's customers, never "partners". The shop address is `/{store}/{locale}/clients`, filtered by `?kind=client` or `?kind=dealership`; the panel's address stays `/admin/content/partners`. One of either kind is "a client" in general wording. |
+
 ## Code catches mistakes before the database (owner, 2026-09-18)
 
 - Database CHECKs, unique indexes and foreign keys stay, but only as the last line of defence. Every

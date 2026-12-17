@@ -49,8 +49,8 @@ return [
     ],
     'empty' => [
         'title' => 'No dealerships yet',
-        'body' => 'A dealership is a partner of kind Dealership. Add one in Content › Partners, then set its orders here.',
-        'action' => 'Go to Partners',
+        'body' => 'A dealership is a client of kind Dealership. Add one in Content › Our Clients and Dealerships, then set its orders here.',
+        'action' => 'Go to Our Clients and Dealerships',
     ],
     'tabs_label' => 'The dealership\'s tabs',
     'tabs' => [

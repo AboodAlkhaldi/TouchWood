@@ -84,7 +84,7 @@ it('saves a partner\'s draft with its own fields, publishes it, and lists it in 
     $browser->get("/admin/content/partners/{$id}")->assertOk()->assertInertia(fn (AssertableInertia $screen) => $screen
         ->component('Content/Admin/Partners/Form')
         ->where('kind', 'partner')
-        ->where('pathPrefix', '/partners/')
+        ->where('pathPrefix', '/clients/')
         ->where('document.partner.kind', 'DEALERSHIP')
         ->where('document.partner.mapPoint', '21.4858,39.1925')
         ->where('document.partner.phones', ['+966551234567'])
