@@ -12,7 +12,9 @@ use InvalidArgumentException;
 use Modules\Payments\Public\Contracts\PaymentsApi;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Sales\Application\Query\OrderDeliveryView;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdfHandler;
 use Modules\Sales\Application\Query\OrderShippingView;
+use Modules\Sales\Domain\Service\OrderStatuses;
 use Modules\Sales\Domain\Service\ReturnRefunds;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Dto\MoneyByWayDto;
@@ -59,7 +61,8 @@ final readonly class DatabaseSalesReports implements SalesReports
         /** @var array<string, mixed> $address */
         $address = json_decode((string) $order->address, true, 512, JSON_THROW_ON_ERROR);
         $lines = $this->db->table('sales.order_lines')->where('order_id', $order->id)->orderBy('is_gift')->orderBy('id')
-            ->get(['name_ar', 'name_en', 'variant_values', 'quantity', 'total_minor', 'is_gift', 'sale_unit'])->all();
+            ->get(['name_ar', 'name_en', 'variant_values', 'code', 'quantity', 'unit_minor', 'total_minor', 'is_gift', 'sale_unit'])->all();
+        $held = (int) $order->paid_minor - (int) $order->refunded_minor;
 
         return new OrderMessageDto(
             (string) $order->id, (string) $order->number, (string) $order->store_id, (string) $order->customer_id, (string) $order->locale,
@@ -75,6 +78,7 @@ final readonly class DatabaseSalesReports implements SalesReports
                         'value' => $arabic ? $value['valueAr'] : $value['valueEn'],
                     ], $values),
                     (int) $line->quantity, $money($line->total_minor), (bool) $line->is_gift, (string) $line->sale_unit,
+                    (string) $line->code, $money($line->unit_minor),
                 );
             }, $lines)),
             $money($order->net_subtotal_minor), $money($order->coupon_discount_minor), $money($order->points_discount_minor),
@@ -91,6 +95,14 @@ final readonly class DatabaseSalesReports implements SalesReports
             $delivery->name($arabic ? 'ar' : 'en'),
             $delivery->phones,
             $delivery->feeAgreed,
+            $delivery->partnerId,
+            $delivery->moneyTo,
+            OrderStatuses::payment((int) $order->due_minor, (int) $order->paid_minor, (int) $order->refunded_minor)->value,
+            $money(max(0, (int) $order->due_minor - $held)),
+            CarbonImmutable::parse((string) $order->placed_at),
+            (string) $order->customer_name, (string) $order->customer_phone,
+            $order->customer_email === null ? null : (string) $order->customer_email,
+            OrderPdfHandler::mapLink($address),
         );
     }
 

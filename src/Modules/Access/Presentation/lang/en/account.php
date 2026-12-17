@@ -99,6 +99,7 @@ return [
         'PAYMENT_PROBLEMS' => 'Payment Problems',
         'RETURNS' => 'Returns',
         'PAYMENTS_TO_CHECK' => 'Payments to Check',
+        'DEALERSHIP_EMAILS' => 'Dealership Emails',
     ],
 
     /*

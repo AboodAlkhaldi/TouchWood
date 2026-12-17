@@ -6,6 +6,7 @@ namespace Modules\Sales\Application\Command\AssignDealership;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Str;
 use Modules\Platform\Public\Dto\AuditChanges;
 use Modules\Sales\Application\Order\OrderAccess;
 use Modules\Sales\Application\Order\OrderUndoing;
@@ -16,8 +17,10 @@ use Modules\Sales\Domain\Exception\OrderNotFound;
 use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderState;
 use Modules\Sales\Domain\Repository\Orders;
+use Modules\Sales\Public\Events\DealershipAssigned;
 use Modules\Shipping\Public\Contracts\ShippingApi;
 use Shared\Application\Unauthorized;
+use Shared\Infrastructure\Outbox\Outbox;
 use Shared\Infrastructure\Persistence\Ulids;
 
 /**
@@ -26,7 +29,8 @@ use Shared\Infrastructure\Persistence\Ulids;
  * (Shipping's), its names and phones snapshotted as they are now; **only until it is handed over**, on an order waiting or
  * approved. Its money stays where placing put it (P25), and its fee as it is: an order placed "to be arranged" keeps its
  * fee to be set by staff (Set Shipping Fee). The same dealership again changes nothing. Under the order's lock; in the
- * history and audited (`sales.order.dealership_assigned`, the partner before and after).
+ * history and audited (`sales.order.dealership_assigned`, the partner before and after), and published as
+ * `DealershipAssigned` with both partners, so Ops tells the new dealership and the one before (§3.5 #1; ops.md §1.12).
  */
 final readonly class AssignDealershipHandler
 {
@@ -38,6 +42,7 @@ final readonly class AssignDealershipHandler
         private OrderUndoing $changes,
         private ShippingApi $shipping,
         private ConnectionInterface $db,
+        private Outbox $outbox,
     ) {}
 
     /**
@@ -70,6 +75,7 @@ final readonly class AssignDealershipHandler
             $this->orders->assignDealership($order->id, new OrderDelivery(
                 OrderDelivery::DEALERSHIPS, $dealership->partnerId, $dealership->nameAr, $dealership->nameEn, $dealership->phones,
             ));
+            $this->outbox->record(new DealershipAssigned((string) Str::uuid(), $order->id, $order->storeId, $order->customerId, $dealership->partnerId, $before, CarbonImmutable::now()));
             // The fee's mode before and after - unchanged by an assignment, written so the history says so.
             $fee = $order->shippingFeePending ? 'TO_BE_SET' : (($order->delivery->feeAgreed ?? false) ? 'AGREED' : 'SET');
             $this->changes->record($order, 'DEALERSHIP_ASSIGNED', $staffId, CarbonImmutable::now(), AuditChanges::none()

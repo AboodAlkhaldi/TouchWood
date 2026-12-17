@@ -9,7 +9,7 @@ use Modules\Ops\Domain\Model\SendStatus;
 use Modules\Ops\Domain\Model\SentMessage;
 use Modules\Ops\Domain\Repository\SentMessages;
 
-/** `SentMessages` in SQL (ops.md §5: `ops.sent_messages`): no text, no address, no code, no link. */
+/** `SentMessages` in SQL (ops.md §5: `ops.sent_messages`): no text, no code, no link; an address only for a dealership's email (§1.12). */
 final readonly class DatabaseSentMessages implements SentMessages
 {
     public function __construct(
@@ -28,6 +28,8 @@ final readonly class DatabaseSentMessages implements SentMessages
             'provider_id' => $message->providerId,
             'status' => $message->status->value,
             'created_at' => Moment::of($message->createdAt),
+            'partner_id' => $message->partnerId,
+            'to_address' => $message->toAddress,
         ]);
     }
 

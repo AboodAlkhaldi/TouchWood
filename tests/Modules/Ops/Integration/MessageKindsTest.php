@@ -18,7 +18,8 @@ it('lists every row of §1.5 and §1.6, once', function () {
 
     expect($codes)->toBe([
         'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C6b', 'C7', 'C8', 'C8', 'C8b', 'C9', 'C9b', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C17b', 'C18',
-        'S1', 'S2', 'S3', 'S4', 'S5', 'S5b', 'S6', 'S7', 'S7b', 'S8', 'S9', 'S10', 'S10b', 'S10c',
+        'S1', 'S2', 'S3', 'S4', 'S5', 'S5b', 'S6', 'S7', 'S7b', 'S8', 'S9', 'S10', 'S10b', 'S10c', 'S11',
+        'D1', 'D2', 'D3',
         '§1.7', '§1.8', '§1.9', '§9.8',
     ]);
 });
@@ -34,8 +35,8 @@ it('fixes each kind\'s channels as the spec does', function () {
             MessageKind::AutoReply => [MessageChannel::Whatsapp],
             // The order updates by WhatsApp beside the bell and the email, to a verified phone (§9.10).
             MessageKind::OrderTaken, MessageKind::OrderShipped, MessageKind::OrderDelivered => [MessageChannel::Bell, MessageChannel::Email, MessageChannel::Whatsapp],
-            // A guest's confirmation: no bell (§1.9).
-            MessageKind::NewsletterConfirmation => [MessageChannel::Email],
+            // A guest's confirmation: no bell (§1.9). A dealership's emails: an outside address, no bell (§1.12).
+            MessageKind::NewsletterConfirmation, MessageKind::DealershipNewOrder, MessageKind::DealershipCancelled, MessageKind::DealershipChanged => [MessageChannel::Email],
             // A failure never sends a message about itself, and the critical SMS is the gateway key's (§1.6 S10, S10b);
             // a queued email refused for everybody, the same (S10c; owner, Content round 3 #20).
             MessageKind::SecurityEmailFailed, MessageKind::SecuritySmsFailed, MessageKind::QueuedEmailRefused => [MessageChannel::Bell],
@@ -43,7 +44,8 @@ it('fixes each kind\'s channels as the spec does', function () {
         };
 
         expect($kind->channels())->toBe($expected, $kind->value)
-            ->and($kind->isForStaff())->toBe(str_starts_with($kind->code(), 'S'), $kind->value);
+            ->and($kind->isForStaff())->toBe(str_starts_with($kind->code(), 'S'), $kind->value)
+            ->and($kind->isForDealership())->toBe(str_starts_with($kind->code(), 'D'), $kind->value);
     }
 });
 

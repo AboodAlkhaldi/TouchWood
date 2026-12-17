@@ -55,7 +55,10 @@ language (the person's `locale`, access.md §1.2 and §1.4), and the **channels*
 | **Email** | Customers and staff | Through the email adapter — Brevo |
 | **WhatsApp** (channel `WHATSAPP`; `SMS` only on rows written before it) | Codes to anyone; the gateway key's critical alerts to super admins (§1.6) | Through the `CodeSender` adapter of the phone's country (§9.8): Meta's authentication template for a code, two utility templates for the alerts. `log`, for development and tests, is refused in production (§2.2) |
 
-The channels of each kind are **fixed in this spec** (§1.5, §1.6) — not switchable per store (owner,
+A **dealership's email** (§1.12) is the one message told to an outside address rather than a person of the site: email
+alone, to the order emails a store's staff set for the dealership, never a bell.
+
+The channels of each kind are **fixed in this spec** (§1.5, §1.6, §1.12) — not switchable per store (owner,
 round 1 #3). A staff member's own switches (Access) still choose bell and email per topic.
 
 The **wording** of every kind is fixed in the language files, in Arabic and English, approved with this
@@ -214,6 +217,7 @@ decides, on `OrderMessageDto` and `MoneyRecordMessageDto`. The other messages ab
 | S10 | **None: it cannot be switched off** (owner, 2026-11-01) | A security email (C18) could not be sent: **at most once a clock hour** | None: `SecurityFailureAlert`, called from `OpsSecurityMessages` | `ops.sms_countries.manage`, reserved, used only because it reaches active super admins and no one else | — **The bell alone** |
 | S10b | **None: it cannot be switched off** (owner, 2026-11-01) | A security code (C18) could not be sent by WhatsApp: **at most once a clock hour, its own hour**. **Built 2026-11-22 (§9.8 point 3, W3):** covers the `WHATSAPP` channel; **only a setup failure** (a missing setting, a token, a template, Meta away) raises it - **one number without WhatsApp does not**, and that person uses Resend | The same | The same | — **The bell, and an email to the same Super Admins** (WhatsApp is what is down, not email), sent after the claim commits: a failed code never sends a WhatsApp about itself |
 | S10c | **None: it cannot be switched off** (owner, Content round 3 #20; §9.6 #3) | A queued email (an event's, a notice's, a message's, the daily report's) that Brevo refused for everybody (`FailureKind::WaitsForPerson`: the key, the credit, the IP, the sender, **and any other refusal in Brevo's JSON that §7 classes so, a 400 about one message's content included**: the builder's pick, keeping §7's classification, so the words send them to the log for the reason): **at most once a clock hour, its own hour**. The list jobs raise none. A failure resolving or writing it is reported and never replaces the provider's failure | None: `SecurityFailureAlert::queuedEmailRefused`, called from `ProviderFailureRules` | The same as S10 | — **The bell alone**, filed under the first store (the builder's pick: the refusal is the provider's, every store's) |
+| S11 | **Dealership emails** (a **new** Access topic, amendment 104; changes-2026-12.md §3.5 #5, pick P12, owner 2026-12-17) | A dealership's email (D1-D3, §1.12) could not be sent: Brevo refused it in a way the queue's tries do not mend soon (the address, the setup, a key or the credit), or the queue gave up after its tries. **Once per dealership message**, however many of its addresses failed | None: raised by `SendDealershipEmailJob` (`DealershipEmailFailures`), claimed in `ops.handled_events` on the source event and the message's kind | `sales.order.fulfil` in the order's store (the staff who follow a dealership order, P30) | — The bell, and an email by the topic's switches. The order's number, the dealership's name, the order's page: staff download the PDF there and send it by hand; who holds the permission without `sales.order.view` gets the words with no link (`AlertLinks`) |
 
 - Every permission key above exists in code today (`payments.gateway.manage`: `PaymentsPermissions`, reserved).
 - **Critical WhatsApp** (owner, round 3 #13; §9.3 #12; by two utility templates since §9.8 W1): **only S5 at 1 day and S5b (the key refused)**, to **super admins only** (owner,
@@ -480,6 +484,56 @@ is. The Excel reports do not: they cover a range of days, and this figure has no
 **Every store's report includes the switched-off stores** (owner, 2026-10-30): each marked "switched off", its
 figures in the totals per currency (`PlatformApi::allStores()`, which returns the stores on and off).
 
+### 1.12 Messages to dealerships (changes-2026-12.md §3.5, owner 2026-12-17)
+
+In a store that delivers by **dealerships** (changes-2026-12.md §3; shipping.md §1.8), the order's dealership is told by
+email. **Built 2026-12-17 (dealerships, step 3 of 4).**
+
+| # | Kind | When | Event | Notes |
+|---|---|---|---|---|
+| D1 | New order, **the go-ahead** | The order is placed with a dealership (R2-8 (b), R3-5 (b)); or staff assign one to an order placed "to be arranged", approved or not; or staff change the dealership before the hand-over (to the new one) | `OrderPlaced`; **new** Sales `DealershipAssigned(eventId, orderId, storeId, customerId, partnerId, previousPartnerId, occurredAt)` (sales.md §2.2) | Sent before staff approve: the owner's chosen trade-off — a dealership may start on an order later rejected, and D2 then tells it to stop. **The order's PDF is attached** (P11), in the dealership's language, through Sales' `OrderDocuments::orderPdf` (sales.md §2.6) |
+| D2 | Cancelled, do not deliver | Staff reject it, it is cancelled (by the customer or staff), or staff change the dealership (to the one before) | `OrderRejected`, `OrderCancelled`, `DealershipAssigned` | A rejection reads as a cancellation (Q21 (a)): "Cancelled, do not deliver", with the order's number |
+| D3 | Order changed | Staff edit the placed order | `OrderEdited` | Its new lines and total, and where it goes |
+
+- **To whom, in what language:** each of the dealership's **order emails, 1 to 3** (Q29 (a)), one email each, in **its own
+  language, Arabic or English** (Q27 (a)), read through `ShippingApi::dealership(store, partnerId)` — on or off, so a
+  dealership switched off since still hears of a cancellation. A dealership no longer known to Shipping is told nothing:
+  for its "do not deliver" (D2), **S11 alerts staff instead**, so they tell it by hand.
+- **D1's contents** (Q22 (a)): the order's number and the moment it was placed (the store's own time); the lines with their
+  codes, quantities and prices of one, and the totals (the delivery row reading the fee, "Agreed with the dealership" or
+  "To be set"); the way to pay, the payment status and what is still due; **who receives the money** (`money_to`: the store,
+  or the dealership); the customer's name, phone and email (the contact the order keeps; the email gone once the customer is
+  anonymized); the recipient and the address, with **"Open the location on Google Maps"** to its pin when the address holds
+  one; the fee's line when it is agreed or still to be set. **The customer's own note is not stored on an order**
+  (sales.md §9.14 #4), so it has no line. A test order says so, as C1 does. No link into the site: the dealership has no
+  account.
+- **D3** carries the new list and total, the address and the fee's line; **D2** the number and "do not deliver".
+- **Nothing is sent** for an order by carriers, for one with no dealership yet, and **when it leaves** for D1 or D3 if the
+  order is gone, rejected, cancelled or came back, or is now another dealership's. **No copy to the store's admin** (Q30 (a)):
+  they have S1. **No bell**, and never in the customer's bell.
+- **Once per event:** `TellDealershipAboutOrder` is queued and runs once per `eventId` (`ops.handled_events`), so an event
+  the outbox delivers again sends nothing twice. Each email has its `ops.sent_messages` row (§5) written `QUEUED` with the
+  listener's work, then `SENT` or `FAILED` as every queued email (`SendDealershipEmailJob`, ProviderFailureRules; a refusal of
+  everybody also raises S10c). **A failed one raises S11** (§1.6).
+- The order's dealership is read when the listener runs (`orderForMessage`'s `dealershipPartnerId`), except for
+  `DealershipAssigned`, which names both. **The go-ahead goes once per order and dealership while it stands**
+  (`DealershipGoAheads`: a claim in `ops.handled_events` keyed `dealership_d1:<orderId>:<partnerId>`, review 2026-12-17), so
+  a change of dealership just after placing tells the new one once; a D2 to a dealership releases its claim, so an order
+  given back to it (A, B, then A) tells it again.
+- **What cannot be made is a failure, never silence:** a D1 whose PDF or order cannot be read once its words are written,
+  or a D2 whose dealership is gone when it leaves, marks its row `FAILED` and raises S11. S11's claim falls back to the sent
+  message's id when the message names no event.
+- The address an email went to is the one read when the listener ran; a dealership's order emails changed afterwards do not
+  move an email already queued.
+- **Privacy (changes-2026-12.md §3.5 #7):** these emails send the customer's **name, phone, email and address** to the
+  dealership that delivers the order, outside the site. **The store's privacy policy must say so before the store uses
+  dealerships**; the owner writes that text (Content's policies), and nothing in the code checks it.
+
+Words: `ops::messages.dealership_new_order`, `.dealership_cancelled`, `.dealership_changed`, and their shared
+`ops::messages.dealership` (ways to pay, payment statuses, who receives the money, the map button, the delivery row), in
+Arabic and English, Latin digits; the shared layout `ops::mail.layout` through `ops::mail.event`, the map as its second,
+outlined button.
+
 ## 2 · Public contract
 
 ### 2.1 What Ops offers others
@@ -510,7 +564,8 @@ go (§9.2).
 
 | Module (builder) | Events | Reads |
 |---|---|---|
-| **Sales** (Stage 6 session) | **Built (#259):** `OrderApproved`, `OrderRejected`, `OrderShipped`, `OrderCameBack` `{eventId, orderId, storeId, customerId, occurredAt}`; `OrderEdited` adds `editId`; `ReturnRequested`, `ReturnAccepted`, `ReturnRefused`, `ReturnReceived` add `returnId`; `PaymentRecorded`, `RefundRecorded` add `moneyRecordId` (by hand; Stage 7 fires `PaymentRecorded` for an online payment on an order that already exists, never for the payment a checkout's order is created with: that customer gets C1 alone) — ids only, through the outbox. **Built (2026-11-03) and listened to:** `TransferOverdue` | **Built (#260)** on a new contract `Sales\Public\Contracts\SalesReports` (not `SalesApi`): `orderForMessage(orderId, locale)`, with the tracking link (C4; wired 2026-11-01); `returnForMessage(returnId)`; `counts(store, from, to)` {placed, counted, individuals, companies, cancelled, rejected, cameBack} — `counted` leaves out cancelled, rejected and came back; `moneyOn(store, fromDay, toDay)` — payments and refunds by way, on the store's own dates, voided left out; `transfersWaiting(store)` {orders, owed}; **added 2026-11-03:** `transfersOverdue(store)`, the same shape; `revenueByDay(store, from, to)` — pass the store's midnights, refunds and waiting refunds per day; `productSales(store, from, to, after, limit)` — most sold first, returns not taken off; **wired 2026-11-01:** `moneyRecordForMessage(moneyRecordId)` (C9b, C10) and `productNetSales(store, from, to, after, limit)` (by category, the Excel sheet and the daily report). An unknown store is refused |
+| **Sales** (Stage 6 session) | **Built (#259):** `OrderApproved`, `OrderRejected`, `OrderShipped`, `OrderCameBack` `{eventId, orderId, storeId, customerId, occurredAt}`; `OrderEdited` adds `editId`; `ReturnRequested`, `ReturnAccepted`, `ReturnRefused`, `ReturnReceived` add `returnId`; `PaymentRecorded`, `RefundRecorded` add `moneyRecordId` (by hand; Stage 7 fires `PaymentRecorded` for an online payment on an order that already exists, never for the payment a checkout's order is created with: that customer gets C1 alone) — ids only, through the outbox. **Built (2026-11-03) and listened to:** `TransferOverdue` | **Built (#260)** on a new contract `Sales\Public\Contracts\SalesReports` (not `SalesApi`): `orderForMessage(orderId, locale)`, with the tracking link (C4; wired 2026-11-01); `returnForMessage(returnId)`; `counts(store, from, to)` {placed, counted, individuals, companies, cancelled, rejected, cameBack} — `counted` leaves out cancelled, rejected and came back; `moneyOn(store, fromDay, toDay)` — payments and refunds by way, on the store's own dates, voided left out; `transfersWaiting(store)` {orders, owed}; **added 2026-11-03:** `transfersOverdue(store)`, the same shape; `revenueByDay(store, from, to)` — pass the store's midnights, refunds and waiting refunds per day; `productSales(store, from, to, after, limit)` — most sold first, returns not taken off; **wired 2026-11-01:** `moneyRecordForMessage(moneyRecordId)` (C9b, C10) and `productNetSales(store, from, to, after, limit)` (by category, the Excel sheet and the daily report). An unknown store is refused. **Dealerships (changes-2026-12.md §3.5, 2026-12-17):** `DealershipAssigned` (D1, D2); `orderForMessage`'s dealership, money and contact fields; `OrderDocuments::orderPdf(store, orderId, locale)` (sales.md §2.6) |
+| **Shipping** (stage 7) | — | **Dealerships (2026-12-17):** `ShippingApi::dealership(store, partnerId)` — its names, order emails and their language (§1.12, S11) |
 | **Loyalty** (Stage 6) — **built (#256)** | `PointsEarned`, `PointsChangedByHand` | Lots expiring on a day; points per day per store **per ledger kind** (`EARNED`, `REDEEMED`, `REDEMPTION_RETURNED`, `EARNING_REVERSED`, `ADDED`, `DEDUCTED`, `EXPIRED`; loyalty.md:62-70) |
 | **Promotions** (Stage 6) — **built (#255)** | `CouponAssigned` | `segmentMembers` — store-scoped `segmentMembers(StoreId $store, string $segmentId, ?string $after, int $limit)` (PR #280; another store's segment → `SegmentNotFound`); coupons used per day and their discount; **wired 2026-11-01 (C15):** `assignedCustomers(assignmentId, after, limit)`, `couponCode(couponId)`; **(the forms, §4.3, §4.4):** `storeSegments(store, after, limit)`, `storeSegment(store, segmentId)` (#313) |
 | **Feedback** (Stage 6) | **Built (#252):** `QuestionAnswered`, `QuestionNotPublished`, `ReviewNotPublished` `{eventId, <itemId>, productId, storeId, customerId, occurredAt}` — one per item, only with a reason | **Built:** `favouriteCounts(store, after, limit)` (archived products included — Ops filters through Catalog); `reviewForMessage(id)`, `questionForMessage(id)`; `counts(store, from, to)` {newReviews, newQuestions, waitingQuestions (now)} |
@@ -1296,7 +1351,7 @@ Each job adds feature tests for the page answers, the JSON still answering besid
 | Table | Holds |
 |---|---|
 | `ops.inbox_entries` | person (`customer_id` or `staff_id`, exactly one), `store_id`, kind, title and line (ar, en; at most 200 and 500 characters), link (a path inside the site, at most 2000), read_at, created_at |
-| `ops.sent_messages` | kind, person (`customer_id` or `staff_id`, at most one: a message to an address alone names nobody), `store_id` (none outside a store), channel (`EMAIL`, `SMS` for rows written before §9.8, `WHATSAPP`), kind also `auto_reply`, provider_id (indexed, for a later status), status (`QUEUED`, `SENT`, `FAILED`), created_at — no codes or links ever (access.md §2.3), and no column for a text or an address |
+| `ops.sent_messages` | kind, recipient (`customer_id`, `staff_id` or `partner_id`, at most one: a message to an address alone names nobody), `store_id` (none outside a store), channel (`EMAIL`, `SMS` for rows written before §9.8, `WHATSAPP`), kind also `auto_reply`, provider_id (indexed, for a later status), status (`QUEUED`, `SENT`, `FAILED`), created_at — no codes or links ever (access.md §2.3), and no column for a text. **A dealership's email** (§1.12, D1-D3; changes-2026-12.md §3.5 #6, 2026-12-17): `partner_id` (Content's partner id, a plain value) and `to_address`, the dealership's order email it went to — a business address the store's staff set, never a person's; both on the D kinds alone, with a store and no customer or staff member (`sent_messages_dealership`). Kept and deleted as every sent message; never read for a bell |
 | `ops.handled_events` | `event_id` and `listener`, one key (one event may have two listeners: `OrderPlaced`'s C1 and S1), handled_at — every listener runs once per event |
 | `ops.notices` | `store_id`, title and body (ar, en; at most 200 and 500 characters), link (a page of the shop, at most 500), `segment_id` (none: every customer of the store; no foreign key across modules), by_bell, by_email, send_at, status (`SCHEDULED`, `SENDING`, `SENT`, `CANCELLED`, `FAILED`), `cursor_type` (`INDIVIDUAL`, `COMPANY`, `SEGMENT`) and `cursor_after` (where the next batch starts), bell_count, email_count, failed_count, created_by, created_at, updated_at, started_at, finished_at |
 | `ops.staff_messages` | `store_id`, `sender_id`, audience (`ONE`, `STORE`, `SEGMENT`), `customer_id` (set only for `ONE`), `segment_id` (set only for `SEGMENT`; no foreign key across modules), title and body (ar, en), by_bell, by_email, status (`SENDING`, `SENT`, `FAILED`), `cursor_type` (`INDIVIDUAL`, `COMPANY`, `SEGMENT`), `cursor_after`, bell_count, email_count, failed_count, created_at, finished_at |
@@ -1322,9 +1377,10 @@ job (module pass, 2026-11-01); nothing of theirs goes in `ops.handled_events` an
 
 ## 6 · Events
 
-**Ops publishes none.** It listens to the events of §1.5–§1.6, and to Access's **`CustomerAnonymized`**: the
-customer's subscriber row and Brevo contact are deleted, and their inbox entries and messages addressed to
-them are deleted. Also, to keep the Brevo list current (§1.9): **`CustomerRegistered`**, **`GuestBecameCustomer`**,
+**Ops publishes none.** It listens to the events of §1.5–§1.6 and §1.12 (Sales' `DealershipAssigned` among them), and to
+Access's **`CustomerAnonymized`**: the customer's subscriber row and Brevo contact are deleted, and their inbox entries and
+messages addressed to them are deleted. A dealership's email is addressed to the dealership, not to them: its row stays
+until its twelve months, and holds no customer detail. Also, to keep the Brevo list current (§1.9): **`CustomerRegistered`**, **`GuestBecameCustomer`**,
 **`MarketingConsentChanged`**, **`CustomerLocaleChanged`** (access.md amendment 79), **`CustomerEmailVerified`**,
 **`CustomerBlocked`**, **`CustomerUnblocked`**, **`CustomerDeletionScheduled`** and **`CustomerDeletionCancelled`**.
 **Meta's notices** (§9.8 point 4) are not events: the webhook queues a failed status and a person's message, each idempotent (a status turns a row only from SENT; a message is handled once by its id in `ops.handled_events`), and the nightly removal also deletes the auto-reply's claims older than 24 hours.

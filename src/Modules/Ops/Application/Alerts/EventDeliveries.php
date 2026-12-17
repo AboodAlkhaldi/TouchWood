@@ -22,6 +22,9 @@ interface EventDeliveries
     /** An order update by WhatsApp to a customer (§9.10: C1, C4, C5), beside the email. */
     public function whatsAppCustomer(EventMessage $message, string $customerId): void;
 
+    /** A dealership's email (§1.12: D1-D3) to one of its order emails; its row names the dealership and the address. */
+    public function emailDealership(EventMessage $message, string $partnerId, string $address): void;
+
     /**
      * The critical SMS (§1.6: the gateway key at 1 day, or refused), to a super admin. The alert's topic
      * and permission go with it: the person's critical-SMS switch is read again when it leaves.

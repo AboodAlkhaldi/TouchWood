@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Sales\Public\Dto;
 
+use DateTimeImmutable;
 use Shared\Domain\ValueObject\Money;
 
 /**
@@ -62,5 +63,20 @@ final readonly class OrderMessageDto
         public array $dealershipPhones = [],
         /** Its fee is left to the dealership: "agreed with the dealership", nothing in the total. */
         public bool $dealershipFeeAgreed = false,
+        /** The dealership's partner id (Content's); null by carriers, or while none is assigned. */
+        public ?string $dealershipPartnerId = null,
+        /** Who receives the order's money, fixed at placing (changes-2026-12.md §3.6, P13): `STORE` or `DEALERSHIP`. */
+        public string $moneyTo = 'STORE',
+        /** `PaymentStatus`'s value, from the money recorded now: `UNPAID`, `PARTLY_PAID`, `PAID` … */
+        public ?string $paymentStatus = null,
+        /** What is still to be paid on it now; null where not read. */
+        public ?Money $due = null,
+        public ?DateTimeImmutable $placedAt = null,
+        /** The contact as the order keeps it (as the packing slip does); the email null once cleared (an anonymized customer). */
+        public string $customerName = '',
+        public string $customerPhone = '',
+        public ?string $customerEmail = null,
+        /** Google Maps' link to the address's pin, when the snapshot holds one. */
+        public ?string $mapLink = null,
     ) {}
 }

@@ -20,6 +20,7 @@ use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Promotions\Public\Contracts\PromotionsApi;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Dto\OrderMessageDto;
+use Modules\Shipping\Public\Contracts\ShippingApi;
 use Psr\Log\LoggerInterface;
 use Shared\Domain\ValueObject\Money;
 
@@ -37,7 +38,8 @@ use Shared\Domain\ValueObject\Money;
  * - C11: the event's request is still the order's open one, and the order was not ended since;
  * - C15: the coupon was not deleted since;
  * - S6: the order was not ended since;
- * - S8: Content still knows the campaign run, and it is live (`ContentApi::campaignForMessage` answers null otherwise).
+ * - S8: Content still knows the campaign run, and it is live (`ContentApi::campaignForMessage` answers null otherwise);
+ * - D1, D3: the order is by a dealership, still this message's dealership's, and not ended; D2: the order exists.
  *
  * **A read that names another store, or another customer, than the event did sends nothing** - it is
  * logged with its ids only, never a name or an address: a message never reaches the wrong person.
@@ -75,10 +77,11 @@ final readonly class MessageWriter
         private ContentApi $content,
         private PaymentsApi $payments,
         private LoggerInterface $log,
+        private ShippingApi $shipping,
     ) {}
 
     /**
-     * @param  string  $name  the person's first name
+     * @param  string  $name  the person's first name; a dealership's name in its language for D1-D3
      * @param  string|null  $customerId  the customer the event named; none for a staff alert
      */
     public function write(EventMessage $message, StoreDto $store, string $locale, string $name, ?string $customerId = null): ?MessageText
@@ -109,6 +112,8 @@ final readonly class MessageWriter
             MessageKind::TransferOverdue => $this->transferOverdue($to, $locale, $values),
             MessageKind::PaymentNotAccepted, MessageKind::LatePaymentRefundDue => $this->text($message->kind, $locale, $values, '/admin/payments/'.$message->string('attemptId')),
             MessageKind::CampaignExpiring => $this->campaignExpiring($to, $locale, $values),
+            MessageKind::DealershipNewOrder, MessageKind::DealershipChanged, MessageKind::DealershipCancelled => $this->dealershipOrder($to, $locale, $values),
+            MessageKind::DealershipEmailFailed => $this->dealershipEmailFailed($to, $locale, $values),
             default => throw new LogicException("Ops writes no event message of the kind {$message->kind->value}."),
         };
     }
@@ -411,6 +416,124 @@ final readonly class MessageWriter
         $date = CarbonImmutable::parse($to->message->string('endsAt'))->setTimezone($to->store->timezone)->format('Y-m-d');
 
         return $this->text($to->message->kind, $locale, [...$values, 'campaign' => $campaign->name->in($locale), 'date' => $date], '/admin/content/campaigns/runs/'.strtolower($campaign->campaignId));
+    }
+
+    /**
+     * D1-D3, a dealership's email (§1.12; changes-2026-12.md §3.5 #3, owner Q22 (a)), in the dealership's language: the new
+     * order (the go-ahead) with its number and date, the way to pay and the payment status, who receives the money, the
+     * customer's name, phone and email, where it goes with the map link to its pin, the fee or "agreed with the dealership",
+     * and its lines with codes, quantities and prices, and totals; the edited order's new lines and total with where it goes;
+     * the cancelled one's "do not deliver", rejection included. No link into the site: the dealership has no account. The
+     * customer's own note is not stored on an order yet (sales.md: `OrderPdfView::$customerNote`), so it has no line.
+     *
+     * @param  array<string, string>  $values
+     */
+    private function dealershipOrder(MessageTarget $to, string $locale, array $values): ?MessageText
+    {
+        $kind = $to->message->kind;
+        $order = $this->sales->orderForMessage($to->message->string('orderId'), $locale);
+
+        if ($order === null || ! $this->belongs($to, $order->storeId, '') || ! $order->byDealership) {
+            return null;
+        }
+
+        $values['order'] = $order->number;
+
+        if ($kind === MessageKind::DealershipCancelled) {
+            return $this->text($kind, $locale, $values, null);
+        }
+
+        if (strtolower((string) $order->dealershipPartnerId) !== $to->message->string('partnerId') || in_array($order->status, self::ENDED, true)) {
+            return null;
+        }
+
+        $word = fn (string $key): string => (string) $this->translator->get("ops::messages.dealership.{$key}", [], $locale);
+        $optional = $kind === MessageKind::DealershipNewOrder ? [
+            'placed' => $order->placedAt === null ? null : CarbonImmutable::instance($order->placedAt)->setTimezone($to->store->timezone)->format('Y-m-d H:i'),
+            'way' => $word('ways.'.$order->wayToPay),
+            'payment' => $order->paymentStatus === null ? null : $word('payment.'.$order->paymentStatus),
+            'due' => $order->due === null || $order->due->isZero() ? null : self::money($order->due, $to->store, $locale),
+            'money_to' => (string) $this->translator->get('ops::messages.dealership.money_to.'.($order->moneyTo === 'DEALERSHIP' ? 'DEALERSHIP' : 'STORE'), $values, $locale),
+            'customer' => $order->customerName,
+            'phone' => $order->customerPhone,
+            'email' => $order->customerEmail,
+        ] : [];
+        $optional = [
+            ...$optional,
+            'address' => self::blank($order->deliveryAddress) ? null : trim($order->recipientName."\n".$order->deliveryAddress),
+            'fee_agreed' => $order->dealershipFeeAgreed ? 'yes' : null,
+            'fee_pending' => $order->shippingFeePending ? 'yes' : null,
+        ];
+        $text = $this->text($kind, $locale, $values, null, $optional);
+        $map = self::blank($order->mapLink) ? null : $order->mapLink;
+        $text = new MessageText($text->title, $text->line, $text->subject, $text->lines, null, null, $this->dealershipSummary($order, $to->store, $locale),
+            trackLink: $map, trackAction: $map === null ? null : $word('map'));
+
+        return $order->isTest ? $this->testMarked($text, $locale) : $text;
+    }
+
+    /**
+     * S11 (§1.6; changes-2026-12.md §3.5 #5, P12): the order's number and the dealership its email could not reach, and the
+     * order's page in the panel, where staff take the PDF to send by hand. Sent whatever the order's state: a cancellation
+     * that did not go matters most.
+     *
+     * @param  array<string, string>  $values
+     */
+    private function dealershipEmailFailed(MessageTarget $to, string $locale, array $values): ?MessageText
+    {
+        $order = $this->sales->orderForMessage($to->message->string('orderId'), $locale);
+
+        if ($order === null || ! $this->belongs($to, $order->storeId, '')) {
+            return null;
+        }
+
+        $dealership = $this->shipping->dealership($to->store->storeId(), $to->message->string('partnerId'));
+        // Gone from Shipping: the order's own snapshot names it only while it is still the order's dealership.
+        $snapshot = strtolower((string) $order->dealershipPartnerId) === $to->message->string('partnerId') ? trim((string) $order->dealership) : '';
+        $name = $dealership === null ? $snapshot : ($locale === 'en' ? $dealership->nameEn : $dealership->nameAr);
+
+        return $this->text($to->message->kind, $locale, [...$values, 'order' => $order->number, 'dealership' => $name === '' ? '—' : $name], '/admin/orders/'.$order->orderId);
+    }
+
+    /**
+     * A dealership's list (D1, D3): each line with its code, quantity and price of one, then the totals - the delivery fee,
+     * or "agreed with the dealership", or "to be set" - and the total last, in bold.
+     *
+     * @return list<array{label: string, value: string}>
+     */
+    private function dealershipSummary(OrderMessageDto $order, StoreDto $store, string $locale): array
+    {
+        $word = fn (string $key): string => (string) $this->translator->get("ops::messages.summary.{$key}", [], $locale);
+        $own = fn (string $key): string => (string) $this->translator->get("ops::messages.dealership.{$key}", [], $locale);
+        $rows = [];
+
+        foreach ($order->lines as $line) {
+            $values = implode(' - ', array_map(static fn (array $value): string => $value['value'], $line->values));
+            $label = $line->name.($values === '' ? '' : " ({$values})")
+                .($line->code === null ? '' : ' · '.$line->code)
+                .' · '.$line->quantity.' x '.($line->unitPrice === null ? '' : self::money($line->unitPrice, $store, $locale).' ').$word('unit.'.$line->saleUnit);
+            $rows[] = ['label' => $line->gift ? $label.' - '.$word('gift') : $label, 'value' => self::money($line->total, $store, $locale)];
+        }
+
+        $rows[] = ['label' => $word('subtotal'), 'value' => self::money($order->subtotal, $store, $locale)];
+
+        if (! $order->couponDiscount->isZero()) {
+            $rows[] = ['label' => $word('coupon'), 'value' => '-'.self::money($order->couponDiscount, $store, $locale)];
+        }
+
+        if (! $order->pointsDiscount->isZero()) {
+            $rows[] = ['label' => $word('points'), 'value' => '-'.self::money($order->pointsDiscount, $store, $locale)];
+        }
+
+        $rows[] = ['label' => $own('delivery'), 'value' => match (true) {
+            $order->dealershipFeeAgreed => $own('fee_agreed_short'),
+            $order->shippingFeePending => $own('fee_pending_short'),
+            default => self::money($order->shipping, $store, $locale),
+        }];
+        $rows[] = ['label' => $word('vat'), 'value' => self::money($order->vat, $store, $locale)];
+        $rows[] = ['label' => $word('total'), 'value' => self::money($order->total, $store, $locale)];
+
+        return $rows;
     }
 
     /**
