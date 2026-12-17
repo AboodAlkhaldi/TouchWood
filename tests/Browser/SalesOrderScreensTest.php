@@ -115,9 +115,9 @@ it('opens an order from anywhere on its row, and counts each underlined tab, at 
         // Geist's label-12, smaller than the tab's name beside it.
         ->and($page->script("getComputedStyle(document.querySelector('[data-test=\"count-ALL\"]')).fontSize"))->toBe('12px');
 
-    // The total, the row's last cell, is no link of its own: the number's link stretches over the row, so what a
-    // press on the total lands on is that link - and pressing it opens the order.
-    $landsOn = "(() => { const box = document.querySelector('[data-test=\"order-{$number}\"] td:last-child').getBoundingClientRect(); return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('a'); })()";
+    // The total, the cell before the row's menu (changes-2026-12.md §6: Download PDF), is no link of its own: the
+    // number's link stretches over the row, so what a press on the total lands on is that link - and pressing it opens the order.
+    $landsOn = "(() => { const box = document.querySelector('[data-test=\"order-{$number}\"] td:nth-last-child(2)').getBoundingClientRect(); return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest('a'); })()";
     expect($page->script("{$landsOn}?.getAttribute('href')"))->toBe("/admin/orders/{$order}", 'the row does not open the order');
     // The placed time sits above that link, so hovering it still opens its card with the full moment.
     $page->hover("[data-test=\"placed-{$number}\"]");
