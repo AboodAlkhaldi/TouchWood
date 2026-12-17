@@ -260,6 +260,24 @@ describe('what changed since the quote', function () {
         }, 'sales.not_for_your_account'],
     ]);
 
+    it('refuses a bank transfer no longer offered: its switch turned off, or the account emptied (changes-2026-12.md §1.2)', function (Closure $change) {
+        ['address' => $address] = Cx::ready();
+        Cx::asSuperAdmin(function (): void {
+            app(UpdateSettingHandler::class)->handle(new UpdateSetting('payments.bank.iban', 'sa', 'GB82 WEST 1234 5698 7654 32'));
+            app(UpdateSettingHandler::class)->handle(new UpdateSetting('payments.bank.name', 'sa', 'Al Noor Bank'));
+            app(UpdateSettingHandler::class)->handle(new UpdateSetting('payments.bank.holder', 'sa', 'TouchWood Trading'));
+            app(UpdateSettingHandler::class)->handle(new UpdateSetting('payments.ways.individual.transfer', 'sa', true));
+        });
+        $quote = Cx::start($address, 'BANK_TRANSFER');
+        Cx::asSuperAdmin($change);
+
+        expect(Pr::thrown(fn () => Cx::place($quote->id), QuoteChanged::class)->reason)->toBe('way_to_pay');
+        nothingPlaced();
+    })->with([
+        'the switch turned off' => [fn () => app(UpdateSettingHandler::class)->handle(new UpdateSetting('payments.ways.individual.transfer', 'sa', false))],
+        'the IBAN cleared' => [fn () => app(UpdateSettingHandler::class)->handle(new UpdateSetting('payments.bank.iban', 'sa', ''))],
+    ]);
+
     it('refuses once the store was switched off', function () {
         ['address' => $address] = Cx::ready(storeCode: 'eg');
         $store = Fx::storeId('eg');

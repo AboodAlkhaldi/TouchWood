@@ -69,13 +69,15 @@ final readonly class StartCheckoutHandler
         }
 
         $customerId = strtolower($actor->id);
-        $wayToPay = WayToPay::tryFrom(strtoupper(trim($command->wayToPay))) ?? throw new InvalidSalesAttribute('way_to_pay', 'not a way to pay');
+        $wayToPay = $command->wayToPay === null ? null : (WayToPay::tryFrom(strtoupper(trim($command->wayToPay))) ?? throw new InvalidSalesAttribute('way_to_pay', 'not a way to pay'));
 
         if ($command->pointsAsked !== null && (! $command->usePoints || $command->pointsAsked < 1 || $command->pointsAsked > self::MOST_POINTS)) {
             throw new InvalidSalesAttribute('points', 'a number of points from 1 to '.self::MOST_POINTS.', when using points');
         }
 
         $view = $this->builder->build($store, $customerId, trim($command->addressId), $command->usePoints, $command->pointsAsked, $wayToPay, $command->carrierId === null || trim($command->carrierId) === '' ? null : trim($command->carrierId));
+        // None asked: the first offered, as the builder picked it.
+        $wayToPay = $view->wayToPay;
         $kept = $this->quotes->latestFor($store->value, $customerId, $view->addressId, $wayToPay->value, $view->usePoints, $view->pointsAsked, $view->cartVersion, CarbonImmutable::now()->addMinutes(self::KEEP_ABOVE_MINUTES));
 
         // Checkout opened again with nothing changed: the same quote, so its session is reused (payments.md §1.4 step 0).

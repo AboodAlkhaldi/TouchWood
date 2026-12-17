@@ -178,6 +178,7 @@ isDefault: boolean,
 sensitive: boolean,
 min: number | null,
 max: number | null,
+note: string | null,
 };
 export type SettingsPage = {
 groups: SettingGroup[],

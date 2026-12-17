@@ -172,17 +172,18 @@ final readonly class ViewOrderHandler
     }
 
     /**
-     * What `RequestOrderPayment` asks of the order itself: an individual's, its fee set, in the gateway's mode.
+     * What `RequestOrderPayment` asks of the order itself: an individual's or a company's (changes-2026-12.md §1.2 #6),
+     * its fee set, in the gateway's mode.
      *
      * @param  array<string, mixed>  $order
      */
     private function requestable(array $order, StoreId $store): bool
     {
-        if ($order['audience'] !== OrderState::AUDIENCE_PUBLIC || (bool) $order['shipping_fee_pending'] || in_array($order['status'], [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
+        if ((bool) $order['shipping_fee_pending'] || in_array($order['status'], [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
             return false;
         }
 
-        $gateway = $this->payments->availability($store, PaymentAudience::Individual);
+        $gateway = $this->payments->availability($store, $order['audience'] === OrderState::AUDIENCE_PUBLIC ? PaymentAudience::Individual : PaymentAudience::Company);
 
         return $gateway->available && $gateway->mode === ((bool) $order['is_test'] ? PaymentMode::Test : PaymentMode::Live);
     }

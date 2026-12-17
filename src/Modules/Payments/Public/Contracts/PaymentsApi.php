@@ -14,6 +14,7 @@ use Modules\Payments\Public\Dto\PaymentSessionDto;
 use Modules\Payments\Public\Dto\PaymentStartDto;
 use Modules\Payments\Public\Dto\PaymentStateDto;
 use Modules\Payments\Public\Dto\PaymentTimersDto;
+use Modules\Payments\Public\Dto\PaymentWaysDto;
 use Modules\Payments\Public\Dto\PayRequestDto;
 use Modules\Payments\Public\Dto\SessionRequestDto;
 use Modules\Payments\Public\Enums\PaymentAudience;
@@ -27,8 +28,17 @@ use Shared\Domain\ValueObject\StoreId;
  */
 interface PaymentsApi
 {
-    /** Whether this store takes online payment now, for this buyer: live or test, or why not (§1.2, §1.3). */
+    /**
+     * Whether this store takes online payment now, for this buyer: live or test, or why not (§1.2, §1.3). A company
+     * is no longer refused here (changes-2026-12.md §1.2 #5): whether it is offered online is its switch's.
+     */
     public function availability(StoreId $store, PaymentAudience $audience): OnlinePaymentDto;
+
+    /**
+     * The store's ways-to-pay switches for this account type (changes-2026-12.md §1.2, owner 2026-12-17): what the
+     * store allows it, before whether each way can work.
+     */
+    public function waysSwitchedOn(StoreId $store, PaymentAudience $audience): PaymentWaysDto;
 
     /**
      * A session for the form on a checkout or a request page (§1.4 step 0). Nothing is held or charged.
@@ -62,7 +72,7 @@ interface PaymentsApi
     public function lastKnown(string $ownerId): PaymentStateDto;
 
     /**
-     * The account a company of this store transfers to - **null while bank transfer is temporarily off**,
+     * The account the store's customers transfer to - **null while bank transfer is temporarily off**,
      * until the store has filled in all three settings (§1.9). Checkout then offers paying through staff
      * alone, and the server refuses a transfer.
      */

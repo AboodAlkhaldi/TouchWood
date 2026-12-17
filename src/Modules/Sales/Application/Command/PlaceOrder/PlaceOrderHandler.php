@@ -258,7 +258,10 @@ final readonly class PlaceOrderHandler
             throw new QuoteChanged('address');
         }
 
-        if (! in_array($view->wayToPay, $this->rules->waysToPay($store, $audience), true)) {
+        // The ways as the quote worked them out (QuoteBuilder step 11): staff's contact alone while the fee is to be set.
+        $ways = $view->shipping->pending() ? [WayToPay::StaffContact] : $this->rules->waysToPay($store, $audience, $view->totals->orderTotal->isZero());
+
+        if (! in_array($view->wayToPay, $ways, true)) {
             throw new QuoteChanged('way_to_pay');
         }
 

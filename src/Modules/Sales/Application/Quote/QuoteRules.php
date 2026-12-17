@@ -187,18 +187,35 @@ final readonly class QuoteRules
     }
 
     /**
-     * The ways to pay by account (§1.9): an individual "staff will contact you" (online from stage 7); a
-     * company a bank transfer once the store has an account, or "staff will contact you".
+     * The ways to pay offered (§1.9; changes-2026-12.md §1.2, owner 2026-12-17): the store's switches for the
+     * account type (`PUBLIC` reads the individuals' three, `COMPANY` the companies'), each way only while it can
+     * also work - Online while the store's gateway takes payment, Bank transfer while the bank account is filled in
+     * (a company here is an approved one: `audience` refuses any other). Staff contact while its switch is on, and
+     * by itself whenever nothing else is offered, so no one is left without a way (Q3 (c)). Always in the order
+     * Online, Bank transfer, Staff contact: checkout's first pick is the first (Q4 (a), P1). With nothing to pay
+     * there is nothing to pay online.
      *
-     * @return list<WayToPay>
+     * @return non-empty-list<WayToPay>
      */
-    public function waysToPay(StoreId $store, OrderAudience $audience): array
+    public function waysToPay(StoreId $store, OrderAudience $audience, bool $nothingToPay = false): array
     {
-        if ($audience === OrderAudience::Public) {
-            return $this->payments->availability($store, PaymentAudience::Individual)->available ? [WayToPay::Online, WayToPay::StaffContact] : [WayToPay::StaffContact];
+        $payer = $audience === OrderAudience::Public ? PaymentAudience::Individual : PaymentAudience::Company;
+        $switches = $this->payments->waysSwitchedOn($store, $payer);
+        $ways = [];
+
+        if (! $nothingToPay && $switches->online && $this->payments->availability($store, $payer)->available) {
+            $ways[] = WayToPay::Online;
         }
 
-        return $this->payments->bankAccount($store) === null ? [WayToPay::StaffContact] : [WayToPay::BankTransfer, WayToPay::StaffContact];
+        if ($switches->transfer && $this->payments->bankAccount($store) !== null) {
+            $ways[] = WayToPay::BankTransfer;
+        }
+
+        if ($switches->staff || $ways === []) {
+            $ways[] = WayToPay::StaffContact;
+        }
+
+        return $ways;
     }
 
     /**

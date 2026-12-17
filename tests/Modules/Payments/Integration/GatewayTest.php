@@ -321,15 +321,17 @@ describe('test or live, on or off (§1.2; gap 8.2)', function () {
 });
 
 describe('availability (§2.1)', function () {
-    it('answers why a store takes no online payment', function () {
+    it('answers why a store takes no online payment, the same for a company (changes-2026-12.md §1.2 #5)', function () {
         expect(availability(payStore()))->toBe([false, null, OnlinePaymentReason::NoGateway])
-            ->and(availability(payStore(), PaymentAudience::Company))->toBe([false, null, OnlinePaymentReason::Company]);
+            ->and(availability(payStore(), PaymentAudience::Company))->toBe([false, null, OnlinePaymentReason::NoGateway]);
 
         saveKey(payStore(), 'TEST');
-        expect(availability(payStore()))->toBe([false, null, OnlinePaymentReason::GatewayOff]);
+        expect(availability(payStore()))->toBe([false, null, OnlinePaymentReason::GatewayOff])
+            ->and(availability(payStore(), PaymentAudience::Company))->toBe([false, null, OnlinePaymentReason::GatewayOff]);
 
+        // A company is no longer refused here: whether it is offered online is its switch's.
         app(SwitchGatewayHandler::class)->handle(new SwitchGateway(payStore(), true));
-        expect(availability(payStore(), PaymentAudience::Company))->toBe([false, null, OnlinePaymentReason::Company]);
+        expect(availability(payStore(), PaymentAudience::Company))->toBe([true, PaymentMode::Test, null]);
     });
 
     it('stops by itself while MyFatoorah refuses the current key, and comes back with a new one', function () {

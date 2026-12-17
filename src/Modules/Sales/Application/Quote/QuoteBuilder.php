@@ -57,11 +57,12 @@ final readonly class QuoteBuilder
 
     /**
      * Prices that end while the quote is built are asked again, once; ending again, `QuoteExpired`. The
-     * carrier asked for is picked when it serves the address, else the cheapest (gap 6.9).
+     * carrier asked for is picked when it serves the address, else the cheapest (gap 6.9). No way to pay asked is
+     * the first offered (changes-2026-12.md §1.2 #4).
      *
      * @throws MayNotOrder|TooManyWaitingOrders|NotForYourAccount|NotOrderable|AddressNotUsable|AddressInOtherStore|WayToPayNotOffered|QuoteExpired
      */
-    public function build(StoreId $store, string $customerId, string $addressId, bool $usePoints, ?int $pointsAsked, WayToPay $wayToPay, ?string $carrierId = null, int $attempt = 1): QuoteView
+    public function build(StoreId $store, string $customerId, string $addressId, bool $usePoints, ?int $pointsAsked, ?WayToPay $wayToPay, ?string $carrierId = null, int $attempt = 1): QuoteView
     {
         // 1. The store is on, who may order, and fewer orders waiting than allowed.
         $audience = $this->rules->audience($store, $customerId);
@@ -108,13 +109,11 @@ final readonly class QuoteBuilder
         // 10. The totals — no VAT on the shipping (§9.5 #1).
         $totals = $this->pricing->totals($prices, $couponDiscount, $pointsDiscount, $shipping->fee);
 
-        // 11. The ways to pay — only staff's contact while the fee is to be set, a company's too (shipping.md §9.3 #7).
-        $ways = $shipping->pending() ? [WayToPay::StaffContact] : $this->rules->waysToPay($store, $audience);
-
-        // Nothing to pay, nothing to pay online.
-        if ($totals->orderTotal->isZero()) {
-            $ways = array_values(array_filter($ways, static fn (WayToPay $way): bool => $way !== WayToPay::Online));
-        }
+        // 11. The ways to pay — only staff's contact while the fee is to be set, a company's too (shipping.md §9.3 #7);
+        // otherwise the store's switches (changes-2026-12.md §1.2), nothing online with nothing to pay. No way asked
+        // is checkout's first pick: the first offered (Q4 (a), P1).
+        $ways = $shipping->pending() ? [WayToPay::StaffContact] : $this->rules->waysToPay($store, $audience, $totals->orderTotal->isZero());
+        $wayToPay ??= $ways[0];
 
         if (! in_array($wayToPay, $ways, true)) {
             throw new WayToPayNotOffered;
