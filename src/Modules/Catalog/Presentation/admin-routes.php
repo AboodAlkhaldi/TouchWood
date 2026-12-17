@@ -46,6 +46,7 @@ Route::prefix(AdminArea::PREFIX)
         Route::get('categories', [CategoriesController::class, 'index'])->name('catalog.admin.categories');
         Route::post('categories', [CategoriesController::class, 'add'])->name('catalog.admin.categories.add');
         // A store's menu order: the store the page shows, sent with the order (catalog.md §1.5).
+        Route::post('categories/default-banner', [CategoriesController::class, 'defaultBanner'])->name('catalog.admin.categories.default_banner');
         Route::post('categories/order', [CategoriesController::class, 'order'])->name('catalog.admin.categories.order');
         Route::post('categories/{category}', [CategoriesController::class, 'edit'])->name('catalog.admin.categories.edit');
         Route::post('categories/{category}/move', [CategoriesController::class, 'move'])->name('catalog.admin.categories.move');

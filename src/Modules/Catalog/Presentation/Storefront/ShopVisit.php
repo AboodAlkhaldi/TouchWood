@@ -48,7 +48,7 @@ final class ShopVisit
 
     public const string RETURN_DAYS = 'sales.returns.window_days';
 
-    /** @var array<string, array{top: int, days: int, delivery: int, returns: int, wholesale: bool}> the settings kept with each menu */
+    /** @var array<string, array{top: int, days: int, delivery: int, returns: int, wholesale: bool, banners: array{rows: array<string, array<string, mixed>>, slogan: string}}> the settings kept with each menu */
     private array $flags = [];
 
     public function __construct(
@@ -85,7 +85,7 @@ final class ShopVisit
     /** A kept copy in this release's shape: the menu with the settings beside it. Read as mixed - the cache keeps what any release wrote. */
     private static function whole(mixed $copy): bool
     {
-        return is_array($copy) && isset($copy['menu'], $copy['top'], $copy['days'], $copy['delivery'], $copy['returns'], $copy['wholesale']);
+        return is_array($copy) && isset($copy['menu'], $copy['top'], $copy['days'], $copy['delivery'], $copy['returns'], $copy['wholesale'], $copy['banners']);
     }
 
     /**
@@ -105,6 +105,8 @@ final class ShopVisit
                 'returns' => $this->platform->setting(self::RETURN_DAYS, $store)->int(),
                 // «Order wholesale» only while the store sells wholesale (shop-design.md §16 point 4).
                 'wholesale' => $this->catalog->sellsWholesale($store),
+                // The category pages' banners and the slogan they write (changes-2026-12.md §5): few rows, kept with the menu so a page asks nothing.
+                'banners' => ['rows' => $this->catalog->banners($store), 'slogan' => $this->platform->setting($locale === 'ar' ? CatalogSettings::SLOGAN_AR : CatalogSettings::SLOGAN_EN, $store)->string()],
             ];
             $copy = $this->pages->remember($key, $fresh);
 
@@ -115,7 +117,7 @@ final class ShopVisit
 
             $kept = $copy['menu'];
             $this->kept[$key] = $kept;
-            $this->flags[$key] = ['top' => (int) $copy['top'], 'days' => (int) $copy['days'], 'delivery' => (int) $copy['delivery'], 'returns' => (int) $copy['returns'], 'wholesale' => (bool) $copy['wholesale']];
+            $this->flags[$key] = ['top' => (int) $copy['top'], 'days' => (int) $copy['days'], 'delivery' => (int) $copy['delivery'], 'returns' => (int) $copy['returns'], 'wholesale' => (bool) $copy['wholesale'], 'banners' => $copy['banners']];
             $this->menus[$key] = array_map(self::item(...), $kept);
         }
 
@@ -180,6 +182,29 @@ final class ShopVisit
         $this->menu($store, $locale);
 
         return $this->flags[$this->key($store, $locale)]['wholesale'] ?? false;
+    }
+
+    /**
+     * The banner on top of a category's page (changes-2026-12.md §5), as the page's language shows it - read from the menu's copy,
+     * so a page with none, or with one, costs no query of its own. A banner of artwork is the language's artwork and no
+     * words; a photo has the store's slogan and the category's line.
+     *
+     * @param  list<string>  $ids  the category and those above it, from the top
+     * @return array{words: bool, media: string, slogan: string|null, line: string|null}|null
+     */
+    public function banner(StoreId $store, string $locale, array $ids): ?array
+    {
+        $this->menu($store, $locale);
+        $kept = $this->flags[$this->key($store, $locale)]['banners'] ?? null;
+        $row = $kept === null ? null : ShopCatalog::nearest($kept['rows'], $ids);
+        $media = $row === null ? null : ($row['has_words'] ? $row['art_'.$locale] : $row['photo']);
+
+        return $row === null || ! is_string($media) ? null : [
+            'words' => (bool) $row['has_words'],
+            'media' => $media,
+            'slogan' => $row['has_words'] || $kept['slogan'] === '' ? null : $kept['slogan'],
+            'line' => $row['has_words'] || ! is_string($row['line_'.$locale]) ? null : $row['line_'.$locale],
+        ];
     }
 
     /**

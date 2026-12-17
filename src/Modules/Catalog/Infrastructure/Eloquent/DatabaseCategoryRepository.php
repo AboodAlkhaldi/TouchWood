@@ -11,6 +11,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Str;
 use Modules\Catalog\Domain\Model\Category;
 use Modules\Catalog\Domain\Repository\CategoryRepository;
+use Modules\Catalog\Domain\ValueObject\CategoryBanner;
 use Modules\Catalog\Domain\ValueObject\ListPosition;
 use Modules\Catalog\Domain\ValueObject\LocalizedName;
 use Modules\Catalog\Domain\ValueObject\Slugs;
@@ -95,6 +96,14 @@ final readonly class DatabaseCategoryRepository implements CategoryRepository
     public function all(): array
     {
         return $this->toCategories($this->db->table(self::TABLE)->orderBy('name_en')->orderBy('id')->get()->all());
+    }
+
+    public function withBanner(string $mediaId): array
+    {
+        $id = strtolower($mediaId);
+
+        return array_values(array_map('strval', $this->db->table(self::TABLE)->where(static fn ($query) => $query
+            ->where('banner_photo_media_id', $id)->orWhere('banner_art_ar_media_id', $id)->orWhere('banner_art_en_media_id', $id))->orderBy('id')->pluck('id')->all()));
     }
 
     public function withImage(string $mediaId): array
@@ -227,6 +236,14 @@ final readonly class DatabaseCategoryRepository implements CategoryRepository
             (bool) $row->deactivated_with_parent,
             ($row->description_ar ?? null) === null ? null : (string) $row->description_ar,
             ($row->description_en ?? null) === null ? null : (string) $row->description_en,
+            CategoryBanner::reconstitute(
+                (bool) ($row->banner_has_words ?? false),
+                ($row->banner_photo_media_id ?? null) === null ? null : (string) $row->banner_photo_media_id,
+                ($row->banner_art_ar_media_id ?? null) === null ? null : (string) $row->banner_art_ar_media_id,
+                ($row->banner_art_en_media_id ?? null) === null ? null : (string) $row->banner_art_en_media_id,
+            ),
+            ($row->banner_line_ar ?? null) === null ? null : (string) $row->banner_line_ar,
+            ($row->banner_line_en ?? null) === null ? null : (string) $row->banner_line_en,
         ), $rows);
     }
 
@@ -242,6 +259,12 @@ final readonly class DatabaseCategoryRepository implements CategoryRepository
             'image_media_id' => $category->imageMediaId(),
             'description_ar' => $category->descriptionAr(),
             'description_en' => $category->descriptionEn(),
+            'banner_photo_media_id' => $category->banner()?->photoMediaId,
+            'banner_has_words' => $category->banner()?->hasWords === true,
+            'banner_art_ar_media_id' => $category->banner()?->artArMediaId,
+            'banner_art_en_media_id' => $category->banner()?->artEnMediaId,
+            'banner_line_ar' => $category->bannerLineAr(),
+            'banner_line_en' => $category->bannerLineEn(),
             'is_active' => $category->isActive(),
             'deactivated_with_parent' => $category->deactivatedWithParent(),
         ];
