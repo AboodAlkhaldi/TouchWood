@@ -26,8 +26,11 @@ use Modules\Catalog\Application\Command\OrderCategories\OrderCategories;
 use Modules\Catalog\Application\Command\OrderCategories\OrderCategoriesHandler;
 use Modules\Catalog\Application\Command\SetCategoryAudiences\SetCategoryAudiences;
 use Modules\Catalog\Application\Command\SetCategoryAudiences\SetCategoryAudiencesHandler;
+use Modules\Catalog\Application\Command\SetStoreCategoryBanner\SetStoreCategoryBanner;
+use Modules\Catalog\Application\Command\SetStoreCategoryBanner\SetStoreCategoryBannerHandler;
 use Modules\Catalog\Application\Command\UploadCategoryImage\UploadCategoryImage;
 use Modules\Catalog\Application\Command\UploadCategoryImage\UploadCategoryImageHandler;
+use Modules\Catalog\Application\Lists\BannerFields;
 use Modules\Catalog\Domain\Exception\InvalidCatalogAttribute;
 use Modules\Catalog\Presentation\Http\Request\CatalogFormRequest;
 use Modules\Catalog\Presentation\Http\Resource\ListPages;
@@ -44,7 +47,10 @@ final readonly class CategoriesController
     /** @var list<string> */
     private const array WORDS = ['catalog::admin', 'catalog::admin_categories', 'admin'];
 
-    private const array FIELDS = ['name_ar', 'name_en', 'slug_ar', 'slug_en', 'parent_id', 'image_media_id', 'description_ar', 'description_en'];
+    private const array FIELDS = ['name_ar', 'name_en', 'slug_ar', 'slug_en', 'parent_id', 'image_media_id', 'description_ar', 'description_en', 'banner_photo_media_id', 'banner_art_ar_media_id', 'banner_art_en_media_id', 'banner_line_ar', 'banner_line_en'];
+
+    /** The files a banner form may carry: the form's file field => the media id field it fills. */
+    private const array BANNER_FILES = ['banner_photo' => 'banner_photo_media_id', 'banner_art_ar' => 'banner_art_ar_media_id', 'banner_art_en' => 'banner_art_en_media_id'];
 
     // What asks who is acting - the pages, the store choices - is taken by each action, never kept here:
     // a controller is kept on its route, longer than one request.
@@ -63,19 +69,20 @@ final readonly class CategoriesController
 
     public function add(CatalogFormRequest $request, AddCategoryHandler $handler, UploadCategoryImageHandler $upload): RedirectResponse
     {
-        return CatalogRefusals::fileNotArrived($request, 'image', 'image_media_id') ?? CatalogRefusals::act($request, fn () => $handler->handle(new AddCategory(
+        return self::filesNotArrived($request) ?? CatalogRefusals::act($request, fn () => $handler->handle(new AddCategory(
             nameAr: $request->text('name_ar'),
             nameEn: $request->text('name_en'),
             parentId: $request->optionalText('parent_id'),
             slugAr: $request->optionalText('slug_ar'),
             slugEn: $request->optionalText('slug_en'),
             imageMediaId: self::image($request, $upload),
+            banner: self::banner($request, $upload),
         )), 'catalog::admin_categories.toast.added', self::FIELDS);
     }
 
     public function edit(CatalogFormRequest $request, string $category, EditCategoryHandler $handler, UploadCategoryImageHandler $upload): RedirectResponse
     {
-        return CatalogRefusals::fileNotArrived($request, 'image', 'image_media_id') ?? CatalogRefusals::act($request, fn () => $handler->handle(new EditCategory(
+        return self::filesNotArrived($request) ?? CatalogRefusals::act($request, fn () => $handler->handle(new EditCategory(
             categoryId: $category,
             nameAr: $request->text('name_ar'),
             nameEn: $request->text('name_en'),
@@ -85,7 +92,21 @@ final readonly class CategoriesController
             descriptionAr: $request->optionalText('description_ar'),
             descriptionEn: $request->optionalText('description_en'),
             withDescription: $request->has('description_ar') || $request->has('description_en'),
+            banner: self::banner($request, $upload),
         )), 'catalog::admin_categories.toast.edited', self::FIELDS);
+    }
+
+    /**
+     * The store's default banner, for the store the page shows (changes-2026-12.md §5): the form sent whole, none removing it. A form
+     * that names no store, or one not offered here, is refused, as an order is.
+     */
+    public function defaultBanner(CatalogFormRequest $request, SetStoreCategoryBannerHandler $handler, UploadCategoryImageHandler $upload, StoreChoices $choices): RedirectResponse
+    {
+        return self::filesNotArrived($request) ?? CatalogRefusals::act($request, fn () => $handler->handle(new SetStoreCategoryBanner(
+            self::storeId($choices, $request->optionalText('store'), CatalogPermissions::CATEGORY_MANAGE),
+            // A form without the tick changes nothing here: refused, never read as "no banner".
+            self::banner($request, $upload, true) ?? throw new InvalidCatalogAttribute('banner_has_words', 'required'),
+        )), 'catalog::admin_categories.toast.default_banner_set', self::FIELDS);
     }
 
     /** Another parent, or the top: last among its new siblings in every store (amendment 16(d)). */
@@ -195,6 +216,47 @@ final readonly class CategoriesController
         }
 
         return $request->boolean('remove_image') ? null : $request->optionalText('image_media_id');
+    }
+
+    /**
+     * The banner the form sent, or none when it sent no banner (an old form): each file as the photo is - a new one
+     * uploaded, "remove" ticked, or the one it has. A store's default has no line.
+     */
+    private static function banner(CatalogFormRequest $request, UploadCategoryImageHandler $upload, bool $store = false): ?BannerFields
+    {
+        if (! $request->has('banner_has_words')) {
+            return null;
+        }
+
+        $ids = [];
+
+        foreach (self::BANNER_FILES as $file => $field) {
+            $sent = $request->file($file);
+            $ids[$field] = $sent instanceof UploadedFile
+                ? $upload->handle(new UploadCategoryImage((string) $sent->getRealPath(), $sent->getClientOriginalName()))
+                : ($request->boolean("remove_{$file}") ? null : $request->optionalText($field));
+        }
+
+        return new BannerFields(
+            $request->boolean('banner_has_words'),
+            $ids['banner_photo_media_id'],
+            $ids['banner_art_ar_media_id'],
+            $ids['banner_art_en_media_id'],
+            $store ? null : $request->optionalText('banner_line_ar'),
+            $store ? null : $request->optionalText('banner_line_en'),
+        );
+    }
+
+    /** The first banner file that did not arrive whole, refused under its field - or the photo's own. */
+    private static function filesNotArrived(CatalogFormRequest $request): ?RedirectResponse
+    {
+        $refused = CatalogRefusals::fileNotArrived($request, 'image', 'image_media_id');
+
+        foreach (self::BANNER_FILES as $file => $field) {
+            $refused ??= CatalogRefusals::fileNotArrived($request, $file, $field);
+        }
+
+        return $refused;
     }
 
     private static function query(Request $request, string $key): ?string

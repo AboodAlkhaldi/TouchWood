@@ -41,6 +41,7 @@ use Modules\Catalog\Domain\Repository\LabelRepository;
 use Modules\Catalog\Domain\Repository\ListLocks;
 use Modules\Catalog\Domain\Repository\ListOrders;
 use Modules\Catalog\Domain\Repository\ProductRepository;
+use Modules\Catalog\Domain\Repository\StoreCategoryBannerRepository;
 use Modules\Catalog\Domain\Repository\StoreListingRepository;
 use Modules\Catalog\Domain\Repository\VariantRepository;
 use Modules\Catalog\Domain\Repository\WarrantyRepository;
@@ -63,6 +64,7 @@ use Modules\Catalog\Infrastructure\Eloquent\DatabaseListOrders;
 use Modules\Catalog\Infrastructure\Eloquent\DatabaseProductRepository;
 use Modules\Catalog\Infrastructure\Eloquent\DatabaseSearchLog;
 use Modules\Catalog\Infrastructure\Eloquent\DatabaseShopReader;
+use Modules\Catalog\Infrastructure\Eloquent\DatabaseStoreCategoryBannerRepository;
 use Modules\Catalog\Infrastructure\Eloquent\DatabaseStoreFillCodes;
 use Modules\Catalog\Infrastructure\Eloquent\DatabaseStoreListingRepository;
 use Modules\Catalog\Infrastructure\Eloquent\DatabaseVariantRepository;
@@ -116,6 +118,7 @@ final class CatalogServiceProvider extends ServiceProvider
         $this->app->bind(BrandRepository::class, DatabaseBrandRepository::class);
         $this->app->bind(CategoryRepository::class, DatabaseCategoryRepository::class);
         $this->app->bind(CategoryAudienceRepository::class, DatabaseCategoryAudienceRepository::class);
+        $this->app->bind(StoreCategoryBannerRepository::class, DatabaseStoreCategoryBannerRepository::class);
         $this->app->bind(AttributeRepository::class, DatabaseAttributeRepository::class);
         $this->app->bind(LabelRepository::class, DatabaseLabelRepository::class);
         $this->app->bind(WarrantyRepository::class, DatabaseWarrantyRepository::class);
@@ -195,7 +198,7 @@ final class CatalogServiceProvider extends ServiceProvider
         // The card flags' and the product page lines' settings ride in the menu's kept copy (shop-design.md §10.4, §10.8):
         // a change to any of them clears it.
         Event::listen(SettingChanged::class, function (SettingChanged $changed): void {
-            if (in_array($changed->key, [CatalogSettings::BEST_SELLER_TOP, CatalogSettings::NEW_ARRIVAL_DAYS, ShopVisit::DELIVERY_DAYS, ShopVisit::RETURN_DAYS], true)) {
+            if (in_array($changed->key, [CatalogSettings::BEST_SELLER_TOP, CatalogSettings::NEW_ARRIVAL_DAYS, CatalogSettings::SLOGAN_AR, CatalogSettings::SLOGAN_EN, ShopVisit::DELIVERY_DAYS, ShopVisit::RETURN_DAYS], true)) {
                 $this->app->make(ShopPagesCache::class)->invalidate();
             }
         });

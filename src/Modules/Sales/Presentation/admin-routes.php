@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\AdminArea;
 use Illuminate\Support\Facades\Route;
+use Modules\Sales\Presentation\Http\Controller\CartsController;
 use Modules\Sales\Presentation\Http\Controller\DealershipsReportController;
 use Modules\Sales\Presentation\Http\Controller\OrdersController;
 use Modules\Sales\Presentation\Http\Controller\ReturnsController;
@@ -53,6 +54,8 @@ Route::prefix(AdminArea::PREFIX)
 
         // The Dealerships report (changes-2026-12.md §3.8 #2), beside Ops' reports.
         Route::get('reports/dealerships', [DealershipsReportController::class, 'index'])->name('sales.admin.dealerships-report');
+        // Customers' carts, read only (changes-2026-12.md §4.2).
+        Route::get('carts', [CartsController::class, 'index'])->name('sales.admin.carts');
 
         Route::get('returns', [ReturnsController::class, 'index'])->name('sales.admin.returns');
         Route::get('returns/{return}', [ReturnsController::class, 'show'])->name('sales.admin.returns.show');

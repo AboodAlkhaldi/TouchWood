@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Domain\Model;
 
 use Modules\Catalog\Domain\Exception\CategoryLoop;
+use Modules\Catalog\Domain\ValueObject\CategoryBanner;
 use Modules\Catalog\Domain\ValueObject\LocalizedName;
 use Modules\Catalog\Domain\ValueObject\Slugs;
 
@@ -35,6 +36,10 @@ final class Category
         // The line under its shop page's heading, per language, both optional (shop-design.md §10.5).
         private ?string $descriptionAr = null,
         private ?string $descriptionEn = null,
+        // The banner on top of its shop page and its optional line under the slogan, per language (changes-2026-12.md §5).
+        private ?CategoryBanner $banner = null,
+        private ?string $bannerLineAr = null,
+        private ?string $bannerLineEn = null,
     ) {
         $this->changes = new ChangeLog;
     }
@@ -44,9 +49,9 @@ final class Category
         return new self($id, $parentId, $name, $slugs, $imageMediaId, true, false);
     }
 
-    public static function reconstitute(string $id, ?string $parentId, LocalizedName $name, Slugs $slugs, ?string $imageMediaId, bool $isActive, bool $deactivatedWithParent, ?string $descriptionAr = null, ?string $descriptionEn = null): self
+    public static function reconstitute(string $id, ?string $parentId, LocalizedName $name, Slugs $slugs, ?string $imageMediaId, bool $isActive, bool $deactivatedWithParent, ?string $descriptionAr = null, ?string $descriptionEn = null, ?CategoryBanner $banner = null, ?string $bannerLineAr = null, ?string $bannerLineEn = null): self
     {
-        return new self($id, $parentId, $name, $slugs, $imageMediaId, $isActive, $deactivatedWithParent, $descriptionAr, $descriptionEn);
+        return new self($id, $parentId, $name, $slugs, $imageMediaId, $isActive, $deactivatedWithParent, $descriptionAr, $descriptionEn, $banner, $bannerLineAr, $bannerLineEn);
     }
 
     /**
@@ -65,6 +70,41 @@ final class Category
         }
 
         $this->recordAgainst($before);
+    }
+
+    /**
+     * Its banner, or none: the line goes with a photo only, so a banner of artwork or none keeps no line.
+     */
+    public function setBanner(?CategoryBanner $banner, ?string $lineAr, ?string $lineEn): void
+    {
+        $before = $this->snapshot();
+        $this->banner = $banner;
+        $withPhoto = $banner?->photoMediaId !== null;
+        $this->bannerLineAr = $withPhoto ? $lineAr : null;
+        $this->bannerLineEn = $withPhoto ? $lineEn : null;
+
+        $this->recordAgainst($before);
+    }
+
+    /** A file of the media library went: the banner that showed it goes whole, its line with it. */
+    public function dropBanner(): void
+    {
+        $this->setBanner(null, null, null);
+    }
+
+    public function banner(): ?CategoryBanner
+    {
+        return $this->banner;
+    }
+
+    public function bannerLineAr(): ?string
+    {
+        return $this->bannerLineAr;
+    }
+
+    public function bannerLineEn(): ?string
+    {
+        return $this->bannerLineEn;
     }
 
     public function descriptionAr(): ?string
@@ -184,6 +224,12 @@ final class Category
             'image_media_id' => $this->imageMediaId,
             'description_ar' => $this->descriptionAr,
             'description_en' => $this->descriptionEn,
+            'banner_photo_media_id' => $this->banner?->photoMediaId,
+            'banner_has_words' => $this->banner?->hasWords,
+            'banner_art_ar_media_id' => $this->banner?->artArMediaId,
+            'banner_art_en_media_id' => $this->banner?->artEnMediaId,
+            'banner_line_ar' => $this->bannerLineAr,
+            'banner_line_en' => $this->bannerLineEn,
             'is_active' => $this->isActive,
             'deactivated_with_parent' => $this->deactivatedWithParent,
         ];

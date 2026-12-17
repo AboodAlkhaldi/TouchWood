@@ -19,6 +19,9 @@ final class SalesPermissions
     /** Keep my cart in a store, and its coupon. */
     public const string CART_MANAGE = 'sales.cart.manage';
 
+    /** See the signed-in customers' carts of a store, read only (changes-2026-12.md §4.2). */
+    public const string CART_VIEW = 'sales.cart.view';
+
     /** Keep a guest's cart in a store (no coupon). */
     public const string GUEST_CART_MANAGE = 'sales.guest_cart.manage';
 
@@ -73,6 +76,7 @@ final class SalesPermissions
             $customer(self::ORDER_MANAGE_OWN),
             $customer(self::ORDER_VIEW_OWN, PermissionKind::Global),
             $job(self::ORDER_VIEW),
+            $job(self::CART_VIEW),
             $job(self::ORDER_APPROVE),
             $job(self::ORDER_EDIT),
             $job(self::ORDER_CANCEL),
