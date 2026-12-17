@@ -146,7 +146,8 @@ it('shows Revenue\'s sheets as tabs, says a report of now has no days, an empty 
     $page->navigate('/admin/reports/revenue', BROWSER_SLOW_PAGE_LOAD);
     expect(browserSoon($page, "document.querySelector('[data-test=\"by-month\"]') !== null"))->toBeTrue();
     $page->click('[data-test="by-month"]')->click('[data-test="show"]');
-    expect(browserSoon($page, "new URLSearchParams(window.location.search).get('by') === 'month' && document.querySelectorAll('[data-test^=\"sheet-\"][role=\"tab\"]').length === 4"))->toBeTrue();
+    // Five sheets: the fifth, Paid to dealerships, since changes-2026-12.md §3.8.
+    expect(browserSoon($page, "new URLSearchParams(window.location.search).get('by') === 'month' && document.querySelectorAll('[data-test^=\"sheet-\"][role=\"tab\"]').length === 5"))->toBeTrue();
     $page->click('[data-test="sheet-3"]');
     expect(browserSoon($page, "document.querySelector('[data-test=\"sheet-3\"]').getAttribute('data-state') === 'active'"))->toBeTrue();
 
