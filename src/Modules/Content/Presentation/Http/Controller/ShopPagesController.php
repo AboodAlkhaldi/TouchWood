@@ -240,7 +240,10 @@ final readonly class ShopPagesController
             throw new NotFoundHttpException;
         }
 
-        $kind = self::text($request, 'kind');
+        // The address says `client` or `dealership` (owner 2026-12-17: they are clients, never "partners"); the code's kind
+        // stays PARTNER. Any other word is a kind nobody has: an empty list.
+        $asked = self::text($request, 'kind');
+        $kind = $asked === null ? null : (self::SHOP_KINDS[$asked] ?? $asked);
         $country = self::text($request, 'country');
         $rows = array_values(array_filter($all, static fn (array $row): bool => ($kind === null || $row['kind'] === $kind) && ($country === null || $row['country'] === $country)));
         $urls = self::urls($platform, array_map(static fn (array $row): ?string => $row['logoMediaId'], $rows));
@@ -864,6 +867,9 @@ final readonly class ShopPagesController
 
         return is_string($slug) ? trim($slug) : '';
     }
+
+    /** @var array<string, string> the shop address's `?kind=` words => the partner kinds (owner 2026-12-17) */
+    private const array SHOP_KINDS = ['client' => 'PARTNER', 'dealership' => 'DEALERSHIP'];
 
     private static function text(Request $request, string $key): ?string
     {

@@ -116,9 +116,9 @@ return [
         'deleted' => 'Project deleted',
     ],
     'partner' => [
-        'saved' => 'Partner saved',
-        'published' => 'Partner published',
-        'unpublished' => 'Partner unpublished',
-        'deleted' => 'Partner deleted',
+        'saved' => 'Client saved',
+        'published' => 'Client published',
+        'unpublished' => 'Client unpublished',
+        'deleted' => 'Client deleted',
     ],
 ];

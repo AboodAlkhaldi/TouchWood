@@ -115,7 +115,7 @@ final readonly class DatabaseShopReads implements ShopReads
             'footer' => $footer instanceof stdClass ? [
                 ...array_map(Rows::text(...), (array) $footer),
                 'columns' => Rows::decode($footer->columns),
-                'empty' => [...(in_array('projects', $published, true) ? [] : ['/projects']), ...(in_array('posts', $published, true) ? [] : ['/blog']), ...(in_array('partners', $published, true) ? [] : ['/partners'])],
+                'empty' => [...(in_array('projects', $published, true) ? [] : ['/projects']), ...(in_array('posts', $published, true) ? [] : ['/blog']), ...(in_array('partners', $published, true) ? [] : ['/clients'])],
             ] : null,
             'seo' => $seo instanceof stdClass ? [...array_map(Rows::text(...), array_diff_key((array) $seo, ['share_media_id' => true])), 'image' => $urls[(string) $seo->share_media_id] ?? []] : null,
             'popups' => array_map(static fn (stdClass $popup): array => [
@@ -337,8 +337,8 @@ final readonly class DatabaseShopReads implements ShopReads
                     'name_ar' => $partner['name_ar'],
                     'name_en' => $partner['name_en'],
                     // Our own partner page, never the partner's site (§2.4): a shop path, per language.
-                    'link_ar' => '/partners/'.$partner['slug_ar'],
-                    'link_en' => '/partners/'.$partner['slug_en'],
+                    'link_ar' => '/clients/'.$partner['slug_ar'],
+                    'link_en' => '/clients/'.$partner['slug_en'],
                     'image' => $urls[$partner['media_id']] ?? [],
                 ], $partners) : [],
             ], $sections),
