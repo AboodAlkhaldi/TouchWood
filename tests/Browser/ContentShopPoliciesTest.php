@@ -86,7 +86,7 @@ it('draws a policy with "Last updated", a kept version with its line to the curr
     $page->navigate("/eg/en/policies/{$slugs['slugEn']}?version=1", BROWSER_PAGE_LOAD);
     expect(browserSoon($page, "document.querySelector('[data-test=\"policy-old\"]')?.textContent === 'This is an old version of the Warranty terms {$run}. It is no longer valid.' && document.querySelector('[data-test=\"policy-in-force\"]')?.textContent === 'In force from November 1, 2026 to November 18, 2026.' && document.querySelector('[data-test=\"policy-updated\"]') === null && document.body.textContent.includes('Two years')"))->toBeTrue()
         ->and($page->script("document.querySelector('[data-test=\"policy-current\"]').textContent"))->toBe("Read the current Warranty terms {$run}")
-        ->and($page->script("document.querySelector('meta[name=\"robots\"]')?.getAttribute('content') ?? ''"))->toContain('noindex');
+        ->and(browserSoon($page, "(document.querySelector('meta[name=\"robots\"]')?.getAttribute('content') ?? '').includes('noindex')"))->toBeTrue();
     $page->click('[data-test="policy-current"]');
     expect(browserSoon($page, "window.location.search === '' && document.body.textContent.includes('Three years')"))->toBeTrue();
 
@@ -113,7 +113,7 @@ it('opens a store\'s switched-off policy labelled as old, with its dates there a
     $page->resize(375, 812);
 
     expect(browserSoon($page, "document.querySelector('[data-test=\"policy-old\"]')?.textContent === 'This is an old version of the Fitting terms {$run}. It is no longer valid.' && document.querySelector('[data-test=\"policy-in-force\"]')?.textContent === 'In force from November 2, 2026 to November 10, 2026.' && document.querySelector('[data-test=\"policy-current\"]') === null"))->toBeTrue()
-        ->and($page->script("document.querySelector('meta[name=\"robots\"]')?.getAttribute('content') ?? ''"))->toContain('noindex')
+        ->and(browserSoon($page, "(document.querySelector('meta[name=\"robots\"]')?.getAttribute('content') ?? '').includes('noindex')"))->toBeTrue()
         ->and($page->script("[...document.querySelectorAll('[data-test=\"footer-policies\"] a')].some((link) => link.textContent.includes('{$run}'))"))->toBeFalse()
         ->and(Cb::fitsPhone($page))->toBeTrue(Cb::overflow($page));
 
