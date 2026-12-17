@@ -132,7 +132,8 @@ function eventMessagesSales(?OrderMessageDto $order, ?ReturnMessageDto $return =
         $id, $order->number, $order->storeId, $order->customerId, $order->locale, $order->status, $order->shipmentStatus, $order->wayToPay,
         $locale === 'ar' ? [new OrderMessageLineDto('كرسي', [['attribute' => 'اللون', 'value' => 'بني']], 2, Money::of(20000, 'SAR'), false)] : $order->lines,
         $order->subtotal, $order->couponDiscount, $order->pointsDiscount, $order->shipping, $order->vat, $order->total, $order->carrier, $order->trackingNumber, $order->rejectionReason, $order->cancelReason,
-        $order->recipientName, $order->deliveryAddress, $order->trackingLink,
+        $order->recipientName, $order->deliveryAddress, $order->trackingLink, $order->shippingFeePending, $order->isTest,
+        $order->byDealership, $order->dealership, $order->dealershipPhones, $order->dealershipFeeAgreed,
     ));
     $sales->allows('returnForMessage')->andReturn($return);
     $sales->allows('moneyRecordForMessage')->andReturn($money);
@@ -299,6 +300,38 @@ describe('messages to customers (§1.5)', function () {
             ->and(str_contains($without, 'Reason:'))->toBeFalse()
             ->and($shipped)->toContain('is on its way with SMSA')->toContain('Tracking number: TRK123')
             ->and(str_contains($shipped, 'Track your order'))->toBeFalse();
+    });
+
+    it('names the dealership and its phones on C1 and C4, or says delivery is to be arranged (changes-2026-12.md §3.4, §3.7)', function () {
+        $sara = Fx::customer('sara@example.test');
+        $base = eventMessagesOrder($sara, carrier: 'City Motors');
+        $dealer = static fn (?string $name, bool $agreed = false): OrderMessageDto => new OrderMessageDto(
+            $base->orderId, $base->number, $base->storeId, $base->customerId, 'en', 'APPROVED', 'SHIPPED', 'STAFF_CONTACT', $base->lines, $base->subtotal,
+            $base->couponDiscount, $base->pointsDiscount, $base->shipping, $base->vat, $base->total, $name, null, null, null, 'Sara Ali', 'King Fahd Road 12, Riyadh',
+            null, false, false, true, $name, $name === null ? [] : ['+966500000001'], $agreed,
+        );
+
+        eventMessagesSales($dealer('City Motors', agreed: true));
+        event(new OrderPlaced(eventMessagesId(), $base->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
+        $taken = CapturedEmails::installed()->last()->text;
+
+        event(new OrderShipped(eventMessagesId(), $base->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
+        $handedEmail = CapturedEmails::installed()->last();
+        $handed = $handedEmail->text;
+        $bell = eventMessagesBell($sara);
+
+        eventMessagesSales($dealer(null));
+        event(new OrderPlaced(eventMessagesId(), $base->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
+        $arrange = CapturedEmails::installed()->last()->text;
+
+        expect($taken)->toContain('Delivered by City Motors')->toContain('Dealership\'s phone: +966500000001')->toContain('Delivery fee: agreed with the dealership.')
+            ->and($handed)->toContain('your order SA-0007 is with City Motors, who will deliver it to you.')->toContain('Dealership\'s phone: +966500000001')
+            ->and(str_contains($handed, 'Tracking number'))->toBeFalse()
+            ->and($handedEmail->subject)->toBe('Your order SA-0007 is with City Motors')
+            ->and(array_column($bell, 'title_en'))->toContain('Order SA-0007 is with the dealership')
+            ->and(array_column($bell, 'title_ar'))->toContain('الطلب SA-0007 لدى الوكيل')
+            ->and($arrange)->toContain('Delivery to be arranged: our team will contact you.')
+            ->and(str_contains($arrange, 'Delivered by'))->toBeFalse();
     });
 
     it('offers Track on C4 only when the order holds a link, beside the number, in the email alone', function (string $locale, string $words) {

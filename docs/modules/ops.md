@@ -1810,6 +1810,10 @@ re-categorized as marketing, and a generic request for feedback is not approved 
    - shipped: `{{1}}` · `{{2}}` · `{{3}}` the carrier's name in the customer's language · `{{4}}` the tracking number,
      **"—" when there is none** (Meta refuses an empty parameter) · `{{5}}` the store's expected working days;
    - delivered: `{{1}}` · `{{2}}`.
+   - **shipped, for an order handed to a dealership** (changes-2026-12.md §3.7, sales.md §9.13, 2026-12-17): its own
+     template, `WHATSAPP_ORDER_WITH_DEALERSHIP_TEMPLATE` (`services.whatsapp.order_with_dealership`), "with the
+     dealership": `{{1}}` · `{{2}}` · `{{3}}` the dealership's name · `{{4}}` its phones, "—" with none · `{{5}}` the working
+     days. Not set: no WhatsApp for such an order (its row removed), never the carrier's template; the email still goes.
    No button (the owner's words have none).
 4. **The store setting** `ops.whatsapp.delivery_days` (Text, per store, may be empty; one or two numbers of one or two
    digits joined by a dash: `4-7`, `3`), on Platform's Settings page under Ops, edited by those holding

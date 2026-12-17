@@ -42,7 +42,7 @@ export function Section({ data }: { data: Record<string, unknown> }) {
                                         <Time value={order.placedAt} focusable={false} />
                                         <span className="uppercase"> · {order.storeCode}</span>
                                     </span>
-                                    <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} short={order.shortOfStock} />
+                                    <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} short={order.shortOfStock} dealership={order.byDealership} />
                                 </Link>
                             </li>
                         ))}

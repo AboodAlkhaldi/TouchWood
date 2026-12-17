@@ -28,6 +28,11 @@ return [
         'optional' => [
             'paid' => 'استلمنا دفعتك بمبلغ :amount.',
             'address' => "التوصيل إلى:\n:recipient\n:address",
+            // طلب يوصله وكيل (changes-2026-12.md §3.4).
+            'dealership' => 'يوصله :dealership',
+            'dealership_phones' => 'هاتف الوكيل: :dealership_phones',
+            'fee_agreed' => 'رسوم التوصيل: يُتفق عليها مع الوكيل.',
+            'to_arrange' => 'يُرتَّب التوصيل لاحقاً، وسيتواصل معك فريقنا.',
         ],
     ],
     'order_approved' => [
@@ -67,7 +72,18 @@ return [
                 'خبر رائع: طلبك :order في الطريق إليك.',
             ],
         ],
+        // حين يُسلَّم الطلب إلى وكيل (changes-2026-12.md §3.7).
+        'with_dealership' => [
+            'title' => 'الطلب :order لدى الوكيل',
+            'subject' => 'طلبك :order لدى :dealership',
+            'line' => 'طلبك لدى :dealership، وسيوصله إليك.',
+            'lines' => [
+                'مرحبًا :name،',
+                'خبر رائع: طلبك :order لدى :dealership، وسيوصله إليك.',
+            ],
+        ],
         'optional' => [
+            'dealership_phones' => 'هاتف الوكيل: :dealership_phones',
             'tracking_number' => 'رقم التتبع: :tracking_number',
             'track' => 'تتبّع طلبك',
         ],

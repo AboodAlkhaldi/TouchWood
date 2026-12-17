@@ -129,7 +129,7 @@ final readonly class CheckoutPages
             $some($totals->grossSubtotal->subtract($totals->netSubtotal)),
             $some($totals->couponDiscount),
             $some($totals->pointsDiscount),
-            $quote->shipping->pending() ? null : $money($totals->shipping),
+            $quote->shipping->pending() || $quote->shipping->feeAgreed() ? null : $money($totals->shipping),
             $money($totals->vat),
             $totals->taxRateBasisPoints,
             $money($totals->orderTotal),
@@ -147,6 +147,12 @@ final readonly class CheckoutPages
             testMode: $this->payments->inTestMode(StoreId::fromString($storeId)),
             terms: $policyLink($policies['terms']),
             returns: $policyLink($policies['returns']),
+            dealership: $quote->shipping->byDealership() ? new CheckoutDealershipData(
+                $quote->shipping->dealership === null ? null : ($locale === 'en' ? $quote->shipping->dealership['nameEn'] : $quote->shipping->dealership['nameAr']),
+                $quote->shipping->dealership['phones'] ?? [],
+                $quote->shipping->feeAgreed(),
+                $quote->moneyTo === 'DEALERSHIP',
+            ) : null,
         );
     }
 

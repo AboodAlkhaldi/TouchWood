@@ -11,6 +11,7 @@ use Modules\Payments\Public\Enums\PaymentMode;
 use Modules\Sales\Application\Order\OrderAccess;
 use Modules\Sales\Application\Order\OrderRequests;
 use Modules\Sales\Application\Order\PackingBox;
+use Modules\Sales\Application\Query\OrderDeliveryView;
 use Modules\Sales\Application\Query\OrderLines;
 use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Application\Query\Own\OwnReads;
@@ -100,7 +101,7 @@ final readonly class ViewOrderHandler
             (string) $order['customer_name'],
             $order['customer_email'] === null || ! $mayView ? null : (string) $order['customer_email'], (string) $order['customer_phone'],
             (string) $order['audience'], (string) $order['status'], (string) $order['shipment_status'], $payment,
-            OrderStatuses::customer((string) $order['status'], (string) $order['shipment_status'], $payment), WayToPay::from((string) $order['way_to_pay']),
+            OrderStatuses::customer((string) $order['status'], (string) $order['shipment_status'], $payment, OrderDeliveryView::of($order)->byDealership), WayToPay::from((string) $order['way_to_pay']),
             (bool) $order['may_ship_unpaid'], $at($order['short_of_stock_at']), $lines,
             $money($order['gross_subtotal_minor']), $money($order['net_subtotal_minor']), $order['coupon_code'] === null ? null : (string) $order['coupon_code'],
             $money($order['coupon_discount_minor']), (int) $order['points_used'], $money($order['points_discount_minor']), $money($order['goods_total_minor']),
@@ -144,6 +145,7 @@ final readonly class ViewOrderHandler
             $inProgress,
             $missing > 0 && $request === null && ! $inProgress && $this->requestable($order, $store),
             self::terms($order),
+            OrderDeliveryView::of($order),
         );
     }
 

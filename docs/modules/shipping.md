@@ -264,6 +264,9 @@ dealership's emails (Ops) and its money come in the next steps.)
 - **Which dealership serves an address** (`dealershipFor`, §2.1): the switched-on one serving its city, else the
   switched-on one serving its region — a city's dealership that is off lets its region's answer. None → null:
   "Delivery to be arranged" (§3.4 #4, Sales's side).
+- **Sales reads it** since step 2 (sales.md §9.13; changes-2026-12.md §3, owner 2026-12-17): `deliveryMode` on every quote,
+  `dealershipFor` from the address's region and city, `staffContactOnly` for who receives the money, and `dealership` /
+  `dealerships` (a read added then: the store's switched-on dealerships, two queries) when staff assign one to an order.
 - The order side is read and saved only by the carriers' managers, `shipping.carriers.manage` (P9): it holds the order
   emails and the staff-only notes. A viewer of the carriers sees the Dealerships list without the emails. It is saved
   whole, at the version the page read (`DealershipChanged` when another save came first), and audited `shipping.dealership.created` / `changed` — the emails, the notes and
@@ -307,6 +310,9 @@ interface ShippingApi
 
     /** A dealership of the store with its order side, on or off, for the order screens — no area, no fee. Two queries. */
     public function dealership(StoreId $store, string $partnerId): ?DealershipDto;
+
+    /** The store's switched-on dealerships, by name in the language, for assigning an order (sales.md §9.13). Two queries. */
+    public function dealerships(StoreId $store, string $locale): array; // list<DealershipDto>
 }
 ```
 

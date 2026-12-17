@@ -179,6 +179,47 @@ it('sends nothing by WhatsApp to a customer with no verified phone, and the emai
         ->and(orderUpdatesSent($sara))->toBe(['order_taken EMAIL SENT']);
 });
 
+/** Sales' read for an order handed to a dealership (changes-2026-12.md §3.7): its name and phone in place of a carrier. */
+function orderUpdatesDealershipOrder(string $customerId): OrderMessageDto
+{
+    $base = orderUpdatesOrder($customerId, 'City Motors');
+    $order = new OrderMessageDto(
+        $base->orderId, $base->number, $base->storeId, $customerId, 'en', 'APPROVED', 'SHIPPED', 'STAFF_CONTACT', $base->lines, $base->subtotal,
+        $base->couponDiscount, $base->pointsDiscount, $base->shipping, $base->vat, $base->total, 'City Motors', null, null, null, 'Sara Ali', 'King Fahd Road 12, Riyadh',
+        null, false, false, true, 'City Motors', ['+966500000001'], false,
+    );
+    $sales = Mockery::mock(SalesReports::class);
+    $sales->allows('orderForMessage')->andReturn($order);
+    $sales->allows('returnForMessage')->andReturn(null);
+    $sales->allows('moneyRecordForMessage')->andReturn(null);
+    app()->instance(SalesReports::class, $sales);
+
+    return $order;
+}
+
+it('sends a dealership order\'s shipped update with its own template: the dealership and its phone (changes-2026-12.md §3.7)', function () {
+    config(['services.whatsapp.order_with_dealership' => 'touchwood_order_with_dealership']);
+    $sara = orderUpdatesCustomer();
+    $order = orderUpdatesDealershipOrder($sara);
+    orderUpdatesDays('4-7');
+
+    event(new OrderShipped((string) Str::uuid(), $order->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
+
+    expect(orderUpdatesToMeta())->toBe([['name' => 'touchwood_order_with_dealership', 'language' => 'en', 'parameters' => ['Sara', 'SA-0007', 'City Motors', '+966500000001', '4-7'], 'to' => '+966501234567']])
+        ->and(orderUpdatesSent($sara))->toContain('order_shipped WHATSAPP SENT');
+});
+
+it('sends no WhatsApp for a dealership order while its template is not named, never the carrier\'s words; the email still goes', function () {
+    $sara = orderUpdatesCustomer();
+    $order = orderUpdatesDealershipOrder($sara);
+    orderUpdatesDays('4-7');
+
+    event(new OrderShipped((string) Str::uuid(), $order->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
+
+    expect(orderUpdatesToMeta())->toBe([])
+        ->and(orderUpdatesSent($sara))->toBe(['order_shipped EMAIL SENT']);
+});
+
 it('sends nothing by WhatsApp for a kind whose template is not named, and writes no row for it', function () {
     config(['services.whatsapp.order_placed' => '']);
     $sara = orderUpdatesCustomer();

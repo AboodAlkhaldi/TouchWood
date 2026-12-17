@@ -328,6 +328,22 @@ final readonly class ShippingApiImpl implements ShippingApi
         return $facts === null || $partner === null ? null : self::dealershipOf($partner, $facts['emails'], $facts['emailLocale'], $facts['active']);
     }
 
+    public function dealerships(StoreId $store, string $locale): array
+    {
+        $sides = $this->dealerships->summaries($store->value);
+        $active = array_keys(array_filter($sides, static fn (array $side): bool => $side['active']));
+
+        if ($active === []) {
+            return [];
+        }
+
+        // Content's order: by name in the language.
+        return array_map(
+            static fn (DealershipPartnerDto $partner): DealershipDto => self::dealershipOf($partner, $sides[$partner->id]['emails'], $sides[$partner->id]['emailLocale'], true),
+            $this->partners->ofStore($store, $locale === 'en' ? 'en' : 'ar', array_map('strval', $active)),
+        );
+    }
+
     /** @param  list<string>  $emails */
     private static function dealershipOf(DealershipPartnerDto $partner, array $emails, string $emailLocale, bool $active, ?string $placeId = null, ?Money $fee = null): DealershipDto
     {

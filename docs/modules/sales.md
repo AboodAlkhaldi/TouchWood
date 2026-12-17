@@ -118,11 +118,14 @@ Built in this fixed order (handoff §10.2, §11.3):
    carrier no longer serving it: the cheapest, and the quote says the carrier changed — gap 6.9), its fee
    with free shipping applied, and its rule (the price, the free-above amount that applied and whose)
    snapshotted; **not covered / outside** — no carrier, the fee 0 and **to be set by staff**; **another
-   store's country** — refused (`AddressInOtherStore`), naming that store.
+   store's country** — refused (`AddressInOtherStore`), naming that store. **In a dealerships store** (changes-2026-12.md
+   §3, owner 2026-12-17; §9.13): no carriers — the dealership serving the address's city, else its region, with its fee
+   there, or "agreed with the dealership"; none serving it: "Delivery to be arranged", the fee to be set.
 10. **The totals** — `PricingApi::totals` again with the shipping: `taxable_base` (the goods only — **no VAT
     on shipping**, §9.5 #1), VAT (rounded once, half up), `order_total` = goods + VAT + shipping.
 11. **The ways to pay** — by account type (owner, 2026-10-09; §1.9); **only staff's contact while the fee is to
-    be set**, a company's too (shipping.md §9.3 #7). The way chosen must be offered.
+    be set**, a company's too (shipping.md §9.3 #7), **and while the order's money would go to the dealership** (§9.13).
+    The way chosen must be offered.
 12. **The points this order would earn** — `LoyaltyApi::earningPreview`, shown in the cart and at
     checkout (owner, 2026-10-07; loyalty.md §2.1).
 
@@ -173,7 +176,9 @@ places once), the Terms read must exist (`TermsMissing`) and be the ones the pag
    account type; the address still there and accepted; the bank account still filled in when the way
    to pay is a bank transfer; **the gift level still as quoted** (quote step 8 again — another gift, or
    none, is `QuoteChanged`); **the coupon and points still within `customerDiscountRoom`** — a ceiling
-   lowered meanwhile is `QuoteChanged` (owner, 2026-10-19, answer 37).
+   lowered meanwhile is `QuoteChanged` (owner, 2026-10-19, answer 37); **the store's delivery as quoted** — its mode, the
+   area's dealership and its fee, who receives the money — else `QuoteChanged` (`delivery_mode`, `dealership`,
+   `money_to`; changes-2026-12.md §3.2 #4, P10; §9.13).
 4. `PromotionsApi::useCoupon` (every check again; refused if the discount moved) and
    `LoyaltyApi::redeem` (refused if the points moved).
 5. `InventoryApi::hold` — **all or nothing**, **with no expiry** (`expiresAt` null): an unpaid order
@@ -239,14 +244,16 @@ and an edit can never cross.
   (§1.8).
 
 **What the customer sees** (handoff §12.3: New · Processing · Shipped · Delivered · Cancelled ·
-Refunded): New while waiting for approval; Processing once approved; Shipped; Delivered; Cancelled when
+Refunded): New while waiting for approval; Processing once approved; Shipped — **With the dealership** for a dealership
+order handed over (`WITH_DEALERSHIP`, changes-2026-12.md §3.7, P14; §9.13); Delivered; Cancelled when
 cancelled, rejected or undelivered; Refunded once such an order — or a wholly returned one — has its
 money back (`REFUNDED`).
 
 **Shipping unpaid orders**: staff may approve an unpaid order; **whether it may ship before it is paid is
 decided by staff per order** (owner, 2026-10-10) — an explicit, audited "may ship unpaid". Without it, an
 order cannot be marked shipped until what it holds covers what is due — `PAID`, `REFUND_DUE` or
-`NOTHING_DUE`.
+`NOTHING_DUE`. **An order whose money goes to the dealership** (`money_to = DEALERSHIP`) is handed to it unpaid, no tick
+needed (changes-2026-12.md §3.6 #3, R4-1 (a); §9.13).
 
 ### 1.5 Shipping, delivery, and a parcel that comes back
 
@@ -261,6 +268,7 @@ order cannot be marked shipped until what it holds covers what is due — `PAID`
   **an order flagged "stock was reduced" ships** (answer 36), and in a store with no provider a
   shipment larger than the counted stock takes it to 0 and records the shortfall for a recount, never
   refused (answer 41; Inventory's `ship`, stage 5).
+- **A dealership order is "Handed to the dealership"** instead (`HandToDealership`, §9.13): no carrier, no tracking.
 - **"Reduced in the provider"**, in a wired store: per variant, for stock-dependent variants and for
   the gift, staff tick once they have reduced its stock in the provider (handoff §12.3) —
   `InventoryApi::reducedInProvider`, which ends that variant's hold lines.
@@ -498,6 +506,10 @@ the store's six switches decide them, per account type (§9.12)**; the table is 
 |---|---|
 | Individual | **Online** (Payments, stage 7) **or "staff will contact you"**; Bank transfer once its switch is on |
 | Company | **Bank transfer** (to the store's account, `PaymentsApi::bankAccount` — off while the store has not filled it in, b2b.md amendment 13(c)) **or "staff will contact you"**; ~~never online~~ Online once its switch is on |
+
+**In a dealerships store with "Dealership orders: staff contact only" On**, Staff contact is the only way, for individuals
+and companies, over the switches, and the order's money goes to the dealership (`money_to`; changes-2026-12.md §3.6,
+`QuoteRules::waysToPay`/`moneyTo`; §9.13).
 
 **No cash on delivery** in any store (handoff §12.4, §16). **Every gateway is an adapter behind
 `PaymentsApi`** (owner, 2026-10-19, answer 38): MyFatoorah (KSA) first; Tamara and Tabby — individuals
@@ -1343,7 +1355,7 @@ and the rows of one order carry its store through composite keys.
 | `sales.carts` | `id`, `store_id`, `customer_id` NULL → `access.customers` CASCADE, `guest_id` NULL, `coupon_code` NULL, `notice` NULL (the lines removed at sign-in), `created_at`, `updated_at` | CHECK `num_nonnulls(customer_id, guest_id) = 1`; CHECK `customer_id IS NOT NULL OR coupon_code IS NULL`; UNIQUE (`store_id`, `customer_id`), UNIQUE (`store_id`, `guest_id`) |
 | `sales.cart_lines` | `cart_id` → carts CASCADE, `variant_id` → `catalog.variants` CASCADE, `sale_mode`, `quantity`, `added_at` | PK (`cart_id`, `variant_id`, `sale_mode`); CHECK `sale_mode IN ('RETAIL','WHOLESALE')`, `quantity BETWEEN 1 AND 1000000` |
 | `sales.quotes` | `id`, `store_id` → `platform.stores` RESTRICT, `customer_id` → `access.customers` CASCADE, `address_id`, `coupon_code` NULL, `use_points`, `points_asked` NULL (with `use_points`: none is as many as allowed — answer 44), `way_to_pay`, `result` jsonb (the itemised §1.2), `expires_at`, `created_at` | CHECK `way_to_pay IN ('ONLINE','BANK_TRANSFER','STAFF_CONTACT')`, `points_asked IS NULL OR (use_points AND points_asked >= 1)`, `coupon_code` 1–64 characters, `expires_at > created_at`; indexes on `customer_id` and `expires_at`; deleted nightly once expired and not placed |
-| `sales.orders` | `id`, `store_id`, `number`, `quote_id`, `customer_id` → `access.customers` RESTRICT, `audience`, `locale`, `currency_code` → `platform.currencies`; the snapshot: `customer_name`, `customer_email` NULL (cleared on anonymizing), `customer_phone`, `address` jsonb; `status`, `shipment_status`, `way_to_pay`, `coupon_id` NULL, `coupon_code` NULL, `coupon_discount_minor`, `points_used`, `points_discount_minor`, `gross_subtotal_minor`, `net_subtotal_minor`, `goods_total_minor`, `shipping_fee_minor`, `shipping_rule_fee_minor`, `shipping_rule_free_above_minor` NULL (none: never free), `shipping_free_kind` NULL (`CARRIER`, `STORE`; together with it), `shipping_fee_pending` (the fee to be set: 0, not shipped, no ordered carrier), `ordered_carrier_id` / `_ar` / `_en` NULL (all or none, snapshotted at placing), `taxable_base_minor`, `vat_minor`, `vat_rate_basis_points`, `order_total_minor`, `due_minor`, `paid_minor`, `refunded_minor`, `may_ship_unpaid`, `short_of_stock_at` NULL, `gift_level_id` NULL, `placed_at`, `decided_by` NULL → `access.staff_users`, `decided_at` NULL, `decision_reason` NULL, `cancel_reason` NULL, `cancel_other` NULL, `cancelled_by` NULL, `cancelled_at` NULL, `carrier_id` NULL (none: "Other carrier"), `carrier_ar` / `carrier_en` NULL (set exactly when shipped), `tracking_number` NULL, `tracking_link` NULL (HTTPS, at most 500), `shipped_at` NULL, `delivered_at` NULL, `return_deadline_at` NULL (fixed at delivery — answers 34, 44), `came_back_id` NULL, `came_back_at` NULL; **the terms accepted** (§9.11, build 4): `terms_policy_id` NULL, `terms_version` NULL, `terms_accepted_at` NULL, `returns_policy_id` NULL, `returns_version` NULL (Content's ids as plain values, no foreign key; empty on orders from before the tick; the rules in `AcceptedTerms`, no CHECK) | UNIQUE (`store_id`, `number`); UNIQUE (`quote_id`); UNIQUE (`id`, `store_id`); UNIQUE (`id`, `store_id`, `currency_code`); CHECK `audience IN ('PUBLIC','COMPANY')`, `status IN ('PENDING_APPROVAL','APPROVED','REJECTED','CANCELLED','COMPLETED','UNDELIVERED')`, `shipment_status IN ('NOT_SHIPPED','SHIPPED','DELIVERED','CAME_BACK')`, `way_to_pay IN ('ONLINE','BANK_TRANSFER','STAFF_CONTACT')`, `cancel_reason IN ('CHANGED_MIND','ORDERED_BY_MISTAKE','FOUND_CHEAPER','TOO_SLOW','OTHER','BY_STAFF')`; **the decision**: CHECK `(status = 'PENDING_APPROVAL' AND decided_at IS NULL) OR (status IN ('APPROVED','REJECTED','COMPLETED','UNDELIVERED') AND decided_at IS NOT NULL) OR status = 'CANCELLED'` — a cancelled order was cancelled waiting or after approval; CHECK `(decided_by IS NULL) = (decided_at IS NULL)`, `status <> 'REJECTED' OR decision_reason IS NOT NULL`; **the cancellation**: CHECK `(status = 'CANCELLED') = (cancelled_at IS NOT NULL)`, `(status = 'CANCELLED') = (cancel_reason IS NOT NULL)`, `status <> 'CANCELLED' OR shipment_status = 'NOT_SHIPPED'`, `COALESCE(cancel_reason IN ('OTHER','BY_STAFF'), false) = (cancel_other IS NOT NULL)`, `(cancel_reason IS NOT DISTINCT FROM 'BY_STAFF') = (cancelled_by IS NOT NULL)` — a customer's cancellation names a reason from the list, a staff member's is `BY_STAFF` with their words in `cancel_other`; **the shipment**: CHECK `(shipment_status = 'NOT_SHIPPED') = (shipped_at IS NULL)`, `(shipment_status = 'DELIVERED') = (delivered_at IS NOT NULL)`, `num_nonnulls(came_back_at, came_back_id) IN (0, 2)`, `(shipment_status = 'CAME_BACK') = (came_back_at IS NOT NULL)`, `(shipment_status = 'NOT_SHIPPED') = (carrier_en IS NULL)`, `carrier_en IS NOT NULL OR (tracking_number IS NULL AND tracking_link IS NULL)` (stage 7 step 6: `orders_carrier_names`, `orders_carrier_id`, `orders_tracking_link`, `orders_ordered_carrier`, `orders_fee_pending`, `orders_free_kind`), `(status = 'COMPLETED') = (shipment_status = 'DELIVERED')`, `(status = 'UNDELIVERED') = (shipment_status = 'CAME_BACK')`, `shipment_status = 'NOT_SHIPPED' OR status IN ('APPROVED','COMPLETED','UNDELIVERED')`; **the coupon**: CHECK `(coupon_id IS NULL) = (coupon_code IS NULL)`, `coupon_id IS NOT NULL OR coupon_discount_minor = 0` (an edit may leave a coupon at 0); **the points**: CHECK `(points_used = 0) = (points_discount_minor = 0)`; CHECK every amount `>= 0`, `due_minor <= order_total_minor`, `refunded_minor <= paid_minor` |
+| `sales.orders` | `id`, `store_id`, `number`, `quote_id`, `customer_id` → `access.customers` RESTRICT, `audience`, `locale`, `currency_code` → `platform.currencies`; the snapshot: `customer_name`, `customer_email` NULL (cleared on anonymizing), `customer_phone`, `address` jsonb; `status`, `shipment_status`, `way_to_pay`, `coupon_id` NULL, `coupon_code` NULL, `coupon_discount_minor`, `points_used`, `points_discount_minor`, `gross_subtotal_minor`, `net_subtotal_minor`, `goods_total_minor`, `shipping_fee_minor`, `shipping_rule_fee_minor`, `shipping_rule_free_above_minor` NULL (none: never free), `shipping_free_kind` NULL (`CARRIER`, `STORE`; together with it), `shipping_fee_pending` (the fee to be set: 0, not shipped, no ordered carrier), `ordered_carrier_id` / `_ar` / `_en` NULL (all or none, snapshotted at placing), `taxable_base_minor`, `vat_minor`, `vat_rate_basis_points`, `order_total_minor`, `due_minor`, `paid_minor`, `refunded_minor`, `may_ship_unpaid`, `short_of_stock_at` NULL, `gift_level_id` NULL, `placed_at`, `decided_by` NULL → `access.staff_users`, `decided_at` NULL, `decision_reason` NULL, `cancel_reason` NULL, `cancel_other` NULL, `cancelled_by` NULL, `cancelled_at` NULL, `carrier_id` NULL (none: "Other carrier"), `carrier_ar` / `carrier_en` NULL (set exactly when shipped), `tracking_number` NULL, `tracking_link` NULL (HTTPS, at most 500), `shipped_at` NULL, `delivered_at` NULL, `return_deadline_at` NULL (fixed at delivery — answers 34, 44), `came_back_id` NULL, `came_back_at` NULL; **the terms accepted** (§9.11, build 4): `terms_policy_id` NULL, `terms_version` NULL, `terms_accepted_at` NULL, `returns_policy_id` NULL, `returns_version` NULL (Content's ids as plain values, no foreign key; empty on orders from before the tick; the rules in `AcceptedTerms`, no CHECK); **the delivery** (changes-2026-12.md §3, §9.13): `delivery_mode` (`CARRIERS` default, `DEALERSHIPS`), `dealership_partner_id` NULL (Content's partner id, a plain value), `dealership_name_ar` / `_en` NULL, `dealership_phones` jsonb NULL (all four or none), `dealership_fee_agreed`, `money_to` (`STORE` default, `DEALERSHIP`) | UNIQUE (`store_id`, `number`); UNIQUE (`quote_id`); UNIQUE (`id`, `store_id`); UNIQUE (`id`, `store_id`, `currency_code`); CHECK `audience IN ('PUBLIC','COMPANY')`, `status IN ('PENDING_APPROVAL','APPROVED','REJECTED','CANCELLED','COMPLETED','UNDELIVERED')`, `shipment_status IN ('NOT_SHIPPED','SHIPPED','DELIVERED','CAME_BACK')`, `way_to_pay IN ('ONLINE','BANK_TRANSFER','STAFF_CONTACT')`, `cancel_reason IN ('CHANGED_MIND','ORDERED_BY_MISTAKE','FOUND_CHEAPER','TOO_SLOW','OTHER','BY_STAFF')`; **the decision**: CHECK `(status = 'PENDING_APPROVAL' AND decided_at IS NULL) OR (status IN ('APPROVED','REJECTED','COMPLETED','UNDELIVERED') AND decided_at IS NOT NULL) OR status = 'CANCELLED'` — a cancelled order was cancelled waiting or after approval; CHECK `(decided_by IS NULL) = (decided_at IS NULL)`, `status <> 'REJECTED' OR decision_reason IS NOT NULL`; **the cancellation**: CHECK `(status = 'CANCELLED') = (cancelled_at IS NOT NULL)`, `(status = 'CANCELLED') = (cancel_reason IS NOT NULL)`, `status <> 'CANCELLED' OR shipment_status = 'NOT_SHIPPED'`, `COALESCE(cancel_reason IN ('OTHER','BY_STAFF'), false) = (cancel_other IS NOT NULL)`, `(cancel_reason IS NOT DISTINCT FROM 'BY_STAFF') = (cancelled_by IS NOT NULL)` — a customer's cancellation names a reason from the list, a staff member's is `BY_STAFF` with their words in `cancel_other`; **the shipment**: CHECK `(shipment_status = 'NOT_SHIPPED') = (shipped_at IS NULL)`, `(shipment_status = 'DELIVERED') = (delivered_at IS NOT NULL)`, `num_nonnulls(came_back_at, came_back_id) IN (0, 2)`, `(shipment_status = 'CAME_BACK') = (came_back_at IS NOT NULL)`, `(shipment_status = 'NOT_SHIPPED') = (carrier_en IS NULL)`, `carrier_en IS NOT NULL OR (tracking_number IS NULL AND tracking_link IS NULL)` (stage 7 step 6: `orders_carrier_names`, `orders_carrier_id`, `orders_tracking_link`, `orders_ordered_carrier`, `orders_fee_pending`, `orders_free_kind`), `(status = 'COMPLETED') = (shipment_status = 'DELIVERED')`, `(status = 'UNDELIVERED') = (shipment_status = 'CAME_BACK')`, `shipment_status = 'NOT_SHIPPED' OR status IN ('APPROVED','COMPLETED','UNDELIVERED')`; **the coupon**: CHECK `(coupon_id IS NULL) = (coupon_code IS NULL)`, `coupon_id IS NOT NULL OR coupon_discount_minor = 0` (an edit may leave a coupon at 0); **the points**: CHECK `(points_used = 0) = (points_discount_minor = 0)`; CHECK every amount `>= 0`, `due_minor <= order_total_minor`, `refunded_minor <= paid_minor`; **the delivery** (§9.13): `orders_delivery_mode`, `orders_money_to` (`DEALERSHIP` only by dealerships), `orders_dealership_together`, `orders_dealership_mode` (a carriers order has no dealership, nothing agreed), `orders_dealership_names`, `orders_dealership_phones` (an array of 3 at most), `orders_dealership_fee_agreed` (agreed: fee 0, not to be set), `orders_dealership_no_carrier` (no ordered carrier, carrier id or tracking), `orders_dealership_handed` (handed over only with a dealership); index `orders_to_arrange` |
 | `sales.order_lines` | `id`, `order_id`, `store_id`, `product_id` → `catalog.products` RESTRICT, `variant_id` → `catalog.variants` RESTRICT, `edit_id` NULL (the part an edit added), `is_gift`, the snapshot (`name_ar`, `name_en` — the Arabic name where the product has no English one, answer 44 —, `variant_values` jsonb, `code`), `sale_mode`, `price_kind` NULL (none for the gift), `quantity`, `unit_minor`, `list_unit_minor`, `total_minor`, `coupon_share_minor`, `points_share_minor`, `vat_share_minor` | (`order_id`, `store_id`) → orders (`id`, `store_id`) RESTRICT; (`edit_id`, `order_id`) → order_edits (`id`, `order_id`) RESTRICT; UNIQUE (`id`, `order_id`); CHECK `sale_mode IN ('RETAIL','WHOLESALE')`, `(price_kind IS NULL) = is_gift`, `price_kind IN ('BASE','SALE','CAMPAIGN','CATEGORY','QUANTITY')`, `quantity >= 1`; CHECK every share `>= 0` and `coupon_share_minor + points_share_minor <= total_minor`; CHECK a gift line has `sale_mode = 'RETAIL'`, `unit_minor = 0`, `list_unit_minor = 0`, `total_minor = 0` and every share 0; one gift line per order (UNIQUE (`order_id`) WHERE `is_gift`). Rows change only before shipping (edits) |
 | `sales.order_ticks` | `order_id`, `store_id`, `variant_id`, `ticked_by` → `access.staff_users`, `ticked_at` | PK (`order_id`, `variant_id`); (`order_id`, `store_id`) → orders RESTRICT — "reduced in the provider" |
 | `sales.order_edits` | `id`, `order_id`, `store_id`, `reason`, `by` → `access.staff_users`, `at`, `before` jsonb, `after` jsonb | (`order_id`, `store_id`) → orders RESTRICT; UNIQUE (`id`, `order_id`); CHECK `char_length(reason) BETWEEN 1 AND 500`; append-only (trigger); the edit's id is Loyalty's and Promotions' idempotency key |
@@ -1424,6 +1436,7 @@ Each extends `SalesError`, which extends `Shared\Domain\Error\DomainError`, with
 | `NotForYourAccount` | FORBIDDEN | A wholesale line for an individual; a product in a category hidden from the account's type |
 | `NotOrderable` | INVALID | A line not orderable here, in its mode, unpriced, or outside its minimum and maximum; not enough stock |
 | `AddressNotUsable` | INVALID | No address in this store, or its format no longer accepted |
+| `NoDealership` | CONFLICT | "Handed to the dealership" on a dealership order no dealership is assigned to yet (§9.13) |
 | `WayToPayNotOffered` | INVALID | A way to pay not offered to this account (online to a company; a bank transfer while the store has none) |
 | `SignInToUseCoupon` | INVALID | A guest's coupon code |
 | `TooManyCouponTries` | FORBIDDEN | Five codes that name no coupon in ten minutes; carries the minutes left (answer 50) |
@@ -2146,3 +2159,65 @@ payments.md §9.16, which keeps the six switches. **This replaces §1.9's ways b
    with three receipts and the overdue alert; an order keeping its way), `PaymentRequestTest` (a company's request),
    `ShopCartScreensTest` (a company's first pick), `QuoteTest` and the other checkout tests on the starting values.
 
+
+### 9.13 Dealerships mode: checkout and the order (changes-2026-12.md §3, owner 2026-12-17) — built (step 2 of 4)
+
+The owner's answers in changes-2026-12.md §3.4, §3.6, §3.7, §6.2 and picks P10, P13, P14, P25, P30, §10 Q1 (a), Q2 (a),
+built on Shipping's step 1 (shipping.md §1.8). Not here: the dealership's emails (step 3), "Paid to the dealership",
+refunds through it, its reports and the dashboard (step 4).
+
+1. **Checkout** (§3.4): `ShippingQuotes::quote` reads `ShippingApi::deliveryMode` first (one query more on every quote).
+   Dealerships: another store's country is refused as with carriers (`PlatformApi::countryStore`); then
+   `dealershipFor(store, regionId, cityId)` from the address: the city's dealership, else the region's (P26). Found: coverage
+   `DEALERSHIP`, its names and phones kept on the quote, its fee added as a carrier's (no VAT on it, §9.5 #1); no fee for
+   the area: "Delivery fee: agreed with the dealership", 0, **not** to be set and not forcing Staff contact. None:
+   `TO_ARRANGE`, "Delivery to be arranged", the fee to be set (`shipping_fee_pending`), Staff contact alone (the builder's
+   reading, as a place no carrier serves). A fee in another currency than the store's is **to be set** too, the dealership
+   kept (the review's rule, 2026-12-17). **A dealership's fee is never made free by a free-above amount** (the store's or
+   any): built so, and **an open question for the owner**.
+2. **The ways and who receives the money** (§3.6, P13): `QuoteRules::moneyTo` (`DEALERSHIP` in a dealerships store with
+   "staff contact only" On, else `STORE`) and `waysToPay(…, $moneyTo)`: Staff contact alone for `DEALERSHIP`, over the six
+   switches; the switches otherwise. The quote keeps `moneyTo`; placing reads it again.
+3. **Placing re-checks** (P10): the mode as quoted (`delivery_mode`), the area's dealership and its fee (`dealership`), who
+   receives the money (`money_to`); any of them moved is `QuoteChanged` with that reason. The order keeps (§5)
+   `delivery_mode`, the dealership's id, names and phones, `dealership_fee_agreed` and `money_to`; existing orders are
+   `CARRIERS` / `STORE`. An order to be arranged keeps its `money_to` (P25). A carriers order is edited and quoted by
+   carriers (`ShippingQuotes::byCarriers`), whatever the store's mode now. Placing quotes the dealership again exactly as
+   checkout does, and compares coverage, dealership, fee and "agreed".
+4. **Following it** (§3.7, P30; `sales.order.fulfil` in the store): **`AssignDealership`**: one of the store's switched-on
+   dealerships (`ShippingApi::dealerships`, a read added for this), its names and phones snapshotted, on an order waiting or
+   approved and not handed over; the same one again changes nothing; history `DEALERSHIP_ASSIGNED` with the dealership
+   before and after and the fee's mode before and after (`AGREED`, `SET`, `TO_BE_SET`; unchanged by an assignment), audited
+   `sales.order.dealership_assigned`. Its money and fee stay as they are (the builder's pick): an order placed to be
+   arranged sets its fee with Set Shipping Fee, **once**; a dealership order's fee is otherwise its area's or agreed (the
+   builder's pick). **`HandToDealership`**: "Handed to the dealership" in place of Ship: approved, a dealership assigned
+   (`NoDealership`), the fee set (`ShippingFeeNotSet`), and paid, **unless `money_to = DEALERSHIP`** (R4-1 (a)), or allowed
+   unpaid; the order `SHIPPED` with the dealership's names as the carrier's, no carrier id, no tracking; `OrderShipped`;
+   Inventory's `ship`; history `HANDED_TO_DEALERSHIP`, audited. Then Delivered or Came back as today. Ship and Correct
+   Shipment refuse a dealership order. An edit takes its address in another area only when that area's dealership and fee
+   are the order's own (the same partner, none for one to be arranged; the same amount, or agreed again); otherwise it is
+   refused and staff change the dealership by hand (the review's rule, 2026-12-17).
+5. **Returns** (Q1 (a)): the same flow; nothing new.
+6. **What the customer sees** (§3.4 #2, P14): checkout's delivery block (the dealership's name and phones, or "to be
+   arranged"; "agreed with the dealership" in the summary) and "You pay the dealership's staff" when the money goes there;
+   the order page the same, `WITH_DEALERSHIP` ("With the dealership") where a carrier order reads Shipped, no tracking; C1
+   names the dealership and its phones (or "to be arranged", and "agreed"); C4's title, subject and lines say it is with the
+   dealership, with its phones (`OrderMessageDto` gains `byDealership`, `dealership`, `dealershipPhones`,
+   `dealershipFeeAgreed`). Its WhatsApp goes by its own template, `WHATSAPP_ORDER_WITH_DEALERSHIP_TEMPLATE` (the name, the
+   number, the dealership, its phones, the working days): not named, no WhatsApp for it, never the carrier's words; the
+   owner registers its words with Meta (ops.md §9.10).
+7. **The PDF** (§6.2): `OrderPdfExtra` carries the order's delivery (`OrderDeliveryView`): the dealership with its phones or
+   "to be arranged", the fee or "agreed", and who the money goes to (the last on every order).
+8. **Staff screens**: the order page shows the delivery, the dealership with Assign / Change Dealership…, who receives the
+   money and "With the dealership" for shipped (the orders list and the customer page's orders too); Handed to the
+   Dealership replaces Ship. The orders list gains **Delivery to
+   Arrange** (`TO_ARRANGE`), a tab shown only while it holds an order (the builder's pick, to keep it small).
+9. Tests: `DealershipOrdersTest` (by city, by region, none; fee set, agreed, to be arranged, and the totals; the ways with
+   the switch On and Off; `money_to` at placing and after the switch flips; `QuoteChanged` on the mode, the fee, the
+   dealership, the switch; assigning only switched-on dealerships of the store, before handover; handing over unpaid with
+   `DEALERSHIP`, refused with `STORE` without the tick; Delivered, Came back and a return; the customer's status; the list's
+   filter; the PDF's delivery; a carriers store unchanged; a foreign-currency fee to be set; never free above an amount; the
+   address move with the same or another dealership or fee; line edits keeping the fee and its flags; Set Shipping Fee by
+   case; Ship, Correct Shipment and the hand-over's refusals; staff without the job; a carriers order after the switch; a
+   coupon with a dealership fee); `EventMessagesTest` (C1 and C4's dealership lines, C4's title and subject);
+   `OrderUpdatesByWhatsAppTest` (C4's dealership template, and none sent while it is not named).

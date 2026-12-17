@@ -219,6 +219,25 @@ function CarrierLine({ carrier }: { carrier: CheckoutCarrierData }) {
 function Delivery({ page, busy, choose }: Part) {
     const t = useTranslator();
     const [only] = page.carriers;
+    const dealership = page.dealership;
+
+    // A dealerships store (changes-2026-12.md §3.4): the dealership chosen by the address's area, its phones and its fee - or to be arranged.
+    if (dealership !== null) {
+        return (
+            <Section title={t(`${W}.delivery.title`)} test="checkout-delivery">
+                <p className="text-copy-14 text-foreground" data-test="delivery-dealership">
+                    {dealership.name === null ? t(`${W}.delivery.to_arrange`) : t(`${W}.delivery.dealership`, { name: isolate(dealership.name) })}
+                </p>
+                {dealership.phones.length > 0 ? (
+                    <p className="text-copy-13 text-muted-foreground">
+                        {t(`${W}.delivery.dealership_phone`)}: <bdi dir="ltr">{dealership.phones.join(' · ')}</bdi>
+                    </p>
+                ) : null}
+                {dealership.feeAgreed ? <p className="text-copy-13 text-muted-foreground">{t(`${W}.delivery.fee_agreed`)}</p> : null}
+                {dealership.paysDealership ? <p className="text-copy-13 text-muted-foreground">{t(`${W}.delivery.pays_dealership`)}</p> : null}
+            </Section>
+        );
+    }
 
     if (!page.shippingPending && only === undefined) {
         return null;
@@ -421,7 +440,12 @@ function Summary({
         [t(`${W}.summary.coupon`), page.coupon, true],
         [t(`${W}.summary.points`), page.points, true],
         // No carrier serves the address: the fee is to be set by staff (§9.5 #2).
-        [t(`${W}.summary.shipping`), page.shippingPending ? t(`${W}.summary.shipping_pending`) : free, false],
+        // A dealerships store: to be arranged, or the fee left to the dealership (changes-2026-12.md §3.4).
+        [
+            t(`${W}.summary.shipping`),
+            page.dealership?.feeAgreed ? t(`${W}.summary.shipping_agreed`) : page.shippingPending ? t(page.dealership?.name === null ? `${W}.summary.shipping_to_arrange` : `${W}.summary.shipping_pending`) : free,
+            false,
+        ],
         [t(`${W}.summary.vat`, { rate: figure(locale, page.vatRateBasisPoints / 100) }), page.vat, false],
     ];
     const paying = page.way === 'ONLINE';

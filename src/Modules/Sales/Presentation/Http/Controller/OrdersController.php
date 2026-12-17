@@ -16,6 +16,8 @@ use Modules\Sales\Application\Command\AllowShipUnpaid\AllowShipUnpaid;
 use Modules\Sales\Application\Command\AllowShipUnpaid\AllowShipUnpaidHandler;
 use Modules\Sales\Application\Command\ApproveOrder\ApproveOrder;
 use Modules\Sales\Application\Command\ApproveOrder\ApproveOrderHandler;
+use Modules\Sales\Application\Command\AssignDealership\AssignDealership;
+use Modules\Sales\Application\Command\AssignDealership\AssignDealershipHandler;
 use Modules\Sales\Application\Command\CancelOrder\CancelOrder;
 use Modules\Sales\Application\Command\CancelOrder\CancelOrderHandler;
 use Modules\Sales\Application\Command\ClearShortFlag\ClearShortFlag;
@@ -24,6 +26,8 @@ use Modules\Sales\Application\Command\CorrectShipment\CorrectShipment;
 use Modules\Sales\Application\Command\CorrectShipment\CorrectShipmentHandler;
 use Modules\Sales\Application\Command\EditOrder\EditOrder;
 use Modules\Sales\Application\Command\EditOrder\EditOrderHandler;
+use Modules\Sales\Application\Command\HandToDealership\HandToDealership;
+use Modules\Sales\Application\Command\HandToDealership\HandToDealershipHandler;
 use Modules\Sales\Application\Command\MarkCameBack\MarkCameBack;
 use Modules\Sales\Application\Command\MarkCameBack\MarkCameBackHandler;
 use Modules\Sales\Application\Command\MarkDelivered\MarkDelivered;
@@ -157,6 +161,18 @@ final readonly class OrdersController
         return self::act($request, fn () => $handler->handle(new SetShippingFee(
             $order, ctype_digit($amount) && strlen($amount) <= 12 ? (int) $amount : -1, self::text($request, 'reason'),
         )), 'shipping_fee_set');
+    }
+
+    /** A dealership order's dealership assigned or changed, until it is handed over (changes-2026-12.md §3.7). */
+    public function dealership(Request $request, string $order, AssignDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new AssignDealership($order, self::text($request, 'partner_id'))), 'dealership_assigned');
+    }
+
+    /** "Handed to the dealership": what Ship is for a dealership order (changes-2026-12.md §3.7). */
+    public function handOver(Request $request, string $order, HandToDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new HandToDealership($order)), 'handed_over');
     }
 
     public function deliver(Request $request, string $order, MarkDeliveredHandler $handler): RedirectResponse

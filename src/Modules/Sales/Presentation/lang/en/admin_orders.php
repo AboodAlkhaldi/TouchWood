@@ -40,6 +40,7 @@ return [
         'UNPAID' => 'Unpaid',
         'SHORT' => 'Short of Stock',
         'TRANSFERS_TO_CHECK' => 'Transfers to Check',
+        'TO_ARRANGE' => 'Delivery to Arrange',
         'ALL' => 'All',
     ],
     'status' => [
@@ -49,6 +50,13 @@ return [
         'CANCELLED' => 'Cancelled',
         'COMPLETED' => 'Completed',
         'UNDELIVERED' => 'Came back',
+    ],
+    // A dealership order's shipment (changes-2026-12.md §3.7, P14): handed to the dealership in place of shipped.
+    'dealership_shipment' => [
+        'NOT_SHIPPED' => 'Not handed over',
+        'SHIPPED' => 'With the dealership',
+        'DELIVERED' => 'Delivered',
+        'CAME_BACK' => 'Came back',
     ],
     'shipment' => [
         'NOT_SHIPPED' => 'Not shipped',
@@ -186,6 +194,20 @@ return [
         'reason' => 'Reason: :reason',
         'short_banner' => 'Stock was reduced on :date — check with the customer.',
         'unpaid_ship' => 'May ship before it is paid',
+        // A dealership order (changes-2026-12.md §3.4, §3.6, §3.7).
+        'delivery' => 'Delivery',
+        'delivered_by' => 'Delivered by',
+        'by_dealership' => 'A dealership',
+        'dealership' => 'Dealership',
+        'dealership_phones' => 'Phone',
+        'to_arrange' => 'Delivery to be arranged',
+        'to_arrange_hint' => 'No dealership serves this area. Assign one, then set the delivery fee.',
+        'fee_agreed' => 'Agreed with the dealership',
+        'money_to' => 'Money goes to',
+        'money_to_STORE' => 'The store',
+        'money_to_DEALERSHIP' => 'The dealership',
+        'handed_at' => 'Handed over',
+        'unpaid_hand_over' => 'The dealership collects the money: it may be handed over before it is paid.',
     ],
     'action' => [
         'request_payment' => 'Request Payment',
@@ -209,6 +231,9 @@ return [
         'void' => 'Void…',
         'clear_short' => 'Clear Flag',
         'tick' => 'Save Ticks',
+        'hand_over' => 'Handed to the Dealership',
+        'assign_dealership' => 'Assign Dealership…',
+        'change_dealership' => 'Change Dealership…',
     ],
     'why' => [
         'confirming' => 'A payment is being confirmed.',
@@ -224,6 +249,8 @@ return [
         'nothing_owed' => 'Nothing is owed.',
         'nothing_held' => 'Nothing has been paid to refund.',
         'ticked' => 'A size is ticked "reduced in the provider".',
+        'no_dealership' => 'Assign a dealership first.',
+        'handed_over' => 'Already handed to the dealership.',
     ],
     'dialog' => [
         'reject_title' => 'Reject Order',
@@ -270,6 +297,10 @@ return [
         'refunded_on' => 'Date paid back',
         'void_title' => 'Void Record',
         'void_body' => 'It stays on the order, struck through, and no longer counts.',
+        'dealership_title' => 'Assign Dealership',
+        'dealership_change_title' => 'Change Dealership',
+        'dealership_body' => 'One of the store\'s dealerships that are on. The order\'s money and fee stay as they are.',
+        'dealership_none' => 'The store has no dealership switched on.',
     ],
     'history' => [
         'PLACED' => 'Placed',
@@ -296,6 +327,8 @@ return [
         'RETURN_RECEIVED' => 'Return received',
         'RETURN_CLOSED' => 'Return closed',
         'RETURN_COMPLETED' => 'Return completed',
+        'DEALERSHIP_ASSIGNED' => 'Dealership assigned',
+        'HANDED_TO_DEALERSHIP' => 'Handed to the dealership',
         'money' => ':what: :amount (:way)',
         'by' => ':what by :name',
     ],
@@ -383,5 +416,7 @@ return [
         'refund' => 'Refund recorded.',
         'voided' => 'Record voided.',
         'short_cleared' => 'Short-of-stock flag cleared.',
+        'dealership_assigned' => 'Dealership assigned.',
+        'handed_over' => 'Order handed to the dealership.',
     ],
 ];

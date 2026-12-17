@@ -76,5 +76,7 @@ final class CheckoutPage extends Data
         public ?ShopPolicyLinkData $terms = null,
         /** Its Returns and Refunds policy; null: the sentence names the terms only. */
         public ?ShopPolicyLinkData $returns = null,
+        /** A dealerships store: the dealership serving the address, or none (to be arranged); null by carriers (changes-2026-12.md §3.4). */
+        public ?CheckoutDealershipData $dealership = null,
     ) {}
 }

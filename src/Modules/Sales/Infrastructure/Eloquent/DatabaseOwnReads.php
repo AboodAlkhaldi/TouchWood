@@ -20,7 +20,7 @@ final readonly class DatabaseOwnReads implements OwnReads
     {
         $query = $this->db->table('sales.orders AS o')->where('o.customer_id', $customerId)
             ->orderByDesc('o.placed_at')->orderByDesc('o.id')->limit($limit)
-            ->select(['o.id', 'o.number', 'o.is_test', 'o.store_id', 'o.placed_at', 'o.status', 'o.shipment_status', 'o.currency_code', 'o.order_total_minor', 'o.due_minor', 'o.paid_minor', 'o.refunded_minor', 'o.shipping_fee_pending'])
+            ->select(['o.id', 'o.number', 'o.is_test', 'o.store_id', 'o.placed_at', 'o.status', 'o.shipment_status', 'o.currency_code', 'o.order_total_minor', 'o.due_minor', 'o.paid_minor', 'o.refunded_minor', 'o.shipping_fee_pending', 'o.delivery_mode'])
             ->selectSub($this->db->table('sales.order_lines AS l')->selectRaw('coalesce(sum(l.quantity), 0)')->whereColumn('l.order_id', 'o.id')->where('l.is_gift', false), 'pieces');
 
         if ($afterNumber !== null) {
@@ -38,6 +38,7 @@ final readonly class DatabaseOwnReads implements OwnReads
             'status' => (string) $row->status, 'shipment' => (string) $row->shipment_status, 'currency' => (string) $row->currency_code,
             'total' => (int) $row->order_total_minor, 'due' => (int) $row->due_minor, 'paid' => (int) $row->paid_minor, 'refunded' => (int) $row->refunded_minor,
             'pieces' => (int) $row->pieces, 'shippingPending' => (bool) $row->shipping_fee_pending, 'isTest' => (bool) $row->is_test,
+            'byDealership' => $row->delivery_mode === 'DEALERSHIPS',
         ], $query->get()->all()));
     }
 

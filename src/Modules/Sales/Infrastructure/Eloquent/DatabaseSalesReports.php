@@ -11,6 +11,7 @@ use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
 use Modules\Payments\Public\Contracts\PaymentsApi;
 use Modules\Platform\Public\Contracts\PlatformApi;
+use Modules\Sales\Application\Query\OrderDeliveryView;
 use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Domain\Service\ReturnRefunds;
 use Modules\Sales\Public\Contracts\SalesReports;
@@ -54,6 +55,7 @@ final readonly class DatabaseSalesReports implements SalesReports
 
         $arabic = $locale === 'ar';
         $money = static fn (mixed $minor): Money => Money::of((int) $minor, (string) $order->currency_code);
+        $delivery = OrderDeliveryView::of((array) $order);
         /** @var array<string, mixed> $address */
         $address = json_decode((string) $order->address, true, 512, JSON_THROW_ON_ERROR);
         $lines = $this->db->table('sales.order_lines')->where('order_id', $order->id)->orderBy('is_gift')->orderBy('id')
@@ -85,6 +87,10 @@ final readonly class DatabaseSalesReports implements SalesReports
             $order->tracking_link === null ? null : (string) $order->tracking_link,
             (bool) $order->shipping_fee_pending,
             (bool) $order->is_test,
+            $delivery->byDealership,
+            $delivery->name($arabic ? 'ar' : 'en'),
+            $delivery->phones,
+            $delivery->feeAgreed,
         );
     }
 

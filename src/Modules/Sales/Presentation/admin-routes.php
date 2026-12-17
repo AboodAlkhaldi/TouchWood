@@ -35,6 +35,8 @@ Route::prefix(AdminArea::PREFIX)
         Route::post('orders/{order}/shipment', [OrdersController::class, 'correctShipment'])->name('sales.admin.orders.shipment');
         Route::post('orders/{order}/shipping-fee', [OrdersController::class, 'shippingFee'])->name('sales.admin.orders.shipping-fee');
         Route::post('orders/{order}/deliver', [OrdersController::class, 'deliver'])->name('sales.admin.orders.deliver');
+        Route::post('orders/{order}/dealership', [OrdersController::class, 'dealership'])->name('sales.admin.orders.dealership');
+        Route::post('orders/{order}/hand-over', [OrdersController::class, 'handOver'])->name('sales.admin.orders.hand-over');
         Route::post('orders/{order}/came-back', [OrdersController::class, 'cameBack'])->name('sales.admin.orders.came-back');
         Route::post('orders/{order}/tick', [OrdersController::class, 'tick'])->name('sales.admin.orders.tick');
         Route::post('orders/{order}/ship-unpaid', [OrdersController::class, 'shipUnpaid'])->name('sales.admin.orders.ship-unpaid');

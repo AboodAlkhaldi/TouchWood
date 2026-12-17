@@ -46,9 +46,10 @@ final class OrderStatuses
 
     /**
      * New while waiting; Processing once approved; Shipped; Delivered; Cancelled when cancelled, rejected or
-     * undelivered; Refunded once such an order — or a wholly returned one — has its money back.
+     * undelivered; Refunded once such an order — or a wholly returned one — has its money back. A dealership order handed
+     * over reads With the dealership in place of Shipped (changes-2026-12.md §3.7, P14).
      */
-    public static function customer(string $status, string $shipment, PaymentStatus $payment): CustomerOrderStatus
+    public static function customer(string $status, string $shipment, PaymentStatus $payment, bool $byDealership = false): CustomerOrderStatus
     {
         if ($payment === PaymentStatus::Refunded) {
             return CustomerOrderStatus::Refunded;
@@ -58,7 +59,7 @@ final class OrderStatuses
             in_array($status, [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true) => CustomerOrderStatus::Cancelled,
             $status === OrderState::PENDING_APPROVAL => CustomerOrderStatus::New,
             $shipment === OrderState::DELIVERED => CustomerOrderStatus::Delivered,
-            $shipment === OrderState::SHIPPED => CustomerOrderStatus::Shipped,
+            $shipment === OrderState::SHIPPED => $byDealership ? CustomerOrderStatus::WithDealership : CustomerOrderStatus::Shipped,
             default => CustomerOrderStatus::Processing,
         };
     }

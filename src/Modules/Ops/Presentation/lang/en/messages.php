@@ -29,6 +29,11 @@ return [
         'optional' => [
             'paid' => 'Your payment of :amount is received.',
             'address' => "Delivery to:\n:recipient\n:address",
+            // A dealership order (changes-2026-12.md §3.4).
+            'dealership' => 'Delivered by :dealership',
+            'dealership_phones' => 'Dealership\'s phone: :dealership_phones',
+            'fee_agreed' => 'Delivery fee: agreed with the dealership.',
+            'to_arrange' => 'Delivery to be arranged: our team will contact you.',
         ],
     ],
     'order_approved' => [
@@ -68,7 +73,18 @@ return [
                 'Great news: your order :order is on its way.',
             ],
         ],
+        // When it is handed to a dealership (changes-2026-12.md §3.7).
+        'with_dealership' => [
+            'title' => 'Order :order is with the dealership',
+            'subject' => 'Your order :order is with :dealership',
+            'line' => 'Your order is with :dealership, who will deliver it.',
+            'lines' => [
+                'Hello :name,',
+                'Great news: your order :order is with :dealership, who will deliver it to you.',
+            ],
+        ],
         'optional' => [
+            'dealership_phones' => 'Dealership\'s phone: :dealership_phones',
             'tracking_number' => 'Tracking number: :tracking_number',
             'track' => 'Track your order',
         ],

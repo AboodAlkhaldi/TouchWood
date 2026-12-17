@@ -179,7 +179,21 @@ final readonly class EventSender
             $parameters = [...$parameters, self::orDash($order->carrier), self::orDash($order->trackingNumber), $days];
         }
 
-        $providerId = $this->orderUpdates->send($phone, $locale, $message->kind, $parameters);
+        // Handed to a dealership (changes-2026-12.md §3.7, P14): its own template, "with the dealership" - the dealership and
+        // its phones in place of a carrier and a number. Its name not set: not sent, as any update with no template.
+        $withDealership = $message->kind === MessageKind::OrderShipped && $order->byDealership;
+
+        if ($withDealership) {
+            if (! $this->orderUpdates->isSetUp($message->kind, true)) {
+                $this->sent->forget($sentId);
+
+                return;
+            }
+
+            $parameters = [$parameters[0], $parameters[1], self::orDash($order->dealership), self::orDash(implode(' · ', $order->dealershipPhones)), $parameters[4]];
+        }
+
+        $providerId = $this->orderUpdates->send($phone, $locale, $message->kind, $parameters, $withDealership);
         $this->sent->markSent($sentId, $providerId);
     }
 

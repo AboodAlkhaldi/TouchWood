@@ -73,4 +73,12 @@ interface ShippingApi
      * partner that is no dealership of the store, or whose order side is not set up. Two queries.
      */
     public function dealership(StoreId $store, string $partnerId): ?DealershipDto;
+
+    /**
+     * The store's switched-on dealerships with their order side, by name in the language - what staff may assign an order
+     * to (changes-2026-12.md §3.4 #4, §3.7): no area, no fee. Two queries, whatever their number.
+     *
+     * @return list<DealershipDto>
+     */
+    public function dealerships(StoreId $store, string $locale): array;
 }

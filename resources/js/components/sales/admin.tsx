@@ -27,7 +27,7 @@ const SHIPMENT: Record<string, Tone> = { NOT_SHIPPED: 'gray', SHIPPED: 'amber', 
 const PAYMENT: Record<string, Tone> = { NOTHING_DUE: 'gray', UNPAID: 'yellow', PARTLY_PAID: 'amber', PAID: 'blue', REFUND_DUE: 'amber', REFUNDED: 'gray' };
 
 /** The order's, payment's and shipment's states, each a badge in its own words. */
-export function StateBadges({ status, payment, shipment, short = false, fee, overdue = false }: { status: string; payment: string; shipment: string; short?: boolean; /** The fee to be set, in the page's words. */ fee?: string | null; /** A transfer unpaid 72 hours after its receipt (sales.md §9.9 #4). */ overdue?: boolean }) {
+export function StateBadges({ status, payment, shipment, short = false, fee, overdue = false, dealership = false }: { status: string; payment: string; shipment: string; short?: boolean; /** The fee to be set, in the page's words. */ fee?: string | null; /** A transfer unpaid 72 hours after its receipt (sales.md §9.9 #4). */ overdue?: boolean; /** A dealership order: "With the dealership" for shipped (changes-2026-12.md §3.7). */ dealership?: boolean }) {
     const t = useTranslator();
 
     return (
@@ -39,7 +39,7 @@ export function StateBadges({ status, payment, shipment, short = false, fee, ove
                 {t(`${W}.payment.${payment}`)}
             </Badge>
             <Badge className={tone(SHIPMENT[shipment] ?? 'gray-subtle')} data-test="order-shipment">
-                {t(`${W}.shipment.${shipment}`)}
+                {t(dealership ? `${W}.dealership_shipment.${shipment}` : `${W}.shipment.${shipment}`)}
             </Badge>
             {short ? (
                 <Badge className={tone('red')} data-test="order-short">

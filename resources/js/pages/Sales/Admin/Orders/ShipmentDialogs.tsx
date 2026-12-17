@@ -200,3 +200,39 @@ export function FeeDialog({ open, onOpenChange, order }: Open & { order: OrderPa
         </PanelDialog>
     );
 }
+
+/** Assign Dealership… / Change Dealership… (changes-2026-12.md §3.7): one of the store's dealerships that are on, until it is handed over. */
+export function DealershipDialog({ open, onOpenChange, order }: Open & { order: OrderPage }) {
+    const t = useTranslator();
+    const current = order.delivery?.partnerId ?? null;
+    const [pick, setPick] = useState(order.dealerships.some((each) => each.id === current) ? (current ?? '') : '');
+    const { busy, send } = useSend(`/admin/orders/${order.id}/dealership`, () => onOpenChange(false));
+    const checks = useChecks([{ id: 'dealership', label: t(`${W}.show.dealership`), value: pick, rules: { required: true } }], open);
+    const title = current === null ? t(`${W}.dialog.dealership_title`) : t(`${W}.dialog.dealership_change_title`);
+
+    return (
+        <PanelDialog
+            open={open}
+            onOpenChange={onOpenChange}
+            title={title}
+            description={t(`${W}.dialog.dealership_body`)}
+            busy={busy}
+            confirm={
+                <ActionButton loading={busy} disabledReason={order.dealerships.length === 0 ? t(`${W}.dialog.dealership_none`) : checks.reason} onClick={() => checks.submit(() => send({ partner_id: pick }))} data-test="confirm-dealership">
+                    {title}
+                </ActionButton>
+            }
+        >
+            <SelectField
+                id="dealership"
+                label={t(`${W}.show.dealership`)}
+                value={pick}
+                check={checks.box('dealership')}
+                helper={order.dealerships.length === 0 ? t(`${W}.dialog.dealership_none`) : undefined}
+                options={[{ value: '', label: t(`${W}.dialog.dealership_title`), disabled: true }, ...order.dealerships.map((each) => ({ value: each.id, label: each.name }))]}
+                onValueChange={setPick}
+                data-test="dealership"
+            />
+        </PanelDialog>
+    );
+}

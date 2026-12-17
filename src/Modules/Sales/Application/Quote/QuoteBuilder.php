@@ -102,9 +102,11 @@ final readonly class QuoteBuilder
         // 8. The gift.
         [$giftLevelId, $giftVariantId] = $this->rules->gift($store, $audience, $goodsTotal, $lines);
 
-        // 9. The shipping — Shipping's carriers for the address, for this goods total (§9.5 #2). Another
-        // store's country is refused; no carrier serving the place leaves the fee to staff.
+        // 9. The shipping — Shipping's carriers for the address, for this goods total (§9.5 #2); in a dealerships store the
+        // dealership serving its area (changes-2026-12.md §3.4). Another store's country is refused; no carrier serving
+        // the place, or no dealership the area, leaves the fee to staff.
         $shipping = $this->shipping->quote($store, ShippingQuotes::destination($address), $goodsTotal, $carrierId);
+        $moneyTo = $this->rules->moneyTo($store, $shipping->mode);
 
         // 10. The totals — no VAT on the shipping (§9.5 #1).
         $totals = $this->pricing->totals($prices, $couponDiscount, $pointsDiscount, $shipping->fee);
@@ -112,7 +114,8 @@ final readonly class QuoteBuilder
         // 11. The ways to pay — only staff's contact while the fee is to be set, a company's too (shipping.md §9.3 #7);
         // otherwise the store's switches (changes-2026-12.md §1.2), nothing online with nothing to pay. No way asked
         // is checkout's first pick: the first offered (Q4 (a), P1).
-        $ways = $shipping->pending() ? [WayToPay::StaffContact] : $this->rules->waysToPay($store, $audience, $totals->orderTotal->isZero());
+        // Money going to the dealership: staff's contact alone (changes-2026-12.md §3.6).
+        $ways = $shipping->pending() ? [WayToPay::StaffContact] : $this->rules->waysToPay($store, $audience, $totals->orderTotal->isZero(), $moneyTo);
         $wayToPay ??= $ways[0];
 
         if (! in_array($wayToPay, $ways, true)) {
@@ -166,6 +169,7 @@ final readonly class QuoteBuilder
             $expiresAt,
             $now,
             $cart === null ? 0 : $cart->version,
+            $moneyTo,
         );
     }
 

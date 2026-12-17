@@ -142,6 +142,7 @@ final readonly class OwnPages
             // Approved's time: a decision that turned it down shows none (its step is not drawn).
             $order->decidedAt === null || in_array($order->status, [CustomerOrderStatus::New, CustomerOrderStatus::Cancelled, CustomerOrderStatus::Refunded], true) ? null : self::moment($order->decidedAt),
             $order->pointsEarned,
+            OrderDeliveryData::of($order->delivery, $locale),
         );
     }
 
