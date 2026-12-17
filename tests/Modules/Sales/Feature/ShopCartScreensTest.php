@@ -265,7 +265,7 @@ describe('S5, S6 · Checkout and the order placed', function () {
             ->and($checkout['addresses'])->toBe([]);
     });
 
-    it('asks a company to choose its way, and shows the store\'s bank details for a transfer', function () {
+    it('picks a company\'s first way offered, and shows the store\'s bank details for a transfer (changes-2026-12.md §1.2 #4)', function () {
         [, $browser] = shopCartScreensCustomer('company', bank: true);
 
         $first = shopCartScreensProps($browser, '/sa/en/checkout', 'Sales/Storefront/Checkout');
@@ -274,7 +274,8 @@ describe('S5, S6 · Checkout and the order placed', function () {
         $number = (string) DB::table('sales.orders')->orderByDesc('placed_at')->value('number');
         $placed = shopCartScreensProps($browser, "/sa/en/orders/{$number}/placed", 'Sales/Storefront/Placed');
 
-        expect([$first['ways'], $first['way']])->toBe([['BANK_TRANSFER', 'STAFF_CONTACT'], null])
+        // Online is off for companies by default, so Bank transfer is the first offered and picked: no longer nothing (R2-14).
+        expect([$first['ways'], $first['way']])->toBe([['BANK_TRANSFER', 'STAFF_CONTACT'], 'BANK_TRANSFER'])
             ->and([$transfer['way'], $transfer['bank']['iban'] ?? null])->toBe(['BANK_TRANSFER', 'GB82 WEST 1234 5698 7654 32'])
             ->and([$placed['wayToPay'], $placed['bank']['holder'] ?? null, $placed['mayUpload']])->toBe(['BANK_TRANSFER', 'TouchWood Trading', true]);
     });

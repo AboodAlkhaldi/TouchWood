@@ -47,7 +47,9 @@ $this->app->make(SettingsRegistry::class)->define('loyalty',
 
 // One line at the top of your settings section, for the store in the header (§1.3): a class
 // implementing SettingsSectionLine, resolved only when the page is shown. Payments' says whether
-// online payment and bank transfer are on.
+// online payment and bank transfer are on. The same class may also implement SettingNotes: a short
+// note beside some of the section's settings, by key - Payments' says why a way to pay switched on
+// cannot work (changes-2026-12.md §1.2).
 $this->app->make(SettingsSectionLines::class)->register('payments', PaymentsSettingsLine::class);
 
 // A setting changed on its own module's screen is declared with onSettingsPage: false, so Platform's
@@ -137,7 +139,7 @@ ids only and are dispatched after the transaction commits.
 
 | Folder | Contents |
 |---|---|
-| `Public/` | The contract other modules use: `PlatformApi`, `SettingsRegistry`, `ReservedPaths`, `MediaUsages` and `MediaUsage`, `AdminMenu` and `MenuCount`, `HomeCards` and `HomeCard` (the admin home's cards), `StoreChoices` (the stores a panel screen's filter offers), `OffStoreViewers` and `OffStoreViewer` (who may see an off store in the shop), `SettingsSectionLines` and `SettingsSectionLine`, `AdminBanners` and `AdminBanner` (banners over the panel), `ShipToCountryGuards` and `ShipToCountryGuard`, `LongQueue` (the queue connection a job that may run past 300 s takes in its constructor; owner, 2026-11-10), DTOs, enums, events, and `PlatformPermissions` — the permissions Platform checks, which Access puts in its catalog (names in `platform::permissions`). |
+| `Public/` | The contract other modules use: `PlatformApi`, `SettingsRegistry`, `ReservedPaths`, `MediaUsages` and `MediaUsage`, `AdminMenu` and `MenuCount`, `HomeCards` and `HomeCard` (the admin home's cards), `StoreChoices` (the stores a panel screen's filter offers), `OffStoreViewers` and `OffStoreViewer` (who may see an off store in the shop), `SettingsSectionLines`, `SettingsSectionLine` and `SettingNotes`, `AdminBanners` and `AdminBanner` (banners over the panel), `ShipToCountryGuards` and `ShipToCountryGuard`, `LongQueue` (the queue connection a job that may run past 300 s takes in its constructor; owner, 2026-11-10), DTOs, enums, events, and `PlatformPermissions` — the permissions Platform checks, which Access puts in its catalog (names in `platform::permissions`). |
 | `Domain/Model` | `Store`, `Currency`, `Media`, `AddressCountry`, `Place`: plain PHP classes holding the rules, with no Laravel inside. |
 | `Domain/ValueObject` | `StoreCode`, `CountryCode`, `CurrencyCode`, `TaxRate`, `Timezone`, `TranslatedText`. Each validates itself when created. `IsoCountries`: the ISO countries PHP knows, and their names. |
 | `Domain/Exception` | Every expected error, all extending `PlatformError` → `DomainError`. |

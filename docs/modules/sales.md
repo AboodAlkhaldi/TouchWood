@@ -491,12 +491,13 @@ The sum over every piece, plus the shipping, is `goods_total` + shipping + VAT =
 
 ### 1.9 Money: the ways to pay, payments and refunds
 
-**The ways to pay, by account type** (owner, 2026-10-09):
+**The ways to pay, by account type** (owner, 2026-10-09) — **amended: since changes-2026-12.md §1 (owner, 2026-12-17)
+the store's six switches decide them, per account type (§9.12)**; the table is their starting values:
 
 | Account | Ways |
 |---|---|
-| Individual | **Online** (Payments, stage 7) **or "staff will contact you"** |
-| Company | **Bank transfer** (to the store's account, `PaymentsApi::bankAccount` — off while the store has not filled it in, b2b.md amendment 13(c)) **or "staff will contact you"** — never online |
+| Individual | **Online** (Payments, stage 7) **or "staff will contact you"**; Bank transfer once its switch is on |
+| Company | **Bank transfer** (to the store's account, `PaymentsApi::bankAccount` — off while the store has not filled it in, b2b.md amendment 13(c)) **or "staff will contact you"**; ~~never online~~ Online once its switch is on |
 
 **No cash on delivery** in any store (handoff §12.4, §16). **Every gateway is an adapter behind
 `PaymentsApi`** (owner, 2026-10-19, answer 38): MyFatoorah (KSA) first; Tamara and Tabby — individuals
@@ -505,7 +506,8 @@ Payments' (stage 7).
 
 - **"Staff will contact you"**: the order is placed unpaid; staff arrange payment and record it.
 - **Bank transfer — and its document** (b2b.md §9 #2, amendment 12(c): the owner put it in Sales,
-  stage 6): the company is shown the store's account, transfers, and **uploads the transfer's
+  stage 6): the customer — a company, or an individual since changes-2026-12.md §1.2 #7 — is shown the store's
+  account, transfers, and **uploads the transfer's
   document** on its order — **up to 3 files**, PDF, JPEG or PNG, private (handoff §5.5; my assumption,
   stated for the owner to reject, for the number), while the order holds less than is due — a balance
   after an edit included. Staff open them
@@ -1027,9 +1029,12 @@ amount still owed (§4.2 B1).
 2. **Coupon and points** — the coupon as the cart left it (applied, or refused with its reason); **"Use my
    points"**, as many as allowed, with an optional box to use fewer (R1-20); points refused or skipped
    say why (§1.2 steps 5–6).
-3. **Way to pay** — an individual sees **"Our team will contact you to arrange payment"** as information,
+3. **Way to pay** — ~~an individual sees **"Our team will contact you to arrange payment"** as information,
    not a choice (R2-13); a company chooses **Bank transfer** or **Staff will contact you**, nothing chosen
-   first (R2-14), bank transfer offered only while the store's account is filled in. **Bank transfer shows
+   first (R2-14)~~ **amended (changes-2026-12.md §1, owner 2026-12-17; §9.12)**: everyone chooses among the ways the
+   store's switches offer, **the first offered picked first** — Online, else Bank transfer, else Staff contact; Staff
+   contact alone is the line "Our team will contact you to arrange payment"; bank transfer offered only while the
+   store's account is filled in. **Bank transfer shows
    the store's bank details with copy buttons** (R1-24). Online payment is not shown until stage 7 (R1-23).
 4. **The summary** (R2-15) — Subtotal · Sale savings · Coupon · Points · Shipping · VAT (15%) · **Total**,
    **a line with nothing in it not shown** (no "Points: 0"), **the free gift as its own line at 0.00**
@@ -2087,3 +2092,34 @@ The spec was accepted with flags-2026-11.md (2026-11-18); the owner's decisions 
    for a version never in force in that store. An order from before the tick shows no line.
 7. **Queries.** Staff's order page: 17 before, 19 with `allPublished` (2026-11-20), **18 since 2026-11-21** (`versionAddresses`,
    one read of Content's record, never cached, in place of the cache's two; `OrderScreensTest`). Checkout's policy read: 2 warm.
+
+### 9.12 Ways to pay as per-store switches (changes-2026-12.md §1, owner 2026-12-17) — built
+
+The owner's answers to changes-2026-12.md §1 (Q2 (b), Q3 (c), Q4 (a), Q5 (a), Q6 (a); picks P1, P2), built with
+payments.md §9.16, which keeps the six switches. **This replaces §1.9's ways by account type and R2-13, R2-14.**
+
+1. **`QuoteRules::waysToPay(store, audience, nothingToPay)`** reads the store's three switches for the order's audience
+   (`PUBLIC` the individuals', `COMPANY` the companies') through `PaymentsApi::waysSwitchedOn`, and offers, in this order:
+   **Online** while its switch is on and `PaymentsApi::availability` says the gateway takes payment (and there is something
+   to pay); **Bank transfer** while its switch is on and `PaymentsApi::bankAccount` is filled in (a company here is an
+   approved one: `audience` refuses any other, so a company still sees the account only while approved); **Staff contact**
+   while its switch is on, **and by itself whenever nothing else is offered** (Q3 (c)), so no one is left without a way.
+   A fee still to be set keeps Staff contact alone (§9.5 #2), at the quote and again at placing.
+2. **Checkout's first pick, for everyone** (Q4 (a), P1): the first offered. `StartCheckout` takes no way (null) for it and
+   the quote keeps the way it picked; a way asked for and not offered (an old link, a switch turned off since) is answered
+   with the first offered. `CheckoutPage::$way` is always the quote's way, never null with a quote. A single Online or Bank
+   transfer is drawn as the way picked, not as the Staff contact line.
+3. **A company may pay online** (§1.2 #5): the same try, Pay and order as an individual's (§9.5 #4), once its switch is on.
+4. **The payment request opens to companies** (Q5 (a); §9.9): `RequestOrderPayment` and staff's Request Payment button no
+   longer refuse a company's order; the gateway on in the order's own mode is still needed. **[builder's pick]** The request
+   does not read the switches: staff choose to send it.
+5. **An individual paying by transfer** uploads up to 3 receipts and is told overdue after the store's hours, exactly as a
+   company (Q6 (a)): the upload and the alert only ever looked at the way.
+6. **Orders already placed keep their way** (§1.2 #9): the switches are read when a quote is made and when it is placed,
+   never for an order.
+7. **Words**: "companies only" taken out of the payment request's refusal, in Arabic and English.
+8. Tests: `WaysToPayTest` (the starting values; each switch alone per account type; a switch on that cannot work; all off
+   and all unable → Staff contact; two stores; the first pick; a company paying online end to end; an individual's transfer
+   with three receipts and the overdue alert; an order keeping its way), `PaymentRequestTest` (a company's request),
+   `ShopCartScreensTest` (a company's first pick), `QuoteTest` and the other checkout tests on the starting values.
+

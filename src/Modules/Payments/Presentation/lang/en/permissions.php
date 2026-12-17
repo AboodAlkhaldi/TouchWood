@@ -7,6 +7,9 @@ return [
     'gateway' => [
         'manage' => 'Set up the store\'s payment gateway',
     ],
+    'ways' => [
+        'manage' => 'Turn the store\'s ways to pay on and off',
+    ],
     'bank_account' => [
         'update' => 'Change the store\'s bank account for transfers',
     ],
