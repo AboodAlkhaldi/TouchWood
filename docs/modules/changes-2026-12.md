@@ -94,6 +94,13 @@ Maps Embed API pages ([overview](https://developers.google.com/maps/documentatio
 
 ## 2 · Partners instead of client logos, each with its own page
 
+> **The words, after acceptance (owner, 2026-12-17):** "we only have dealerships or companies we work with, they are
+> not partners as they are customers". No screen says "partner": the kind `PARTNER` reads **Client** / «عميل», the
+> kind `DEALERSHIP` **Dealership** / «وكيل», and the section **Our Clients and Dealerships** / «عملاؤنا ووكلاؤنا».
+> The shop's pages are at `/{store}/{locale}/clients`, filtered by `?kind=client|dealership`. The code keeps
+> `partner` (owner: only the visible words change), as `docs/CONVENTIONS.md` "Names in code that people never see"
+> records; this section keeps "partner" as the code's word. Written into `content.md` (amendment 7).
+
 ### 2.1 Now
 
 - The home strip is the home section `CLIENT_LOGOS` (content.md §1.4 row 8): 6 to 40 logos per store, each an
