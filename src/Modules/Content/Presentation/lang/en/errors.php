@@ -54,10 +54,10 @@ return [
             'title_pattern' => 'The :attribute holds :title, where a page\'s own title goes.',
             'robots_path' => 'Each line is a path of the shop without its store and language, such as /brands/old, of :max characters at most.',
             'kind_fixed' => 'A policy\'s kind is fixed once it is made. Make a new policy for another kind.',
-            // changes-2026-12.md §2: a partner.
+            // changes-2026-12.md §2: a client or dealership (`partner` in code).
             'map_point' => 'Paste the place from Google Maps: its two numbers, such as 24.7136, 46.6753, or its full address.',
             'phone_required' => 'A dealership needs at least one phone to publish.',
-            'partner' => 'Choose a partner of this store.',
+            'partner' => 'Choose a client or dealership of this store.',
             // The same refusals, on the line of the typed text they are on (§1.2).
             'too_long_line' => 'Line :line: the :attribute holds more than :max characters.',
             'required_line' => 'Line :line: type the :attribute.',
@@ -245,7 +245,7 @@ return [
         'video_title' => 'video title',
         'video_title_ar' => 'Arabic video title',
         'video_title_en' => 'English video title',
-        // changes-2026-12.md §2: a partner's boxes.
+        // changes-2026-12.md §2: a client's or dealership's boxes (`partner` in code).
         'partner_kind' => 'kind',
         'country' => 'country',
         'country_ar' => 'Arabic country',
@@ -257,7 +257,7 @@ return [
         'map_point' => 'place on the map',
         'phones' => 'phones',
         'website' => 'website',
-        'partner' => 'partner',
+        'partner' => 'client',
         'category' => 'category',
         'products' => 'linked products',
         'photos' => 'photos',
