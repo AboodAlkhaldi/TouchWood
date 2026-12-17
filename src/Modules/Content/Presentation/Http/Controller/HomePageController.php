@@ -29,7 +29,6 @@ use Modules\Content\Domain\Repository\HomeSections;
 use Modules\Content\Domain\Service\HomeSectionSettings;
 use Modules\Content\Presentation\Http\Resource\ContentStoreData;
 use Modules\Content\Presentation\Http\Resource\FooterData;
-use Modules\Content\Presentation\Http\Resource\HomeLogoData;
 use Modules\Content\Presentation\Http\Resource\HomePageData;
 use Modules\Content\Presentation\Http\Resource\HomeSectionData;
 use Modules\Content\Presentation\Http\Resource\HomeSectionPageData;
@@ -88,22 +87,14 @@ final readonly class HomePageController
         $found = $sections->find($section);
         /** @var StoreDto $store */
         $store = $platform->store(StoreId::fromString($found->storeId));
-        $logos = is_array($read['logos'] ?? null) ? array_values($read['logos']) : [];
-        $images = $this->screens->images(array_map(static fn (array $logo): ?string => is_string($logo['mediaId'] ?? null) ? $logo['mediaId'] : null, $logos));
-
-        // The logos band's page alone carries the dragged list (JavaScriptBudgetTest).
+        // The logos band's own page: its heading and a note naming Content › Partners (changes-2026-12.md §2.4).
         $component = ($read['type'] ?? null) === 'CLIENT_LOGOS' ? 'Content/Admin/Home/Logos' : 'Content/Admin/Home/Section';
 
         return $this->screens->render($component, (new HomeSectionPageData(
             ContentStoreData::of($store),
             HomeSectionData::fromRead($read),
-            array_map(static fn (array $logo): HomeLogoData => new HomeLogoData(
-                (string) $logo['mediaId'],
-                $images[strtolower((string) $logo['mediaId'])] ?? null,
-                (string) $logo['nameAr'],
-                is_string($logo['nameEn'] ?? null) ? $logo['nameEn'] : null,
-                is_string($logo['link'] ?? null) ? $logo['link'] : null,
-            ), $logos),
+            is_int($read['strip'] ?? null) ? $read['strip'] : 0,
+            HomeSectionSettings::MIN_LOGOS,
             HomeSectionSettings::ICONS,
             $actions->translationReady(),
         ))->toArray(), self::WORDS);
@@ -161,19 +152,12 @@ final readonly class HomePageController
     public function fill(Request $request, string $section, FillHomeSectionHandler $fill): RedirectResponse
     {
         $settings = $request->input('settings');
-        $logos = $request->input('logos');
 
         try {
             $fill->handle(new FillHomeSection(
                 $section,
                 Inputs::version($request),
                 is_array($settings) ? $settings : [],
-                is_array($logos) ? array_values(array_map(static fn (mixed $logo): array => [
-                    'mediaId' => is_array($logo) && is_string($logo['mediaId'] ?? null) ? $logo['mediaId'] : '',
-                    'nameAr' => is_array($logo) && is_string($logo['nameAr'] ?? null) ? $logo['nameAr'] : null,
-                    'nameEn' => is_array($logo) && is_string($logo['nameEn'] ?? null) && $logo['nameEn'] !== '' ? $logo['nameEn'] : null,
-                    'link' => is_array($logo) && is_string($logo['link'] ?? null) && trim($logo['link']) !== '' ? trim($logo['link']) : null,
-                ], $logos)) : [],
                 Inputs::flag($request, 'translated'),
                 Inputs::flag($request, 'read'),
             ));

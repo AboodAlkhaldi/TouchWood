@@ -335,7 +335,8 @@ it('refuses each screen without its job, and another store\'s item as unknown', 
 it('offers the menu entries only to whoever may use them', function () {
     expect(Screen::menu(documentsScreenEditor([ContentPermissions::PAGE_MANAGE])))->toBe(['pages'])
         ->and(Screen::menu(documentsScreenEditor([ContentPermissions::BLOG_MANAGE])))->toBe(['blog'])
-        ->and(Screen::menu(documentsScreenEditor([ContentPermissions::PROJECT_MANAGE])))->toBe(['projects']);
+        // Partners are under the projects' key (changes-2026-12.md §2.5, P9).
+        ->and(Screen::menu(documentsScreenEditor([ContentPermissions::PROJECT_MANAGE])))->toBe(['projects', 'partners']);
 });
 
 it('costs few queries of its own', function () {
@@ -348,7 +349,7 @@ it('costs few queries of its own', function () {
     // Measured 2026-11-11: the panel's frame's 10 (AdminFrameQueryBudgetTest) and the page's own - a list 3 or 4 (its rows,
     // the tabs' counts, the names of who changed them; the blog's categories), a form 9 to 13 (the item, its marks, its
     // address history and Content's links to it, its files, its products, the blog's categories). Content's target is 15 of
-    // its own (§4.2).
+    // its own (§4.2). 2026-12-17 (changes-2026-12.md §2.4): a project's form one more, 24 - the store's partners it may pick.
     expect([
         Screen::queries($browser, '/admin/content/pages?store=sa&tab=draft'),
         Screen::queries($browser, "/admin/content/pages/{$page}"),
@@ -357,5 +358,5 @@ it('costs few queries of its own', function () {
         Screen::queries($browser, '/admin/content/blog/categories?store=sa'),
         Screen::queries($browser, '/admin/content/projects?store=sa&tab=draft'),
         Screen::queries($browser, "/admin/content/projects/{$project}"),
-    ])->toBe([13, 19, 14, 22, 14, 13, 23]);
+    ])->toBe([13, 19, 14, 22, 14, 13, 24]);
 });

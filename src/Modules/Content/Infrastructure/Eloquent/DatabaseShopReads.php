@@ -7,6 +7,7 @@ namespace Modules\Content\Infrastructure\Eloquent;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
+use Modules\Content\Application\Documents\DocumentWriter;
 use Modules\Content\Application\Moments;
 use Modules\Content\Application\Query\Shop\ShopReads;
 use Modules\Content\Domain\Model\PolicyKind;
@@ -36,6 +37,7 @@ final readonly class DatabaseShopReads implements ShopReads
         // to them. With the cached copy, so no page asks; publishing, unpublishing or deleting forgets the copy.
         $published = $this->db->table('content.projects')->selectRaw("'projects' AS list")->where('store_id', $storeId)->where('status', 'PUBLISHED')->limit(1)
             ->unionAll($this->db->table('content.blog_posts')->selectRaw("'posts'")->where('store_id', $storeId)->where('status', 'PUBLISHED')->limit(1))
+            ->unionAll($this->db->table('content.partners')->selectRaw("'partners'")->where('store_id', $storeId)->where('status', 'PUBLISHED')->limit(1))
             ->pluck('list')->all();
         // The SEO defaults (§1.14) Content's own pages name in their heads (H1-H7), kept with the frame.
         $seo = $this->db->table('content.seo_defaults')->where('store_id', $storeId)
@@ -113,7 +115,7 @@ final readonly class DatabaseShopReads implements ShopReads
             'footer' => $footer instanceof stdClass ? [
                 ...array_map(Rows::text(...), (array) $footer),
                 'columns' => Rows::decode($footer->columns),
-                'empty' => [...(in_array('projects', $published, true) ? [] : ['/projects']), ...(in_array('posts', $published, true) ? [] : ['/blog'])],
+                'empty' => [...(in_array('projects', $published, true) ? [] : ['/projects']), ...(in_array('posts', $published, true) ? [] : ['/blog']), ...(in_array('partners', $published, true) ? [] : ['/partners'])],
             ] : null,
             'seo' => $seo instanceof stdClass ? [...array_map(Rows::text(...), array_diff_key((array) $seo, ['share_media_id' => true])), 'image' => $urls[(string) $seo->share_media_id] ?? []] : null,
             'popups' => array_map(static fn (stdClass $popup): array => [
@@ -268,11 +270,22 @@ final readonly class DatabaseShopReads implements ShopReads
             ->orderBy('position')->orderBy('id')
             ->get(['id', 'type', 'settings'])->all();
 
+        // The logos band reads the store's published partners ticked for the strip, in their dragged order
+        // (changes-2026-12.md §2.4, Q15 (a)): the same one query the logos took before.
         /** @var list<stdClass> $logos */
-        $logos = $this->db->table('content.home_section_media as m')->join('content.home_sections as s', 's.id', '=', 'm.section_id')
-            ->where('s.store_id', $storeId)->where('s.is_visible', true)->where('m.slot', 'LOGO')
-            ->orderBy('m.position')
-            ->get(['m.section_id', 'm.media_id', 'm.name_ar', 'm.name_en', 'm.link'])->all();
+        $logos = $this->db->table('content.partners as p')
+            ->join('content.partner_translations as ar', static fn (JoinClause $text) => $text->on('ar.partner_id', '=', 'p.id')->where('ar.locale', 'ar'))
+            ->join('content.partner_translations as en', static fn (JoinClause $text) => $text->on('en.partner_id', '=', 'p.id')->where('en.locale', 'en'))
+            ->where('p.store_id', $storeId)->where('p.status', 'PUBLISHED')->where('p.on_strip', true)->whereNotNull('p.logo_media')
+            ->orderBy('p.strip_position')->orderBy('p.id')->limit(DocumentWriter::STRIP_MAX)
+            ->get(['p.logo_media as media_id', 'ar.title as name_ar', 'en.title as name_en', 'ar.slug as slug_ar', 'en.slug as slug_en'])->all();
+        $partners = array_map(static fn (stdClass $logo): array => [
+            'name_ar' => (string) $logo->name_ar,
+            'name_en' => (string) $logo->name_en,
+            'slug_ar' => (string) $logo->slug_ar,
+            'slug_en' => (string) $logo->slug_en,
+            'media_id' => (string) $logo->media_id,
+        ], $logos);
 
         /** @var list<stdClass> $banners */
         $banners = $this->shownBanners($storeId, 'HOME_HERO', $now)
@@ -320,12 +333,14 @@ final readonly class DatabaseShopReads implements ShopReads
             'sections' => array_map(static fn (stdClass $section): array => [
                 'type' => (string) $section->type,
                 'settings' => Rows::decode($section->settings),
-                'logos' => array_values(array_map(static fn (stdClass $logo): array => [
-                    'name_ar' => (string) $logo->name_ar,
-                    'name_en' => Rows::text($logo->name_en),
-                    'link' => Rows::text($logo->link),
-                    'image' => $urls[(string) $logo->media_id] ?? [],
-                ], array_filter($logos, static fn (stdClass $logo): bool => $logo->section_id === $section->id))),
+                'logos' => (string) $section->type === 'CLIENT_LOGOS' ? array_map(static fn (array $partner): array => [
+                    'name_ar' => $partner['name_ar'],
+                    'name_en' => $partner['name_en'],
+                    // Our own partner page, never the partner's site (§2.4): a shop path, per language.
+                    'link_ar' => '/partners/'.$partner['slug_ar'],
+                    'link_en' => '/partners/'.$partner['slug_en'],
+                    'image' => $urls[$partner['media_id']] ?? [],
+                ], $partners) : [],
             ], $sections),
             'banners' => array_map(static fn (stdClass $banner): array => [
                 'id' => (string) $banner->id,

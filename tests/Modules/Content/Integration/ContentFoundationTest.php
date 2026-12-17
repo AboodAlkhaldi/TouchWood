@@ -165,6 +165,8 @@ describe('the schema', function () {
             'banner_images', 'banners', 'bars', 'blog_categories', 'blog_post_products', 'blog_post_translations', 'blog_posts',
             'campaign_run_targets', 'campaign_runs', 'campaigns',
             'footers', 'home_section_media', 'home_sections', 'job_runs', 'page_images', 'page_translations', 'pages',
+            // The partners (changes-2026-12.md §2).
+            'partner_categories', 'partner_images', 'partner_photos', 'partner_products', 'partner_translations', 'partners',
             // The policies (flags-2026-11.md S3, build 4 step 1).
             'policies', 'policy_images', 'policy_periods', 'policy_stores', 'policy_translations', 'policy_version_images', 'policy_versions',
             'popups', 'post_images',

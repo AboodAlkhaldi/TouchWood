@@ -24,6 +24,7 @@ final readonly class DocumentTables
             DocumentKind::Page => new self('content.pages', 'content.page_translations', 'content.page_images', null, null, 'page_id'),
             DocumentKind::Post => new self('content.blog_posts', 'content.blog_post_translations', 'content.post_images', 'content.blog_post_products', null, 'post_id'),
             DocumentKind::Project => new self('content.projects', 'content.project_translations', 'content.project_images', 'content.project_products', 'content.project_photos', 'project_id'),
+            DocumentKind::Partner => new self('content.partners', 'content.partner_translations', 'content.partner_images', 'content.partner_products', 'content.partner_photos', 'partner_id'),
         };
     }
 }

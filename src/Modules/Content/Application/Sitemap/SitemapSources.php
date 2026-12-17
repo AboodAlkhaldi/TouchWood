@@ -7,9 +7,10 @@ namespace Modules\Content\Application\Sitemap;
 use DateTimeImmutable;
 
 /**
- * Content's own pages a store's sitemap lists (content.md §1.14): its published pages, posts and projects, the blog
+ * Content's own pages a store's sitemap lists (content.md §1.14): its published pages, posts, projects and partners, the blog
  * categories holding a published post, each with its current address per language and its last change - and so
- * whether the blog's and the projects' lists have a page at all (H3, H5: hidden until something is published).
+ * whether the blog's, the projects' and the partners' lists have a page at all (H3, H5, changes-2026-12.md §2.3: hidden
+ * until something is published).
  */
 interface SitemapSources
 {
@@ -20,6 +21,9 @@ interface SitemapSources
     public const string PROJECT = 'project';
 
     public const string BLOG_CATEGORY = 'blog_category';
+
+    /** A published partner (changes-2026-12.md §2.3): its page, and so the partners' list. */
+    public const string PARTNER = 'partner';
 
     /** A published policy serving the store (flags-2026-11.md S3.1): its current address only, never a past version. */
     public const string POLICY = 'policy';

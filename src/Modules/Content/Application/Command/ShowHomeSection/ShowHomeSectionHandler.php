@@ -8,13 +8,11 @@ use Illuminate\Database\ConnectionInterface;
 use Modules\Content\Application\ContentAccess;
 use Modules\Content\Application\ContentAudit;
 use Modules\Content\Application\ContentCache;
-use Modules\Content\Application\ContentImages;
 use Modules\Content\Application\ContentPermissions;
 use Modules\Content\Application\Moments;
 use Modules\Content\Application\TranslationMarks;
 use Modules\Content\Domain\Exception\ContentError;
 use Modules\Content\Domain\Exception\ContentNotFound;
-use Modules\Content\Domain\Model\HomeLogo;
 use Modules\Content\Domain\Model\HomeSection;
 use Modules\Content\Domain\Repository\HomeSections;
 use Modules\Content\Domain\Repository\UnreadTranslations;
@@ -35,7 +33,6 @@ final readonly class ShowHomeSectionHandler
     public function __construct(
         private ContentAccess $access,
         private HomeSections $sections,
-        private ContentImages $images,
         private ConnectionInterface $db,
         private PlatformApi $platform,
         private ContentCache $cache,
@@ -60,9 +57,7 @@ final readonly class ShowHomeSectionHandler
             }
 
             if ($command->visible) {
-                $logos = $this->sections->logos($section->id);
-                HomeSectionSettings::requireShowable($section->type, $section->settings, $logos);
-                $this->images->requireReady(self::logoBoxes($logos));
+                HomeSectionSettings::requireShowable($section->type, $section->settings);
                 $this->marks->showing(UnreadTranslations::HOME_SECTION, $section->id, $command->read);
             }
 
@@ -76,20 +71,5 @@ final readonly class ShowHomeSectionHandler
             ));
             $this->cache->invalidate();
         }, 3);
-    }
-
-    /**
-     * @param  list<HomeLogo>  $logos
-     * @return array<string, string>
-     */
-    public static function logoBoxes(array $logos): array
-    {
-        $boxes = [];
-
-        foreach ($logos as $index => $logo) {
-            $boxes['logo#'.($index + 1)] = $logo->mediaId;
-        }
-
-        return $boxes;
     }
 }

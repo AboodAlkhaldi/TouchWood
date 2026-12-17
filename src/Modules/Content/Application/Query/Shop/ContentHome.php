@@ -21,8 +21,8 @@ use Modules\Platform\Public\Dto\StoreDto;
  *
  * **Each banner carries its start and end and this filters by the clock**, then keeps the first in order a placement
  * shows at once (§1.6: one desktop hero, three phone banners). **A section with nothing to show draws nothing**: the
- * projects row while no project is published (§1.13), a banner row with no live banner, logos whose files aren't
- * ready. An image whose sizes aren't ready is left out.
+ * projects row while no project is published (§1.13), a banner row with no live banner, the logos band with fewer than 6
+ * partners on the strip whose logos are ready (changes-2026-12.md §2.4, P7). An image whose sizes aren't ready is left out.
  */
 final readonly class ContentHome
 {
@@ -62,13 +62,15 @@ final readonly class ContentHome
             }
 
             if ($type === HomeSectionType::ClientLogos) {
+                // The store's published partners ticked for the strip, in their order (changes-2026-12.md §2.4); fewer than
+                // 6 with a ready logo, and the strip is not drawn (P7).
                 $logos = array_values(array_filter(is_array($section['logos']) ? $section['logos'] : [], static fn (array $logo): bool => $logo['image'] !== []));
 
-                if ($logos === []) {
+                if (count($logos) < HomeSectionSettings::MIN_LOGOS) {
                     continue;
                 }
 
-                $drawn['logos'] = array_map(static fn (array $logo): array => ['name' => $logo["name_{$locale}"], 'link' => $logo['link'], 'image' => $logo['image']], $logos);
+                $drawn['logos'] = array_map(static fn (array $logo): array => ['name' => $logo["name_{$locale}"], 'link' => $logo["link_{$locale}"], 'image' => $logo['image']], $logos);
             }
 
             if ($type === HomeSectionType::Hero && $banners === [] && ($drawn['words']['title'] ?? null) === null) {

@@ -24,11 +24,14 @@ use Modules\Content\Domain\Exception\NotDeletable;
 use Modules\Content\Domain\Model\Document;
 use Modules\Content\Domain\Model\DocumentKind;
 use Modules\Content\Domain\Model\DocumentText;
+use Modules\Content\Domain\Model\PartnerFacts;
+use Modules\Content\Domain\Model\PartnerKind;
 use Modules\Content\Domain\Model\ProjectVideo;
 use Modules\Content\Domain\Model\Publication;
 use Modules\Content\Domain\Repository\BlogCategories;
 use Modules\Content\Domain\Repository\Documents;
 use Modules\Content\Domain\Repository\SlugHistory;
+use Modules\Content\Domain\ValueObject\MapPoint;
 use Modules\Content\Domain\ValueObject\RichText;
 use Modules\Content\Domain\ValueObject\Slug;
 use Modules\Content\Domain\ValueObject\Words;
@@ -36,6 +39,7 @@ use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\AuditChanges;
 use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Platform\Public\YouTubeLink;
+use Shared\Domain\Text\PhoneNumbers;
 use Shared\Domain\ValueObject\StoreId;
 
 /**
@@ -57,11 +61,22 @@ use Shared\Domain\ValueObject\StoreId;
  * - **A project's videos** (flags-2026-11.md S4.4): at most 10 YouTube links, each once, only each video's id kept, a
  *   title per language as every pair (Arabic first, English to publish).
  *
+ * - **A partner** (changes-2026-12.md §2.2): its name is the title (100 characters), its about the body (optional, even
+ *   published: a logo is enough, P4); its kind, logo (required to publish), country, city, address line (200) and
+ *   opening hours (200, P5) per language, a map point pasted from Google Maps (`MapPoint`), up to 3 phones in E.164 (at
+ *   least one for a dealership, to publish: R2-4 (a)), an https website (P29), up to 20 photos, products and Catalog
+ *   categories, and the home strip's tick. **A category newly picked must be switched on**; one picked before stays
+ *   while Catalog has it, as a product does. A new partner goes last in the strip's order.
+ * - **A project's partner** (§2.4): one of its own store's partners, any state; the shop links it only while published.
+ *
  * Lengths that are the build's picks: title 150, summary 200, cover description 200, city 100, client name 100, video
- * title 100; SEO 70 and 160 (W7).
+ * title 100, country 100; SEO 70 and 160 (W7).
  */
 final readonly class DocumentWriter
 {
+    /** The home strip's most partners (content.md §1.4 row 8, the logos band's 40 before it, changes-2026-12.md §2.4). */
+    public const int STRIP_MAX = 40;
+
     public function __construct(
         private Documents $documents,
         private BlogCategories $categories,
@@ -89,6 +104,12 @@ final readonly class DocumentWriter
             $now = Moments::now();
             // The store's address lock before any row's (ContentLocks: store locks first, then rows).
             $this->check->lockAddresses($store->id);
+
+            // The home strip holds 40 at most (content.md §1.4 row 8): a 41st tick is refused. Under the address lock, which
+            // every partner's save takes first, so two saves cannot both take the 40th place.
+            if ($read['partner']?->onStrip === true && $this->documents->partnersOnStrip($store->id, $input->id) >= self::STRIP_MAX) {
+                throw new InvalidContentInput('on_strip', InvalidContentInput::TOO_MANY, values: ['max' => self::STRIP_MAX]);
+            }
 
             // The category held while the post is written, so a delete of it waits and then sees the post.
             if ($read['category'] !== null && $this->categories->lock($read['category']) === null) {
@@ -202,7 +223,8 @@ final readonly class DocumentWriter
         $en = $document->text('en') ?? throw new MissingEnglish('title');
 
         foreach (['ar' => $ar, 'en' => $en] as $locale => $text) {
-            if ($text->body->isEmpty()) {
+            // A partner's about is optional: a logo is enough to publish (P4).
+            if ($text->body->isEmpty() && $document->kind !== DocumentKind::Partner) {
                 throw $locale === 'ar' ? new InvalidContentInput('body_ar', InvalidContentInput::REQUIRED) : new MissingEnglish('body');
             }
         }
@@ -211,6 +233,19 @@ final readonly class DocumentWriter
         Words::requireEnglish('seo_description', $ar->seoDescription, $en->seoDescription);
         Words::requireEnglish('city', $ar->city, $en->city);
         Words::requireEnglish('client_name', $ar->clientName, $en->clientName);
+        Words::requireEnglish('country', $ar->country, $en->country);
+        Words::requireEnglish('address', $ar->address, $en->address);
+        Words::requireEnglish('hours', $ar->hours, $en->hours);
+
+        if ($document->partner !== null) {
+            if ($document->partner->logoMediaId === null) {
+                throw new InvalidContentInput('logo', InvalidContentInput::REQUIRED);
+            }
+
+            if ($document->partner->kind === PartnerKind::Dealership && $document->partner->phones === []) {
+                throw new InvalidContentInput('phones', InvalidContentInput::PHONE_REQUIRED);
+            }
+        }
 
         if ($document->kind === DocumentKind::Post) {
             self::requirePair('summary', $ar->summary, $en->summary);
@@ -235,18 +270,23 @@ final readonly class DocumentWriter
     /**
      * What the form sent, read and checked before anything is locked.
      *
-     * @return array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>, clientLogo: string|null, clientLink: string|null, videos: list<ProjectVideo>}
+     * @return array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>, clientLogo: string|null, clientLink: string|null, videos: list<ProjectVideo>, partnerId: string|null, partner: PartnerFacts|null}
      *
      * @throws ContentError
      */
     private function read(DocumentKind $kind, DocumentInput $input, StoreDto $store, ?Document $was): array
     {
-        $title = Words::arabic('title', $input->titleAr, $input->titleEn, 150);
+        $partner = $kind === DocumentKind::Partner;
+        $title = Words::arabic('title', $input->titleAr, $input->titleEn, $partner ? 100 : 150);
         $seoTitle = Words::pair('seo_title', $input->seoTitleAr, $input->seoTitleEn, 70);
         $seoDescription = Words::pair('seo_description', $input->seoDescriptionAr, $input->seoDescriptionEn, 160);
         $summary = $kind === DocumentKind::Post ? Words::pair('summary', $input->summaryAr, $input->summaryEn, 200) : ['ar' => null, 'en' => null];
         $coverAlt = $kind === DocumentKind::Post ? Words::pair('cover_alt', $input->coverAltAr, $input->coverAltEn, 200) : ['ar' => null, 'en' => null];
-        $city = $kind === DocumentKind::Project ? Words::pair('city', $input->cityAr, $input->cityEn, 100) : ['ar' => null, 'en' => null];
+        $none = ['ar' => null, 'en' => null];
+        $city = $kind === DocumentKind::Project || $partner ? Words::pair('city', $input->cityAr, $input->cityEn, 100) : $none;
+        $country = $partner ? Words::pair('country', $input->countryAr, $input->countryEn, 100) : $none;
+        $address = $partner ? Words::pair('address', $input->addressAr, $input->addressEn, 200) : $none;
+        $hours = $partner ? Words::pair('hours', $input->hoursAr, $input->hoursEn, 200) : $none;
         $client = $kind === DocumentKind::Project ? Words::pair('client_name', $input->clientNameAr, $input->clientNameEn, 100) : ['ar' => null, 'en' => null];
 
         $bodies = ['ar' => $input->bodyAr, 'en' => $input->bodyEn];
@@ -276,6 +316,9 @@ final readonly class DocumentWriter
                 $city[$locale],
                 $this->bodyImages($locale, $body, $sentImages[$locale]),
                 $client[$locale],
+                $country[$locale],
+                $address[$locale],
+                $hours[$locale],
             );
         }
 
@@ -290,10 +333,12 @@ final readonly class DocumentWriter
             'category' => $kind === DocumentKind::Post ? $this->category($input->categoryId, $store) : null,
             'cover' => $kind === DocumentKind::Post ? $this->images->files(['cover' => $input->coverMediaId])['cover'] : null,
             'products' => $this->products($kind, $input->products, $was->products ?? [], $store),
-            'photos' => $kind === DocumentKind::Project ? $this->photos($input->photos) : [],
+            'photos' => $kind === DocumentKind::Project || $partner ? $this->photos($input->photos) : [],
             'clientLogo' => $clientLogo,
             'clientLink' => $clientLink,
             'videos' => $kind === DocumentKind::Project ? self::videos($input->videos) : [],
+            'partnerId' => $kind === DocumentKind::Project ? $this->partnerOf($input->partnerId, $store) : null,
+            'partner' => $partner ? $this->partnerFacts($input, $was?->partner) : null,
         ];
     }
 
@@ -329,6 +374,122 @@ final readonly class DocumentWriter
         }
 
         return $videos;
+    }
+
+    /**
+     * A partner's own facts (changes-2026-12.md §2.2), read from the form. The kind is one of the two; the logo a public
+     * image of the library; the map point as `MapPoint` reads a paste; each phone in E.164 (Shared's `PhoneNumbers`), 3
+     * at most, each once; the website https:// only (P29); the categories as `categories` checks them.
+     *
+     * @throws InvalidContentInput
+     */
+    private function partnerFacts(DocumentInput $input, ?PartnerFacts $was): PartnerFacts
+    {
+        $kind = PartnerKind::tryFrom((string) $input->partnerKind) ?? throw new InvalidContentInput('partner_kind', InvalidContentInput::CHOICE);
+        $logo = $this->images->files(['logo' => $input->logoMediaId])['logo'];
+        $phones = [];
+
+        foreach ($input->phones as $typed) {
+            if (trim($typed) === '') {
+                continue;
+            }
+
+            $phone = PhoneNumbers::normalize($typed) ?? throw new InvalidContentInput('phones', InvalidContentInput::PHONE);
+
+            if (in_array($phone, $phones, true)) {
+                throw new InvalidContentInput('phones', InvalidContentInput::DUPLICATE);
+            }
+
+            $phones[] = $phone;
+        }
+
+        if (count($phones) > 3) {
+            throw new InvalidContentInput('phones', InvalidContentInput::TOO_MANY, values: ['max' => 3]);
+        }
+
+        return new PartnerFacts(
+            $kind,
+            $logo,
+            MapPoint::parse('map_point', $input->mapPoint),
+            $phones,
+            Words::httpsLink('website', $input->website),
+            $this->categories($input->categories, $was->categories ?? []),
+            $input->onStrip,
+        );
+    }
+
+    /**
+     * The categories a partner worked on (§2.2, Q13 (a)): at most 20, each once. **One newly picked must be one Catalog
+     * has switched on** (the picker's own list); one picked before is kept whatever it is now - switched off, the shop
+     * leaves it out, as it shows only those this shopper's menu holds. Catalog refuses to delete one a partner names
+     * (Content's `CatalogUsage`); one Catalog does not have is not kept all the same. One query.
+     *
+     * @param  list<string>  $sent
+     * @param  list<string>  $before
+     * @return list<string>
+     *
+     * @throws InvalidContentInput
+     */
+    private function categories(array $sent, array $before): array
+    {
+        $ids = array_values(array_filter(array_map(static fn (string $id): string => strtolower(trim($id)), $sent), static fn (string $id): bool => $id !== ''));
+
+        if (count($ids) > 20) {
+            throw new InvalidContentInput('categories', InvalidContentInput::TOO_MANY, values: ['max' => 20]);
+        }
+
+        if (count(array_unique($ids)) !== count($ids)) {
+            throw new InvalidContentInput('categories', InvalidContentInput::DUPLICATE);
+        }
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $found = $this->catalog->categoriesWithPaths($ids);
+        $before = array_map(strtolower(...), $before);
+        $kept = [];
+
+        foreach ($ids as $id) {
+            $category = $found[$id] ?? null;
+            $added = ! in_array($id, $before, true);
+
+            if ($added && ($category === null || ! $category->isActive)) {
+                throw new InvalidContentInput('categories', InvalidContentInput::CATEGORY);
+            }
+
+            if ($category !== null) {
+                $kept[] = $id;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The partner a project was made with (§2.4): one of the project's own store's, or none. **One deleted meanwhile
+     * is none** - the link is dropped rather than the project refused (a draft partner may be deleted while the form is
+     * open); another store's is refused.
+     *
+     * @throws InvalidContentInput
+     */
+    private function partnerOf(?string $partnerId, StoreDto $store): ?string
+    {
+        if ($partnerId === null || trim($partnerId) === '') {
+            return null;
+        }
+
+        $partner = $this->documents->find(DocumentKind::Partner, trim($partnerId));
+
+        if ($partner === null) {
+            return null;
+        }
+
+        if ($partner->storeId !== $store->id) {
+            throw new InvalidContentInput('partner', InvalidContentInput::PARTNER);
+        }
+
+        return $partner->id;
     }
 
     /**
@@ -464,16 +625,16 @@ final readonly class DocumentWriter
     }
 
     /**
-     * @param  array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>, clientLogo: string|null, clientLink: string|null, videos: list<ProjectVideo>}  $read
+     * @param  array{texts: array<string, DocumentText>, share: array{ar: string|null, en: string|null}, category: string|null, cover: string|null, products: list<string>, photos: list<string>, clientLogo: string|null, clientLink: string|null, videos: list<ProjectVideo>, partnerId: string|null, partner: PartnerFacts|null}  $read
      */
     private function document(string $id, DocumentKind $kind, StoreDto $store, Publication $status, ?DateTimeImmutable $publishedAt, array $read, int $version, ?string $staffId, DateTimeImmutable $now): Document
     {
-        return new Document($id, $kind, $store->id, $status, $publishedAt, $read['share']['ar'], $read['share']['en'], $read['category'], $read['cover'], $read['texts'], $read['products'], $read['photos'], $version, $staffId, $now, $read['clientLogo'], $read['clientLink'], $read['videos']);
+        return new Document($id, $kind, $store->id, $status, $publishedAt, $read['share']['ar'], $read['share']['en'], $read['category'], $read['cover'], $read['texts'], $read['products'], $read['photos'], $version, $staffId, $now, $read['clientLogo'], $read['clientLink'], $read['videos'], $read['partner'], $read['partnerId']);
     }
 
     private function with(Document $was, Publication $status, ?DateTimeImmutable $publishedAt, ?string $staffId, DateTimeImmutable $now): Document
     {
-        return new Document($was->id, $was->kind, $was->storeId, $status, $publishedAt, $was->shareAr, $was->shareEn, $was->categoryId, $was->coverMediaId, $was->texts, $was->products, $was->photos, $was->version + 1, $staffId, $now, $was->clientLogoMediaId, $was->clientLink, $was->videos);
+        return new Document($was->id, $was->kind, $was->storeId, $status, $publishedAt, $was->shareAr, $was->shareEn, $was->categoryId, $was->coverMediaId, $was->texts, $was->products, $was->photos, $was->version + 1, $staffId, $now, $was->clientLogoMediaId, $was->clientLink, $was->videos, $was->partner, $was->partnerId);
     }
 
     /**
@@ -499,7 +660,9 @@ final readonly class DocumentWriter
     /** Short fields by value; each body as changed, with its length (§1.1 rule 13). */
     private static function changes(?Document $before, ?Document $after): AuditChanges
     {
-        $changes = ContentAudit::diff($before?->fields() ?? [], $after?->fields() ?? []);
+        // A partner's phones and address line as the footer's are (SaveFooterHandler): that they changed, not their value -
+        // the audit's rule for what reads as contact data.
+        $changes = ContentAudit::diff($before?->fields() ?? [], $after?->fields() ?? [], ['phones', 'address_ar', 'address_en']);
 
         foreach (['ar', 'en'] as $locale) {
             ContentAudit::long($changes, "body_{$locale}", $before?->text($locale)?->body->toJson(), $after?->text($locale)?->body->toJson());

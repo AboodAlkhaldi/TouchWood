@@ -49,6 +49,7 @@ final readonly class SitemapBuilder
         SitemapSources::PAGE => 'pages',
         SitemapSources::POST => 'blog',
         SitemapSources::PROJECT => 'projects',
+        SitemapSources::PARTNER => 'partners',
         SitemapSources::BLOG_CATEGORY => 'blog/categories',
         SitemapSources::POLICY => 'policies',
     ];
@@ -125,7 +126,7 @@ final readonly class SitemapBuilder
         $lists = [];
 
         foreach ($content as $entry) {
-            if ($entry['kind'] === SitemapSources::POST || $entry['kind'] === SitemapSources::PROJECT) {
+            if (in_array($entry['kind'], [SitemapSources::POST, SitemapSources::PROJECT, SitemapSources::PARTNER], true)) {
                 $lists[self::CONTENT_PATHS[$entry['kind']]] = true;
             }
         }
