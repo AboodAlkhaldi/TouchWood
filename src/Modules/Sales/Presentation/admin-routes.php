@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\AdminArea;
 use Illuminate\Support\Facades\Route;
+use Modules\Sales\Presentation\Http\Controller\CartsController;
 use Modules\Sales\Presentation\Http\Controller\OrdersController;
 use Modules\Sales\Presentation\Http\Controller\ReturnsController;
 
@@ -23,6 +24,7 @@ Route::prefix(AdminArea::PREFIX)
         Route::get('orders/files/{media}', [OrdersController::class, 'file'])->name('sales.admin.orders.file');
         Route::get('orders/{order}', [OrdersController::class, 'show'])->name('sales.admin.orders.show');
         Route::get('orders/{order}/print', [OrdersController::class, 'print'])->name('sales.admin.orders.print');
+        Route::get('orders/{order}/pdf', [OrdersController::class, 'pdf'])->name('sales.admin.orders.pdf');
         Route::get('orders/{order}/edit', [OrdersController::class, 'edit'])->name('sales.admin.orders.edit');
         Route::get('orders/{order}/edit/sizes', [OrdersController::class, 'editSizes'])->name('sales.admin.orders.edit.sizes');
         Route::get('orders/{order}/edit/preview', [OrdersController::class, 'editPreview'])->name('sales.admin.orders.edit.preview');
@@ -43,6 +45,9 @@ Route::prefix(AdminArea::PREFIX)
         Route::post('orders/{order}/refund', [OrdersController::class, 'refund'])->name('sales.admin.orders.refund');
         Route::post('orders/{order}/void', [OrdersController::class, 'void'])->name('sales.admin.orders.void');
         Route::post('orders/{order}/clear-short', [OrdersController::class, 'clearShort'])->name('sales.admin.orders.clear-short');
+
+        // Customers' carts, read only (changes-2026-12.md §4.2).
+        Route::get('carts', [CartsController::class, 'index'])->name('sales.admin.carts');
 
         Route::get('returns', [ReturnsController::class, 'index'])->name('sales.admin.returns');
         Route::get('returns/{return}', [ReturnsController::class, 'show'])->name('sales.admin.returns.show');

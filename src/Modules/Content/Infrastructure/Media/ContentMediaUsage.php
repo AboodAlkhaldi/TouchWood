@@ -33,6 +33,7 @@ use stdClass;
  * | a home section's logo | the section is shown |
  * | a banner's artwork, a pop-up's image | it is scheduled and has not ended |
  * | a page's, post's or project's share image, cover, photo or body image, and a project's client logo | it is published |
+ * | a partner's logo, share image, photo or body image (changes-2026-12.md §2) | it is published |
  * | a store's SEO defaults' share image (PR 4) | always: the defaults are live once saved |
  * | a theme's artwork (PR 6) | it is scheduled and has not ended in all its stores |
  * | a policy's share image or body image (build 4) | it is published |
@@ -49,6 +50,7 @@ final readonly class ContentMediaUsage implements MediaUsage
         'page' => ['content.pages', ContentPermissions::PAGE_MANAGE, 'content.page'],
         'post' => ['content.blog_posts', ContentPermissions::BLOG_MANAGE, 'content.post'],
         'project' => ['content.projects', ContentPermissions::PROJECT_MANAGE, 'content.project'],
+        'partner' => ['content.partners', ContentPermissions::PROJECT_MANAGE, 'content.partner'],
     ];
 
     private const string LIVE = '(is_scheduled AND (ends_at IS NULL OR ends_at > ?)) AS blocks';
@@ -197,6 +199,7 @@ final readonly class ContentMediaUsage implements MediaUsage
             ->unionAll($document('page', 'content.pages', ['share_media_ar', 'share_media_en'], ['content.page_images' => 'page_id']))
             ->unionAll($document('post', 'content.blog_posts', ['share_media_ar', 'share_media_en', 'cover_media_id'], ['content.post_images' => 'post_id']))
             ->unionAll($document('project', 'content.projects', ['share_media_ar', 'share_media_en', 'client_logo_media'], ['content.project_images' => 'project_id', 'content.project_photos' => 'project_id']))
+            ->unionAll($document('partner', 'content.partners', ['share_media_ar', 'share_media_en', 'logo_media'], ['content.partner_images' => 'partner_id', 'content.partner_photos' => 'partner_id']))
             ->unionAll($seo)
             ->unionAll($themes)
             ->orderBy('subject')->orderBy('id')
@@ -286,7 +289,7 @@ final readonly class ContentMediaUsage implements MediaUsage
         }
     }
 
-    /** Takes the file out of a draft page, post or project: its share images, cover, photos, and body images with their blocks. */
+    /** Takes the file out of a draft page, post, project or partner: its share images, cover, photos, and body images with their blocks. */
     private function detachFromDocument(string $subject, string $id, string $mediaId): void
     {
         $kind = substr($subject, strlen('content.'));
@@ -294,19 +297,21 @@ final readonly class ContentMediaUsage implements MediaUsage
         [$texts, $images, $owner] = match ($kind) {
             'page' => ['content.page_translations', 'content.page_images', 'page_id'],
             'post' => ['content.blog_post_translations', 'content.post_images', 'post_id'],
+            'partner' => ['content.partner_translations', 'content.partner_images', 'partner_id'],
             default => ['content.project_translations', 'content.project_images', 'project_id'],
         };
 
-        foreach (['share_media_ar', 'share_media_en', ...($kind === 'post' ? ['cover_media_id'] : []), ...($kind === 'project' ? ['client_logo_media'] : [])] as $column) {
+        foreach (['share_media_ar', 'share_media_en', ...($kind === 'post' ? ['cover_media_id'] : []), ...($kind === 'project' ? ['client_logo_media'] : []), ...($kind === 'partner' ? ['logo_media'] : [])] as $column) {
             $this->db->table($items)->where('id', $id)->where($column, $mediaId)->update([$column => null]);
         }
 
-        if ($kind === 'project') {
-            $photos = array_map(static fn (stdClass $row): string => (string) $row->media_id, $this->db->table('content.project_photos')->where('project_id', $id)->orderBy('position')->get(['media_id'])->all());
-            $this->db->table('content.project_photos')->where('project_id', $id)->delete();
+        if ($kind === 'project' || $kind === 'partner') {
+            $table = "content.{$kind}_photos";
+            $photos = array_map(static fn (stdClass $row): string => (string) $row->media_id, $this->db->table($table)->where($owner, $id)->orderBy('position')->get(['media_id'])->all());
+            $this->db->table($table)->where($owner, $id)->delete();
 
             foreach (array_values(array_filter($photos, static fn (string $photo): bool => $photo !== $mediaId)) as $position => $photo) {
-                $this->db->table('content.project_photos')->insert(['project_id' => $id, 'position' => $position, 'media_id' => $photo]);
+                $this->db->table($table)->insert([$owner => $id, 'position' => $position, 'media_id' => $photo]);
             }
         }
 

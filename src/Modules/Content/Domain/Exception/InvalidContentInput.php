@@ -148,6 +148,15 @@ final class InvalidContentInput extends ContentError
     /** A policy's kind changed after it was made: its kind is fixed (build 4, the builder's pick). */
     public const string KIND_FIXED = 'kind_fixed';
 
+    /** A partner's map point that is not "lat, lng" or a Google Maps address holding them, or out of range (changes-2026-12.md §2.2). */
+    public const string MAP_POINT = 'map_point';
+
+    /** A dealership with no phone, at Publish (changes-2026-12.md §2.2, owner R2-4 (a)). */
+    public const string PHONE_REQUIRED = 'phone_required';
+
+    /** A partner of another store, or none, picked on a project (changes-2026-12.md §2.4). */
+    public const string PARTNER = 'partner';
+
     /**
      * @param  array<string, string|int>  $values  the rule's own gaps (`max`, `found`, `expected`)
      */

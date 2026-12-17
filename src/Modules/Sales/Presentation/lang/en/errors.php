@@ -47,7 +47,7 @@ return [
     ],
     'payment_request_not_allowed' => [
         'title' => 'Payment Request Not Available',
-        'detail' => "A payment request needs an individual's order in a store taking online payment in the order's own mode.",
+        'detail' => "A payment request needs an order that wasn't cancelled, rejected or returned undelivered, in a store taking online payment in the order's own mode.",
     ],
     'payment_in_progress' => [
         'title' => 'Payment In Progress',

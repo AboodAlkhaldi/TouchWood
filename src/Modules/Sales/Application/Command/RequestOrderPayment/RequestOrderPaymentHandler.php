@@ -29,10 +29,10 @@ use Shared\Domain\Error\DomainError;
 use Shared\Domain\ValueObject\Money;
 
 /**
- * Staff ask the customer to pay **exactly what is missing** online (payments.md §1.5): an individual's order, its
- * fee set, in a store whose gateway is on and in the order's own mode, with no payment open on it. The same amount
- * while a request is open answers it as it is; one of another amount is withdrawn first. The order's lock first,
- * then Payments'.
+ * Staff ask the customer to pay **exactly what is missing** online (payments.md §1.5): an individual's order or a
+ * company's (changes-2026-12.md §1.2 #6), its fee set, in a store whose gateway is on and in the order's own mode,
+ * with no payment open on it. The same amount while a request is open answers it as it is; one of another amount
+ * is withdrawn first. The order's lock first, then Payments'.
  */
 final readonly class RequestOrderPaymentHandler
 {
@@ -57,7 +57,8 @@ final readonly class RequestOrderPaymentHandler
         return $this->db->transaction(function () use ($orderId, $store, $staffId): PaymentRequestStateDto {
             $order = $this->orders->lock($orderId) ?? throw new OrderNotFound;
 
-            if ($order->audience !== OrderState::AUDIENCE_PUBLIC || in_array($order->status, [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
+            // An individual's order or a company's (changes-2026-12.md §1.2 #6, owner 2026-12-17).
+            if (in_array($order->status, [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
                 throw new PaymentRequestNotAllowed;
             }
 
@@ -73,7 +74,7 @@ final readonly class RequestOrderPaymentHandler
 
             $this->requests->free($order->id);
             $mode = $order->isTest ? PaymentMode::Test : PaymentMode::Live;
-            $gateway = $this->payments->availability($store, PaymentAudience::Individual);
+            $gateway = $this->payments->availability($store, $order->audience === OrderState::AUDIENCE_PUBLIC ? PaymentAudience::Individual : PaymentAudience::Company);
 
             if (! $gateway->available || $gateway->mode !== $mode) {
                 throw new PaymentRequestNotAllowed;

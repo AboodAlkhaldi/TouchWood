@@ -8,6 +8,7 @@ import { Money } from '@/components/Money';
 import { Note } from '@/components/Note';
 import { Time } from '@/components/Time';
 import { CopyButton } from '@/components/geist-only/CopyButton';
+import { OrderPdfButton } from '@/components/sales/OrderPdf';
 import { CameBackDialog, MoneyDialog, ReasonDialog, StateBadges, VoidDialog, W } from '@/components/sales/admin';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -136,6 +137,7 @@ export default function Show(order: OrderPage) {
             breadcrumbs={[{ label: t(`${W}.orders.title`), href: '/admin/orders' }]}
             action={
                 <span className="flex items-center gap-2">
+                    <OrderPdfButton orderId={order.id} />
                     {main}
                     {more}
                 </span>

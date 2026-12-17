@@ -9,9 +9,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Mockery;
 use Mockery\MockInterface;
+use Modules\Payments\Application\PaymentsApiImpl;
 use Modules\Payments\Public\Contracts\PaymentsApi;
 use Modules\Payments\Public\Dto\OnlinePaymentDto;
+use Modules\Payments\Public\Dto\PaymentWaysDto;
 use Modules\Payments\Public\Enums\OnlinePaymentReason;
+use Modules\Payments\Public\Enums\PaymentAudience;
 use Modules\Platform\Application\Command\AddPlace\AddPlace;
 use Modules\Platform\Application\Command\AddPlace\AddPlaceHandler;
 use Modules\Platform\Application\Command\RestorePlace\RestorePlace;
@@ -213,6 +216,8 @@ final class CheckoutFixtures
         $payments->shouldReceive('openRequests')->andReturn([])->byDefault();
         $payments->shouldReceive('attempts')->andReturn([])->byDefault();
         $payments->shouldReceive('transferCheckHours')->andReturn(72)->byDefault();
+        // The store's ways-to-pay switches as stored (changes-2026-12.md §1.2): their defaults unless a test sets them.
+        $payments->shouldReceive('waysSwitchedOn')->andReturnUsing(static fn (StoreId $store, PaymentAudience $audience): PaymentWaysDto => app(PaymentsApiImpl::class)->waysSwitchedOn($store, $audience))->byDefault();
 
         return $payments;
     }

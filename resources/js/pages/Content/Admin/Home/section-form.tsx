@@ -15,13 +15,13 @@ import { AdminLayout } from '@/layouts/AdminLayout';
 import { toLatinDigits } from '@/lib/digits';
 import { useTranslator } from '@/lib/t';
 import { useChecks, type Box } from '@/lib/use-checks';
-import type { ContentImageData, HomeSectionPageData } from '@/types/generated/Modules/Content/Presentation/Http/Resource';
+import type { HomeSectionPageData } from '@/types/generated/Modules/Content/Presentation/Http/Resource';
 import type { SharedProps } from '@/types/page';
 
 /*
 | A home section's own page (content.md §1.4, §4.4 W1 Edit): §1.4's fields by type, every pair in Arabic and English
 | with Translate. A shown section is held to English beside every Arabic; a hidden one saves with Arabic alone. The hero
-| takes its artwork from Banners; the logos band holds its logos, dragged into order (6 to 40).
+| takes its artwork from Banners; the logos band's logos are the store's partners (its own page, Home/Logos).
 */
 
 const HOME = '/admin/content/home';
@@ -30,7 +30,6 @@ type Words = { ar: string; en: string };
 type Settings = Record<string, unknown>;
 type Path = (string | number)[];
 type Spec = { name: string; box: string; path: Path; label: string; max: number; rows?: number };
-type Logo = { key: string; image: ContentImageData | null; mediaId: string; name: Words; link: string };
 
 function at(settings: unknown, path: Path): unknown {
     return path.reduce<unknown>((value, key) => (value !== null && typeof value === 'object' ? (value as Record<string | number, unknown>)[key] : undefined), settings);
@@ -58,10 +57,8 @@ function words(value: unknown): Words {
     return { ar: pair.ar ?? '', en: pair.en ?? '' };
 }
 
-let next = 0;
-
-/** The form of every type but the logos band's, which has its own page (Home/Logos), the only one dragging. */
-export function SectionForm({ store, section, logos: savedLogos, icons, translationReady }: HomeSectionPageData) {
+/** The form of every type but the logos band's, which has its own page (Home/Logos). */
+export function SectionForm({ store, section, icons, translationReady }: HomeSectionPageData) {
     const t = useTranslator();
     const { errors } = usePage<SharedProps>().props as unknown as { errors: Record<string, string | undefined> };
     const [settings, setSettings] = useState<Settings>(() => {
@@ -70,7 +67,6 @@ export function SectionForm({ store, section, logos: savedLogos, icons, translat
 
         return saved;
     });
-    const [logos, setLogos] = useState<Logo[]>(() => savedLogos.map((logo) => ({ key: `logo-${++next}`, image: logo.image, mediaId: logo.mediaId, name: { ar: logo.nameAr, en: logo.nameEn ?? '' }, link: logo.link ?? '' })));
     const [dirty, setDirty] = useState(false);
     const [saving, setSaving] = useState(false);
     const translation = useTranslation('homepage', store.id, translationReady, section.translationUnread);
@@ -122,18 +118,11 @@ export function SectionForm({ store, section, logos: savedLogos, icons, translat
     });
     const checks = useChecks(counted === null ? boxes : [...boxes, { id: 'count', label: f(type === 'CATEGORIES' ? 'count_tiles' : 'count_products'), value: count, rules: { required: true, number: counted } }]);
     const leave = useLeaveGuard(dirty, { description: t('content::admin_shared.leave') });
-    const pairs: Pair[] = [
-        ...specs.map((spec) => {
-            const value = words(at(settings, spec.path));
+    const pairs: Pair[] = specs.map((spec) => {
+        const value = words(at(settings, spec.path));
 
-            return { name: spec.name, ar: value.ar, en: value.en, fill: (english: string) => change([...spec.path, 'en'], english) };
-        }),
-        ...logos.map((logo, index) => ({ name: `logo${index}`, ar: logo.name.ar, en: logo.name.en, fill: (english: string) => setLogo(index, { ...logo, name: { ...logo.name, en: english } }) })),
-    ];
-    const setLogo = (index: number, logo: Logo) => {
-        setLogos((was) => was.map((each, i) => (i === index ? logo : each)));
-        setDirty(true);
-    };
+        return { name: spec.name, ar: value.ar, en: value.en, fill: (english: string) => change([...spec.path, 'en'], english) };
+    });
     const label = t('content::admin_home.section.save');
 
     const send = (read = false) =>
@@ -145,7 +134,6 @@ export function SectionForm({ store, section, logos: savedLogos, icons, translat
                 version: section.version,
                 // Words only, as HomeSectionSettings reads them: plain JSON the visit sends as it is.
                 settings: (counted === null ? settings : { ...settings, count: Number(count) }) as FormDataConvertible,
-                logos: logos.map((logo) => ({ mediaId: logo.mediaId, nameAr: logo.name.ar, nameEn: logo.name.en, link: logo.link })),
             },
             { preserveScroll: 'errors', onStart: () => setSaving(true), onFinish: () => setSaving(false), onSuccess: () => setDirty(false) },
         );

@@ -491,12 +491,13 @@ The sum over every piece, plus the shipping, is `goods_total` + shipping + VAT =
 
 ### 1.9 Money: the ways to pay, payments and refunds
 
-**The ways to pay, by account type** (owner, 2026-10-09):
+**The ways to pay, by account type** (owner, 2026-10-09) — **amended: since changes-2026-12.md §1 (owner, 2026-12-17)
+the store's six switches decide them, per account type (§9.12)**; the table is their starting values:
 
 | Account | Ways |
 |---|---|
-| Individual | **Online** (Payments, stage 7) **or "staff will contact you"** |
-| Company | **Bank transfer** (to the store's account, `PaymentsApi::bankAccount` — off while the store has not filled it in, b2b.md amendment 13(c)) **or "staff will contact you"** — never online |
+| Individual | **Online** (Payments, stage 7) **or "staff will contact you"**; Bank transfer once its switch is on |
+| Company | **Bank transfer** (to the store's account, `PaymentsApi::bankAccount` — off while the store has not filled it in, b2b.md amendment 13(c)) **or "staff will contact you"**; ~~never online~~ Online once its switch is on |
 
 **No cash on delivery** in any store (handoff §12.4, §16). **Every gateway is an adapter behind
 `PaymentsApi`** (owner, 2026-10-19, answer 38): MyFatoorah (KSA) first; Tamara and Tabby — individuals
@@ -505,7 +506,8 @@ Payments' (stage 7).
 
 - **"Staff will contact you"**: the order is placed unpaid; staff arrange payment and record it.
 - **Bank transfer — and its document** (b2b.md §9 #2, amendment 12(c): the owner put it in Sales,
-  stage 6): the company is shown the store's account, transfers, and **uploads the transfer's
+  stage 6): the customer — a company, or an individual since changes-2026-12.md §1.2 #7 — is shown the store's
+  account, transfers, and **uploads the transfer's
   document** on its order — **up to 3 files**, PDF, JPEG or PNG, private (handoff §5.5; my assumption,
   stated for the owner to reject, for the number), while the order holds less than is due — a balance
   after an edit included. Staff open them
@@ -738,6 +740,7 @@ order's or cart's store — Promotions and Loyalty build their scope from it, lo
 | `sales.order.manage_own` | every customer | per store | — | — |
 | `sales.order.view_own` | every customer | global | — | — |
 | `sales.order.view` | Role | per store | `Orders` | no |
+| `sales.cart.view` | Role | per store | `Orders` | no |
 | `sales.order.approve` | Role | per store | `Orders` | no |
 | `sales.order.edit` | Role | per store | `Orders` | no |
 | `sales.order.cancel` | Role | per store | `Orders` | no |
@@ -863,6 +866,20 @@ the order's store.
   `CustomerOrdersSectionData{customerId, orders: list<OrderRowData>}` — each order as the panel's list draws it,
   its total written by the server in the store's own way (§4.1 P7; the screens' change of PR A's first shape); no section
   for a reader who views no orders.
+- **`ListCarts(storeId, after?)`** (`sales.cart.view` in the store) → `StaffCartsPage{carts, next}` (built 2026-12-17;
+  changes-2026-12.md §4.2, owner 2026-12-17): the store's **signed-in customers' carts that hold at least one line**
+  (never a guest's, never an anonymized customer's), the last change first, **25 a page**, `after` an opaque word holding where the last page ended (that cart's last change and id), so a cart
+  changed or emptied meanwhile never repeats or ends the next page.
+  Each `StaffCartRow{cartId, customerId, customerName, accountType, phone, mayOpen, lines, pieces, value, updatedAt}`:
+  `value` is the lines **at today's prices, before VAT** (the priced lines' net subtotal) from `PricingApi::prices` (read now, never kept; one price for everyone,
+  pricing.md, so no audience changes it), null when no line has a price. The customer is read for the page in one
+  `AccessApi::customers`; **the phone and the link to the customer's page only when the reader may view that
+  customer** (`customerViewStores`, access.md amendment 72(e)), the name always. Read only — no command changes a cart.
+- **`ViewCustomerCarts(customerId, locale)`** (`sales.cart.view`) → `list<CustomerCart{storeId, lines, value, updatedAt,
+  phone}>`: the staff customer page's **`sales.carts`** section, one block per store where the reader holds the
+  permission (a reader of one store never sees another's), each line `{variantId, name, code, mode, quantity, total}`
+  at today's price (a size Catalog no longer has is left out). No store with the permission → `Unauthorized`, so the
+  section is not drawn; a customer the reader may not see, an anonymized one or no such customer → no carts.
 - **`ViewOrder(orderId)`** → `StaffOrderView`: the own view's facts (§3.1) plus the customer by name and **the
   contact the order was placed with** (name and phone — to call them before shipping, §1.7; **the email only
   to staff who may view the customer**, as Loyalty's names: access.md amendment 72(e); owner, 2026-10-26,
@@ -884,6 +901,22 @@ the order's store.
   vatRateBasisPoints, total, wayToPay, exponent}` — a packing slip's and an invoice's facts, the layout the
   screen's. Each line carries the variant's `code`, staff-only (catalog.md amendment 5(d)): an invoice handed
   to the customer leaves it out.
+- **`OrderPdf(orderId, language)`** → `OrderPdfFile{filename, content}`; `sales.order.view` in the order's store, as
+  `PrintOrder` (another store's order: `OrderNotFound`). **One read** builds `OrderPdfView` — **everything, the
+  codes and prices included** (changes-2026-12.md §6, owner 2026-12-17): `{storeId, store (both languages),
+  number, placedAt, status, shipment, payment, audience, contact name / phone / email, recipient, address, mapLink,
+  lines, grossSubtotal, netSubtotal, couponCode, couponDiscount, pointsUsed, pointsDiscount, goodsTotal, shipping,
+  vat, vatRateBasisPoints, total, wayToPay, paid, due, refunded, shippingFeePending, ordered carrier, shipped
+  carrier, trackingNumber, trackingLink, shippedAt, customerNote, extra}`. The **email** is left out once the order's
+  is cleared (an anonymized customer: the contact the order kept — name and phone — stays, as the packing slip),
+  and for staff who may not view that customer (as `ViewOrder`). `mapLink` is `https://www.google.com/maps?q=<lat>,<lng>`
+  when the address snapshot holds a pin, else null. `customerNote` is always null: **the shop takes no customer note at all and an order has no such field**, so the
+  note line waits for a note field that does not exist yet (it prints only once one is set). `extra` is a nullable `OrderPdfExtra{dealership, placedBy}` for the later dealerships and
+  "placed by staff" work (changes-2026-12.md §3, §4): a line each, drawn when set. The PDF is drawn by an
+  `OrderPdfRenderer` (Sales' own interface; Infrastructure's `MpdfOrderPdfRenderer`, the daily report's setup
+  copied — IBM Plex Sans Arabic, the logo, Latin digits, Arabic right to left) in the **language picked at
+  download** (`ar` or `en`), whatever the panel's; made on each press, **never stored**, named
+  `order-<number>.pdf`. **Each download is audited** (`sales.order.pdf_downloaded`, the language; pick P22).
 - **`ListReturns(?storeId, ?status, ?after)`** (handoff §14: Returns): one store (refused when not covered or not
   listed) or every store listed; one state (`REQUESTED` … `CLOSED`, any case), `CLOSED_ALL` — refused,
   withdrawn and closed together, the "Closed" tab (owner R1-50) — or all; newest asked first, **50 a
@@ -1027,9 +1060,12 @@ amount still owed (§4.2 B1).
 2. **Coupon and points** — the coupon as the cart left it (applied, or refused with its reason); **"Use my
    points"**, as many as allowed, with an optional box to use fewer (R1-20); points refused or skipped
    say why (§1.2 steps 5–6).
-3. **Way to pay** — an individual sees **"Our team will contact you to arrange payment"** as information,
+3. **Way to pay** — ~~an individual sees **"Our team will contact you to arrange payment"** as information,
    not a choice (R2-13); a company chooses **Bank transfer** or **Staff will contact you**, nothing chosen
-   first (R2-14), bank transfer offered only while the store's account is filled in. **Bank transfer shows
+   first (R2-14)~~ **amended (changes-2026-12.md §1, owner 2026-12-17; §9.12)**: everyone chooses among the ways the
+   store's switches offer, **the first offered picked first** — Online, else Bank transfer, else Staff contact; Staff
+   contact alone is the line "Our team will contact you to arrange payment"; bank transfer offered only while the
+   store's account is filled in. **Bank transfer shows
    the store's bank details with copy buttons** (R1-24). Online payment is not shown until stage 7 (R1-23).
 4. **The summary** (R2-15) — Subtotal · Sale savings · Coupon · Points · Shipping · VAT (15%) · **Total**,
    **a line with nothing in it not shown** (no "Points: 0"), **the free gift as its own line at 0.00**
@@ -1128,6 +1164,13 @@ mark (R1-38). **On a phone, each order a card** — number, total, customer, whe
 **P3 · Print** — `/admin/orders/{id}/print` (`PrintOrder`): **one packing slip, with the codes**, for the
 warehouse (R1-47); the browser's own print. A customer gets no copy (§S8).
 
+**P3b · Download PDF** — `/admin/orders/{id}/pdf?lang=ar|en` (`OrderPdf`; changes-2026-12.md §6, owner
+2026-12-17): on **an order's page** (a "Download PDF" button) and in **each row's ⋯ menu** in the orders list, one
+button opening العربية / English (R3-6 (a)); the file in that language whatever the panel's, an attachment named
+`order-<number>.pdf`, never kept (`Cache-Control: no-store`). Any other `lang` is refused (422). The print page
+above stays for the warehouse. The customer's-note line waits for a note field that does not exist yet: the
+shop takes no customer note, so no order prints one today.
+
 **P4 · Edit an order** — `/admin/orders/{id}/edit`, **its own page** (R1-49): the lines with quantity boxes
 and Remove; **Add Product** — search by name or code in the order's store, each size with its values,
 today's price and the stock available (R2-35; B7); the address — another of the customer's in that store;
@@ -1149,6 +1192,19 @@ with the refund due, recording on the order (R1-52).
 
 **P7 · A customer's orders on the staff customer page** — a section under the others (access.md amendment
 72): their latest 10 orders, each linked, and "See all of this customer's orders" (R1-5; B5).
+
+**P8 · Carts (changes-2026-12.md §4.2, owner 2026-12-17; built 2026-12-17)** — Customers › **Carts**, `/admin/carts?store=`, shown
+to holders of `sales.cart.view` (the store chooser of the Favourites page; the panel's money, Latin digits). A row per cart: the
+customer (account type under the name), the lines and pieces, the value at today's prices, the last change, and **Open
+customer**, **Message**, **Call** (`tel:` the E.164 phone) and **WhatsApp** (`https://wa.me/` and the digits, a new tab,
+`noopener noreferrer`). **Message** opens Ops's composer with the customer chosen (`/admin/messages/new?store=<code>&customer=<id>`,
+ops.md §4.15 O4) and is shown only to holders of `ops.message.send_one` in that store, and on the list only for a customer the reader may view
+(Ops's composer takes no other); Call and WhatsApp need the phone, which the
+reader sees only for a customer they may view. 25 a page with Show More; empty: "No customer has anything in a cart in this store."
+**A Cart section on the staff customer page** (access.md amendment 72(a)): a block per store the reader may read carts in — each
+line (product, size code, retail or wholesale, quantity, today's line price), the value, the last change, and the same actions
+but Open customer. None of it changes a cart. Query counts measured in `tests/Modules/Sales/Feature/StaffCartsScreensTest.php`:
+the page reads 15 queries with one cart and 20 with six (one more a cart: Pricing prices each cart on its own); the section adds 8.
 
 ### 4.2 What the screens need from the backend (the owner's answers, 2026-10-26 and 2026-10-27)
 
@@ -2087,3 +2143,34 @@ The spec was accepted with flags-2026-11.md (2026-11-18); the owner's decisions 
    for a version never in force in that store. An order from before the tick shows no line.
 7. **Queries.** Staff's order page: 17 before, 19 with `allPublished` (2026-11-20), **18 since 2026-11-21** (`versionAddresses`,
    one read of Content's record, never cached, in place of the cache's two; `OrderScreensTest`). Checkout's policy read: 2 warm.
+
+### 9.12 Ways to pay as per-store switches (changes-2026-12.md §1, owner 2026-12-17) — built
+
+The owner's answers to changes-2026-12.md §1 (Q2 (b), Q3 (c), Q4 (a), Q5 (a), Q6 (a); picks P1, P2), built with
+payments.md §9.16, which keeps the six switches. **This replaces §1.9's ways by account type and R2-13, R2-14.**
+
+1. **`QuoteRules::waysToPay(store, audience, nothingToPay)`** reads the store's three switches for the order's audience
+   (`PUBLIC` the individuals', `COMPANY` the companies') through `PaymentsApi::waysSwitchedOn`, and offers, in this order:
+   **Online** while its switch is on and `PaymentsApi::availability` says the gateway takes payment (and there is something
+   to pay); **Bank transfer** while its switch is on and `PaymentsApi::bankAccount` is filled in (a company here is an
+   approved one: `audience` refuses any other, so a company still sees the account only while approved); **Staff contact**
+   while its switch is on, **and by itself whenever nothing else is offered** (Q3 (c)), so no one is left without a way.
+   A fee still to be set keeps Staff contact alone (§9.5 #2), at the quote and again at placing.
+2. **Checkout's first pick, for everyone** (Q4 (a), P1): the first offered. `StartCheckout` takes no way (null) for it and
+   the quote keeps the way it picked; a way asked for and not offered (an old link, a switch turned off since) is answered
+   with the first offered. `CheckoutPage::$way` is always the quote's way, never null with a quote. A single Online or Bank
+   transfer is drawn as the way picked, not as the Staff contact line.
+3. **A company may pay online** (§1.2 #5): the same try, Pay and order as an individual's (§9.5 #4), once its switch is on.
+4. **The payment request opens to companies** (Q5 (a); §9.9): `RequestOrderPayment` and staff's Request Payment button no
+   longer refuse a company's order; the gateway on in the order's own mode is still needed. **[builder's pick]** The request
+   does not read the switches: staff choose to send it.
+5. **An individual paying by transfer** uploads up to 3 receipts and is told overdue after the store's hours, exactly as a
+   company (Q6 (a)): the upload and the alert only ever looked at the way.
+6. **Orders already placed keep their way** (§1.2 #9): the switches are read when a quote is made and when it is placed,
+   never for an order.
+7. **Words**: "companies only" taken out of the payment request's refusal, in Arabic and English.
+8. Tests: `WaysToPayTest` (the starting values; each switch alone per account type; a switch on that cannot work; all off
+   and all unable → Staff contact; two stores; the first pick; a company paying online end to end; an individual's transfer
+   with three receipts and the overdue alert; an order keeping its way), `PaymentRequestTest` (a company's request),
+   `ShopCartScreensTest` (a company's first pick), `QuoteTest` and the other checkout tests on the starting values.
+

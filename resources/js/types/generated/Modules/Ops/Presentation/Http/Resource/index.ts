@@ -73,6 +73,7 @@ export type MessageFormPageData = {
 toOne: StoreChoiceData[],
 toMany: StoreChoiceData[],
 storeCode: string,
+customer: CustomerToMessageData | null,
 };
 export type MessagesListPageData = {
 messages: StaffMessageData[],

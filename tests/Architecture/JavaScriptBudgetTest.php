@@ -45,7 +45,9 @@ const PAGE_BUDGET_EXCEPTIONS = [
     // 63 KB from 2026-11-29 (owner): 62.2 KB once the panel and shop took the new design system and its select.
     // +0.5 KB from 2026-12-02 (owner's UI round, shop-design.md §16; a little over is accepted): the footer's contact signs,
     // the wholesale button and the card's options sign in the shop's frame - the footer's folds and switches load later.
-    'resources/js/pages/B2B/Storefront/Company/Edit.tsx' => 63_500,
+    // +0.5 KB from 2026-12-17 (the owner's standing rule of 2026-11-27: a shop page a little over is accepted, by name): 63.6 KB
+    // once the partners' pages joined the build - the shared Radix code split into one chunk more; nothing of this page changed.
+    'resources/js/pages/B2B/Storefront/Company/Edit.tsx' => 64_000,
     // The product page to the design (shop-design.md §6, PR B): tabs, the phone's folds and the buy box (owner, 2026-11-17).
     // +0.5 KB from 2026-12-05: the hover round, the solid badges and the hover prefetch (shop-design.md §17, §19).
     'resources/js/pages/Catalog/Storefront/Product.tsx' => 69_000,

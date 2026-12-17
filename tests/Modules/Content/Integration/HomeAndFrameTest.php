@@ -23,7 +23,6 @@ use Modules\Content\Application\ContentPermissions;
 use Modules\Content\Application\Query\HomePage\HomePageHandler;
 use Modules\Content\Application\Query\Shop\ContentFrame;
 use Modules\Content\Domain\Exception\ContentNotFound;
-use Modules\Content\Domain\Exception\ImageNotReady;
 use Modules\Content\Domain\Exception\InvalidContentInput;
 use Modules\Content\Domain\Exception\MissingEnglish;
 use Modules\Content\Domain\Exception\StaleEdit;
@@ -63,12 +62,11 @@ function homeRefusal(callable $work): string
 
 /**
  * @param  array<string, mixed>  $settings
- * @param  list<array{mediaId: string, nameAr: string|null, nameEn: string|null, link: string|null}>  $logos
  */
-function homeFill(string $sectionId, array $settings, array $logos = []): void
+function homeFill(string $sectionId, array $settings): void
 {
     $version = (int) DB::table('content.home_sections')->where('id', $sectionId)->value('version');
-    app(FillHomeSectionHandler::class)->handle(new FillHomeSection($sectionId, $version, $settings, $logos));
+    app(FillHomeSectionHandler::class)->handle(new FillHomeSection($sectionId, $version, $settings));
 }
 
 /**
@@ -80,12 +78,6 @@ function homeFooter(array $columns, ?string $phone, ?string $email, int $version
 {
     /** @var list<array{titleAr: string|null, titleEn: string|null, links: list<array{textAr: string|null, textEn: string|null, link: string|null}>}> $columns */
     app(SaveFooterHandler::class)->handle(new SaveFooter(Fx::storeId('sa'), $version, 'متجر', 'A store', $phone, $email, null, null, 'الحقوق محفوظة', 'All rights reserved', $columns));
-}
-
-/** @return list<array{mediaId: string, nameAr: string, nameEn: string, link: null}> */
-function homeLogos(int $count, string $sizes = 'READY'): array
-{
-    return array_map(static fn (int $n): array => ['mediaId' => Cx::image($sizes), 'nameAr' => "عميل {$n}", 'nameEn' => "Client {$n}", 'link' => null], range(1, $count));
 }
 
 describe('§1.4 the home page', function () {
@@ -185,24 +177,18 @@ describe('§1.4 the home page', function () {
         expect($kept)->toBe(['heading', 'line', 'small_heading']);
     });
 
-    it('shows the logos band only with 6 to 40 logos, each ready, each named in both languages', function () {
+    it('shows the logos band with its heading alone: its logos are the partners ticked for the strip (changes-2026-12.md §2.4)', function () {
         Cx::editor([ContentPermissions::HOMEPAGE_MANAGE]);
         $band = homeSection('CLIENT_LOGOS');
-        $heading = ['heading' => ['ar' => 'عملاؤنا', 'en' => 'Our clients']];
 
-        expect(homeRefusal(fn () => homeFill($band->id, $heading, homeLogos(41))))->toBe('logos:too_many');
+        homeFill($band->id, ['heading' => ['ar' => 'عملاؤنا', 'en' => '']]);
+        expect(homeRefusal(fn () => app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection($band->id, true))))->toBe('heading:english');
 
-        homeFill($band->id, $heading, homeLogos(5));
-        expect(homeRefusal(fn () => app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection($band->id, true))))->toBe('logos:too_few');
-
-        homeFill($band->id, $heading, [...homeLogos(5), ...homeLogos(1, 'PENDING')]);
-        expect(fn () => app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection($band->id, true)))->toThrow(ImageNotReady::class);
-
-        homeFill($band->id, $heading, homeLogos(6));
+        homeFill($band->id, ['heading' => ['ar' => 'عملاؤنا', 'en' => 'Our clients']]);
         app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection($band->id, true));
 
-        expect(DB::table('content.home_section_media')->where('section_id', $band->id)->count())->toBe(6)
-            ->and(homeSection('CLIENT_LOGOS')->is_visible)->toBeTrue();
+        expect(homeSection('CLIENT_LOGOS')->is_visible)->toBeTrue()
+            ->and(DB::table('content.home_section_media')->where('section_id', $band->id)->count())->toBe(0);
     });
 
     it('audits each box of a section by value, from and to (§1.1 rule 13)', function () {
@@ -247,7 +233,8 @@ describe('§1.5 the frame', function () {
 
         $footer = app(ContentFrame::class)->for(Cx::store('sa'), 'en')['footer'] ?? throw new LogicException('No footer.');
 
-        expect($footer)->toMatchArray(['hidden' => ['/projects', '/blog'], 'phone' => '+966 11 000 0000', 'email' => 'hello@example.com'])
+        // The partners' list too (changes-2026-12.md §2.3): hidden until the first partner is published.
+        expect($footer)->toMatchArray(['hidden' => ['/projects', '/blog', '/clients'], 'phone' => '+966 11 000 0000', 'email' => 'hello@example.com'])
             ->and((string) json_encode($footer['columns'] ?? null, JSON_UNESCAPED_SLASHES))->toContain('/brands/blum');
     });
 

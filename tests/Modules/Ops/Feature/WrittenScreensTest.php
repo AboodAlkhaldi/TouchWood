@@ -142,6 +142,35 @@ it('offers New Message only what the person may send, store by store', function 
     writtenScreenStaff(Fx::staffWith(['ops.report.view'], ['sa']))->get('/admin/notices/new')->assertForbidden();
 });
 
+it('opens New Message with the customer a link named already chosen, when the writer may message them in that store', function () {
+    // From a customer's cart (changes-2026-12.md §4.2): /admin/messages/new?store=sa&customer=<id>.
+    $omar = Fx::customer('omar@example.test');
+    $elsewhere = Fx::customer('hana@example.test', 'eg');
+    $gone = Fx::customer('gone@example.test');
+    DB::table('access.customers')->where('id', $gone)->update(['anonymized_at' => CarbonImmutable::now()]);
+    $writer = writtenScreenStaff(Fx::staffWith(['ops.message.send_one', 'access.customer.view'], ['sa'], RoleLevel::Admin));
+    $chosen = static function (AdminBrowser $browser, string $customer): ?string {
+        $found = 'unset';
+        $browser->get("/admin/messages/new?store=sa&customer={$customer}")->assertOk()->assertInertia(function (AssertableInertia $page) use (&$found) {
+            $page->component('Ops/Admin/Messages/New');
+            $found = $page->toArray()['props']['customer']['id'] ?? null;
+        });
+
+        return $found;
+    };
+
+    expect($chosen($writer, $omar))->toBe($omar)
+        // A customer of another store, an anonymized one, no such customer, or a word that is no id: the page opens as it does today.
+        ->and($chosen($writer, $elsewhere))->toBeNull()
+        ->and($chosen($writer, $gone))->toBeNull()
+        ->and($chosen($writer, strtolower((string) Str::ulid())))->toBeNull()
+        ->and($chosen($writer, 'omar'))->toBeNull()
+        // Without the job of viewing customers, the writer may not message them: not chosen, never refused.
+        ->and($chosen(writtenScreenStaff(Fx::staffWith(['ops.message.send_one'], ['sa'], RoleLevel::Admin)), $omar))->toBeNull();
+
+    $writer->get('/admin/messages/new?store=sa')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->where('customer', null));
+});
+
 it('opens Edit on the notice with its store only, and sends one that started back to the list', function () {
     $staff = Fx::staffWith(['ops.notice.manage'], ['sa', 'ae'], RoleLevel::Admin);
     $browser = writtenScreenStaff($staff);

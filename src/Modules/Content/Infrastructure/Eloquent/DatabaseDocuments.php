@@ -9,9 +9,12 @@ use Illuminate\Database\Query\Builder;
 use Modules\Content\Domain\Model\Document;
 use Modules\Content\Domain\Model\DocumentKind;
 use Modules\Content\Domain\Model\DocumentText;
+use Modules\Content\Domain\Model\PartnerFacts;
+use Modules\Content\Domain\Model\PartnerKind;
 use Modules\Content\Domain\Model\ProjectVideo;
 use Modules\Content\Domain\Model\Publication;
 use Modules\Content\Domain\Repository\Documents;
+use Modules\Content\Domain\ValueObject\MapPoint;
 use Modules\Content\Domain\ValueObject\RichText;
 use stdClass;
 
@@ -45,6 +48,8 @@ final readonly class DatabaseDocuments implements Documents
                 'created_by' => $by,
                 'created_at' => Rows::at($document->updatedAt),
                 ...self::written($document),
+                // A new partner goes last in its store's strip order (changes-2026-12.md §2.4).
+                ...($document->kind === DocumentKind::Partner ? ['strip_position' => (int) $this->db->table('content.partners')->where('store_id', $document->storeId)->max('strip_position') + 1] : []),
             ]);
             $this->writeParts($document);
         });
@@ -74,6 +79,24 @@ final readonly class DatabaseDocuments implements Documents
         return $this->db->table('content.blog_posts')->where('category_id', strtolower($categoryId))->count();
     }
 
+    public function partnerOrder(string $storeId): array
+    {
+        return array_values(array_map(static fn (mixed $id): string => strtolower((string) $id), $this->db->table('content.partners')->where('store_id', strtolower($storeId))->orderBy('strip_position')->orderBy('id')->pluck('id')->all()));
+    }
+
+    public function partnersOnStrip(string $storeId, ?string $exceptId): int
+    {
+        return $this->db->table('content.partners')->where('store_id', strtolower($storeId))->where('on_strip', true)
+            ->when($exceptId !== null, static fn (Builder $others) => $others->where('id', '<>', strtolower((string) $exceptId)))->count();
+    }
+
+    public function orderPartners(array $partnerIds): void
+    {
+        foreach ($partnerIds as $position => $id) {
+            $this->db->table('content.partners')->where('id', strtolower($id))->update(['strip_position' => $position]);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -97,6 +120,17 @@ final readonly class DatabaseDocuments implements Documents
         if ($document->kind === DocumentKind::Project) {
             $written['client_logo_media'] = $document->clientLogoMediaId;
             $written['client_link'] = $document->clientLink;
+            $written['partner_id'] = $document->partnerId;
+        }
+
+        if ($document->partner !== null) {
+            $written['kind'] = $document->partner->kind->value;
+            $written['logo_media'] = $document->partner->logoMediaId;
+            $written['latitude'] = $document->partner->point?->latitude;
+            $written['longitude'] = $document->partner->point?->longitude;
+            $written['phones'] = json_encode($document->partner->phones, JSON_THROW_ON_ERROR);
+            $written['website'] = $document->partner->website;
+            $written['on_strip'] = $document->partner->onStrip;
         }
 
         return $written;
@@ -133,6 +167,13 @@ final readonly class DatabaseDocuments implements Documents
                 $row['client_name'] = $text->clientName;
             }
 
+            if ($document->kind === DocumentKind::Partner) {
+                $row['city'] = $text->city;
+                $row['country'] = $text->country;
+                $row['address'] = $text->address;
+                $row['hours'] = $text->hours;
+            }
+
             $this->db->table($tables->texts)->insert($row);
 
             foreach ($text->images as $ref => $image) {
@@ -163,6 +204,16 @@ final readonly class DatabaseDocuments implements Documents
 
             if ($rows !== []) {
                 $this->db->table('content.project_videos')->insert($rows);
+            }
+        }
+
+        // A partner's categories (changes-2026-12.md §2.2), rewritten whole as its photos are.
+        if ($document->partner !== null) {
+            $this->db->table('content.partner_categories')->where($owner)->delete();
+            $rows = array_map(static fn (string $category, int $position): array => [...$owner, 'category_id' => $category, 'position' => $position], $document->partner->categories, array_keys($document->partner->categories));
+
+            if ($rows !== []) {
+                $this->db->table('content.partner_categories')->insert($rows);
             }
         }
     }
@@ -200,6 +251,9 @@ final readonly class DatabaseDocuments implements Documents
                 Rows::text($text->city ?? null),
                 $images[$locale] ?? [],
                 Rows::text($text->client_name ?? null),
+                Rows::text($text->country ?? null),
+                Rows::text($text->address ?? null),
+                Rows::text($text->hours ?? null),
             );
         }
 
@@ -210,9 +264,14 @@ final readonly class DatabaseDocuments implements Documents
         $photos = [];
         $videos = [];
 
+        $categories = [];
+
         if ($tables->photos !== null) {
-            // A project's photos and its videos (flags-2026-11.md S4.4) in one read, so its form asks no more than before.
-            $videoRows = $this->db->table('content.project_videos')->where('project_id', $id)->select(['position', 'video_id as id', 'title_ar', 'title_en'])->selectRaw("'video' as what");
+            // A project's photos and its videos (flags-2026-11.md S4.4) in one read, so its form asks no more than before; a
+            // partner's photos and its categories the same way (changes-2026-12.md §2.2).
+            $videoRows = $kind === DocumentKind::Partner
+                ? $this->db->table('content.partner_categories')->where('partner_id', $id)->select(['position', 'category_id as id'])->selectRaw("NULL as title_ar, NULL as title_en, 'category' as what")
+                : $this->db->table('content.project_videos')->where('project_id', $id)->select(['position', 'video_id as id', 'title_ar', 'title_en'])->selectRaw("'video' as what");
             $parts = $this->db->table($tables->photos)->where($tables->owner, $id)->select(['position', 'media_id as id'])->selectRaw("NULL as title_ar, NULL as title_en, 'photo' as what")
                 ->unionAll($videoRows)->orderBy('what')->orderBy('position')->get();
 
@@ -220,6 +279,8 @@ final readonly class DatabaseDocuments implements Documents
                 /** @var stdClass $part */
                 if ($part->what === 'photo') {
                     $photos[] = (string) $part->id;
+                } elseif ($part->what === 'category') {
+                    $categories[] = strtolower((string) $part->id);
                 } else {
                     $videos[] = new ProjectVideo((string) $part->id, Rows::text($part->title_ar), Rows::text($part->title_en));
                 }
@@ -245,6 +306,26 @@ final readonly class DatabaseDocuments implements Documents
             Rows::text($row->client_logo_media ?? null),
             Rows::text($row->client_link ?? null),
             $videos,
+            $kind === DocumentKind::Partner ? self::partner($row, $categories) : null,
+            Rows::text($row->partner_id ?? null),
+        );
+    }
+
+    /**
+     * @param  list<string>  $categories
+     */
+    private static function partner(stdClass $row, array $categories): PartnerFacts
+    {
+        $phones = json_decode((string) $row->phones, true);
+
+        return new PartnerFacts(
+            PartnerKind::from((string) $row->kind),
+            Rows::text($row->logo_media),
+            $row->latitude === null || $row->longitude === null ? null : MapPoint::of('map_point', (string) $row->latitude, (string) $row->longitude),
+            array_values(array_filter(is_array($phones) ? $phones : [], is_string(...))),
+            Rows::text($row->website),
+            $categories,
+            (bool) $row->on_strip,
         );
     }
 }

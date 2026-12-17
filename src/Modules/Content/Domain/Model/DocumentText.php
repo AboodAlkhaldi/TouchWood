@@ -8,7 +8,7 @@ use Modules\Content\Domain\ValueObject\RichText;
 
 /**
  * A page's, a post's or a project's words in one language (content.md §1.11-§1.14): title, address, body, SEO title
- * and description; a post's summary and cover description; a project's city and the client it was made with. `images` are the body's image rows,
+ * and description; a post's summary and cover description; a project's city and the client it was made with; a partner's country, city, address line and opening hours (changes-2026-12.md §2). `images` are the body's image rows,
  * ref => [media id, description].
  */
 final readonly class DocumentText
@@ -27,6 +27,9 @@ final readonly class DocumentText
         public ?string $city,
         public array $images,
         public ?string $clientName = null,
+        public ?string $country = null,
+        public ?string $address = null,
+        public ?string $hours = null,
     ) {}
 
     /**
@@ -43,6 +46,9 @@ final readonly class DocumentText
             "cover_alt_{$locale}" => $this->coverAlt,
             "city_{$locale}" => $this->city,
             "client_name_{$locale}" => $this->clientName,
+            "country_{$locale}" => $this->country,
+            "address_{$locale}" => $this->address,
+            "hours_{$locale}" => $this->hours,
         ];
     }
 }

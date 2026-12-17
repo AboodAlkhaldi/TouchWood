@@ -151,6 +151,31 @@ final class ShopVisit
         return array_slice(array_map(static fn (array $top): array => ['name' => (string) ($top['name'] ?? ''), 'slug' => (string) ($top['slug'] ?? ''), 'image' => is_string($top['image'] ?? null) ? $top['image'] : null], $this->kept[$key] ?? []), 0, max($limit, 0));
     }
 
+    /**
+     * Chosen categories as this viewer's menu offers them (amendment 51; Content's partner page, changes-2026-12.md §2.3),
+     * in the order asked, each with its photo's media id: read from the menu's cached copy, so they cost no query of
+     * their own. One the menu does not hold - switched off, empty, not for this viewer - is left out.
+     *
+     * @param  list<string>  $categoryIds
+     * @return list<array{name: string, slug: string, image: string|null}>
+     */
+    public function chosenCategories(StoreId $store, string $locale, array $categoryIds): array
+    {
+        $this->menu($store, $locale);
+        $found = [];
+        $walk = static function (array $items) use (&$walk, &$found): void {
+            foreach ($items as $item) {
+                if (is_array($item)) {
+                    $found[strtolower((string) ($item['id'] ?? ''))] = ['name' => (string) ($item['name'] ?? ''), 'slug' => (string) ($item['slug'] ?? ''), 'image' => is_string($item['image'] ?? null) ? $item['image'] : null];
+                    $walk(is_array($item['children'] ?? null) ? $item['children'] : []);
+                }
+            }
+        };
+        $walk($this->kept[$this->key($store, $locale)] ?? []);
+
+        return array_values(array_filter(array_map(static fn (string $id): ?array => $found[strtolower($id)] ?? null, $categoryIds)));
+    }
+
     /** Whether the store sells anything wholesale, from the menu's copy: no query of its own (shop-design.md §16 point 4). */
     public function sellsWholesale(StoreId $store, string $locale): bool
     {

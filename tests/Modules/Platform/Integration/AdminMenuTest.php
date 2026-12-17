@@ -119,6 +119,7 @@ describe('the admin menu', function () {
             'customers/customers',
             // Feedback's screens (feedback.md §4.1): Favourited Products, then Support's two.
             'customers/favourites',
+            'customers/carts',
             // Ops' Reports section, after Customers (ops.md §4.15, the menu).
             'reports/reports',
             'reports/daily_reports',
@@ -141,6 +142,7 @@ describe('the admin menu', function () {
             'content/pages',
             'content/blog',
             'content/projects',
+            'content/partners',
             // Build 4's policies (flags-2026-11.md S3.7).
             'content/policies',
             'content/seo',

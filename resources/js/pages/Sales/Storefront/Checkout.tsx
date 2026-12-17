@@ -26,8 +26,9 @@ import type { MoneyData } from '@/types/generated/Modules/Platform/Public/Dto';
 /*
 | S5 - checkout (sales.md §4.1), one page (R1-18) whose quote is worked out again each time something on it
 | changes: the delivery address (the default first, R1-19); the coupon as the cart left it, applied or refused
-| with its reason, and "Use my points" with a box to use fewer (R1-20); the way to pay - an individual is told
-| staff will be in touch (R2-13), a company chooses, nothing chosen first (R2-14), a bank transfer with the
+| with its reason, and "Use my points" with a box to use fewer (R1-20); the way to pay - the ways the store's switches
+| offer the account, the first picked for everyone: Online, else Bank transfer, else Staff contact (changes-2026-12.md
+| §1.2, replacing R2-13 and R2-14); Staff contact alone is told staff will be in touch; a bank transfer with the
 | store's details to copy (R1-24); the summary with the lines that hold something (R2-15), the gift at 0.00,
 | the points earned and, once, that prices exclude VAT (R2-1). Place Order sends the quote; pressed twice it
 | places once (§1.3). A changed quote comes back here with its new totals and why (R1-21, R1-22). Delivery (§4.3):
@@ -337,7 +338,8 @@ function WayToPay({
 
     return (
         <Section title={t(`${W}.way.title`)} test="checkout-way">
-            {page.ways.length <= 1 ? (
+            {/* Staff contact alone is a line; a single Online or Bank transfer is still shown as the way picked. */}
+            {page.ways.length === 0 || (page.ways.length === 1 && page.ways[0] === 'STAFF_CONTACT') ? (
                 <p className="text-copy-14 text-foreground">{t(`${W}.way.contact`)}</p>
             ) : (
                 <RadioGroup value={page.way ?? ''} onValueChange={(way) => choose({ way })} disabled={busy} className="grid gap-2" aria-label={t(`${W}.way.choose`)}>

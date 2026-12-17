@@ -10,6 +10,7 @@ use Modules\Platform\Application\Query\ListSettings\ListSettingsHandler;
 use Modules\Platform\Application\Query\ListSettings\SettingRow;
 use Modules\Platform\Application\Settings\InMemorySettingsRegistry;
 use Modules\Platform\Application\Settings\InMemorySettingsSectionLines;
+use Modules\Platform\Public\Contracts\SettingNotes;
 use Modules\Platform\Public\Contracts\StoreChoices;
 use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Platform\Public\Enums\SettingScope;
@@ -48,13 +49,20 @@ final readonly class SettingPages
 
         /** @var array<string, list<SettingRowData>> $byModule */
         $byModule = [];
+        $store = $storeId === null ? null : StoreId::fromString($storeId);
+        /** @var array<string, array<string, string>> $notes by module, then key */
+        $notes = [];
 
         foreach ($rows as $row) {
-            $byModule[$row->module][] = $this->row($row);
+            if (! isset($notes[$row->module])) {
+                $line = $this->lines->for($row->module);
+                $notes[$row->module] = $line instanceof SettingNotes ? $line->notes($store) : [];
+            }
+
+            $byModule[$row->module][] = $this->row($row, $notes[$row->module][$row->key] ?? null);
         }
 
         $groups = [];
-        $store = $storeId === null ? null : StoreId::fromString($storeId);
 
         // A section is here only when the reader sees one of its settings, so its line is too.
         foreach ($byModule as $module => $settings) {
@@ -90,7 +98,7 @@ final readonly class SettingPages
         return array_keys($permissions);
     }
 
-    private function row(SettingRow $row): SettingRowData
+    private function row(SettingRow $row, ?string $note): SettingRowData
     {
         $definition = $this->registry->definition($row->key);
 
@@ -107,6 +115,7 @@ final readonly class SettingPages
             $row->sensitive,
             $row->min,
             $row->max,
+            $note,
         );
     }
 

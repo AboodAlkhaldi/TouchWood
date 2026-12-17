@@ -274,15 +274,24 @@ describe('asking', function () {
             ->and(orderPayState($first->requestId))->toBe('WITHDRAWN');
     });
 
+    it('asks a company\'s order too, and offers staff to (changes-2026-12.md §1.2 #6, owner 2026-12-17)', function () {
+        ['order' => $order, 'total' => $total] = orderPayReady();
+        DB::table('sales.orders')->where('id', $order)->update(['audience' => 'COMPANY']);
+
+        expect(orderPayStaffView($order)->mayRequestPayment)->toBeTrue();
+
+        $request = orderPayAsk($order);
+
+        expect($request->amount->minorUnits)->toBe($total)
+            ->and(orderPayState($request->requestId))->toBe('OPEN');
+    });
+
     it('refuses what cannot be asked', function (Closure $change, string $refusal) {
         ['order' => $order] = orderPayReady();
         $change($order);
 
         expect(fn () => orderPayAsk($order))->toThrow($refusal);
     })->with([
-        'a company\'s order' => [function (string $order): void {
-            DB::table('sales.orders')->where('id', $order)->update(['audience' => 'COMPANY']);
-        }, PaymentRequestNotAllowed::class],
         'a fee still to be set' => [function (string $order): void {
             DB::table('sales.orders')->where('id', $order)->update(['shipping_fee_pending' => true, 'shipping_fee_minor' => 0, 'ordered_carrier_id' => null, 'ordered_carrier_ar' => null, 'ordered_carrier_en' => null]);
         }, ShippingFeeNotSet::class],
@@ -853,9 +862,6 @@ describe('what the screens read', function () {
 
         expect(orderPayStaffView($order)->mayRequestPayment)->toBeFalse();
     })->with([
-        'a company\'s order' => [function (string $order): void {
-            DB::table('sales.orders')->where('id', $order)->update(['audience' => 'COMPANY']);
-        }],
         'a fee still to be set' => [function (string $order): void {
             DB::table('sales.orders')->where('id', $order)->update(['shipping_fee_pending' => true, 'shipping_fee_minor' => 0, 'ordered_carrier_id' => null, 'ordered_carrier_ar' => null, 'ordered_carrier_en' => null]);
         }],

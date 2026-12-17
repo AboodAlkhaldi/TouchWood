@@ -27,6 +27,37 @@ return [
     'projects' => [
         'title' => 'Projects',
     ],
+    // changes-2026-12.md §2.3: our clients and dealerships, and each one's page (`partner` in code). The map loads from Google only once Show Map is pressed.
+    'partners' => [
+        'title' => 'Our Clients and Dealerships',
+        'kind' => 'Kind',
+        'country' => 'Country',
+        'all_kinds' => 'All kinds',
+        'all_countries' => 'All countries',
+        'empty' => 'No clients or dealerships match these choices.',
+        'clear' => 'Show all',
+    ],
+    'partner' => [
+        'back' => 'Our Clients and Dealerships',
+        'kinds' => [
+            'PARTNER' => 'Client',
+            'DEALERSHIP' => 'Dealership',
+        ],
+        'photos' => 'Photos',
+        'viewer_title' => 'Photos',
+        'contact' => 'Contact',
+        'phones' => 'Phones',
+        'hours' => 'Opening hours',
+        'website' => 'Website',
+        'address' => 'Address',
+        'map' => 'Map',
+        'show_map' => 'Show Map',
+        'map_note' => 'The map loads from Google Maps when you press Show Map.',
+        'open_map' => 'Open in Google Maps',
+        'map_title' => 'The map of :name',
+        'categories' => 'Categories We Worked On',
+        'products' => 'Products',
+    ],
     'post' => [
         'published' => 'Published :date',
         'products' => 'Products in This Post',
