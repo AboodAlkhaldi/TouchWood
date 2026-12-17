@@ -53,6 +53,22 @@ return [
         'title' => 'Name Already Used',
         'detail' => 'Another box of this store is named ":name". Choose another name.',
     ],
+    'not_a_dealership' => [
+        'title' => 'Dealership Not Found',
+        'detail' => 'This partner isn\'t a dealership of this store. Reload the page.',
+    ],
+    'area_taken' => [
+        'title' => 'Area Already Served',
+        'detail' => '":name_en" is already served by :dealership_en. Take it off there first.',
+    ],
+    'area_not_available' => [
+        'title' => 'Area Not Available',
+        'detail' => 'One of the areas isn\'t a governorate or city in use in a country this store ships to. Reload the page and choose again.',
+    ],
+    'dealership_changed' => [
+        'title' => 'Dealership Changed',
+        'detail' => 'Someone else changed this dealership\'s orders setup meanwhile. Reload the page and try again.',
+    ],
     'invalid_shipping_input' => [
         'title' => 'Check the Details',
         'detail' => 'The :field isn\'t valid. Check it and try again.',
@@ -76,5 +92,10 @@ return [
         'max_weight_g' => 'most weight',
         'boxes' => 'boxes\' order',
         'variant' => 'product size',
+        'mode' => 'delivery',
+        'emails' => 'order emails',
+        'email_locale' => 'email language',
+        'notes' => 'internal notes',
+        'areas' => 'areas',
     ],
 ];

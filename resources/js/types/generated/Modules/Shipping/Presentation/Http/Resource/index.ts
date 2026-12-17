@@ -63,6 +63,59 @@ storeFreeAbove: MoneyData | null,
 mayManagePrices: boolean,
 currency: string,
 decimals: number,
+deliveryMode: string,
+};
+export type CountryOptionData = {
+code: string,
+name: string,
+};
+export type DealershipFeeGroupData = {
+fee: MoneyData | null,
+places: PricePlaceData[],
+};
+export type DealershipPage = {
+id: string,
+nameAr: string,
+nameEn: string,
+phones: string[],
+published: boolean,
+setUp: boolean,
+emails: string[],
+emailLocale: string,
+active: boolean,
+notes: string,
+version: number,
+groups: DealershipFeeGroupData[],
+countries: CountryOptionData[],
+mayManage: boolean,
+deliveryMode: string,
+storeCode: string,
+storeName: string,
+currency: string,
+decimals: number,
+pageHref: string,
+};
+export type DealershipRowData = {
+id: string,
+nameAr: string,
+nameEn: string,
+published: boolean,
+setUp: boolean,
+emails: string[],
+emailLocale: string | null,
+active: boolean,
+areas: number,
+};
+export type DealershipsPage = {
+dealerships: DealershipRowData[],
+deliveryMode: string,
+staffContactOnly: boolean,
+mayChangeMode: boolean,
+mayManage: boolean,
+storeCode: string,
+storeName: string,
+storeIsActive: boolean,
+stores: StoreOptionData[],
 };
 export type PackingSizeData = {
 variantId: string,

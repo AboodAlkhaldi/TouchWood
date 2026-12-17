@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Modules\Shipping\Infrastructure;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\Access\Public\Contracts\PermissionCatalog;
+use Modules\Content\Public\Contracts\PartnerPageTabs;
+use Modules\Content\Public\Events\PartnerLeftDealerships;
 use Modules\Platform\Public\Contracts\AdminMenu;
 use Modules\Platform\Public\Contracts\MediaUsages;
 use Modules\Platform\Public\Contracts\SettingsRegistry;
@@ -22,17 +25,22 @@ use Modules\Shipping\Application\Uncovered\UncoveredPlacesCount;
 use Modules\Shipping\Application\Uncovered\UncoveredRecounts;
 use Modules\Shipping\Domain\Repository\BoxRepository;
 use Modules\Shipping\Domain\Repository\CarrierRepository;
+use Modules\Shipping\Domain\Repository\DealershipRepository;
 use Modules\Shipping\Domain\Repository\PriceGroupRepository;
 use Modules\Shipping\Infrastructure\Eloquent\DatabaseBoxRepository;
 use Modules\Shipping\Infrastructure\Eloquent\DatabaseCarrierRepository;
+use Modules\Shipping\Infrastructure\Eloquent\DatabaseDealershipRepository;
 use Modules\Shipping\Infrastructure\Eloquent\DatabasePriceGroupRepository;
 use Modules\Shipping\Infrastructure\Eloquent\DatabasePriceReader;
 use Modules\Shipping\Infrastructure\Eloquent\DatabaseUncoveredCounts;
+use Modules\Shipping\Infrastructure\Listener\DropDealershipOrderSide;
 use Modules\Shipping\Infrastructure\Media\CarrierLogoUsage;
 use Modules\Shipping\Infrastructure\Queue\CountUncoveredPlacesJob;
 use Modules\Shipping\Infrastructure\Queue\QueuedUncoveredRecounts;
 use Modules\Shipping\Presentation\Http\Resource\BoxPages;
 use Modules\Shipping\Presentation\Http\Resource\CarrierPages;
+use Modules\Shipping\Presentation\Http\Resource\DealershipOrdersTab;
+use Modules\Shipping\Presentation\Http\Resource\DealershipPages;
 use Modules\Shipping\Public\Contracts\ShippingApi;
 
 /**
@@ -49,6 +57,7 @@ final class ShippingServiceProvider extends ServiceProvider
         $this->app->bind(PriceReader::class, DatabasePriceReader::class);
         $this->app->bind(UncoveredCounts::class, DatabaseUncoveredCounts::class);
         $this->app->bind(UncoveredRecounts::class, QueuedUncoveredRecounts::class);
+        $this->app->bind(DealershipRepository::class, DatabaseDealershipRepository::class);
         $this->app->bind(ShippingApi::class, ShippingApiImpl::class);
     }
 
@@ -78,8 +87,14 @@ final class ShippingServiceProvider extends ServiceProvider
         */
         $this->app->make(AdminMenu::class)->register(
             new MenuEntryDto('shipping', 'carriers', 'shipping', 'shipping.admin.carriers', CarrierPages::JOBS, 10, count: UncoveredPlacesCount::class, icon: 'carriers'),
+            // Dealerships beside Carriers (changes-2026-12.md §3.2 #3), under the carriers' view (P9).
+            new MenuEntryDto('shipping', 'dealerships', 'shipping', 'shipping.admin.dealerships', DealershipPages::JOBS, 15, icon: 'stores'),
             new MenuEntryDto('shipping', 'boxes', 'shipping', 'shipping.admin.boxes', BoxPages::JOBS, 20, icon: 'boxes'),
         );
+        // A partner that is no dealership any more drops its order side and frees its areas (§1.8).
+        Event::listen(PartnerLeftDealerships::class, [DropDealershipOrderSide::class, 'handle']);
+        // A dealership's "Orders" tab on its Content page (P8): Content draws it, never knowing what is behind it.
+        $this->app->make(PartnerPageTabs::class)->register('orders', DealershipOrdersTab::class);
 
         if (! $this->app->routesAreCached()) {
             // The panel's own file: the admin session cookie must be set before "web" opens a session,

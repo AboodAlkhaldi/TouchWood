@@ -35,12 +35,14 @@ use Modules\Content\Domain\ValueObject\MapPoint;
 use Modules\Content\Domain\ValueObject\RichText;
 use Modules\Content\Domain\ValueObject\Slug;
 use Modules\Content\Domain\ValueObject\Words;
+use Modules\Content\Public\Events\PartnerLeftDealerships;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\AuditChanges;
 use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Platform\Public\YouTubeLink;
 use Shared\Domain\Text\PhoneNumbers;
 use Shared\Domain\ValueObject\StoreId;
+use Shared\Infrastructure\Outbox\Outbox;
 
 /**
  * Pages, blog posts and projects, written (content.md §1.11-§1.13, §4.1) - one set of rules for the three kinds, each
@@ -88,6 +90,7 @@ final readonly class DocumentWriter
         private PlatformApi $platform,
         private ContentCache $cache,
         private TranslationMarks $marks,
+        private Outbox $outbox,
     ) {}
 
     /**
@@ -137,6 +140,12 @@ final readonly class DocumentWriter
 
             $this->check->addresses($store->id, $kind->value, $document->id, self::slugs($document));
             $this->documents->update($document);
+
+            // A dealership saved as a Partner leaves Shipping's dealerships (changes-2026-12.md §3.3).
+            if ($was->partner?->kind === PartnerKind::Dealership && $document->partner?->kind !== PartnerKind::Dealership) {
+                $this->leftDealerships($was->id, $store->id);
+            }
+
             // A published item shows what is saved at once: its unread English is refused, as its Publish would be.
             $this->marks->saved($kind->value, $document->id, $store->id, $input->translated, $input->read, $was->status === Publication::Published);
             $this->platform->recordAudit(ContentAudit::entry("content.{$kind->key()}.changed", "content.{$kind->key()}", $document->id, $store->id, self::changes($was, $document)));
@@ -204,12 +213,24 @@ final readonly class DocumentWriter
             }
 
             $this->documents->delete($kind, $was->id);
+
+            // A dealership deleted leaves Shipping's dealerships (changes-2026-12.md §3.3).
+            if ($was->partner?->kind === PartnerKind::Dealership) {
+                $this->leftDealerships($was->id, $store->id);
+            }
+
             // A deleted item's addresses are free again (§1.1 rule 11).
             $this->history->forget($kind->value, $was->id);
             $this->marks->forget($kind->value, $was->id);
             $this->platform->recordAudit(ContentAudit::entry("content.{$kind->key()}.deleted", "content.{$kind->key()}", $was->id, $store->id, self::changes($was, null)));
             $this->cache->invalidate();
         }, 3);
+    }
+
+    /** Tells Shipping, through the outbox in the change's transaction, that the partner is no dealership any more. */
+    private function leftDealerships(string $partnerId, string $storeId): void
+    {
+        $this->outbox->record(new PartnerLeftDealerships((string) Str::uuid(), $partnerId, $storeId, Moments::now()));
     }
 
     /**

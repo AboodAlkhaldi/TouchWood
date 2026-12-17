@@ -286,6 +286,7 @@ translationReady: boolean,
 linkedFrom: Record<string, number>,
 catalogCategories: PartnerCategoryData[],
 partners: PartnerChoiceData[],
+partnerTabs: PartnerTabData[],
 };
 export type DocumentRowData = {
 id: string,
@@ -403,6 +404,11 @@ nameEn: string | null,
 countryAr: string | null,
 countryEn: string | null,
 logo: ContentImageData | null,
+};
+export type PartnerTabData = {
+key: string,
+label: string,
+href: string,
 };
 export type PartnersPageData = {
 stores: ContentStoreData[],

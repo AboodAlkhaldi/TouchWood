@@ -1,4 +1,5 @@
-import { type ComponentProps, type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
+import { type ComponentProps, type ComponentType, type KeyboardEvent, lazy, Suspense, useEffect, useState } from 'react';
+import { Link, router } from '@inertiajs/react';
 import { DocumentForm } from '@/components/content/document-form';
 import { ImageBox } from '@/components/content/image-box';
 import { httpsLinkRule, PairFields } from '@/components/content/parts';
@@ -19,11 +20,10 @@ import type * as Choices from './choices';
 | opening hours per language, the place on the map pasted from Google Maps, up to three phones (one at least for a
 | dealership), its website (https only) and the categories it worked on.
 |
-| The page's tabs sit under its header (P8): **Page** today; a dealership's **Orders** tab is a later part, another
-| address beside this one - `TABS` takes its entry then.
+| The page's tabs sit under its header (P8): **Page**, and a saved dealership's others - Shipping's **Orders**, another
+| address beside this one with its own Save - which the server sends in `partnerTabs` when the reader may open them
+| (changes-2026-12.md §2.5; content.md §1.13b). Each is a link: Content never draws another module's form.
 */
-
-const TABS = ['page'] as const;
 
 // The kind's radios, the strip's switch and the categories' picker are fetched once the page is drawn (the form's 60 KB,
 // JavaScriptBudgetTest), as the projects' videos are: first paint shows their legends. One that cannot be fetched leaves
@@ -56,11 +56,26 @@ export default function Form(page: DocumentFormPageData) {
     const t = useTranslator();
     const [drawn, setDrawn] = useState(false);
     const tabs = (
-        <Tabs value="page" className="min-w-0">
+        <Tabs value="page" activationMode="manual" className="min-w-0">
             <TabsList className="max-w-full min-w-0 overflow-x-auto" aria-label={t('content::admin_partners.tabs_label')}>
-                {TABS.map((tab) => (
-                    <TabsTrigger key={tab} value={tab} data-test={`tab-${tab}`} className="flex-none px-3">
-                        {t(`content::admin_partners.tabs.${tab}`)}
+                <TabsTrigger value="page" data-test="tab-page" className="flex-none px-3">
+                    {t('content::admin_partners.tabs.page')}
+                </TabsTrigger>
+                {page.partnerTabs.map((tab) => (
+                    <TabsTrigger key={tab.key} value={tab.key} asChild className="flex-none px-3">
+                        <Link
+                            href={tab.href}
+                            data-test={`tab-${tab.key}`}
+                            // Space, which a link ignores, opens it too, as a tab should (Geist's Tabs).
+                            onKeyDown={(event: KeyboardEvent<HTMLAnchorElement>) => {
+                                if (event.key === ' ') {
+                                    event.preventDefault();
+                                    router.visit(tab.href);
+                                }
+                            }}
+                        >
+                            {tab.label}
+                        </Link>
                     </TabsTrigger>
                 ))}
             </TabsList>

@@ -45,6 +45,7 @@ use Modules\Content\Application\Query\ContentActions\ContentActionsForReader;
 use Modules\Content\Application\Query\Documents\DocumentsHandler;
 use Modules\Content\Application\Query\ScreenReads;
 use Modules\Content\Domain\Model\DocumentKind;
+use Modules\Content\Domain\Model\PartnerKind;
 use Modules\Content\Domain\Model\Publication;
 use Modules\Content\Presentation\Http\Resource\BlogCategoryData;
 use Modules\Content\Presentation\Http\Resource\ContentStoreData;
@@ -54,7 +55,9 @@ use Modules\Content\Presentation\Http\Resource\DocumentRowData;
 use Modules\Content\Presentation\Http\Resource\DocumentsPageData;
 use Modules\Content\Presentation\Http\Resource\PartnerCategoryData;
 use Modules\Content\Presentation\Http\Resource\PartnerChoiceData;
+use Modules\Content\Presentation\Http\Resource\PartnerTabData;
 use Modules\Content\Presentation\Http\Resource\ProductChoiceData;
+use Modules\Content\Public\Contracts\PartnerPageTabs;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\StoreDto;
 use Shared\Domain\Error\DomainError;
@@ -240,6 +243,18 @@ final readonly class DocumentsController
         // A partner's categories to pick from, those it picked included (changes-2026-12.md §2.2); a project's partners (§2.4).
         $catalogCategories = $type === DocumentKind::Partner ? array_map(PartnerCategoryData::fromRead(...), $documents->categoryChoices($document->partner->categories ?? [])) : [];
         $partners = $type === DocumentKind::Project ? array_map(PartnerChoiceData::fromRead(...), $documents->partnerChoices($store->id)) : [];
+        // A saved dealership's other tabs, each another module's page (§2.5, P8): Shipping's "Orders".
+        $partnerTabs = [];
+
+        if ($document !== null && $document->partner?->kind === PartnerKind::Dealership->value) {
+            foreach (app(PartnerPageTabs::class)->all() as $key => $class) {
+                $tab = app($class)->tabFor($document->id, StoreId::fromString($store->id));
+
+                if ($tab !== null) {
+                    $partnerTabs[] = new PartnerTabData($key, $tab->label, $tab->href);
+                }
+            }
+        }
 
         return $this->screens->render(self::component($type, 'Form'), (new DocumentFormPageData(
             ContentStoreData::of($store),
@@ -254,6 +269,7 @@ final readonly class DocumentsController
             $linkedFrom,
             $catalogCategories,
             $partners,
+            $partnerTabs,
         ))->toArray(), self::words($type));
     }
 
