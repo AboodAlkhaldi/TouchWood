@@ -9,7 +9,10 @@ namespace Modules\Content\Application\Documents;
  * that exists, at the `version` the form read. Bodies are the editor's typed marks (§1.2); an address left empty is
  * made from its title; `imagesAr` / `imagesEn` give each `![...](image:N)` of the body its file, ref => media id.
  * A project's client (flags-2026-11.md S4.1): its name per language, its logo (a media id) and its https link. A project's
- * videos (S4.4): each a pasted YouTube link and its titles, `['link' => …, 'title_ar' => …, 'title_en' => …]`, in order. What a kind does not have is left empty: a page's summary, a post's city. `translated`: an English box still carries
+ * videos (S4.4): each a pasted YouTube link and its titles, `['link' => …, 'title_ar' => …, 'title_en' => …]`, in order;
+ * the partner it was made with (`partnerId`, changes-2026-12.md §2.4). A partner's own (§2.2): its kind, logo, country,
+ * city, address line and opening hours per language, the map point as pasted, phones, website, Catalog's category ids
+ * and the home strip's tick. What a kind does not have is left empty: a page's summary, a post's city. `translated`: an English box still carries
  * Translate's mark; `read`: "I read the translated English." was ticked (§1.3, P14).
  */
 final readonly class DocumentInput
@@ -20,6 +23,8 @@ final readonly class DocumentInput
      * @param  list<string>  $products
      * @param  list<string>  $photos
      * @param  array<array-key, mixed>  $videos
+     * @param  list<string>  $phones
+     * @param  list<string>  $categories
      */
     public function __construct(
         public ?string $id,
@@ -56,5 +61,19 @@ final readonly class DocumentInput
         public ?string $clientLogoMediaId = null,
         public ?string $clientLink = null,
         public array $videos = [],
+        public ?string $partnerId = null,
+        public ?string $partnerKind = null,
+        public ?string $logoMediaId = null,
+        public ?string $countryAr = null,
+        public ?string $countryEn = null,
+        public ?string $addressAr = null,
+        public ?string $addressEn = null,
+        public ?string $hoursAr = null,
+        public ?string $hoursEn = null,
+        public ?string $mapPoint = null,
+        public array $phones = [],
+        public ?string $website = null,
+        public array $categories = [],
+        public bool $onStrip = false,
     ) {}
 }

@@ -203,6 +203,8 @@ final class ContentServiceProvider extends ServiceProvider
             new MenuEntryDto('content', 'pages', 'content', 'content.admin.pages', ContentPermissions::PAGE_MANAGE, 70, icon: 'document_types'),
             new MenuEntryDto('content', 'blog', 'content', 'content.admin.blog', ContentPermissions::BLOG_MANAGE, 80, icon: 'audit'),
             new MenuEntryDto('content', 'projects', 'content', 'content.admin.projects', ContentPermissions::PROJECT_MANAGE, 90, icon: 'companies'),
+            // changes-2026-12.md §2.5: beside Projects, under its permission (P9); the shop's sign, an icon the panel draws already.
+            new MenuEntryDto('content', 'partners', 'content', 'content.admin.partners', ContentPermissions::PROJECT_MANAGE, 92, icon: 'stores'),
             // Build 4 (flags-2026-11.md S3.7): after Projects, the last of the shop's own pages; a shield, an icon the panel
             // already draws (the builder's pick).
             new MenuEntryDto('content', 'policies', 'content', 'content.admin.policies', ContentPermissions::POLICY_MANAGE, 95, icon: 'roles'),

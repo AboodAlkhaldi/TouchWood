@@ -142,6 +142,7 @@ describe('the admin menu', function () {
             'content/pages',
             'content/blog',
             'content/projects',
+            'content/partners',
             // Build 4's policies (flags-2026-11.md S3.7).
             'content/policies',
             'content/seo',

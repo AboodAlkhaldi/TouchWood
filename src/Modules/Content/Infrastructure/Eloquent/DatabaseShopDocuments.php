@@ -40,7 +40,14 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
         }
 
         if ($kind === DocumentKind::Project) {
-            $query->addSelect(['t.city', 't.client_name', 'i.client_logo_media', 'i.client_link']);
+            // The partner it was made with (changes-2026-12.md §2.4): its address here while it is published, in the same read.
+            $query->leftJoin('content.partners as pa', static fn (JoinClause $partner) => $partner->on('pa.id', '=', 'i.partner_id')->where('pa.status', 'PUBLISHED'))
+                ->leftJoin('content.partner_translations as pt', static fn (JoinClause $text) => $text->on('pt.partner_id', '=', 'pa.id')->where('pt.locale', $locale))
+                ->addSelect(['t.city', 't.client_name', 'i.client_logo_media', 'i.client_link', 'pt.slug as partner_slug', 'pt.title as partner_name']);
+        }
+
+        if ($kind === DocumentKind::Partner) {
+            $query->addSelect(['t.city', 't.country', 't.address', 't.hours', 'i.kind', 'i.logo_media', 'i.latitude', 'i.longitude', 'i.phones', 'i.website']);
         }
 
         $row = $query->first();
@@ -65,6 +72,11 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
         // A project's videos (flags-2026-11.md S4.4) in the same read: each one's id and its title in this language.
         if ($kind === DocumentKind::Project) {
             $parts->unionAll($this->db->table('content.project_videos')->selectRaw("'video', NULL, video_id, title_{$locale}, position")->where('project_id', $id));
+        }
+
+        // A partner's categories (changes-2026-12.md §2.2) in the same read, in their order.
+        if ($kind === DocumentKind::Partner) {
+            $parts->unionAll($this->db->table('content.partner_categories')->selectRaw("'category', NULL, category_id::text, NULL, position")->where('partner_id', $id));
         }
 
         /** @var list<stdClass> $rows */
@@ -94,7 +106,38 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
             'photos' => array_map(static fn (stdClass $photo): string => strtolower((string) $photo->id), $of('photo')),
             // A video's id keeps its case: YouTube's ids are not lower-cased.
             'videos' => array_map(static fn (stdClass $video): array => ['id' => (string) $video->id, 'title' => Rows::text($video->alt)], $of('video')),
+            'partner' => Rows::text($row->partner_slug ?? null) === null ? null : ['slug' => (string) $row->partner_slug, 'name' => (string) $row->partner_name],
+            'place' => $kind === DocumentKind::Partner ? self::place($row) : null,
+            'categories' => array_map(static fn (stdClass $category): string => strtolower((string) $category->id), $of('category')),
         ];
+    }
+
+    /**
+     * A partner's own facts as its page shows them (changes-2026-12.md §2.3).
+     *
+     * @return array{kind: string, logoMediaId: string|null, country: string|null, address: string|null, hours: string|null, latitude: string|null, longitude: string|null, phones: list<string>, website: string|null}
+     */
+    private static function place(stdClass $row): array
+    {
+        $phones = json_decode((string) $row->phones, true);
+
+        return [
+            'kind' => (string) $row->kind,
+            'logoMediaId' => Rows::text($row->logo_media),
+            'country' => Rows::text($row->country),
+            'address' => Rows::text($row->address),
+            'hours' => Rows::text($row->hours),
+            'latitude' => $row->latitude === null ? null : self::number((string) $row->latitude),
+            'longitude' => $row->longitude === null ? null : self::number((string) $row->longitude),
+            'phones' => array_values(array_filter(is_array($phones) ? $phones : [], is_string(...))),
+            'website' => Rows::text($row->website),
+        ];
+    }
+
+    /** A kept coordinate with no trailing zeros: 24.713600 reads 24.7136. */
+    private static function number(string $value): string
+    {
+        return str_contains($value, '.') ? rtrim(rtrim($value, '0'), '.') : $value;
     }
 
     public function policy(string $storeId, string $locale, string $slug, bool $images = true): ?array
@@ -346,6 +389,28 @@ final readonly class DatabaseShopDocuments implements ShopDocuments
             'name_en' => (string) $row->name_en,
             'slug_ar' => (string) $row->slug_ar,
             'slug_en' => (string) $row->slug_en,
+        ], $rows);
+    }
+
+    public function partners(string $storeId, string $locale): array
+    {
+        $locale = self::locale($locale);
+
+        /** @var list<stdClass> $rows */
+        $rows = $this->db->table('content.partners as p')
+            ->join('content.partner_translations as t', static fn (JoinClause $text) => $text->on('t.partner_id', '=', 'p.id')->where('t.locale', $locale))
+            ->where('p.store_id', strtolower($storeId))->where('p.status', 'PUBLISHED')
+            ->orderBy('p.strip_position')->orderBy('p.id')
+            ->get(['p.id', 'p.kind', 'p.logo_media', 't.title', 't.slug', 't.city', 't.country'])->all();
+
+        return array_map(static fn (stdClass $row): array => [
+            'id' => strtolower((string) $row->id),
+            'kind' => (string) $row->kind,
+            'name' => (string) $row->title,
+            'slug' => (string) $row->slug,
+            'city' => Rows::text($row->city),
+            'country' => Rows::text($row->country),
+            'logoMediaId' => Rows::text($row->logo_media),
         ], $rows);
     }
 

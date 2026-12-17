@@ -29,6 +29,8 @@ use Modules\Content\Presentation\Http\Resource\ShopBlogPageData;
 use Modules\Content\Presentation\Http\Resource\ShopCampaignPageData;
 use Modules\Content\Presentation\Http\Resource\ShopDocumentPageData;
 use Modules\Content\Presentation\Http\Resource\ShopHomePageData;
+use Modules\Content\Presentation\Http\Resource\ShopPartnerPageData;
+use Modules\Content\Presentation\Http\Resource\ShopPartnersPageData;
 use Modules\Content\Presentation\Http\Resource\ShopPolicyPageData;
 use Modules\Content\Presentation\Http\Resource\ShopProjectPageData;
 use Modules\Content\Presentation\Http\Resource\ShopProjectsPageData;
@@ -41,7 +43,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * **The shop's own Content pages** (content.md §4.5): H1 the store's home, H2 a page, H3 the blog and its categories,
- * H4 a post, H5 the projects, H6 a project, H7 a campaign; and a policy (flags-2026-11.md S3). Each carries its canonical address and its other language's
+ * H4 a post, H5 the projects, H6 a project, H7 a campaign; a policy (flags-2026-11.md S3); the partners and a partner
+ * (changes-2026-12.md §2.3). Each carries its canonical address and its other language's
  * (§1.14) through Content's own `ContentAddressData`; a home names every on store's home too (Q21 (a)).
  *
  * **Only what is published answers.** An old address, or the other language's, answers 301 to the current one **only
@@ -155,6 +158,108 @@ final readonly class ShopPagesController
     public function project(Request $request, PlatformApi $platform, ShopFrameOfRequest $frame, ShopProductCards $cards): Response
     {
         return $this->document($request, $platform, DocumentKind::Project, 'storefront.content.project', $frame, $cards);
+    }
+
+    /**
+     * A partner's page (changes-2026-12.md §2.3; content.md §1.13b): as a project's, plus its place, phones, hours, website,
+     * the map and the categories it worked on as tiles. Hidden as the list is: a draft's address is the shop's 404.
+     */
+    public function partner(Request $request, PlatformApi $platform, ShopFrameOfRequest $frame, ShopProductCards $cards, ShopCategoryTiles $tiles): Response
+    {
+        $store = self::store($request);
+        $locale = self::locale();
+        $slug = self::slug($request);
+        $found = $this->documents->published(DocumentKind::Partner, $store->id, $locale, $slug);
+
+        if ($found === null || $found['place'] === null) {
+            return $this->movedOrMissing($request, $store, DocumentKind::Partner->value, $locale, $slug, 'storefront.content.partner', fn (string $itemId, string $in): ?string => $this->documents->currentSlug(DocumentKind::Partner, $itemId, $in));
+        }
+
+        $place = $found['place'];
+        $mediaIds = [$found['shareMediaId'], $place['logoMediaId'], ...$found['photos'], ...array_map(static fn (array $image): string => $image['mediaId'], $found['images'])];
+        $urls = self::urls($platform, $mediaIds);
+        $sizes = $found['images'] === [] ? [] : $platform->mediaOf(array_map(static fn (array $image): string => $image['mediaId'], $found['images']));
+        $images = [];
+
+        foreach ($found['images'] as $image) {
+            $file = $urls[$image['mediaId']] ?? null;
+            $images[$image['ref']] = [
+                'src' => $file === null ? null : self::format($file['detail'] ?? $file['zoom'] ?? []),
+                'width' => $sizes[$image['mediaId']]->width ?? null,
+                'height' => $sizes[$image['mediaId']]->height ?? null,
+            ];
+        }
+
+        $products = $found['products'] === [] ? ['cards' => [], 'cardFacts' => []] : $cards->read($store->storeId(), $locale, $found['products']);
+        $seo = ContentFrame::seo($frame->of($request, $store, $locale)['kept']);
+        $logo = $urls[$place['logoMediaId'] ?? ''] ?? null;
+        $picture = $urls[$found['shareMediaId'] ?? ''] ?? $urls[$found['photos'][0] ?? ''] ?? $logo ?? $seo['image'];
+        $blocks = is_array($found['body']['blocks'] ?? null) ? array_values(array_filter($found['body']['blocks'], 'is_array')) : [];
+        // The map (§2.3, Q10-Q11 (a)): the point when set, otherwise the address line with its city and country.
+        $where = $place['latitude'] !== null && $place['longitude'] !== null
+            ? "{$place['latitude']},{$place['longitude']}"
+            : implode(', ', array_filter([$place['address'], $found['city'], $place['country']], static fn (?string $part): bool => $part !== null && $part !== ''));
+        $key = config('services.google_maps.embed_key');
+        $key = is_string($key) ? trim($key) : '';
+
+        return $this->page->render('Content/Storefront/Partner', (new ShopPartnerPageData(
+            $found['title'],
+            $place['kind'],
+            $logo,
+            $found['city'],
+            $place['country'],
+            $place['address'],
+            $blocks,
+            $images,
+            array_values(array_filter(array_map(static fn (string $photo): ?array => $urls[$photo] ?? null, $found['photos']))),
+            $place['phones'],
+            $place['hours'],
+            $place['website'],
+            $where === '' || $key === '' ? null : 'https://www.google.com/maps/embed/v1/place?'.http_build_query(['key' => $key, 'q' => $where, 'language' => $locale], '', '&', PHP_QUERY_RFC3986),
+            $where === '' ? null : 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => $where], '', '&', PHP_QUERY_RFC3986),
+            $found['categories'] === [] ? [] : $tiles->chosen($store->storeId(), $locale, $found['categories']),
+            $products['cards'],
+            $products['cardFacts'],
+            self::address('storefront.content.partner', $locale, ['slug' => $found['slug']], $found['otherSlug'] === null ? null : ['slug' => $found['otherSlug']], false),
+            new ContentHeadData(self::titled($seo, $found['seoTitle'] ?? $found['title']), $found['seoDescription'] ?? $seo['description'], self::shareImage($picture)),
+        ))->toArray(), self::WORDS)->toResponse($request);
+    }
+
+    /**
+     * The partners (changes-2026-12.md §2.3): every published partner of the store in the strip's order, filtered by
+     * `?kind=` and `?country=` (Q14 (a)); a kind or a country nobody has is an empty list. Hidden - 404 - until the
+     * first is published, as the projects (P6). A filtered list is kept out of search engines.
+     */
+    public function partners(Request $request, PlatformApi $platform, ShopFrameOfRequest $frame): Response
+    {
+        $store = self::store($request);
+        $locale = self::locale();
+        $all = $this->documents->partners($store->id, $locale);
+
+        if ($all === []) {
+            throw new NotFoundHttpException;
+        }
+
+        // The address says `client` or `dealership` (owner 2026-12-17: they are clients, never "partners"); the code's kind
+        // stays PARTNER. Any other word is a kind nobody has: an empty list.
+        $asked = self::text($request, 'kind');
+        $kind = $asked === null ? null : (self::SHOP_KINDS[$asked] ?? $asked);
+        $country = self::text($request, 'country');
+        $rows = array_values(array_filter($all, static fn (array $row): bool => ($kind === null || $row['kind'] === $kind) && ($country === null || $row['country'] === $country)));
+        $urls = self::urls($platform, array_map(static fn (array $row): ?string => $row['logoMediaId'], $rows));
+        $seo = ContentFrame::seo($frame->of($request, $store, $locale)['kept']);
+        $countries = array_values(array_unique(array_filter(array_map(static fn (array $row): ?string => $row['country'], $all), static fn (?string $name): bool => $name !== null)));
+        sort($countries, SORT_STRING);
+
+        return $this->page->render('Content/Storefront/Partners', (new ShopPartnersPageData(
+            array_map(static fn (array $row): array => ['id' => $row['id'], 'kind' => $row['kind'], 'name' => $row['name'], 'slug' => $row['slug'], 'city' => $row['city'], 'country' => $row['country'], 'logo' => $urls[$row['logoMediaId'] ?? ''] ?? null], $rows),
+            array_values(array_unique(array_map(static fn (array $row): string => $row['kind'], $all))),
+            $countries,
+            $kind,
+            $country,
+            self::address('storefront.content.partners', $locale, [], [], $kind !== null || $country !== null),
+            new ContentHeadData(self::titled($seo, self::word('content::shop.partners.title')), $seo['description'], self::shareImage($seo['image'])),
+        ))->toArray(), self::WORDS)->toResponse($request);
     }
 
     /**
@@ -494,6 +599,8 @@ final readonly class ShopPagesController
                 $address,
                 $head,
                 $found['videos'],
+                $found['partner']['slug'] ?? null,
+                $found['partner']['name'] ?? null,
             ))->toArray(), self::WORDS)->toResponse($request);
         }
 
@@ -760,6 +867,9 @@ final readonly class ShopPagesController
 
         return is_string($slug) ? trim($slug) : '';
     }
+
+    /** @var array<string, string> the shop address's `?kind=` words => the partner kinds (owner 2026-12-17) */
+    private const array SHOP_KINDS = ['client' => 'PARTNER', 'dealership' => 'DEALERSHIP'];
 
     private static function text(Request $request, string $key): ?string
     {

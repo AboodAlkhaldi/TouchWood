@@ -8,16 +8,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Modules\Content\Application\Command\FillHomeSection\FillHomeSection;
-use Modules\Content\Application\Command\FillHomeSection\FillHomeSectionHandler;
 use Modules\Content\Application\Command\PublishPage\PublishPage;
 use Modules\Content\Application\Command\PublishPage\PublishPageHandler;
 use Modules\Content\Application\Command\SavePage\SavePage;
 use Modules\Content\Application\Command\SavePage\SavePageHandler;
 use Modules\Content\Application\Command\ScheduleBanner\ScheduleBanner;
 use Modules\Content\Application\Command\ScheduleBanner\ScheduleBannerHandler;
-use Modules\Content\Application\Command\ShowHomeSection\ShowHomeSection;
-use Modules\Content\Application\Command\ShowHomeSection\ShowHomeSectionHandler;
 use Modules\Content\Application\Command\UploadBannerImage\UploadBannerImage;
 use Modules\Content\Application\Command\UploadBannerImage\UploadBannerImageHandler;
 use Modules\Content\Application\Command\UploadPageImage\UploadPageImage;
@@ -151,22 +147,6 @@ it('takes a body image\'s block out of a draft page with the file, and blocks it
     expect(array_column($body['blocks'], 'type'))->toBe(['paragraph', 'paragraph'])
         ->and(DB::table('content.page_images')->where('page_id', $page)->exists())->toBeFalse()
         ->and(Fx::audits('content.page.image_detached', $page))->toBe(1);
-});
-
-it('blocks the delete of a logo a shown section draws, and detaches it from a hidden one', function () {
-    Cx::editor([ContentPermissions::HOMEPAGE_MANAGE]);
-    $section = DB::table('content.home_sections')->where('store_id', Fx::storeId('sa'))->where('type', 'CLIENT_LOGOS')->first() ?? throw new LogicException('No logos section.');
-    $logos = array_map(static fn (int $n): array => ['mediaId' => Cx::image(), 'nameAr' => "عميل {$n}", 'nameEn' => "Client {$n}", 'link' => null], range(1, 6));
-    app(FillHomeSectionHandler::class)->handle(new FillHomeSection($section->id, 1, ['heading' => ['ar' => 'عملاؤنا', 'en' => 'Clients']], $logos));
-    app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection($section->id, true));
-
-    expect(fn () => mediaDelete($logos[0]['mediaId']))->toThrow(MediaInUse::class);
-
-    Cx::editor([ContentPermissions::HOMEPAGE_MANAGE]);
-    app(ShowHomeSectionHandler::class)->handle(new ShowHomeSection($section->id, false));
-    mediaDelete($logos[0]['mediaId']);
-
-    expect(DB::table('content.home_section_media')->where('section_id', $section->id)->count())->toBe(5);
 });
 
 it('detaches under the item\'s own permission: whoever lacks it cancels the whole delete', function () {

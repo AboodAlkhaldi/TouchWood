@@ -7,7 +7,6 @@ namespace Modules\Content\Infrastructure\Eloquent;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
-use Modules\Content\Domain\Model\HomeLogo;
 use Modules\Content\Domain\Model\HomeSection;
 use Modules\Content\Domain\Model\HomeSectionType;
 use Modules\Content\Domain\Repository\HomeSections;
@@ -73,35 +72,6 @@ final readonly class DatabaseHomeSections implements HomeSections
         foreach ($ids as $position => $id) {
             $this->db->table('content.home_sections')->where('id', strtolower($id))->update(['position' => $position]);
         }
-    }
-
-    public function logos(string $sectionId): array
-    {
-        /** @var list<stdClass> $rows */
-        $rows = $this->db->table('content.home_section_media')->where('section_id', strtolower($sectionId))->where('slot', 'LOGO')
-            ->orderBy('position')
-            ->get(['media_id', 'name_ar', 'name_en', 'link'])->all();
-
-        return array_map(static fn (stdClass $row): HomeLogo => new HomeLogo((string) $row->media_id, (string) $row->name_ar, Rows::text($row->name_en), Rows::text($row->link)), $rows);
-    }
-
-    public function replaceLogos(string $sectionId, array $logos): void
-    {
-        ForeignKeyRefusals::guard(function () use ($sectionId, $logos): void {
-            $this->db->table('content.home_section_media')->where('section_id', strtolower($sectionId))->where('slot', 'LOGO')->delete();
-
-            foreach ($logos as $position => $logo) {
-                $this->db->table('content.home_section_media')->insert([
-                    'section_id' => strtolower($sectionId),
-                    'slot' => 'LOGO',
-                    'position' => $position,
-                    'media_id' => $logo->mediaId,
-                    'name_ar' => $logo->nameAr,
-                    'name_en' => $logo->nameEn,
-                    'link' => $logo->link,
-                ]);
-            }
-        });
     }
 
     /**

@@ -21,4 +21,16 @@ interface ShopCategoryTiles
      * @return list<array{name: string, slug: string, photo: array<string, array<string, string>>|null}>
      */
     public function read(StoreId $store, string $locale, int $limit): array;
+
+    /**
+     * **Chosen categories as tiles** (amendment 51; Content's partner page, changes-2026-12.md §2.3, owner 2026-12-17):
+     * the categories asked, in that order, as the menu offers them to the shopper looking - one switched off, empty or
+     * not for this viewer is left out - each with its name and address in this language and its photo's sizes (none
+     * while it has none or they are not ready). From the menu's cached copy: the one query is the photos' addresses
+     * (none without a photo).
+     *
+     * @param  list<string>  $categoryIds  at most 20 are read
+     * @return list<array{name: string, slug: string, photo: array<string, array<string, string>>|null}>
+     */
+    public function chosen(StoreId $store, string $locale, array $categoryIds): array;
 }

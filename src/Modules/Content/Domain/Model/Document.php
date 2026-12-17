@@ -9,7 +9,8 @@ use DateTimeImmutable;
 /**
  * A page, a blog post or a project (content.md §1.11-§1.13): per store, Draft or Published, its words per language
  * (Arabic always, English to publish), its share image per language, and what its kind adds - a post's category and
- * cover, a post's or project's products, a project's photos and its YouTube videos (flags-2026-11.md S4.4).
+ * cover, a post's or project's products, a project's photos and its YouTube videos (flags-2026-11.md S4.4), the
+ * partner a project picked (`partnerId`), and a partner's own facts (`partner`, changes-2026-12.md §2).
  */
 final readonly class Document
 {
@@ -38,6 +39,8 @@ final readonly class Document
         public ?string $clientLogoMediaId = null,
         public ?string $clientLink = null,
         public array $videos = [],
+        public ?PartnerFacts $partner = null,
+        public ?string $partnerId = null,
     ) {}
 
     public function text(string $locale): ?DocumentText
@@ -52,7 +55,7 @@ final readonly class Document
      */
     public function images(): array
     {
-        $images = ['share_image_ar' => $this->shareAr, 'share_image_en' => $this->shareEn, 'cover' => $this->coverMediaId, 'client_logo' => $this->clientLogoMediaId];
+        $images = ['share_image_ar' => $this->shareAr, 'share_image_en' => $this->shareEn, 'cover' => $this->coverMediaId, 'client_logo' => $this->clientLogoMediaId, 'logo' => $this->partner?->logoMediaId];
 
         foreach ($this->photos as $index => $photo) {
             $images['photo#'.($index + 1)] = $photo;
@@ -86,6 +89,8 @@ final readonly class Document
             'videos' => $this->videos === [] ? null : implode(',', array_map(static fn (ProjectVideo $video): string => $video->videoId, $this->videos)),
             'video_titles_ar' => self::titles($this->videos, 'ar'),
             'video_titles_en' => self::titles($this->videos, 'en'),
+            'partner_id' => $this->partnerId,
+            ...$this->partner?->fields() ?? [],
         ];
 
         foreach (['ar', 'en'] as $locale) {

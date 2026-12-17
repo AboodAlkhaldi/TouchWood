@@ -11,6 +11,7 @@ use Modules\Content\Presentation\Http\Controller\CampaignRunController;
 use Modules\Content\Presentation\Http\Controller\CampaignsController;
 use Modules\Content\Presentation\Http\Controller\DocumentsController;
 use Modules\Content\Presentation\Http\Controller\HomePageController;
+use Modules\Content\Presentation\Http\Controller\PartnersController;
 use Modules\Content\Presentation\Http\Controller\PoliciesController;
 use Modules\Content\Presentation\Http\Controller\PopupsController;
 use Modules\Content\Presentation\Http\Controller\RedirectsController;
@@ -72,15 +73,25 @@ Route::prefix(AdminArea::PREFIX)
         // product searches come first: `products` is no item's id.
         Route::get('content/blog/products', [DocumentsController::class, 'products'])->name('content.admin.posts.products')->defaults('kind', 'post');
         Route::get('content/projects/products', [DocumentsController::class, 'products'])->name('content.admin.projects.products')->defaults('kind', 'project');
+        Route::get('content/partners/products', [DocumentsController::class, 'products'])->name('content.admin.partners.products')->defaults('kind', 'partner');
         Route::get('content/blog/categories', [BlogCategoriesController::class, 'index'])->name('content.admin.blog.categories');
         Route::post('content/blog/categories', [BlogCategoriesController::class, 'save'])->name('content.admin.blog.categories.add');
         Route::post('content/blog/categories/order', [BlogCategoriesController::class, 'order'])->name('content.admin.blog.categories.order');
         Route::post('content/blog/categories/{category}', [BlogCategoriesController::class, 'save'])->name('content.admin.blog.categories.save');
         Route::post('content/blog/categories/{category}/delete', [BlogCategoriesController::class, 'delete'])->name('content.admin.blog.categories.delete');
 
-        foreach (['page' => 'content/pages', 'post' => 'content/blog/posts', 'project' => 'content/projects'] as $kind => $path) {
+        // Content › Partners (changes-2026-12.md §2.5): its list and the strip's order are its own; a partner's page is a
+        // published item's, below. `order` is no partner's id.
+        Route::get('content/partners', [PartnersController::class, 'index'])->name('content.admin.partners');
+        Route::post('content/partners/order', [PartnersController::class, 'order'])->name('content.admin.partners.order');
+
+        foreach (['page' => 'content/pages', 'post' => 'content/blog/posts', 'project' => 'content/projects', 'partner' => 'content/partners'] as $kind => $path) {
             $name = "content.admin.{$kind}s";
-            Route::get($kind === 'post' ? 'content/blog' : $path, [DocumentsController::class, 'index'])->name($kind === 'post' ? 'content.admin.blog' : $name)->defaults('kind', $kind);
+
+            if ($kind !== 'partner') {
+                Route::get($kind === 'post' ? 'content/blog' : $path, [DocumentsController::class, 'index'])->name($kind === 'post' ? 'content.admin.blog' : $name)->defaults('kind', $kind);
+            }
+
             Route::get("{$path}/new", [DocumentsController::class, 'create'])->name("{$name}.create")->defaults('kind', $kind);
             Route::post($path, [DocumentsController::class, 'store'])->name("{$name}.store")->defaults('kind', $kind);
             Route::get("{$path}/{document}", [DocumentsController::class, 'edit'])->name("{$name}.edit")->defaults('kind', $kind);

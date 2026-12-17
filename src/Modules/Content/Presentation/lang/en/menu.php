@@ -13,6 +13,7 @@ return [
     'pages' => 'Pages',
     'blog' => 'Blog',
     'projects' => 'Projects',
+    'partners' => 'Our Clients and Dealerships',
     'policies' => 'Policies',
     'seo' => 'SEO',
     'redirects' => 'Redirects',
