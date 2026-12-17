@@ -12,8 +12,12 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Modules\Access\Application\Permission\AccessPermissions;
 use Modules\Inventory\Public\Contracts\InventoryApi;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdfRenderer;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdfView;
 use Modules\Sales\Application\SalesPermissions;
+use Modules\Sales\Infrastructure\Pdf\OrderPdfFormat;
 use Shared\Application\ActorContext;
+use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
 use Tests\Modules\Access\Support\AccessFixtures as Fx;
 use Tests\Modules\Access\Support\AdminBrowser;
@@ -464,5 +468,158 @@ describe('P3 · The packing slip', function () {
             // One phone: the account's as placed; an address keeps none (access.md amendment 89).
             ->and($props['contactPhone'])->toBe(DB::table('sales.orders')->where('id', $order)->value('customer_phone'))
             ->and($props)->not->toHaveKey('addressPhone');
+    });
+});
+
+/** A renderer that keeps the view it is given: the PDF's data is tested as data, not read back out of a PDF. */
+final class OrderPdfSpy implements OrderPdfRenderer
+{
+    public ?OrderPdfView $seen = null;
+
+    public function render(OrderPdfView $order, string $locale): string
+    {
+        $this->seen = $order;
+
+        return '%PDF-spy';
+    }
+}
+
+function orderPdfSpy(): OrderPdfSpy
+{
+    $spy = new OrderPdfSpy;
+    app()->instance(OrderPdfRenderer::class, $spy);
+
+    return $spy;
+}
+
+describe('Order PDF (changes-2026-12.md §6)', function () {
+    it('answers a PDF named for the order, in each language, never kept, and writes each download in the audit log', function () {
+        $order = orderScreensOrder();
+        $number = (string) DB::table('sales.orders')->where('id', $order)->value('number');
+        $browser = orderScreensStaff([SalesPermissions::ORDER_VIEW]);
+
+        $ar = $browser->get("/admin/orders/{$order}/pdf?lang=ar");
+        $en = $browser->get("/admin/orders/{$order}/pdf?lang=en");
+        $again = $browser->get("/admin/orders/{$order}/pdf?lang=en");
+
+        $ar->assertOk();
+        $en->assertOk();
+        expect($ar->getContent())->toStartWith('%PDF')
+            ->and($en->getContent())->toStartWith('%PDF')
+            ->and($ar->headers->get('Content-Type'))->toBe('application/pdf')
+            ->and($ar->headers->get('Content-Disposition'))->toBe('attachment; filename="order-'.$number.'.pdf"')
+            ->and($ar->headers->get('Cache-Control'))->toContain('no-store')
+            ->and($again->getContent())->toStartWith('%PDF');
+
+        $entries = DB::table('platform.audit_entries')->where('action', 'sales.order.pdf_downloaded')->where('subject_id', $order)->orderBy('id')->get();
+
+        expect($entries)->toHaveCount(3)
+            ->and(array_map(static fn (object $row): string => (string) json_encode(json_decode((string) $row->changes, true)['language']), $entries->all()))
+            ->toBe(['[null,"ar"]', '[null,"en"]', '[null,"en"]'])
+            ->and((string) $entries->first()?->store_id)->toBe(Fx::storeId('sa'));
+    });
+
+    it('refuses a reader of another store, one without the job, and a language that is neither', function () {
+        $order = orderScreensOrder();
+
+        orderScreensStaff([SalesPermissions::ORDER_VIEW], ['ae'])->get("/admin/orders/{$order}/pdf?lang=en")->assertNotFound();
+        orderScreensStaff([AccessPermissions::CUSTOMER_VIEW])->get("/admin/orders/{$order}/pdf?lang=en")->assertForbidden();
+        $reader = orderScreensStaff([SalesPermissions::ORDER_VIEW]);
+        $reader->get("/admin/orders/{$order}/pdf?lang=fr")->assertStatus(422);
+        $reader->get("/admin/orders/{$order}/pdf")->assertStatus(422);
+
+        expect(DB::table('platform.audit_entries')->where('action', 'sales.order.pdf_downloaded')->count())->toBe(0);
+    });
+
+    it('holds the email only while the order keeps one and the reader may view the customer', function () {
+        $order = orderScreensOrder();
+        $email = (string) DB::table('sales.orders')->where('id', $order)->value('customer_email');
+        $spy = orderPdfSpy();
+
+        orderScreensStaff([SalesPermissions::ORDER_VIEW, AccessPermissions::CUSTOMER_VIEW])->get("/admin/orders/{$order}/pdf?lang=en")->assertOk();
+        $withEmail = $spy->seen?->contactEmail;
+        orderScreensStaff([SalesPermissions::ORDER_VIEW])->get("/admin/orders/{$order}/pdf?lang=en")->assertOk();
+        $withoutJob = $spy->seen?->contactEmail;
+        // An anonymized customer: the email cleared on the order, the contact it kept still there.
+        DB::table('sales.orders')->where('id', $order)->update(['customer_email' => null]);
+        orderScreensStaff([SalesPermissions::ORDER_VIEW, AccessPermissions::CUSTOMER_VIEW])->get("/admin/orders/{$order}/pdf?lang=en")->assertOk();
+
+        expect($email)->not->toBe('')
+            ->and($withEmail)->toBe($email)
+            ->and($withoutJob)->toBeNull()
+            ->and($spy->seen?->contactEmail)->toBeNull()
+            ->and($spy->seen?->contactName)->toBe((string) DB::table('sales.orders')->where('id', $order)->value('customer_name'))
+            ->and($spy->seen?->contactPhone)->toBe((string) DB::table('sales.orders')->where('id', $order)->value('customer_phone'));
+    });
+
+    it('reads a fee still to be set, a map link when the address holds a pin, and none when it does not', function () {
+        $order = orderScreensOrder();
+        $spy = orderPdfSpy();
+        $browser = orderScreensStaff([SalesPermissions::ORDER_VIEW]);
+        $browser->get("/admin/orders/{$order}/pdf?lang=en")->assertOk();
+        $plain = $spy->seen;
+
+        DB::table('sales.orders')->where('id', $order)->update(['shipping_fee_pending' => true, 'shipping_fee_minor' => 0, 'ordered_carrier_id' => null, 'ordered_carrier_ar' => null, 'ordered_carrier_en' => null]);
+        $address = json_decode((string) DB::table('sales.orders')->where('id', $order)->value('address'), true);
+        $address['latitude'] = 24.713552;
+        $address['longitude'] = 46.675297;
+        DB::table('sales.orders')->where('id', $order)->update(['address' => json_encode($address)]);
+        $browser->get("/admin/orders/{$order}/pdf?lang=ar")->assertOk();
+
+        expect($plain?->mapLink)->toBeNull()
+            ->and($plain?->shippingFeePending)->toBeFalse()
+            ->and($plain?->lines)->toHaveCount(2)
+            ->and($plain?->lines[0]->code)->not->toBe('')
+            ->and($plain?->extra)->toBeNull()
+            ->and($spy->seen?->shippingFeePending)->toBeTrue()
+            ->and($spy->seen?->mapLink)->toBe('https://www.google.com/maps?q=24.713552,46.675297');
+    });
+
+    it('reads the carrier and tracking of a shipped order, the ordered carrier before it ships, and what is paid and due', function () {
+        $order = orderScreensOrder();
+        $spy = orderPdfSpy();
+        $browser = orderScreensStaff(ORDER_SCREENS_ALL);
+        $base = "/admin/orders/{$order}";
+        $browser->get("{$base}/pdf?lang=en")->assertOk();
+        $before = $spy->seen;
+
+        $browser->post("{$base}/approve");
+        $browser->post("{$base}/ship-unpaid", ['allow' => true]);
+        $browser->post("{$base}/ship", ['carrier_id' => Cx::serve()['carrier'], 'tracking_number' => 'TRK-123', 'tracking_link' => 'https://track.example/TRK-123']);
+        $browser->get("{$base}/pdf?lang=en")->assertOk();
+        $after = $spy->seen;
+
+        expect($before?->shipment)->toBe('NOT_SHIPPED')
+            ->and($before?->trackingNumber)->toBeNull()
+            ->and($before?->paid->minorUnits)->toBe(0)
+            ->and($before?->due->minorUnits)->toBe($before?->total->minorUnits)
+            ->and($after?->shipment)->toBe('SHIPPED')
+            ->and($after?->carrierEn)->not->toBeNull()
+            ->and($after?->trackingNumber)->toBe('TRK-123')
+            ->and($after?->trackingLink)->toBe('https://track.example/TRK-123')
+            ->and($after?->shippedAt)->not->toBeNull();
+    });
+
+    it('draws the page safely: a hostile name stays inert, the address breaks its lines, the labels follow the language, any currency exponent reads', function () {
+        $order = orderScreensOrder();
+        DB::table('sales.orders')->where('id', $order)->update(['customer_name' => '<b>x</b> {PAGENO}']);
+        $spy = orderPdfSpy();
+        orderScreensStaff([SalesPermissions::ORDER_VIEW])->get("/admin/orders/{$order}/pdf?lang=ar")->assertOk();
+        $view = $spy->seen;
+        expect($view)->not->toBeNull();
+        $render = static fn (string $locale): string => view('sales::order-pdf', ['order' => $view, 'locale' => $locale, 'rtl' => $locale === 'ar', 'f' => new OrderPdfFormat($locale), 'logo' => public_path('icons/email-logo.png')])->render();
+        $ar = $render('ar');
+        $en = $render('en');
+        $hasNewline = str_contains((string) $view?->address, "\n");
+
+        expect($ar)->not->toContain('<b>x</b>')
+            ->and($ar)->toContain('&lt;b&gt;x&lt;/b&gt;')
+            ->and($ar)->not->toContain('{PAGENO}')
+            ->and($ar)->toContain('الطلب')->and($ar)->toContain('عنوان التوصيل')
+            ->and($en)->toContain('Delivery address')->and($en)->not->toContain('عنوان التوصيل')
+            ->and($hasNewline)->toBeTrue()
+            ->and($ar)->toContain('<br>')
+            ->and((string) (new OrderPdfFormat('en'))->money(Money::of(12345, 'KWD'), 3, 'KWD'))->toContain('12.345')
+            ->and((string) (new OrderPdfFormat('en'))->money(Money::of(12345, 'JPY'), 0, 'JPY'))->toContain('12,345');
     });
 });

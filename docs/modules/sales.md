@@ -886,6 +886,22 @@ the order's store.
   vatRateBasisPoints, total, wayToPay, exponent}` — a packing slip's and an invoice's facts, the layout the
   screen's. Each line carries the variant's `code`, staff-only (catalog.md amendment 5(d)): an invoice handed
   to the customer leaves it out.
+- **`OrderPdf(orderId, language)`** → `OrderPdfFile{filename, content}`; `sales.order.view` in the order's store, as
+  `PrintOrder` (another store's order: `OrderNotFound`). **One read** builds `OrderPdfView` — **everything, the
+  codes and prices included** (changes-2026-12.md §6, owner 2026-12-17): `{storeId, store (both languages),
+  number, placedAt, status, shipment, payment, audience, contact name / phone / email, recipient, address, mapLink,
+  lines, grossSubtotal, netSubtotal, couponCode, couponDiscount, pointsUsed, pointsDiscount, goodsTotal, shipping,
+  vat, vatRateBasisPoints, total, wayToPay, paid, due, refunded, shippingFeePending, ordered carrier, shipped
+  carrier, trackingNumber, trackingLink, shippedAt, customerNote, extra}`. The **email** is left out once the order's
+  is cleared (an anonymized customer: the contact the order kept — name and phone — stays, as the packing slip),
+  and for staff who may not view that customer (as `ViewOrder`). `mapLink` is `https://www.google.com/maps?q=<lat>,<lng>`
+  when the address snapshot holds a pin, else null. `customerNote` is always null: **the shop takes no customer note at all and an order has no such field**, so the
+  note line waits for a note field that does not exist yet (it prints only once one is set). `extra` is a nullable `OrderPdfExtra{dealership, placedBy}` for the later dealerships and
+  "placed by staff" work (changes-2026-12.md §3, §4): a line each, drawn when set. The PDF is drawn by an
+  `OrderPdfRenderer` (Sales' own interface; Infrastructure's `MpdfOrderPdfRenderer`, the daily report's setup
+  copied — IBM Plex Sans Arabic, the logo, Latin digits, Arabic right to left) in the **language picked at
+  download** (`ar` or `en`), whatever the panel's; made on each press, **never stored**, named
+  `order-<number>.pdf`. **Each download is audited** (`sales.order.pdf_downloaded`, the language; pick P22).
 - **`ListReturns(?storeId, ?status, ?after)`** (handoff §14: Returns): one store (refused when not covered or not
   listed) or every store listed; one state (`REQUESTED` … `CLOSED`, any case), `CLOSED_ALL` — refused,
   withdrawn and closed together, the "Closed" tab (owner R1-50) — or all; newest asked first, **50 a
@@ -1132,6 +1148,13 @@ mark (R1-38). **On a phone, each order a card** — number, total, customer, whe
 
 **P3 · Print** — `/admin/orders/{id}/print` (`PrintOrder`): **one packing slip, with the codes**, for the
 warehouse (R1-47); the browser's own print. A customer gets no copy (§S8).
+
+**P3b · Download PDF** — `/admin/orders/{id}/pdf?lang=ar|en` (`OrderPdf`; changes-2026-12.md §6, owner
+2026-12-17): on **an order's page** (a "Download PDF" button) and in **each row's ⋯ menu** in the orders list, one
+button opening العربية / English (R3-6 (a)); the file in that language whatever the panel's, an attachment named
+`order-<number>.pdf`, never kept (`Cache-Control: no-store`). Any other `lang` is refused (422). The print page
+above stays for the warehouse. The customer's-note line waits for a note field that does not exist yet: the
+shop takes no customer note, so no order prints one today.
 
 **P4 · Edit an order** — `/admin/orders/{id}/edit`, **its own page** (R1-49): the lines with quantity boxes
 and Remove; **Add Product** — search by name or code in the order's store, each size with its values,

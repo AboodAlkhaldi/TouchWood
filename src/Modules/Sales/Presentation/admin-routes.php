@@ -23,6 +23,7 @@ Route::prefix(AdminArea::PREFIX)
         Route::get('orders/files/{media}', [OrdersController::class, 'file'])->name('sales.admin.orders.file');
         Route::get('orders/{order}', [OrdersController::class, 'show'])->name('sales.admin.orders.show');
         Route::get('orders/{order}/print', [OrdersController::class, 'print'])->name('sales.admin.orders.print');
+        Route::get('orders/{order}/pdf', [OrdersController::class, 'pdf'])->name('sales.admin.orders.pdf');
         Route::get('orders/{order}/edit', [OrdersController::class, 'edit'])->name('sales.admin.orders.edit');
         Route::get('orders/{order}/edit/sizes', [OrdersController::class, 'editSizes'])->name('sales.admin.orders.edit.sizes');
         Route::get('orders/{order}/edit/preview', [OrdersController::class, 'editPreview'])->name('sales.admin.orders.edit.preview');

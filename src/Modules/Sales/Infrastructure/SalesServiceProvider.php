@@ -31,6 +31,7 @@ use Modules\Platform\Public\Dto\MenuEntryDto;
 use Modules\Platform\Public\Enums\HomeBand;
 use Modules\Platform\Public\Events\StoreCreated;
 use Modules\Sales\Application\Query\Home\SalesHomeReads;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdfRenderer;
 use Modules\Sales\Application\Query\Own\OwnReads;
 use Modules\Sales\Application\Query\Staff\StaffReads;
 use Modules\Sales\Application\Query\Staff\StaffReturnReads;
@@ -67,6 +68,7 @@ use Modules\Sales\Infrastructure\Listener\ReleaseTryWhenNotAccepted;
 use Modules\Sales\Infrastructure\Listener\ReleaseTryWhenNotPaid;
 use Modules\Sales\Infrastructure\Listener\WithdrawRequestWhenCancelled;
 use Modules\Sales\Infrastructure\Media\SalesFilesUsage;
+use Modules\Sales\Infrastructure\Pdf\MpdfOrderPdfRenderer;
 use Modules\Sales\Infrastructure\Queue\DeleteExpiredQuotesJob;
 use Modules\Sales\Infrastructure\Queue\EmptyOldCartsJob;
 use Modules\Sales\Infrastructure\Queue\PushSalesRanksJob;
@@ -116,6 +118,8 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->bind(OwnReads::class, DatabaseOwnReads::class);
         $this->app->bind(StaffReads::class, DatabaseStaffReads::class);
         $this->app->bind(StaffReturnReads::class, DatabaseStaffReturnReads::class);
+        // An order's PDF through mPDF (changes-2026-12.md §6).
+        $this->app->bind(OrderPdfRenderer::class, MpdfOrderPdfRenderer::class);
         // Home's own reads, and its sections' shared figures, kept for the request answering (dashboard.md §6.2).
         $this->app->bind(SalesHomeReads::class, DatabaseSalesHomeReads::class);
         $this->app->scoped(SalesHome::class);
@@ -125,6 +129,7 @@ final class SalesServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__.'/Persistence/Migrations');
         $this->loadTranslationsFrom(dirname(__DIR__).'/Presentation/lang', 'sales');
+        $this->loadViewsFrom(dirname(__DIR__).'/Presentation/views', 'sales');
 
         $this->app->make(PermissionCatalog::class)->declare('sales', ...SalesPermissions::definitions());
         // The flat shipping fee, free shipping from and the return window (§1.10), on Platform's settings page.
