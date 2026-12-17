@@ -72,15 +72,26 @@ final readonly class StaffMessagesController
         ))->toArray(), self::WORDS);
     }
 
-    /** O4: New Message, its own page. */
-    public function create(Request $request, StoreChoices $choices): Response
+    /**
+     * O4: New Message, its own page. `customer` (a link from a customer's cart) opens it with that customer already
+     * chosen, when the writer may write to them in this store; any other, and it opens as if none was named.
+     */
+    public function create(Request $request, StoreChoices $choices, FindCustomersToMessageHandler $find): Response
     {
         $store = $choices->chosen(Inputs::text($request, 'store'), OpsPermissions::MESSAGE_SEND_ONE, OpsPermissions::MESSAGE_SEND_MANY) ?? throw new Unauthorized(OpsPermissions::MESSAGE_SEND_ONE);
+        $named = Inputs::text($request, 'customer');
+
+        try {
+            $customer = $named === null ? null : $find->one($store->id, $named);
+        } catch (DomainError|Unauthorized) {
+            $customer = null;
+        }
 
         return $this->page->render('Ops/Admin/Messages/New', (new MessageFormPageData(
             StoreChoiceData::listOf($choices->forJobs(OpsPermissions::MESSAGE_SEND_ONE)),
             StoreChoiceData::listOf($choices->forJobs(OpsPermissions::MESSAGE_SEND_MANY)),
             $store->code,
+            $customer === null ? null : $this->pages->customers([$customer])[0],
         ))->toArray(), self::WORDS);
     }
 
