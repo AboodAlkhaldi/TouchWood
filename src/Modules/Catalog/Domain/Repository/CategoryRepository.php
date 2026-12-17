@@ -47,6 +47,11 @@ interface CategoryRepository
     public function withImage(string $mediaId): array;
 
     /**
+     * @return list<string> the categories whose banner shows this media, as its photo or either artwork
+     */
+    public function withBanner(string $mediaId): array;
+
+    /**
      * Its place among its siblings in each of these stores (catalog.md §1.5): a store's own order.
      *
      * @param  list<string>  $storeIds

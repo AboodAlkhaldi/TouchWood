@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Query\Lists;
 
+use Modules\Catalog\Domain\ValueObject\CategoryBanner;
+
 /**
  * A category as the categories screen reads it (catalog.md §1.5, §4.4 S2): its own products only —
  * the screen adds what sits below it — and its place in one store's menu, the base store's beside it,
@@ -28,5 +30,9 @@ final readonly class CategoryRow
         public bool $forCompanies = true,
         public ?string $descriptionAr = null,
         public ?string $descriptionEn = null,
+        /** Its banner and the line under the slogan (changes-2026-12.md §5). */
+        public ?CategoryBanner $banner = null,
+        public ?string $bannerLineAr = null,
+        public ?string $bannerLineEn = null,
     ) {}
 }

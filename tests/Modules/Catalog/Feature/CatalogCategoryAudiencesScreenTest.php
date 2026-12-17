@@ -171,7 +171,8 @@ describe('the page', function () {
 
         Fx::asSystem(fn () => app(SetCategoryAudiencesHandler::class)->handle(new SetCategoryAudiences(Fx::storeId('sa'), $top, false, false)));
 
-        expect($own)->toBe(3)
+        // 4 since 2026-12-17: the store's default banner, read for whoever may manage the tree (changes-2026-12.md §5).
+        expect($own)->toBe(4)
             ->and(catalogAudienceScreenOwnQueries($browser, '/admin/categories?store=sa'))->toBe($own);
     });
 });
