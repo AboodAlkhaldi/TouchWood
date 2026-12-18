@@ -42,5 +42,7 @@ final class ShopCategoryPage extends Data
         public ?string $description = null,
         /** How many products the chosen filters show, every page of them: «Showing 1–24 of 918». */
         public int $total = 0,
+        /** The banner on top of the page, its own or inherited (changes-2026-12.md §5); none draws today's plain heading. */
+        public ?ShopBannerData $banner = null,
     ) {}
 }

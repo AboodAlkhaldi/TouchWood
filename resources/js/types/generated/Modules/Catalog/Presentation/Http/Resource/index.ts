@@ -33,6 +33,17 @@ export type AttributesPage = {
 attributes: AttributeData[],
 mayChange: boolean,
 };
+export type BannerData = {
+hasWords: boolean,
+photoMediaId: string | null,
+photo: string | null,
+artArMediaId: string | null,
+artAr: string | null,
+artEnMediaId: string | null,
+artEn: string | null,
+lineAr: string | null,
+lineEn: string | null,
+};
 export type BrandData = {
 id: string,
 number: number,
@@ -75,6 +86,7 @@ mayRank: boolean,
 mayChooseAudience: boolean,
 reached: ReachedProductData[] | null,
 reachedFor: string | null,
+defaultBanner: BannerData | null,
 };
 export type CategoryData = {
 id: string,
@@ -95,6 +107,7 @@ forIndividuals: boolean,
 forCompanies: boolean,
 descriptionAr: string | null,
 descriptionEn: string | null,
+banner: BannerData | null,
 };
 export type CategoryOptionData = {
 id: string,
@@ -360,6 +373,12 @@ alternate: string | null,
 alternateLocale: string | null,
 noindex: boolean,
 };
+export type ShopBannerData = {
+hasWords: boolean,
+image: Record<string, Record<string, string>>,
+slogan: string | null,
+line: string | null,
+};
 export type ShopBrandPage = {
 name: string,
 slug: string,
@@ -415,6 +434,7 @@ cardFacts: Record<string, Record<string, Record<string, any>>>,
 soldOut: boolean,
 description: string | null,
 total: number,
+banner: ShopBannerData | null,
 };
 export type ShopChoiceData = {
 id: string,

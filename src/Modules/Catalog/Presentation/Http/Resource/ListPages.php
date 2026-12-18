@@ -34,6 +34,7 @@ use Modules\Catalog\Application\Query\ProductsReached\ProductsReached;
 use Modules\Catalog\Application\Query\ProductsReached\ProductsReachedHandler;
 use Modules\Catalog\Application\Query\ViewAttribute\ViewAttribute;
 use Modules\Catalog\Application\Query\ViewAttribute\ViewAttributeHandler;
+use Modules\Catalog\Domain\ValueObject\CategoryBanner;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Contracts\StoreChoices;
 use Modules\Platform\Public\Dto\StoreDto;
@@ -104,7 +105,11 @@ final readonly class ListPages
         $offered = $this->choices->forJobs(...ListCategoriesHandler::STORE_JOBS);
         $chosen = $storeCode === null ? self::firstOn($offered) : self::storeIn($offered, $storeCode, CatalogPermissions::CATEGORY_RANK);
         $list = $this->categories->handle(new ListCategories($chosen?->id));
-        $images = $this->thumbnails->of(array_map(static fn (CategoryRow $category): ?string => $category->imageMediaId, $list->categories));
+        $images = $this->thumbnails->of([
+            ...array_map(static fn (CategoryRow $category): ?string => $category->imageMediaId, $list->categories),
+            ...array_merge(...array_map(static fn (CategoryRow $category): array => $category->banner?->mediaIds() ?? [], $list->categories)),
+            ...($list->defaultBanner?->mediaIds() ?? []),
+        ]);
         $below = self::productsBelow($list->categories);
 
         return new CategoriesPage(
@@ -116,6 +121,7 @@ final readonly class ListPages
                 $category->storeRank, $category->baseRank,
                 $category->forIndividuals, $category->forCompanies,
                 $category->descriptionAr, $category->descriptionEn,
+                self::banner($category->banner, $images, $category->bannerLineAr, $category->bannerLineEn),
             ), $list->categories),
             $chosen?->code,
             $chosen?->name->in($this->locale()),
@@ -125,6 +131,21 @@ final readonly class ListPages
             $list->mayChooseAudience,
             $reach === null ? null : $this->reached(ProductsReached::CATEGORY, $reach),
             $reach === null ? null : strtolower($reach),
+            self::banner($list->defaultBanner, $images),
+        );
+    }
+
+    /**
+     * @param  array<string, string>  $thumbs
+     */
+    private static function banner(?CategoryBanner $banner, array $thumbs, ?string $lineAr = null, ?string $lineEn = null): ?BannerData
+    {
+        return $banner === null ? null : new BannerData(
+            $banner->hasWords,
+            $banner->photoMediaId, $thumbs[$banner->photoMediaId ?? ''] ?? null,
+            $banner->artArMediaId, $thumbs[$banner->artArMediaId ?? ''] ?? null,
+            $banner->artEnMediaId, $thumbs[$banner->artEnMediaId ?? ''] ?? null,
+            $lineAr, $lineEn,
         );
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application\Query\ListCategories;
 
 use Modules\Catalog\Application\Query\Lists\CategoryRow;
+use Modules\Catalog\Domain\ValueObject\CategoryBanner;
 
 /**
  * The categories, in the English name's order (the screen builds the tree), and what the reader may do: change the tree (the job with
@@ -22,5 +23,7 @@ final readonly class CategoryList
         public bool $mayManage,
         public bool $mayRank,
         public bool $mayChooseAudience = false,
+        /** The chosen store's default banner (changes-2026-12.md §5), read for whoever may manage the tree. */
+        public ?CategoryBanner $defaultBanner = null,
     ) {}
 }

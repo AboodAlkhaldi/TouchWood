@@ -60,7 +60,8 @@ const PAGE_BUDGET_EXCEPTIONS = [
     // 60.1 KB once the shop's header gained its middle size (640-1023 px: the search on its own row, icons for the cart
     // and the account) and the phone's country chip; the owner accepted going a little over 60 KB (owner, 2026-11-27).
     // +0.5 KB from 2026-12-05 (owner's hover round and picks, shop-design.md §17-§19; a little over is accepted).
-    'resources/js/pages/Catalog/Storefront/Category.tsx' => 61_000,
+    // +0.5 KB from 2026-12-17 (owner: a little over is accepted for the category banner): 61.2 KB measured.
+    'resources/js/pages/Catalog/Storefront/Category.tsx' => 61_500,
     // 60.2 KB with the frame's additions of 2026-12-02 above (owner: a little over is accepted).
     // +0.5 KB from 2026-12-05 (owner's hover round and picks, shop-design.md §17-§19; a little over is accepted).
     'resources/js/pages/Sales/Storefront/Cart.tsx' => 61_000,
