@@ -22,4 +22,6 @@ enum StaffNotificationTopic: string
     case Returns = 'RETURNS';
     /** A bank transfer unchecked 72 hours after its receipt, or a payment not accepted - a refund owed (amendment 84). */
     case PaymentsToCheck = 'PAYMENTS_TO_CHECK';
+    /** A dealership's order email could not be sent: send it the order's PDF by hand (amendment 104; ops.md §1.6 S11). */
+    case DealershipEmails = 'DEALERSHIP_EMAILS';
 }

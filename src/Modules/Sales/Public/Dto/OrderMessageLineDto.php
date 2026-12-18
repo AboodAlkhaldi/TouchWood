@@ -22,5 +22,9 @@ final readonly class OrderMessageLineDto
         public bool $gift,
         /** The product's unit of sale when it was ordered (shop-design.md §10.7, P25): PIECE, SET, PAIR, METRE, CARTON or BOX. */
         public string $saleUnit = 'PIECE',
+        /** The size's code as sold (a dealership's email lists it, changes-2026-12.md §3.5 #3). */
+        public ?string $code = null,
+        /** The price of one, as sold; 0 for the gift. */
+        public ?Money $unitPrice = null,
     ) {}
 }

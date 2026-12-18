@@ -10,6 +10,7 @@ use LogicException;
 use Modules\Access\Public\Contracts\AccessApi;
 use Modules\Access\Public\Enums\StaffNotificationTopic;
 use Modules\Access\Public\Enums\StaffStatus;
+use Modules\Ops\Application\Messages\EmailAttachment;
 use Modules\Ops\Application\Messages\EmailSender;
 use Modules\Ops\Application\Messages\ListedPhoneCountries;
 use Modules\Ops\Application\Messages\MarketingReach;
@@ -24,7 +25,9 @@ use Modules\Ops\Domain\Repository\SentMessages;
 use Modules\Ops\Public\Enums\MessageKind;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\StoreDto;
+use Modules\Sales\Public\Contracts\OrderDocuments;
 use Modules\Sales\Public\Contracts\SalesReports;
+use Modules\Shipping\Public\Contracts\ShippingApi;
 use Shared\Domain\ValueObject\StoreId;
 
 /**
@@ -59,6 +62,8 @@ final readonly class EventSender
         private AlertLinks $links,
         private SalesReports $sales,
         private OrderUpdates $orderUpdates,
+        private ShippingApi $shipping,
+        private OrderDocuments $documents,
     ) {}
 
     /** @throws ProviderFailed for the queue to try again */
@@ -109,6 +114,67 @@ final readonly class EventSender
 
         $providerId = $this->emails->send($this->email($text, $store, $staff->locale, $staff->email, trim($staff->firstName.' '.$staff->lastName)));
         $this->sent->markSent($sentId, $providerId);
+    }
+
+    /**
+     * A dealership's email (§1.12: D1-D3; changes-2026-12.md §3.5) to the order email its row names, in the dealership's own
+     * language, read again now with the order. The new order's email carries the order's PDF in that language (P11).
+     *
+     * Nothing left to send - the store gone, the order ended or given to another dealership since (D1, D3), the dealership
+     * gone for D1 or D3 - removes the row, as an email's is. **What cannot be made** - the PDF or the order unreadable once its
+     * words are written, or the dealership gone for a "do not deliver" (D2), which must still reach it - marks the row FAILED
+     * and answers false, so the job raises S11 and staff send it by hand.
+     *
+     * @return bool false when the email could not be made (the row FAILED)
+     *
+     * @throws ProviderFailed for the queue to try again
+     */
+    public function emailDealership(EventMessage $message, string $partnerId, #[\SensitiveParameter] string $address, string $sentId): bool
+    {
+        if (! $this->due($sentId)) {
+            return true;
+        }
+
+        $store = $this->store($message);
+        $dealership = $store === null ? null : $this->shipping->dealership($store->storeId(), $partnerId);
+
+        if ($store !== null && $dealership === null && $message->kind === MessageKind::DealershipCancelled) {
+            $this->sent->markFailed($sentId);
+
+            return false;
+        }
+
+        $locale = $dealership?->emailLocale === 'en' ? 'en' : 'ar';
+        $name = $dealership === null ? '' : ($locale === 'en' ? $dealership->nameEn : $dealership->nameAr);
+        $text = $store === null || $dealership === null ? null : $this->writer->write($message, $store, $locale, $name);
+
+        if ($store === null || $text === null) {
+            $this->sent->forget($sentId);
+
+            return true;
+        }
+
+        $attachments = [];
+
+        if ($message->kind === MessageKind::DealershipNewOrder) {
+            $orderId = $message->string('orderId');
+            $number = $this->sales->orderForMessage($orderId, $locale)?->number;
+            $pdf = $number === null ? null : $this->documents->orderPdf($store->storeId(), $orderId, $locale);
+
+            if ($pdf === null) {
+                $this->sent->markFailed($sentId);
+
+                return false;
+            }
+
+            $attachments = [new EmailAttachment('order-'.$number.'.pdf', $pdf)];
+        }
+
+        $email = $this->email($text, $store, $locale, $address, $name);
+        $providerId = $this->emails->send(new OutgoingEmail($email->fromEmail, $email->fromName, $email->toEmail, $email->toName, $email->subject, $email->html, $email->text, attachments: $attachments));
+        $this->sent->markSent($sentId, $providerId);
+
+        return true;
     }
 
     /** @throws ProviderFailed for the queue to try again; a phone of no listed country too (the alert goes by WhatsApp) */

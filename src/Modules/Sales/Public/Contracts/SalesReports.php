@@ -29,7 +29,9 @@ interface SalesReports
      * **An order as its messages need it**: number, state, lines and totals as sold (or as edited), way to
      * pay, carrier and number, where it goes (the recipient and the address formatted), the reasons staff
      * gave — names and values in `locale` (`ar`; anything else reads as English). Null for none. The
-     * tracking link comes with stage 7's Shipping.
+     * tracking link comes with stage 7's Shipping. For a dealership's email (changes-2026-12.md §3.5 #3) also: each
+     * line's code and price of one, the dealership's partner id, who receives the money, the payment status and what
+     * is still due, the moment it was placed, the contact as the order keeps it and the map link to the address's pin.
      */
     public function orderForMessage(string $orderId, string $locale): ?OrderMessageDto;
 

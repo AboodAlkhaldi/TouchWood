@@ -108,10 +108,11 @@ it('refuses in the code first what the inbox CHECKs refuse', function (Closure $
     'a backslash a browser reads as another host' => [fn (string $c, StoreId $s) => InboxEntry::forCustomer('01jbzzzzzzzzzzzzzzzzzzzzzz', $c, $s, MessageKind::OrderTaken, 'ع', 'T', 'س', 'L', '/\elsewhere.test/', new DateTimeImmutable), 'link'],
 ]);
 
-it('keeps no code, link, text or address of a sent message: there is no column for one', function () {
+it('keeps no code, link or text of a sent message, and an address only for a dealership\'s email: there is no other column', function () {
     $columns = DB::table('information_schema.columns')->where('table_schema', 'ops')->where('table_name', 'sent_messages')->orderBy('column_name')->pluck('column_name')->all();
 
-    expect($columns)->toBe(['channel', 'created_at', 'customer_id', 'id', 'kind', 'provider_id', 'staff_id', 'status', 'store_id']);
+    // `to_address` is a dealership's order email (ops.md §1.12, §5), never a person's: sent_messages_dealership keeps it so.
+    expect($columns)->toBe(['channel', 'created_at', 'customer_id', 'id', 'kind', 'partner_id', 'provider_id', 'staff_id', 'status', 'store_id', 'to_address']);
 });
 
 it('records a sent message, and refuses in the database what may never be one', function (array $changes, string $constraint) {
@@ -142,6 +143,11 @@ it('records a sent message, and refuses in the database what may never be one', 
     'the bell' => [['channel' => 'BELL'], 'sent_messages_channel'],
     'an unknown status' => [['status' => 'LOST'], 'sent_messages_status'],
     'an empty provider id' => [['provider_id' => ''], 'sent_messages_provider_id'],
+    // A dealership's email (§1.12): the dealership and its address together, on its kinds alone, never with a person.
+    'an address on a customer\'s message' => [['to_address' => 'one@dealer.example'], 'sent_messages_dealership'],
+    'a dealership\'s email with no dealership' => [['kind' => 'dealership_new_order'], 'sent_messages_dealership'],
+    'a dealership on a customer\'s message' => [['partner_id' => '01jbzzzzzzzzzzzzzzzzzzzzzz', 'to_address' => 'one@dealer.example'], 'sent_messages_dealership'],
+    'a dealership\'s email with no store' => [['kind' => 'dealership_new_order', 'partner_id' => '01jbzzzzzzzzzzzzzzzzzzzzzz', 'to_address' => 'one@dealer.example', 'store_id' => null], 'sent_messages_dealership'],
 ]);
 
 it('refuses in the code first what a sent message may never be', function () {
@@ -153,7 +159,11 @@ it('refuses in the code first what a sent message may never be', function () {
         ->and(fn () => $message(MessageKind::OrderTaken, MessageChannel::Bell))->toThrow(InvalidOpsInput::class, 'channel')
         // An order message is never an SMS (ops.md §1.5: SMS never, but C18).
         ->and(fn () => $message(MessageKind::OrderTaken, MessageChannel::Sms))->toThrow(InvalidOpsInput::class, 'channel')
-        ->and(fn () => $message(MessageKind::OrderTaken, MessageChannel::Email, provider: ''))->toThrow(InvalidOpsInput::class, 'provider_id');
+        ->and(fn () => $message(MessageKind::OrderTaken, MessageChannel::Email, provider: ''))->toThrow(InvalidOpsInput::class, 'provider_id')
+        // A dealership's email names the dealership and its address (§1.12), and nothing else does.
+        ->and(fn () => $message(MessageKind::DealershipNewOrder, MessageChannel::Email))->toThrow(InvalidOpsInput::class, 'partner')
+        ->and(fn () => new SentMessage(strtolower((string) Str::ulid()), MessageKind::OrderTaken, null, null, null, MessageChannel::Email, null, SendStatus::Sent, new DateTimeImmutable, '01jbzzzzzzzzzzzzzzzzzzzzzz', 'one@dealer.example'))->toThrow(InvalidOpsInput::class, 'partner')
+        ->and(fn () => new SentMessage(strtolower((string) Str::ulid()), MessageKind::DealershipNewOrder, null, null, null, MessageChannel::Email, null, SendStatus::Sent, new DateTimeImmutable, '01jbzzzzzzzzzzzzzzzzzzzzzz', 'one@dealer.example'))->toThrow(InvalidOpsInput::class, 'partner');
 
     $customerId = Fx::customer();
     // Registering sent the customer's email-verification link, and left its own row.

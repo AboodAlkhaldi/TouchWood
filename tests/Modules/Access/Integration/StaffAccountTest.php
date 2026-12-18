@@ -359,6 +359,7 @@ describe('a staff member\'s own account', function () {
             'PAYMENT_PROBLEMS' => [false, true],
             'RETURNS' => [false, true],
             'PAYMENTS_TO_CHECK' => [false, true],
+            'DEALERSHIP_EMAILS' => [false, true],
         ])->and(fn () => app(UpdateOwnNotificationPreferencesHandler::class)->handle(new UpdateOwnNotificationPreferences(['GOSSIP' => ['email' => true, 'panel' => true]])))
             ->toThrow(InvalidAccessAttribute::class);
     });

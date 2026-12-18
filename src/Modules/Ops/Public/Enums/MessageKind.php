@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Ops\Public\Enums;
 
 /**
- * Every kind of message the system sends (ops.md §1.5 C1–C18, §1.6 S1–S10c), with the channels the spec
+ * Every kind of message the system sends (ops.md §1.5 C1–C18, §1.6 S1–S11, §1.12 D1–D3), with the channels the spec
  * fixes for it - never switchable per store (owner, round 1 #3). A staff member's own switches
  * (Access) still choose bell and email per topic; that is decided when an alert is sent, not here.
  *
@@ -58,6 +58,13 @@ enum MessageKind: string
     case SecurityEmailFailed = 'security_email_failed';
     case SecuritySmsFailed = 'security_sms_failed';
     case QueuedEmailRefused = 'queued_email_refused';
+    /** A dealership's email could not be sent (S11; changes-2026-12.md §3.5 #5, P12): staff send the PDF by hand. */
+    case DealershipEmailFailed = 'dealership_email_failed';
+
+    // Emails to a store's dealership (§1.12; changes-2026-12.md §3.5): to its order emails, in its own language, no bell.
+    case DealershipNewOrder = 'dealership_new_order';
+    case DealershipCancelled = 'dealership_cancelled';
+    case DealershipChanged = 'dealership_changed';
 
     // Written by staff (§1.7, §1.8), and the newsletter's double opt-in (§1.9).
     case OfferNotice = 'offer_notice';
@@ -108,6 +115,10 @@ enum MessageKind: string
             self::SecurityEmailFailed => 'S10',
             self::SecuritySmsFailed => 'S10b',
             self::QueuedEmailRefused => 'S10c',
+            self::DealershipEmailFailed => 'S11',
+            self::DealershipNewOrder => 'D1',
+            self::DealershipCancelled => 'D2',
+            self::DealershipChanged => 'D3',
             self::OfferNotice => '§1.7',
             self::StaffMessage => '§1.8',
             self::NewsletterConfirmation => '§1.9',
@@ -115,10 +126,16 @@ enum MessageKind: string
         };
     }
 
-    /** An alert to staff (§1.6), else a message to a customer (§1.5). */
+    /** An alert to staff (§1.6), else a message to a customer (§1.5) or a dealership (§1.12). */
     public function isForStaff(): bool
     {
         return str_starts_with($this->code(), 'S');
+    }
+
+    /** An email to a store's dealership (§1.12): to an outside address, never a person's bell. */
+    public function isForDealership(): bool
+    {
+        return str_starts_with($this->code(), 'D');
     }
 
     /**
@@ -134,6 +151,7 @@ enum MessageKind: string
      *   critical SMS is the gateway key's (owner, 2026-11-01).
      * - S10c, a queued email refused for everybody: the bell alone, as S10, for the email is what fails.
      * - C1, C4, C5: the customer's WhatsApp beside the bell and the email, to a verified phone (§9.10).
+     * - D1-D3: email alone, to the dealership's order emails (§1.12): it has no bell.
      *
      * @return list<MessageChannel>
      */
@@ -141,7 +159,7 @@ enum MessageKind: string
     {
         return match ($this) {
             self::Security => [MessageChannel::Email, MessageChannel::Sms, MessageChannel::Whatsapp],
-            self::NewsletterConfirmation => [MessageChannel::Email],
+            self::NewsletterConfirmation, self::DealershipNewOrder, self::DealershipCancelled, self::DealershipChanged => [MessageChannel::Email],
             self::AutoReply => [MessageChannel::Whatsapp],
             self::OrderTaken, self::OrderShipped, self::OrderDelivered => [MessageChannel::Bell, MessageChannel::Email, MessageChannel::Whatsapp],
             self::SecurityEmailFailed, self::SecuritySmsFailed, self::QueuedEmailRefused => [MessageChannel::Bell],

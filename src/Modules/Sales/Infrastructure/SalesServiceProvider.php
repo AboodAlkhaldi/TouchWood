@@ -32,6 +32,7 @@ use Modules\Platform\Public\Enums\HomeBand;
 use Modules\Platform\Public\Events\StoreCreated;
 use Modules\Sales\Application\Query\Home\SalesHomeReads;
 use Modules\Sales\Application\Query\OrderPdf\OrderPdfRenderer;
+use Modules\Sales\Application\Query\OrderPdf\SalesOrderDocuments;
 use Modules\Sales\Application\Query\Own\OwnReads;
 use Modules\Sales\Application\Query\Staff\CartReads;
 use Modules\Sales\Application\Query\Staff\StaffReads;
@@ -94,6 +95,7 @@ use Modules\Sales\Presentation\Http\Resource\CartsCustomerSection;
 use Modules\Sales\Presentation\Http\Resource\OrdersCustomerSection;
 use Modules\Sales\Presentation\Storefront\CartSection;
 use Modules\Sales\Presentation\Storefront\SalesFramePart;
+use Modules\Sales\Public\Contracts\OrderDocuments;
 use Modules\Sales\Public\Contracts\SalesApi;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Events\OrderCancelled;
@@ -124,6 +126,8 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->bind(StaffReturnReads::class, DatabaseStaffReturnReads::class);
         // An order's PDF through mPDF (changes-2026-12.md §6).
         $this->app->bind(OrderPdfRenderer::class, MpdfOrderPdfRenderer::class);
+        // The same PDF for another module: Ops attaches it to a dealership's email (changes-2026-12.md §3.5 #3, P11).
+        $this->app->bind(OrderDocuments::class, SalesOrderDocuments::class);
         // Home's own reads, and its sections' shared figures, kept for the request answering (dashboard.md §6.2).
         $this->app->bind(SalesHomeReads::class, DatabaseSalesHomeReads::class);
         $this->app->scoped(SalesHome::class);

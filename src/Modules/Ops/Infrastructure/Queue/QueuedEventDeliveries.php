@@ -45,13 +45,18 @@ final readonly class QueuedEventDeliveries implements EventDeliveries
         $this->jobs->dispatch((new SendEventWhatsAppJob($message, strtolower($customerId), $this->queued($message, MessageChannel::Whatsapp, $customerId, null)))->beforeCommit());
     }
 
+    public function emailDealership(EventMessage $message, string $partnerId, string $address): void
+    {
+        $this->jobs->dispatch((new SendDealershipEmailJob($message, strtolower($partnerId), $address, $this->queued($message, MessageChannel::Email, null, null, strtolower($partnerId), $address)))->beforeCommit());
+    }
+
     public function smsStaff(EventMessage $message, string $staffId, StaffNotificationTopic $topic, string $permission): void
     {
         $this->jobs->dispatch((new SendEventSmsJob($message, strtolower($staffId), $topic, $permission, $this->queued($message, MessageChannel::Whatsapp, null, $staffId)))->beforeCommit());
     }
 
     /** The message's row, QUEUED; its id. */
-    private function queued(EventMessage $message, MessageChannel $channel, ?string $customerId, ?string $staffId): string
+    private function queued(EventMessage $message, MessageChannel $channel, ?string $customerId, ?string $staffId, ?string $partnerId = null, ?string $address = null): string
     {
         $id = strtolower((string) Str::ulid());
 
@@ -65,6 +70,8 @@ final readonly class QueuedEventDeliveries implements EventDeliveries
             null,
             SendStatus::Queued,
             CarbonImmutable::now()->toDateTimeImmutable(),
+            $partnerId,
+            $address,
         ));
 
         return $id;

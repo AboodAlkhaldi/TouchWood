@@ -665,6 +665,7 @@ before Sales exists; Sales's build replaces the binding. **Replaced in step S10b
 | `OrderEdited` | `eventId`, `editId`, `orderId`, `storeId`, `customerId`, `occurredAt` — a staff edit before shipping (§1.7) |
 | `ReturnRequested`, `ReturnAccepted`, `ReturnRefused`, `ReturnReceived` | `eventId`, `returnId`, `orderId`, `storeId`, `customerId`, `occurredAt` — the customer asked; staff accepted, refused, received (§1.8) |
 | `PaymentRecorded`, `RefundRecorded` | `eventId`, `moneyRecordId`, `orderId`, `storeId`, `customerId`, `occurredAt` — money recorded on the order, in or back (§1.9): by staff here (`MoneyRecording`); an online payment on an order that exists, by stage 7's own handlers with the same event (payments.md) |
+| `DealershipAssigned` | `eventId`, `orderId`, `storeId`, `customerId`, `partnerId`, `previousPartnerId` (null for an order placed "to be arranged"), `occurredAt` — staff assigned or changed a dealership order's dealership before the hand-over (`AssignDealership`, §9.13 #4); the same dealership again publishes nothing. Ops tells the new one the order and the one before "Cancelled, do not deliver" (ops.md §1.12; changes-2026-12.md §3.5, owner 2026-12-17; §9.14) |
 
 **For Ops** (ops.md §1.5, §1.6, §2.3; the owner's go to the builders, 2026-10-28): the rows after `ReturnCompleted`,
 each recorded through the outbox inside its change's transaction — a change refused records nothing. A return
@@ -737,6 +738,21 @@ who may see them; amounts in the order's or the store's currency, never converte
 | `productSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductSalesPageDto` | **Each size's sales** in the orders placed in the range that count: units, and the lines' totals less their coupon and points shares (`ProductSaleDto{variantId, productId, units, revenue}`), the gift never; most sold first, then by size, keyset-paged (`units:variantId`), 1 to 1000. Returns are not taken off here: they come off revenue by their own day. An unknown store refused |
 | `productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductNetSalesPageDto` | **Each product's sales net of its refunds** (ops.md §1.10, the Excel "By category" sheet; the owner, 2026-10-30; go 2026-10-31): every product sold in the orders placed in the range that count, or with a piece in a return asked in it — `ProductNetSaleDto{productId, units, revenue, refunds, waitingRefunds}`: units and goods as `productSales` counts them (the gift never), and the goods refunded by those returns completed and estimated for those not finished, **exactly as `revenueByDay` counts them**, so the products add up to its totals. By product id, keyset-paged by it, 1 to 1000. An unknown store refused |
 | `productSalesTotals(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): ProductSalesTotalsDto` | **What `productSales` adds up to over the range** (ops.md §4.6): `{units, revenue}`, the same lines, to the unit. One query, however many sizes. An unknown store refused. **Added 2026-11-02 by the Ops builder:** the owner accepted changing Sales here with the Sales session offline, so a report's preview never walks a long sheet for its totals |
+
+**`orderForMessage` for a dealership's email** (changes-2026-12.md §3.5 #3, owner 2026-12-17; §9.14): `OrderMessageDto` also
+carries `dealershipPartnerId`, `moneyTo`, `paymentStatus` (`PaymentStatus`'s value from the money recorded now), `due`,
+`placedAt`, the contact as the order keeps it (`customerName`, `customerPhone`, `customerEmail`, null once cleared) and
+`mapLink` (Google Maps' link to the address's pin, when stored); each `OrderMessageLineDto` its `code` and `unitPrice`. All
+with defaults, so a caller written before reads as it did.
+
+### 2.6 An order's documents for another module — `Modules\Sales\Public\Contracts\OrderDocuments`
+
+Added for Ops' dealership email (changes-2026-12.md §3.5 #3, pick P11, owner 2026-12-17; §9.14). No permission of its own
+and **no audit entry**: the caller decides who receives the document and records the send (Ops' `ops.sent_messages`).
+
+| Method | Answers |
+|---|---|
+| `orderPdf(StoreId $store, string $orderId, string $locale): ?string` | **The order's PDF** of §6 (P3b) — the same document staff download, drawn by the same renderer (`OrderPdfViews` builds what both draw) — in `ar` or `en` (anything else reads as Arabic): its bytes, made now and never stored. The customer's email is on it while the order keeps one. Null for no such order; **an order of another store than the one named is refused** (`InvalidArgumentException`) |
 
 ## 3 · Use cases
 
@@ -1431,7 +1447,8 @@ digits at least (`SA-0001`).
 **Published, through the outbox** (handoff §4.5 — critical, ids only, §2.2): `OrderPlaced`,
 `OrderCancelled`, `OrderDelivered`, `ReturnCompleted`; and, for Ops (2026-10-28), `OrderApproved`, `OrderRejected`,
 `OrderEdited`, `OrderShipped`, `OrderCameBack`, `ReturnRequested`, `ReturnAccepted`, `ReturnRefused`,
-`ReturnReceived`, `PaymentRecorded`, `RefundRecorded` (§2.2). **Sales builds the shared outbox and
+`ReturnReceived`, `PaymentRecorded`, `RefundRecorded`; for Ops' dealership emails (changes-2026-12.md §3.5, owner
+2026-12-17), `DealershipAssigned` (§2.2). **Sales builds the shared outbox and
 `processed_events`** (platform.md §5.6): the first module publishing through it (B2B's
 `CompanyStatusChanged` is published without one, as built).
 
@@ -2249,3 +2266,22 @@ refunds through it, its reports and the dashboard (step 4).
    case; Ship, Correct Shipment and the hand-over's refusals; staff without the job; a carriers order after the switch; a
    coupon with a dealership fee); `EventMessagesTest` (C1 and C4's dealership lines, C4's title and subject);
    `OrderUpdatesByWhatsAppTest` (C4's dealership template, and none sent while it is not named).
+
+### 9.14 Dealerships mode: what Sales gives the dealership's emails (changes-2026-12.md §3.5, owner 2026-12-17) — built (step 3 of 4)
+
+Ops sends the emails (ops.md §1.12); Sales adds what they need, from its Public surface only:
+
+1. **`DealershipAssigned`** (§2.2): recorded through the outbox by `AssignDealership` inside its transaction, with the
+   dealership now and the one before. Rejections, cancellations, edits and placing keep their own events (`OrderRejected`,
+   `OrderCancelled`, `OrderEdited`, `OrderPlaced`); Ops reads the order's dealership from `orderForMessage`.
+2. **`orderForMessage`** gains the fields of §2.5's note: the codes and prices of one, the dealership's id, who receives the
+   money, the payment status and what is still due, the moment placed, the contact and the map link.
+3. **`OrderDocuments::orderPdf`** (§2.6): the §6 PDF for another module. `OrderPdfHandler`'s view building moved to
+   `OrderPdfViews`, which both use; the staff's download is unchanged (its email still shown only to staff who may view the
+   customer, its audit entry still written). The contract shows the order's email while the order keeps one, and writes
+   no audit entry: the send is recorded by Ops.
+4. **Not here:** the customer's own note on the order — no such field is stored yet (`OrderPdfView::$customerNote`), so the
+   dealership's email has no line for it.
+5. Tests: Ops' `DealershipEmailsTest` (placing, assigning, changing, rejecting, cancelling and editing through the outbox; the
+   PDF contract's store rule and null).
+
