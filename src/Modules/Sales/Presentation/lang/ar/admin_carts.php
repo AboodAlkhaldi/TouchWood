@@ -28,6 +28,7 @@ return [
         'message' => 'مراسلة',
         'call' => 'اتصال',
         'whatsapp' => 'واتساب',
+        'place' => 'تقديم طلب',
     ],
     'section' => [
         'title' => 'السلة',

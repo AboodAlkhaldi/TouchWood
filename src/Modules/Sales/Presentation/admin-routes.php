@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Sales\Presentation\Http\Controller\CartsController;
 use Modules\Sales\Presentation\Http\Controller\DealershipsReportController;
 use Modules\Sales\Presentation\Http\Controller\OrdersController;
+use Modules\Sales\Presentation\Http\Controller\PlaceForCustomerController;
 use Modules\Sales\Presentation\Http\Controller\ReturnsController;
 
 /*
@@ -56,6 +57,9 @@ Route::prefix(AdminArea::PREFIX)
         Route::get('reports/dealerships', [DealershipsReportController::class, 'index'])->name('sales.admin.dealerships-report');
         // Customers' carts, read only (changes-2026-12.md §4.2).
         Route::get('carts', [CartsController::class, 'index'])->name('sales.admin.carts');
+        // An order placed by staff for a customer, from their cart (changes-2026-12.md §4.3).
+        Route::get('customers/{customer}/place-order', [PlaceForCustomerController::class, 'show'])->name('sales.admin.place-order');
+        Route::post('customers/{customer}/place-order', [PlaceForCustomerController::class, 'place'])->name('sales.admin.place-order.place');
 
         Route::get('returns', [ReturnsController::class, 'index'])->name('sales.admin.returns');
         Route::get('returns/{return}', [ReturnsController::class, 'show'])->name('sales.admin.returns.show');

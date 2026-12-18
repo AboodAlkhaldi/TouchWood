@@ -17,6 +17,7 @@ return [
     'audience' => 'نوع العميل',
     'dealership' => 'الوكيل',
     'placed_by' => 'أنشأه',
+    'placed_by_team' => 'فريقنا',
     'customer' => 'العميل',
     'name' => 'الاسم',
     'phone' => 'الجوال',

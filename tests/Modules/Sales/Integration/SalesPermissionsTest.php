@@ -37,7 +37,7 @@ function salesStore(string $code): PermissionScope
     return PermissionScope::store(StoreId::fromString(Fx::storeId($code)));
 }
 
-it('declares the fifteen permissions of the spec', function () {
+it('declares the sixteen permissions of the spec', function () {
     $names = array_values(array_map(
         static fn (PermissionDefinitionDto $permission): string => $permission->name,
         array_filter(app(InMemoryPermissionCatalog::class)->all(), static fn (PermissionDefinitionDto $permission): bool => str_starts_with($permission->name, 'sales.')),
@@ -46,7 +46,7 @@ it('declares the fifteen permissions of the spec', function () {
 
     expect($names)->toBe([
         'sales.cart.manage', 'sales.cart.view', 'sales.guest_cart.manage', 'sales.order.approve', 'sales.order.cancel', 'sales.order.edit', 'sales.order.fulfil',
-        'sales.order.manage_own', 'sales.order.place', 'sales.order.view', 'sales.order.view_own', 'sales.payment.record', 'sales.return.manage',
+        'sales.order.manage_own', 'sales.order.place', 'sales.order.place_for_customer', 'sales.order.view', 'sales.order.view_own', 'sales.payment.record', 'sales.return.manage',
         'sales.settings.update', 'sales.system.run',
     ]);
 });
@@ -91,7 +91,7 @@ it('makes the staff jobs per store, under Orders, in the role\'s own store', fun
         ->and(app(Authorizer::class)->storesWith($name))->toEqual([StoreId::fromString(Fx::storeId('sa'))]);
 })->with([
     SalesPermissions::ORDER_VIEW, SalesPermissions::ORDER_APPROVE, SalesPermissions::ORDER_EDIT, SalesPermissions::ORDER_CANCEL,
-    SalesPermissions::ORDER_FULFIL, SalesPermissions::PAYMENT_RECORD, SalesPermissions::RETURN_MANAGE,
+    SalesPermissions::ORDER_FULFIL, SalesPermissions::PAYMENT_RECORD, SalesPermissions::RETURN_MANAGE, SalesPermissions::ORDER_PLACE_FOR_CUSTOMER,
 ]);
 
 it('keeps the money settings to admin roles, under Orders', function () {

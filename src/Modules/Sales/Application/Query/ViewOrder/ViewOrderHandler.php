@@ -19,6 +19,7 @@ use Modules\Sales\Application\Query\Own\OwnReturnRow;
 use Modules\Sales\Application\Query\Staff\EditRow;
 use Modules\Sales\Application\Query\Staff\HistoryRow;
 use Modules\Sales\Application\Query\Staff\MoneyRow;
+use Modules\Sales\Application\Query\Staff\PlacedByView;
 use Modules\Sales\Application\Query\Staff\StaffOrderView;
 use Modules\Sales\Application\Query\Staff\StaffReader;
 use Modules\Sales\Application\Query\Staff\StaffReads;
@@ -76,6 +77,7 @@ final readonly class ViewOrderHandler
         $ticks = $this->reads->ticks($orderId);
         $names = $this->reader->staff([
             $order['decided_by'] === null ? null : (string) $order['decided_by'], $order['cancelled_by'] === null ? null : (string) $order['cancelled_by'],
+            $order['placed_by'] === null ? null : (string) $order['placed_by'], $order['terms_confirmed_by'] === null ? null : (string) $order['terms_confirmed_by'],
             ...array_map(static fn (array $row): ?string => $row['recorded_by'] === null ? null : (string) $row['recorded_by'], $records),
             ...array_map(static fn (array $row): ?string => $row['voided_by'] === null ? null : (string) $row['voided_by'], $records),
             ...array_map(static fn (array $row): ?string => $row['by'] === null ? null : (string) $row['by'], $history),
@@ -147,6 +149,7 @@ final readonly class ViewOrderHandler
             $missing > 0 && $request === null && ! $inProgress && $order['money_to'] !== OrderDelivery::TO_DEALERSHIP && $this->requestable($order, $store),
             self::terms($order),
             OrderDeliveryView::of($order),
+            $order['placed_by'] === null ? null : new PlacedByView($name($order['placed_by']), (string) $order['placed_note'], $name($order['terms_confirmed_by'])),
         );
     }
 

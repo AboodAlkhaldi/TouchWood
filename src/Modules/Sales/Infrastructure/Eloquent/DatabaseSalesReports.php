@@ -106,6 +106,7 @@ final readonly class DatabaseSalesReports implements SalesReports
             (string) $order->customer_name, (string) $order->customer_phone,
             $order->customer_email === null ? null : (string) $order->customer_email,
             OrderPdfHandler::mapLink($address),
+            $order->placed_by !== null,
         );
     }
 

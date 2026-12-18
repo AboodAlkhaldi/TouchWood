@@ -173,7 +173,8 @@ final readonly class PayOnlineHandler
     {
         $quote = $this->quotes->lock($quoteId);
 
-        if ($quote === null || $quote->customerId !== $customerId || $quote->storeId !== $store->value) {
+        // A quote staff built for the customer is placed by staff only (changes-2026-12.md §4.3).
+        if ($quote === null || $quote->customerId !== $customerId || $quote->staffId !== null || $quote->storeId !== $store->value) {
             throw new QuoteNotFound;
         }
 

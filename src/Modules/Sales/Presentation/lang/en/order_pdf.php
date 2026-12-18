@@ -17,6 +17,7 @@ return [
     'audience' => 'Customer type',
     'dealership' => 'Dealership',
     'placed_by' => 'Placed by',
+    'placed_by_team' => 'Our team',
     'customer' => 'The customer',
     'name' => 'Name',
     'phone' => 'Phone',

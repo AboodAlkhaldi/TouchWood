@@ -15,6 +15,7 @@ final readonly class OrderPdfExtra
 {
     public function __construct(
         public ?OrderDeliveryView $delivery = null,
+        /** The staff member's name; an empty string when it is not to be shown ("Our team"); null: the customer placed it. */
         public ?string $placedBy = null,
     ) {}
 }

@@ -134,6 +134,7 @@ function eventMessagesSales(?OrderMessageDto $order, ?ReturnMessageDto $return =
         $order->subtotal, $order->couponDiscount, $order->pointsDiscount, $order->shipping, $order->vat, $order->total, $order->carrier, $order->trackingNumber, $order->rejectionReason, $order->cancelReason,
         $order->recipientName, $order->deliveryAddress, $order->trackingLink, $order->shippingFeePending, $order->isTest,
         $order->byDealership, $order->dealership, $order->dealershipPhones, $order->dealershipFeeAgreed,
+        placedByStaff: $order->placedByStaff,
     ));
     $sales->allows('returnForMessage')->andReturn($return);
     $sales->allows('moneyRecordForMessage')->andReturn($money);
@@ -406,6 +407,36 @@ describe('messages to customers (§1.5)', function () {
         'bank transfer' => ['BANK_TRANSFER', false],
         'staff will contact' => ['STAFF_CONTACT', false],
     ]);
+
+    it('says on C1 that our team placed the order for the customer, in the bell and the email, and never that a pay-online link order is paid (changes-2026-12.md §4.3)', function (string $way) {
+        $sara = Fx::customer('sara@example.test');
+        $base = eventMessagesOrder($sara, way: $way);
+        eventMessagesSales($order = new OrderMessageDto(
+            $base->orderId, $base->number, $base->storeId, $base->customerId, $base->locale, $base->status, $base->shipmentStatus, $base->wayToPay, $base->lines,
+            $base->subtotal, $base->couponDiscount, $base->pointsDiscount, $base->shipping, $base->vat, $base->total, $base->carrier, $base->trackingNumber,
+            $base->rejectionReason, $base->cancelReason, $base->recipientName, $base->deliveryAddress, placedByStaff: true,
+        ));
+
+        event(new OrderPlaced(eventMessagesId(), $order->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
+
+        $email = CapturedEmails::installed()->for('sara@example.test');
+        $bell = eventMessagesBell($sara)[0];
+
+        expect($email->text)->toContain('Our team placed this order for you.')
+            ->and(str_contains($email->text, 'is received.'))->toBeFalse()
+            ->and($bell->line_en)->toBe('We received your order and will review it soon. Our team placed this order for you.')
+            ->and((string) DB::table('ops.inbox_entries')->where('customer_id', $sara)->value('line_ar'))->toBe('استلمنا طلبك وسنراجعه قريبًا. قدّم فريقنا هذا الطلب نيابةً عنك.');
+    })->with(['online' => ['ONLINE'], 'staff will contact' => ['STAFF_CONTACT']]);
+
+    it('says nothing of our team on C1 of the customer\'s own order', function () {
+        $sara = Fx::customer('sara@example.test');
+        eventMessagesSales($order = eventMessagesOrder($sara));
+
+        event(new OrderPlaced(eventMessagesId(), $order->orderId, Fx::storeId('sa'), $sara, CarbonImmutable::now()));
+
+        expect(CapturedEmails::installed()->for('sara@example.test')->text)->not->toContain('Our team placed')
+            ->and(eventMessagesBell($sara)[0]->line_en)->toBe('We received your order and will review it soon.');
+    });
 
     it('shows where the order goes in the order-taken email only, in both languages: escaped, its line breaks kept, nothing in the bell', function () {
         $sara = Fx::customer('sara@example.test');

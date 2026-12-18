@@ -78,5 +78,7 @@ final readonly class OrderMessageDto
         public ?string $customerEmail = null,
         /** Google Maps' link to the address's pin, when the snapshot holds one. */
         public ?string $mapLink = null,
+        /** Placed by our team for the customer (changes-2026-12.md §4.3): C1 says so. */
+        public bool $placedByStaff = false,
     ) {}
 }

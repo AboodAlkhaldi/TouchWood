@@ -111,5 +111,7 @@ final readonly class StaffOrderView
         public ?AcceptedTerms $terms = null,
         /** By carriers or a dealership, the dealership and its phones, who receives the money (changes-2026-12.md §3.4, §3.7). */
         public ?OrderDeliveryView $delivery = null,
+        /** Placed by a staff member for the customer, with their note (changes-2026-12.md §4.3); null for the customer's own. */
+        public ?PlacedByView $placedBy = null,
     ) {}
 }

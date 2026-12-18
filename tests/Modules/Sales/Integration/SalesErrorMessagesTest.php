@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Lang;
 use Modules\Sales\Domain\Exception\AddressInOtherStore;
 use Modules\Sales\Domain\Exception\AddressNotUsable;
+use Modules\Sales\Domain\Exception\BlockerNotPassed;
 use Modules\Sales\Domain\Exception\CheckoutTryNotFound;
 use Modules\Sales\Domain\Exception\DealershipHasMoney;
 use Modules\Sales\Domain\Exception\InvalidOrderChange;
@@ -83,6 +84,7 @@ function salesErrors(): array
         'TestOrderNotShippable' => [new TestOrderNotShippable, 'sales.test_order_not_shippable', ErrorCategory::Invalid],
         'OnlinePaymentNotVoidable' => [new OnlinePaymentNotVoidable, 'sales.online_payment_not_voidable', ErrorCategory::Invalid],
         'TooManyWaitingOrders' => [new TooManyWaitingOrders(3), 'sales.too_many_waiting_orders', ErrorCategory::Conflict],
+        'BlockerNotPassed' => [new BlockerNotPassed('EMAIL_NOT_VERIFIED'), 'sales.blocker_not_passed', ErrorCategory::Invalid],
         'QuoteNotFound' => [new QuoteNotFound, 'sales.quote_not_found', ErrorCategory::NotFound],
         'QuoteExpired' => [new QuoteExpired, 'sales.quote_expired', ErrorCategory::Conflict],
         'QuoteChanged' => [new QuoteChanged, 'sales.quote_changed', ErrorCategory::Conflict],
@@ -124,7 +126,7 @@ it('checks every error in the module\'s folder, and the folder holds them all', 
     $listed = array_map(static fn (array $row): string => $row[0]::class, array_values(salesErrors()));
     sort($listed);
 
-    expect(salesErrorClassesInFolder())->toHaveCount(38)
+    expect(salesErrorClassesInFolder())->toHaveCount(39)
         ->and(salesErrorClassesInFolder())->toBe($listed);
 });
 

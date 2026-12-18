@@ -55,5 +55,7 @@ final readonly class NewOrder
         public ?AcceptedTerms $terms = null,
         /** By carriers or a dealership, and who receives the money (changes-2026-12.md §3.4, §3.6); null: carriers, the store. */
         public ?OrderDelivery $delivery = null,
+        /** Placed by a staff member for the customer, with their note; the terms confirmed by them (changes-2026-12.md §4.3). */
+        public ?PlacedByStaff $placedBy = null,
     ) {}
 }

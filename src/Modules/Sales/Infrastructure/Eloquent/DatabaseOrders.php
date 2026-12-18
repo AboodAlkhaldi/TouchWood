@@ -17,6 +17,7 @@ use Modules\Sales\Domain\Model\OrderForEdit;
 use Modules\Sales\Domain\Model\OrderLine;
 use Modules\Sales\Domain\Model\OrderShipping;
 use Modules\Sales\Domain\Model\OrderState;
+use Modules\Sales\Domain\Model\PlacedByStaff;
 use Modules\Sales\Domain\Model\PlacedOrder;
 use Modules\Sales\Domain\Model\Shipment;
 use Modules\Sales\Domain\Repository\Orders;
@@ -86,6 +87,10 @@ final readonly class DatabaseOrders implements Orders
             ...self::dealershipColumns($order->delivery),
             'dealership_fee_agreed' => $order->delivery->feeAgreed ?? false,
             'money_to' => $order->delivery->moneyTo ?? OrderDelivery::TO_STORE,
+            // Placed by staff for the customer, the terms confirmed by them by phone (changes-2026-12.md §4.3, P27, P28).
+            'placed_by' => $order->placedBy?->staffId,
+            'placed_note' => $order->placedBy?->note,
+            'terms_confirmed_by' => $order->terms === null ? null : $order->placedBy?->staffId,
         ]);
 
         $this->insertLines($order->id, $order->storeId, $order->lines);
@@ -404,6 +409,12 @@ final readonly class DatabaseOrders implements Orders
     public function setShippingFee(string $orderId, OrderShipping $shipping, int $orderTotal): void
     {
         $this->db->table('sales.orders')->where('id', $orderId)->update([...self::shippingColumns($shipping), 'order_total_minor' => $orderTotal, 'due_minor' => $orderTotal]);
+    }
+
+    public function forgetPlacedNotes(string $customerId): void
+    {
+        $this->db->table('sales.orders')->where('customer_id', $customerId)->whereNotNull('placed_note')
+            ->where('placed_note', '<>', PlacedByStaff::NOTE_FORGOTTEN)->update(['placed_note' => PlacedByStaff::NOTE_FORGOTTEN]);
     }
 
     public function forgetEmail(string $customerId): void

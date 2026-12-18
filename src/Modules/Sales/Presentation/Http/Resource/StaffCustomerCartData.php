@@ -24,5 +24,7 @@ final class StaffCustomerCartData extends Data
         public string $updatedAt,
         public ?string $phone,
         public bool $mayMessage,
+        /** "Place an order" for the customer from this cart: `sales.order.place_for_customer` in the store (changes-2026-12.md §4.3). */
+        public bool $mayPlace = false,
     ) {}
 }

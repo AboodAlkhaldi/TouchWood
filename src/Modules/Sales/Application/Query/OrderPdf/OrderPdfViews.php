@@ -63,8 +63,25 @@ final readonly class OrderPdfViews
             OrderShippingView::feeOpen($order),
             $text('ordered_carrier_ar'), $text('ordered_carrier_en'), $text('carrier_ar'), $text('carrier_en'),
             $text('tracking_number'), $text('tracking_link'), $at($text('shipped_at')),
-            extra: new OrderPdfExtra(OrderDeliveryView::of($order)),
+            extra: new OrderPdfExtra(OrderDeliveryView::of($order), $this->placedBy($order)),
         );
+    }
+
+    /**
+     * "Placed by <staff>" on an order a staff member placed for the customer (changes-2026-12.md §4.3, §6.2 #1): their name
+     * as the reader may see it, an empty string when it is not to be shown ("Our team"), null for the customer's own order.
+     *
+     * @param  array<string, mixed>  $order
+     */
+    private function placedBy(array $order): ?string
+    {
+        if (($order['placed_by'] ?? null) === null) {
+            return null;
+        }
+
+        $id = strtolower((string) $order['placed_by']);
+
+        return $this->reader->staff([$id])[$id] ?? '';
     }
 
     private static function words(mixed $value): string

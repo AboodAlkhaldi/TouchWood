@@ -11,7 +11,7 @@ use Modules\Sales\Domain\Repository\Orders;
 
 /**
  * Access anonymized an account (sales.md §1.12, §6): its carts, in every store, are deleted, and its
- * orders' email is cleared — their name, phone and address stay (a financial record). From the queue,
+ * orders' email is cleared, and the note of an order staff placed for them — their name, phone and address stay (a financial record). From the queue,
  * retried on failure; done once however many times it runs — no cart stays no cart, no email stays none.
  */
 final class ForgetCustomer implements ShouldQueue
@@ -31,5 +31,7 @@ final class ForgetCustomer implements ShouldQueue
     {
         $this->carts->deleteForCustomer(strtolower($event->customerId));
         $this->orders->forgetEmail(strtolower($event->customerId));
+        // The note of an order staff placed for them may name them (changes-2026-12.md §4.3).
+        $this->orders->forgetPlacedNotes(strtolower($event->customerId));
     }
 }

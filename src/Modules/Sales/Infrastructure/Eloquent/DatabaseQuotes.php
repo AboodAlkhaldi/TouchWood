@@ -34,6 +34,7 @@ final readonly class DatabaseQuotes implements Quotes
             'expires_at' => Moment::of($quote->expiresAt),
             'created_at' => Moment::of($quote->createdAt),
             'cart_version' => $quote->cartVersion,
+            'staff_id' => $quote->staffId,
         ]);
     }
 
@@ -48,6 +49,8 @@ final readonly class DatabaseQuotes implements Quotes
             ->where('store_id', strtolower($storeId))->where('customer_id', strtolower($customerId))->where('address_id', strtolower($addressId))
             ->where('way_to_pay', $wayToPay)->where('use_points', $usePoints)->where('points_asked', $pointsAsked)
             ->where('cart_version', $cartVersion)->where('expires_at', '>', Moment::of($after))
+            // The customer's own: one staff built for them is never reused by their checkout (changes-2026-12.md §4.3).
+            ->whereNull('staff_id')
             ->orderByDesc('id')->first());
     }
 
@@ -85,6 +88,7 @@ final readonly class DatabaseQuotes implements Quotes
             CarbonImmutable::parse((string) $row->expires_at),
             CarbonImmutable::parse((string) $row->created_at),
             (int) $row->cart_version,
+            $row->staff_id === null ? null : (string) $row->staff_id,
         );
     }
 
