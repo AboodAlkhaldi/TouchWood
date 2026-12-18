@@ -166,7 +166,7 @@ it('offers a Super Admin every store\'s report, its days in the base store\'s ti
     $browser->get('/admin/reports/revenue?store=all&from=2026-10-01&to=2026-10-02&by=month')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
         ->where('refusal', null)
         ->where('preview.downloadUrl', '/admin/reports/revenue/download?store=all&from=2026-10-01&to=2026-10-02&by=month')
-        ->has('preview.sheets', 4));
+        ->has('preview.sheets', 5));
 });
 
 it('offers the menu entry, under its own section, only to whoever may read a report', function () {

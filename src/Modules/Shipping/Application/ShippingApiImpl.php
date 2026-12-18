@@ -283,6 +283,11 @@ final readonly class ShippingApiImpl implements ShippingApi
         return $this->dealerships->mode($store->value)['mode'];
     }
 
+    public function dealershipStores(array $stores): array
+    {
+        return $stores === [] ? [] : $this->dealerships->dealershipStores(array_map(static fn (StoreId $store): string => $store->value, $stores));
+    }
+
     public function staffContactOnly(StoreId $store): bool
     {
         return $this->dealerships->mode($store->value)['staffContactOnly'];

@@ -57,6 +57,22 @@ return [
         'page' => 'Page',
         'orders' => 'Orders',
     ],
+    // A dealership's Money block (changes-2026-12.md §3.8 #1): its orders and money over the days chosen.
+    'money' => [
+        'title' => 'Money',
+        'body' => 'Its orders placed in these days that count, what it was marked paid and the refunds through it. None of it is money the store received.',
+        'days' => 'Days',
+        'any_date' => 'Choose Days',
+        'preset_today' => 'Today',
+        'preset_week' => 'Last 7 Days',
+        'preset_month' => 'Last 30 Days',
+        'preset_month_to_date' => 'Month to Date',
+        'days_helper' => 'Days are read in the store\'s own time.',
+        'orders' => 'Orders',
+        'orders_total' => 'Orders total',
+        'paid_to' => 'Paid to the dealership',
+        'refunds_through' => 'Refunds through it',
+    ],
     'form' => [
         'emails' => 'Order emails',
         'emails_help' => 'Where its orders are sent: 1 to 3 addresses.',

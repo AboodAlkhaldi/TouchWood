@@ -63,7 +63,7 @@ final readonly class DatabaseStaffReturnReads implements StaffReturnReads
     public function returnOf(string $returnId): ?array
     {
         $row = $this->db->table('sales.returns AS r')->join('sales.orders AS o', 'o.id', '=', 'r.order_id')
-            ->where('r.id', $returnId)->first(['r.*', 'o.number', 'o.customer_id', 'o.currency_code']);
+            ->where('r.id', $returnId)->first(['r.*', 'o.number', 'o.customer_id', 'o.currency_code', 'o.money_to']);
 
         return $row instanceof stdClass ? (array) $row : null;
     }

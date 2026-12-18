@@ -39,7 +39,7 @@ const DealershipDialog = lazy(() => import('./ShipmentDialogs').then((module) =>
 | and the history in plain sentences (R2-28). A button out of reach says why; a job not held shows none.
 */
 
-type Dialog = 'reject' | 'cancel' | 'ship' | 'correct' | 'fee' | 'dealership' | 'came_back' | 'payment' | 'refund' | { void: MoneyRecordData } | null;
+type Dialog = 'reject' | 'cancel' | 'ship' | 'correct' | 'fee' | 'dealership' | 'came_back' | 'payment' | 'refund' | 'dealership_payment' | 'dealership_refund' | { void: MoneyRecordData } | null;
 
 const CLOSED = ['REJECTED', 'CANCELLED', 'COMPLETED', 'UNDELIVERED'];
 
@@ -68,6 +68,8 @@ export default function Show(order: OrderPage) {
     const noDealership = delivery !== null && delivery.partnerId === null;
     const unpaidToHand = delivery !== null && delivery.moneyTo === 'STORE' && unpaidToShip;
     const mayAssign = delivery !== null && a.mayFulfil && (waiting || approved) && notShipped;
+    // The customer pays the dealership (changes-2026-12.md §3.6): its money is marked paid to it, never recorded as ours.
+    const toDealership = delivery?.moneyTo === 'DEALERSHIP';
 
     // The next step, by the order's state (R2-26): what staff most often do here.
     const main =
@@ -192,7 +194,7 @@ export default function Show(order: OrderPage) {
                     <div className="grid min-w-0 content-start gap-4">
                         <Lines order={order} />
                         <Totals order={order} />
-                        <MoneyCard order={order} busy={busy} post={post} onRecord={() => setDialog('payment')} onRefund={() => setDialog('refund')} onVoid={(record) => setDialog({ void: record })} />
+                        <MoneyCard order={order} busy={busy} post={post} onRecord={() => setDialog(toDealership ? 'dealership_payment' : 'payment')} onRefund={() => setDialog(toDealership ? 'dealership_refund' : 'refund')} onVoid={(record) => setDialog({ void: record })} />
                         {order.attempts !== null && order.attempts.length > 0 ? <OnlinePayments order={order} /> : null}
                         <History order={order} />
                     </div>
@@ -216,6 +218,8 @@ export default function Show(order: OrderPage) {
             {dialog === 'came_back' ? <CameBackDialog open onOpenChange={close} url={`${base}/came-back`} lines={order.lines} /> : null}
             {dialog === 'payment' ? <MoneyDialog open onOpenChange={close} url={`${base}/payment`} kind="payment" amount={order.owed} zone={order.storeTimezone} exponent={order.exponent} initial={order.owedDecimal} feePending={feePending} /> : null}
             {dialog === 'refund' ? <MoneyDialog open onOpenChange={close} url={`${base}/refund`} kind="refund" amount={order.held} zone={order.storeTimezone} exponent={order.exponent} /> : null}
+            {dialog === 'dealership_payment' ? <MoneyDialog open onOpenChange={close} url={`${base}/dealership-payment`} kind="dealership_payment" amount={order.owed} zone={order.storeTimezone} exponent={order.exponent} initial={order.owedDecimal} feePending={feePending} /> : null}
+            {dialog === 'dealership_refund' ? <MoneyDialog open onOpenChange={close} url={`${base}/dealership-refund`} kind="dealership_refund" amount={order.held} zone={order.storeTimezone} exponent={order.exponent} /> : null}
             {dialog !== null && typeof dialog === 'object' ? <VoidDialog open onOpenChange={close} url={`${base}/void`} kind={dialog.void.kind} record={dialog.void.id} /> : null}
         </AdminLayout>
     );
@@ -394,6 +398,9 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
     const { locale } = usePage<SharedProps>().props;
     const may = order.actions.mayRecordMoney;
     const edit = order.actions.mayEdit;
+    // An order whose money goes to its dealership offers its own two in place of Record Payment and Record Refund (§3.6).
+    const toDealership = order.delivery?.moneyTo === 'DEALERSHIP';
+    const noDealership = toDealership && order.delivery?.partnerId === null;
     const clock = (iso: string) => new Intl.DateTimeFormat(intlLocale(locale), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: order.storeTimezone }).format(new Date(iso));
 
     return (
@@ -403,11 +410,23 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
             action={
                 may ? (
                     <span className="flex flex-wrap gap-2">
-                        <ActionButton size="sm" variant="outline" disabledReason={order.paymentInProgress ? t(`${W}.why.confirming`) : order.owed.minor === 0 ? t(`${W}.why.nothing_owed`) : undefined} onClick={onRecord} data-test="record-payment">
-                            {t(`${W}.action.payment`)}
+                        <ActionButton
+                            size="sm"
+                            variant="outline"
+                            disabledReason={order.paymentInProgress ? t(`${W}.why.confirming`) : noDealership ? t(`${W}.why.dealership_first`) : order.owed.minor === 0 ? t(`${W}.why.nothing_owed`) : undefined}
+                            onClick={onRecord}
+                            data-test={toDealership ? 'dealership-payment' : 'record-payment'}
+                        >
+                            {t(`${W}.action.${toDealership ? 'dealership_payment' : 'payment'}`)}
                         </ActionButton>
-                        <ActionButton size="sm" variant="outline" disabledReason={order.held.minor === 0 ? t(`${W}.why.nothing_held`) : undefined} onClick={onRefund} data-test="record-refund">
-                            {t(`${W}.action.refund`)}
+                        <ActionButton
+                            size="sm"
+                            variant="outline"
+                            disabledReason={noDealership ? t(`${W}.why.dealership_first`) : order.held.minor === 0 ? t(`${W}.why.nothing_held`) : undefined}
+                            onClick={onRefund}
+                            data-test={toDealership ? 'dealership-refund' : 'record-refund'}
+                        >
+                            {t(`${W}.action.${toDealership ? 'dealership_refund' : 'refund'}`)}
                         </ActionButton>
                     </span>
                 ) : undefined
@@ -456,7 +475,15 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
                         <li key={`${record.kind}-${record.id}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-copy-14" data-test="money-record">
                             <span className={record.voidedAt === null ? 'grid gap-0.5' : 'grid gap-0.5 text-muted-foreground line-through'}>
                                 <span>
-                                    {t(`${W}.show.${record.kind === 'REFUND' ? 'refund_record' : 'payment_record'}`)} · <Money value={record.amount} /> · {t(`${W}.money_way.${record.way}`)}
+                                    {record.way === 'DEALERSHIP' ? (
+                                        <>
+                                            {t(`${W}.show.${record.kind === 'REFUND' ? 'dealership_refund_record' : 'dealership_payment_record'}`)} · <Money value={record.amount} />
+                                        </>
+                                    ) : (
+                                        <>
+                                            {t(`${W}.show.${record.kind === 'REFUND' ? 'refund_record' : 'payment_record'}`)} · <Money value={record.amount} /> · {t(`${W}.money_way.${record.way}`)}
+                                        </>
+                                    )}
                                     {record.reference === null ? null : (
                                         <>
                                             {' · '}

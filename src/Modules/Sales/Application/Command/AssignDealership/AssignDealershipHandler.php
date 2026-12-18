@@ -11,11 +11,13 @@ use Modules\Platform\Public\Dto\AuditChanges;
 use Modules\Sales\Application\Order\OrderAccess;
 use Modules\Sales\Application\Order\OrderUndoing;
 use Modules\Sales\Application\SalesPermissions;
+use Modules\Sales\Domain\Exception\DealershipHasMoney;
 use Modules\Sales\Domain\Exception\InvalidOrderChange;
 use Modules\Sales\Domain\Exception\InvalidSalesAttribute;
 use Modules\Sales\Domain\Exception\OrderNotFound;
 use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderState;
+use Modules\Sales\Domain\Repository\MoneyRecords;
 use Modules\Sales\Domain\Repository\Orders;
 use Modules\Sales\Public\Events\DealershipAssigned;
 use Modules\Shipping\Public\Contracts\ShippingApi;
@@ -43,10 +45,11 @@ final readonly class AssignDealershipHandler
         private ShippingApi $shipping,
         private ConnectionInterface $db,
         private Outbox $outbox,
+        private MoneyRecords $money,
     ) {}
 
     /**
-     * @throws Unauthorized|InvalidSalesAttribute|OrderNotFound|InvalidOrderChange
+     * @throws Unauthorized|InvalidSalesAttribute|OrderNotFound|InvalidOrderChange|DealershipHasMoney
      */
     public function handle(AssignDealership $command): void
     {
@@ -70,6 +73,11 @@ final readonly class AssignDealershipHandler
 
             if ($before === $dealership->partnerId) {
                 return;
+            }
+
+            // Money marked paid to the dealership, or refunded through it, stays its: voided first (changes-2026-12.md §3.6).
+            if ($before !== null && $this->money->hasDealershipMoney($order->id)) {
+                throw new DealershipHasMoney;
             }
 
             $this->orders->assignDealership($order->id, new OrderDelivery(

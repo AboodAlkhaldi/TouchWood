@@ -6,6 +6,7 @@ namespace Modules\Sales\Infrastructure\Eloquent;
 
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
@@ -17,6 +18,7 @@ use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Domain\Service\OrderStatuses;
 use Modules\Sales\Domain\Service\ReturnRefunds;
 use Modules\Sales\Public\Contracts\SalesReports;
+use Modules\Sales\Public\Dto\DealershipMoneyDto;
 use Modules\Sales\Public\Dto\MoneyByWayDto;
 use Modules\Sales\Public\Dto\MoneyDayDto;
 use Modules\Sales\Public\Dto\MoneyDaysDto;
@@ -33,6 +35,7 @@ use Modules\Sales\Public\Dto\RevenueDayDto;
 use Modules\Sales\Public\Dto\SalesCountsDto;
 use Modules\Sales\Public\Dto\TransfersWaitingDto;
 use Modules\Sales\Public\Dto\WaitingRefundDto;
+use Modules\Sales\Public\Enums\MoneyScope;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
 use Shared\Infrastructure\Persistence\Ulids;
@@ -139,14 +142,14 @@ final readonly class DatabaseSalesReports implements SalesReports
         ) : null;
     }
 
-    public function counts(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): SalesCountsDto
+    public function counts(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): SalesCountsDto
     {
         if ($from >= $to) {
             return new SalesCountsDto(0, 0, 0, 0, 0, 0, 0);
         }
 
         [$f, $t] = [Moment::of($from), Moment::of($to)];
-        $row = $this->db->table('sales.orders')
+        $row = self::scoped($this->db->table('sales.orders'), $scope)
             ->selectRaw(
                 'count(*) FILTER (WHERE (placed_at >= ? AND placed_at < ?)) AS placed,'
                 ." count(*) FILTER (WHERE (placed_at >= ? AND placed_at < ?) AND status NOT IN ('CANCELLED', 'REJECTED', 'UNDELIVERED')) AS counted,"
@@ -170,13 +173,14 @@ final readonly class DatabaseSalesReports implements SalesReports
             : new SalesCountsDto(0, 0, 0, 0, 0, 0, 0);
     }
 
-    public function moneyOn(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay): MoneyDaysDto
+    public function moneyOn(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, MoneyScope $scope = MoneyScope::All): MoneyDaysDto
     {
         $read = fn (string $table): array => array_values(array_map(
             static fn (stdClass $row): MoneyByWayDto => new MoneyByWayDto((string) $row->way, (int) $row->records, Money::of((int) $row->amount, (string) $row->currency_code)),
             $this->db->table($table)
                 ->where('store_id', $store->value)->whereNull('voided_at')
                 ->whereNotIn('order_id', $this->db->table('sales.orders')->select('id')->where('store_id', $store->value)->where('is_test', true))
+                ->when($scope !== MoneyScope::All, fn (Builder $scoped) => $scoped->whereIn('order_id', self::scoped($this->db->table('sales.orders')->select('id')->where('store_id', $store->value), $scope)))
                 ->where('happened_on', '>=', $fromDay->format('Y-m-d'))->where('happened_on', '<=', $toDay->format('Y-m-d'))
                 ->groupBy('way', 'currency_code')->orderBy('way')
                 ->get(['way', 'currency_code', $this->db->raw('count(*) AS records'), $this->db->raw('sum(amount_minor) AS amount')])->all(),
@@ -185,7 +189,7 @@ final readonly class DatabaseSalesReports implements SalesReports
         return new MoneyDaysDto($read('sales.payments'), $read('sales.refunds'));
     }
 
-    public function moneyByDay(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay): array
+    public function moneyByDay(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, MoneyScope $scope = MoneyScope::All): array
     {
         [$from, $to] = [$fromDay->format('Y-m-d'), $toDay->format('Y-m-d')];
         /** @var array<string, array{payments: list<MoneyByWayDto>, refunds: list<MoneyByWayDto>}> $days */
@@ -196,6 +200,7 @@ final readonly class DatabaseSalesReports implements SalesReports
             ->selectRaw('happened_on::text AS day, way, currency_code, count(*) AS records, sum(amount_minor) AS amount')
             ->where('store_id', $store->value)->whereNull('voided_at')->whereBetween('happened_on', [$from, $to])
             ->whereNotIn('order_id', $this->db->table('sales.orders')->select('id')->whereColumn('sales.orders.store_id', "{$table}.store_id")->where('is_test', true))
+            ->when($scope !== MoneyScope::All, fn (Builder $scoped) => $scoped->whereIn('order_id', self::scoped($this->db->table('sales.orders')->select('id')->where('store_id', $store->value), $scope)))
             ->groupByRaw('2, 3, 4');
         $payments = $moved($this->db->table('sales.payments')->selectRaw("'payments' AS kind"), 'sales.payments');
         $refunds = $moved($this->db->table('sales.refunds')->selectRaw("'refunds' AS kind"), 'sales.refunds');
@@ -254,7 +259,7 @@ final readonly class DatabaseSalesReports implements SalesReports
     /** The most rows a page of `productSales` or `productNetSales` holds. */
     public const int SALES_MAX = 1000;
 
-    public function revenueByDay(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): array
+    public function revenueByDay(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): array
     {
         $place = $this->platform->store($store) ?? throw new InvalidArgumentException('No such store.');
         [$zone, $currency] = [$place->timezone, $place->currencyCode];
@@ -274,7 +279,7 @@ final readonly class DatabaseSalesReports implements SalesReports
         $waiting = [];
 
         // The orders placed in the range that count, by the store's own day.
-        foreach ($this->db->table('sales.orders')
+        foreach (self::scoped($this->db->table('sales.orders'), $scope)
             ->where('store_id', $store->value)->where('is_test', false)->where('placed_at', '>=', $f)->where('placed_at', '<', $t)
             ->whereNotIn('status', self::NOT_SALES)
             ->groupByRaw('1')
@@ -284,7 +289,7 @@ final readonly class DatabaseSalesReports implements SalesReports
         }
 
         // The returns asked in the range that refund, or will: each by the day it was asked.
-        $returns = $this->db->table('sales.returns as r')->join('sales.orders as o', 'o.id', '=', 'r.order_id')
+        $returns = self::scoped($this->db->table('sales.returns as r')->join('sales.orders as o', 'o.id', '=', 'r.order_id'), $scope, 'o.')
             ->where('r.store_id', $store->value)->where('o.is_test', false)->where('r.requested_at', '>=', $f)->where('r.requested_at', '<', $t)
             ->whereIn('r.status', self::REFUNDING)
             ->orderBy('r.requested_at')->orderBy('r.id')
@@ -320,7 +325,7 @@ final readonly class DatabaseSalesReports implements SalesReports
         }, $days);
     }
 
-    public function productSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductSalesPageDto
+    public function productSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100, MoneyScope $scope = MoneyScope::All): ProductSalesPageDto
     {
         $currency = $this->platform->store($store)->currencyCode ?? throw new InvalidArgumentException('No such store.');
         $limit = min(max($limit, 1), self::SALES_MAX);
@@ -329,7 +334,7 @@ final readonly class DatabaseSalesReports implements SalesReports
             return new ProductSalesPageDto([], null);
         }
 
-        $sold = $this->soldLines($store, Moment::of($from), Moment::of($to))->where('o.is_test', false)
+        $sold = $this->soldLines($store, Moment::of($from), Moment::of($to), $scope)->where('o.is_test', false)
             ->groupBy('l.variant_id')
             ->select('l.variant_id')
             ->selectRaw('min(l.product_id) AS product_id, sum(l.quantity) AS units, sum(l.total_minor - l.coupon_share_minor - l.points_share_minor) AS revenue');
@@ -355,7 +360,7 @@ final readonly class DatabaseSalesReports implements SalesReports
         );
     }
 
-    public function productSalesTotals(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): ProductSalesTotalsDto
+    public function productSalesTotals(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): ProductSalesTotalsDto
     {
         $currency = $this->platform->store($store)->currencyCode ?? throw new InvalidArgumentException('No such store.');
 
@@ -364,7 +369,7 @@ final readonly class DatabaseSalesReports implements SalesReports
         }
 
         // The lines `productSales` groups by size, summed.
-        $row = $this->soldLines($store, Moment::of($from), Moment::of($to))
+        $row = $this->soldLines($store, Moment::of($from), Moment::of($to), $scope)
             ->selectRaw('COALESCE(sum(l.quantity), 0) AS units, COALESCE(sum(l.total_minor - l.coupon_share_minor - l.points_share_minor), 0) AS revenue')
             ->first();
 
@@ -373,7 +378,7 @@ final readonly class DatabaseSalesReports implements SalesReports
             : new ProductSalesTotalsDto(0, Money::zero($currency));
     }
 
-    public function productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductNetSalesPageDto
+    public function productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100, MoneyScope $scope = MoneyScope::All): ProductNetSalesPageDto
     {
         $currency = $this->platform->store($store)->currencyCode ?? throw new InvalidArgumentException('No such store.');
         $limit = min(max($limit, 1), self::SALES_MAX);
@@ -383,14 +388,14 @@ final readonly class DatabaseSalesReports implements SalesReports
         }
 
         [$f, $t] = [Moment::of($from), Moment::of($to)];
-        $sold = $this->soldLines($store, $f, $t)->where('o.is_test', false)
+        $sold = $this->soldLines($store, $f, $t, $scope)->where('o.is_test', false)
             ->groupBy('l.product_id')
             ->select('l.product_id')
             ->selectRaw('sum(l.quantity) AS units, sum(l.total_minor - l.coupon_share_minor - l.points_share_minor) AS revenue');
-        $returned = $this->db->table('sales.returns AS r')
+        $returned = self::scoped($this->db->table('sales.returns AS r')
             ->join('sales.return_lines AS rl', 'rl.return_id', '=', 'r.id')
             ->join('sales.order_lines AS l', 'l.id', '=', 'rl.order_line_id')
-            ->join('sales.orders AS o', 'o.id', '=', 'r.order_id')
+            ->join('sales.orders AS o', 'o.id', '=', 'r.order_id'), $scope, 'o.')
             ->where('r.store_id', $store->value)->where('o.is_test', false)->where('r.requested_at', '>=', $f)->where('r.requested_at', '<', $t)
             ->whereIn('r.status', self::REFUNDING)->where('l.is_gift', false)
             ->distinct()->select('l.product_id');
@@ -415,7 +420,7 @@ final readonly class DatabaseSalesReports implements SalesReports
         // The page's products' refunds: the returns asked in the range holding a piece of one, each counted as
         // `revenueByDay` counts it, its goods kept by line.
         if ($page !== []) {
-            $returns = $this->db->table('sales.returns as r')->join('sales.orders as o', 'o.id', '=', 'r.order_id')
+            $returns = self::scoped($this->db->table('sales.returns as r')->join('sales.orders as o', 'o.id', '=', 'r.order_id'), $scope, 'o.')
                 ->where('r.store_id', $store->value)->where('o.is_test', false)->where('r.requested_at', '>=', $f)->where('r.requested_at', '<', $t)
                 ->whereIn('r.status', self::REFUNDING)
                 ->whereExists(fn ($lines) => $lines->selectRaw('1')->from('sales.return_lines as rl')
@@ -452,10 +457,87 @@ final readonly class DatabaseSalesReports implements SalesReports
         );
     }
 
-    /** The lines of the orders placed in the range that count as sales, gifts left out; test orders are left to each caller. */
-    private function soldLines(StoreId $store, string $from, string $to): Builder
+    public function dealershipMoney(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, ?string $partnerId = null): array
     {
-        return $this->db->table('sales.order_lines AS l')->join('sales.orders AS o', 'o.id', '=', 'l.order_id')
+        $place = $this->platform->store($store) ?? throw new InvalidArgumentException('No such store.');
+        [$from, $to] = [$fromDay->format('Y-m-d'), $toDay->format('Y-m-d')];
+
+        if ($from > $to || ($partnerId !== null && ! Ulids::valid($partnerId))) {
+            return [];
+        }
+
+        // The store's own days: its midnight of the first, up to its midnight after the last.
+        $zone = new DateTimeZone($place->timezone);
+        [$f, $t] = [Moment::of(new DateTimeImmutable($from.' 00:00:00', $zone)), Moment::of((new DateTimeImmutable($to.' 00:00:00', $zone))->modify('+1 day'))];
+        $partner = $partnerId === null ? null : strtolower($partnerId);
+        /** @var array<string, array{string, string, int, int}> $rows names, orders and their totals */
+        $rows = [];
+
+        // Its orders whose money goes to it placed in the days that count, and its names as the newest of its orders keeps
+        // them; those with no dealership yet under '' (Unassigned), so the totals are the Dealerships scope's figures.
+        foreach ($this->db->table('sales.orders')
+            ->where('store_id', $store->value)->where('is_test', false)->where('money_to', 'DEALERSHIP')
+            ->when($partner !== null, static fn (Builder $one) => $one->where('dealership_partner_id', $partner))
+            ->where(static fn (Builder $any) => $any->where(static fn (Builder $placed) => $placed->where('placed_at', '>=', $f)->where('placed_at', '<', $t))
+                ->orWhereExists(fn (Builder $paid) => $paid->selectRaw('1')->from('sales.payments AS p')->whereColumn('p.order_id', 'sales.orders.id')->where('p.way', 'DEALERSHIP')->whereNull('p.voided_at')->whereBetween('p.happened_on', [$from, $to]))
+                ->orWhereExists(fn (Builder $refunded) => $refunded->selectRaw('1')->from('sales.refunds AS r')->whereColumn('r.order_id', 'sales.orders.id')->where('r.way', 'DEALERSHIP')->whereNull('r.voided_at')->whereBetween('r.happened_on', [$from, $to])))
+            ->groupByRaw("coalesce(dealership_partner_id, '')")
+            ->selectRaw("coalesce(dealership_partner_id, '') AS partner,"
+                .' (array_agg(dealership_name_ar ORDER BY placed_at DESC))[1] AS name_ar, (array_agg(dealership_name_en ORDER BY placed_at DESC))[1] AS name_en,'
+                ." count(*) FILTER (WHERE placed_at >= ? AND placed_at < ? AND status NOT IN ('CANCELLED', 'REJECTED', 'UNDELIVERED')) AS orders,"
+                ." coalesce(sum(order_total_minor) FILTER (WHERE placed_at >= ? AND placed_at < ? AND status NOT IN ('CANCELLED', 'REJECTED', 'UNDELIVERED')), 0) AS total", [$f, $t, $f, $t])
+            ->get() as $row) {
+            $rows[(string) $row->partner] = [(string) $row->name_ar, (string) $row->name_en, (int) $row->orders, (int) $row->total];
+        }
+
+        if ($rows === []) {
+            return [];
+        }
+
+        // What each was paid, and refunded through it, on the days: both tables at once.
+        $moved = fn (string $table): Builder => $this->db->table("{$table} AS m")->join('sales.orders AS o', 'o.id', '=', 'm.order_id')
+            ->where('m.store_id', $store->value)->where('m.way', 'DEALERSHIP')->whereNull('m.voided_at')->whereBetween('m.happened_on', [$from, $to])
+            ->where('o.is_test', false)->where('o.money_to', 'DEALERSHIP')
+            ->when($partner !== null, static fn (Builder $one) => $one->where('o.dealership_partner_id', $partner))
+            ->groupByRaw("coalesce(o.dealership_partner_id, '')")
+            ->selectRaw("coalesce(o.dealership_partner_id, '') AS partner, sum(m.amount_minor) AS amount");
+        /** @var array<string, array{int, int}> $money paid to it, refunded through it */
+        $money = [];
+
+        foreach ($moved('sales.payments')->selectRaw('true AS paid')->unionAll($moved('sales.refunds')->selectRaw('false AS paid'))->get() as $row) {
+            $rows[(string) $row->partner] ??= ['', '', 0, 0];
+            $money[(string) $row->partner] ??= [0, 0];
+            $money[(string) $row->partner][(bool) $row->paid ? 0 : 1] += (int) $row->amount;
+        }
+
+        $list = [];
+
+        foreach ($rows as $id => [$nameAr, $nameEn, $orders, $total]) {
+            [$paid, $refunded] = $money[(string) $id] ?? [0, 0];
+            $list[] = new DealershipMoneyDto((string) $id === '' ? null : (string) $id, $nameAr, $nameEn, $orders, Money::of($total, $place->currencyCode), Money::of($paid, $place->currencyCode), Money::of($refunded, $place->currencyCode));
+        }
+
+        // By name, the unassigned last.
+        usort($list, static fn (DealershipMoneyDto $a, DealershipMoneyDto $b): int => [$a->partnerId === null, mb_strtolower($a->nameEn), $a->partnerId] <=> [$b->partnerId === null, mb_strtolower($b->nameEn), $b->partnerId]);
+
+        return $list;
+    }
+
+    /**
+     * The orders of a scope (changes-2026-12.md §3.8): all, or those whose money comes to us or goes to a dealership -
+     * `$orders` the orders' alias with its dot, for a query that joins them.
+     */
+    private static function scoped(Builder $query, MoneyScope $scope, string $orders = ''): Builder
+    {
+        $moneyTo = $scope->moneyTo();
+
+        return $moneyTo === null ? $query : $query->where("{$orders}money_to", $moneyTo);
+    }
+
+    /** The lines of the orders placed in the range that count as sales, gifts left out; test orders are left to each caller. */
+    private function soldLines(StoreId $store, string $from, string $to, MoneyScope $scope = MoneyScope::All): Builder
+    {
+        return self::scoped($this->db->table('sales.order_lines AS l')->join('sales.orders AS o', 'o.id', '=', 'l.order_id'), $scope, 'o.')
             ->where('o.store_id', $store->value)->where('o.placed_at', '>=', $from)->where('o.placed_at', '<', $to)
             ->whereNotIn('o.status', self::NOT_SALES)->where('l.is_gift', false);
     }

@@ -11,11 +11,13 @@ use Modules\Platform\Public\Dto\HomeScope;
 use Modules\Platform\Public\Dto\HomeValue;
 use Modules\Platform\Public\Dto\MediaUrlsDto;
 use Modules\Platform\Public\Dto\StoreDto;
+use Modules\Platform\Public\Enums\HomeMoney;
 use Modules\Platform\Public\Enums\ImageFormat;
 use Modules\Platform\Public\Enums\MediaSize;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Dto\RevenueDayDto;
 use Modules\Sales\Public\Dto\SalesCountsDto;
+use Modules\Sales\Public\Enums\MoneyScope;
 use Shared\Domain\ValueObject\Money;
 
 /**
@@ -24,7 +26,8 @@ use Shared\Domain\ValueObject\Money;
  * the one before. Bound scoped: it keeps what it read for the request answering, never longer.
  *
  * Every figure is read in the store's own day (its time zone) and never counts a test order, as the daily report
- * reads them (ops.md §1.11), through the same reads (`SalesReports`).
+ * reads them (ops.md §1.11), through the same reads (`SalesReports`) - over the orders of the home's All / Site /
+ * Dealerships (`money`; changes-2026-12.md §3.8 #3, dashboard.md §11).
  */
 final class SalesHome
 {
@@ -60,8 +63,8 @@ final class SalesHome
         $range = $scope->range($store->timezone);
 
         return $this->days[self::key($store, $scope)] ??= [
-            $this->reports->revenueByDay($store->storeId(), $range->from, $range->to),
-            $this->reports->revenueByDay($store->storeId(), $range->beforeFrom, $range->beforeTo),
+            $this->reports->revenueByDay($store->storeId(), $range->from, $range->to, self::moneyScope($scope)),
+            $this->reports->revenueByDay($store->storeId(), $range->beforeFrom, $range->beforeTo, self::moneyScope($scope)),
         ];
     }
 
@@ -75,9 +78,19 @@ final class SalesHome
         $range = $scope->range($store->timezone);
 
         return $this->counts[self::key($store, $scope)] ??= [
-            $this->reports->counts($store->storeId(), $range->from, $range->to),
-            $this->reports->counts($store->storeId(), $range->beforeFrom, $range->beforeTo),
+            $this->reports->counts($store->storeId(), $range->from, $range->to, self::moneyScope($scope)),
+            $this->reports->counts($store->storeId(), $range->beforeFrom, $range->beforeTo, self::moneyScope($scope)),
         ];
+    }
+
+    /** The orders the home's All / Site / Dealerships reads (dashboard.md §11). */
+    public static function moneyScope(HomeScope $scope): MoneyScope
+    {
+        return match ($scope->money) {
+            HomeMoney::All => MoneyScope::All,
+            HomeMoney::Site => MoneyScope::Site,
+            HomeMoney::Dealerships => MoneyScope::Dealerships,
+        };
     }
 
     /**
@@ -186,6 +199,6 @@ final class SalesHome
 
     private static function key(StoreDto $store, HomeScope $scope): string
     {
-        return strtolower($store->id).'|'.$scope->period->value.'|'.$scope->at->format('U.u');
+        return strtolower($store->id).'|'.$scope->period->value.'|'.$scope->money->value.'|'.$scope->at->format('U.u');
     }
 }

@@ -52,7 +52,7 @@ final readonly class DistributionCard implements HomeCard
             strtolower($store->code),
             SalesHome::name($store),
             splits: [$this->categories($store, $scope), $this->ways($store, $scope)],
-        ), $stores));
+        ), $stores), byMoney: true);
     }
 
     private function categories(StoreDto $store, HomeScope $scope): HomeSplit
@@ -63,7 +63,7 @@ final readonly class DistributionCard implements HomeCard
         $after = null;
 
         do {
-            $page = $this->reports->productNetSales($store->storeId(), $range->from, $range->to, $after, self::PAGE);
+            $page = $this->reports->productNetSales($store->storeId(), $range->from, $range->to, $after, self::PAGE, SalesHome::moneyScope($scope));
 
             foreach ($page->rows as $row) {
                 $byProduct[$row->productId] = ($byProduct[$row->productId] ?? 0) + $row->revenue->minorUnits;
@@ -118,7 +118,7 @@ final readonly class DistributionCard implements HomeCard
 
         if ($range->from < $range->to) {
             // The days the period touches: its last is the day of its last moment.
-            $days = $this->reports->moneyOn($store->storeId(), $range->from, $range->to->modify('-1 microsecond'));
+            $days = $this->reports->moneyOn($store->storeId(), $range->from, $range->to->modify('-1 microsecond'), SalesHome::moneyScope($scope));
             /** @var array<string, int> $byWay */
             $byWay = [];
 

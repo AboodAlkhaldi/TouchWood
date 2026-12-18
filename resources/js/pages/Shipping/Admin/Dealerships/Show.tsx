@@ -17,6 +17,7 @@ import type { DealershipPage } from '@/types/generated/Modules/Shipping/Presenta
 import type { SharedProps } from '@/types/page';
 import { PlaceChips } from '../Carriers/prices';
 import type { AreaGroup } from './AreasDialog';
+import { MoneyBlock } from './money';
 import { D, LIST, nameIn } from './parts';
 
 // The areas' dialog - its fee box and the place picker - loads when it is first opened (frontend.md §5, the page budget).
@@ -264,6 +265,8 @@ export default function Show(page: DealershipPage) {
                         </div>
                     ) : null}
                 </form>
+
+                {page.money === null ? null : <MoneyBlock money={page.money} storeCode={page.storeCode} locale={locale} />}
             </div>
 
             {editing !== null ? (

@@ -59,6 +59,7 @@ final readonly class ViewReturnHandler
             }, $this->reads->lines($returnId)),
             array_map(static fn (array $photo): array => ['mediaId' => (string) $photo['media_id'], 'position' => (int) $photo['position']], $this->reads->photos($returnId)),
             $this->reader->exponent((string) $return['currency_code']),
+            (string) ($return['money_to'] ?? 'STORE'),
         );
     }
 }

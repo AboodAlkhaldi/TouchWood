@@ -23,6 +23,7 @@ use Modules\Payments\Public\Events\PaymentNotTaken;
 use Modules\Payments\Public\Events\PaymentSucceeded;
 use Modules\Platform\Public\Contracts\AdminMenu;
 use Modules\Platform\Public\Contracts\HomeCards;
+use Modules\Platform\Public\Contracts\HomeMoneyChoice;
 use Modules\Platform\Public\Contracts\MediaUsages;
 use Modules\Platform\Public\Contracts\SettingsRegistry;
 use Modules\Platform\Public\Contracts\ShopFrameParts;
@@ -30,6 +31,7 @@ use Modules\Platform\Public\Dto\HomeCardDto;
 use Modules\Platform\Public\Dto\MenuEntryDto;
 use Modules\Platform\Public\Enums\HomeBand;
 use Modules\Platform\Public\Events\StoreCreated;
+use Modules\Sales\Application\Query\Dealerships\SalesDealershipMoney;
 use Modules\Sales\Application\Query\Home\SalesHomeReads;
 use Modules\Sales\Application\Query\OrderPdf\OrderPdfRenderer;
 use Modules\Sales\Application\Query\OrderPdf\SalesOrderDocuments;
@@ -80,6 +82,7 @@ use Modules\Sales\Infrastructure\Queue\TellOverdueTransfersJob;
 use Modules\Sales\Presentation\Home\AudienceCard;
 use Modules\Sales\Presentation\Home\AverageOrderCard;
 use Modules\Sales\Presentation\Home\BestSellersCard;
+use Modules\Sales\Presentation\Home\DealershipsMoneyChoice;
 use Modules\Sales\Presentation\Home\DistributionCard;
 use Modules\Sales\Presentation\Home\NewCustomersCard;
 use Modules\Sales\Presentation\Home\OrdersFigureCard;
@@ -99,6 +102,7 @@ use Modules\Sales\Public\Contracts\OrderDocuments;
 use Modules\Sales\Public\Contracts\SalesApi;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Events\OrderCancelled;
+use Modules\Shipping\Public\Contracts\DealershipMoney;
 
 /**
  * Sales (sales.md). Registered after Access and Platform: it declares its permissions through
@@ -131,6 +135,10 @@ final class SalesServiceProvider extends ServiceProvider
         // Home's own reads, and its sections' shared figures, kept for the request answering (dashboard.md §6.2).
         $this->app->bind(SalesHomeReads::class, DatabaseSalesHomeReads::class);
         $this->app->scoped(SalesHome::class);
+        // The home's All / Site / Dealerships, offered with a dealerships store (changes-2026-12.md §3.8 #3, P15).
+        $this->app->bind(HomeMoneyChoice::class, DealershipsMoneyChoice::class);
+        // A dealership's money on Shipping's page for it (changes-2026-12.md §3.8 #1).
+        $this->app->bind(DealershipMoney::class, SalesDealershipMoney::class);
     }
 
     public function boot(): void
@@ -190,6 +198,8 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->make(AdminMenu::class)->register(
             new MenuEntryDto('sales', 'orders', 'orders', 'sales.admin.orders', SalesPermissions::ORDER_VIEW, 10, icon: 'orders'),
             new MenuEntryDto('sales', 'returns', 'orders', 'sales.admin.returns', SalesPermissions::ORDER_VIEW, 20, icon: 'returns'),
+            // The Dealerships report, in Ops' Reports section (changes-2026-12.md §3.8 #2).
+            new MenuEntryDto('sales', 'dealerships_report', 'reports', 'sales.admin.dealerships-report', SalesPermissions::ORDER_VIEW, 30, icon: 'reports'),
             // Customers' carts, read only (changes-2026-12.md §4.2): for whoever holds `sales.cart.view` in a store.
             new MenuEntryDto('sales', 'carts', 'customers', 'sales.admin.carts', SalesPermissions::CART_VIEW, 40, icon: 'carts'),
         );

@@ -7,4 +7,5 @@ return [
     'returns' => 'Returns',
     'carts' => 'Carts',
     'orders' => 'Orders',
+    'dealerships_report' => 'Dealerships',
 ];

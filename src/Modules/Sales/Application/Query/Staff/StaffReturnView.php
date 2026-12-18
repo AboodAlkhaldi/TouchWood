@@ -42,5 +42,7 @@ final readonly class StaffReturnView
         public array $lines,
         public array $photos,
         public int $exponent,
+        /** Who receives its order's money (changes-2026-12.md §3.6): `STORE`, or `DEALERSHIP` - its refund then goes through the dealership. */
+        public string $moneyTo = 'STORE',
     ) {}
 }

@@ -44,5 +44,7 @@ final class ReturnPage extends Data
         public int $exponent,
         /** The refund Complete would make; on a received return, to staff who manage returns. */
         public ?ReturnPreviewData $preview,
+        /** Its order's money goes to the dealership: the refund is recorded through it (changes-2026-12.md §3.7, Q1 (a)). */
+        public bool $throughDealership = false,
     ) {}
 }

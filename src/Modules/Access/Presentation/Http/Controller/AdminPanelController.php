@@ -21,6 +21,7 @@ use Modules\Access\Presentation\Http\Resource\HomePeriodBlock;
 use Modules\Access\Presentation\Http\Resource\HomeRowBlock;
 use Modules\Access\Presentation\Http\Resource\StoreOptionBlock;
 use Modules\Platform\Public\Contracts\HomeCards;
+use Modules\Platform\Public\Contracts\HomeMoneyChoice;
 use Modules\Platform\Public\Contracts\StoreChoices;
 use Modules\Platform\Public\Dto\HomeCardData;
 use Modules\Platform\Public\Dto\HomeCardDto;
@@ -29,6 +30,7 @@ use Modules\Platform\Public\Dto\HomeRow;
 use Modules\Platform\Public\Dto\HomeScope;
 use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Platform\Public\Enums\HomeBand;
+use Modules\Platform\Public\Enums\HomeMoney;
 use Modules\Platform\Public\Enums\HomePeriod;
 use Shared\Domain\ValueObject\StoreId;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -51,6 +53,10 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
  * per reader, because a card may show a reader only the figures they hold (Stores and System) - so a warm home
  * reads the cache once, not every module. Who may see each card is asked again on every visit; only what an
  * offered card shows is kept. The page says when its oldest figure was read, and Refresh forgets them.
+ *
+ * **Whose money** (changes-2026-12.md §3.8 #3; dashboard.md §11): All, Site or Dealerships, in the address beside the
+ * period (`&money=site`), offered only when the scope holds a store delivering by dealerships (P15) - All otherwise -
+ * and to everyone who sees the home (P24). Each card whose figures follow it says which one it shows.
  */
 final readonly class AdminPanelController
 {
@@ -62,14 +68,18 @@ final readonly class AdminPanelController
         private Cache $cache,
     ) {}
 
-    public function home(Request $request, HomeCards $cards, StoresForStaff $stores, StoreChoices $choices, AdminShellForStaff $shell): Response
+    public function home(Request $request, HomeCards $cards, StoresForStaff $stores, StoreChoices $choices, AdminShellForStaff $shell, HomeMoneyChoice $moneyChoice): Response
     {
         [$chosen, $offersAllStores, $mine] = $this->scope($request, $cards, $stores);
         $period = self::period($request);
         $allStores = $chosen === null && $offersAllStores;
         $at = CarbonImmutable::now();
         $scope = $allStores ? HomeScope::allStores($period, $at) : ($chosen === null ? null : HomeScope::store($chosen->storeId(), $period, $at));
-        [$bands, $readAt] = $scope === null ? [[], null] : $this->bands($cards, $shell, $scope, $chosen, $at);
+        // All / Site / Dealerships only with a dealerships store in the scope (P15); All otherwise, whatever is asked.
+        $offersMoney = $scope !== null && $moneyChoice->offered($scope);
+        $money = $offersMoney ? self::money($request) : HomeMoney::All;
+        $scope = $scope?->withMoney($money);
+        [$bands, $readAt] = $scope === null ? [[], null] : $this->bands($cards, $shell, $scope, $chosen, $at, $offersMoney);
         $zone = $chosen->timezone ?? $choices->baseTimezone();
 
         $page = new HomePage(
@@ -82,6 +92,8 @@ final readonly class AdminPanelController
             array_map(static fn (HomePeriod $one): HomePeriodBlock => new HomePeriodBlock($one->value, self::words("admin.home.period.{$one->value}")), HomePeriod::cases()),
             self::greeting($at->setTimezone(new DateTimeZone($zone)), $shell->forCurrentStaff()->firstName ?? ''),
             readAt: $readAt,
+            money: $money->value,
+            moneys: $offersMoney ? array_map(static fn (HomeMoney $one): HomePeriodBlock => new HomePeriodBlock($one->value, self::words("admin.home.money.{$one->value}")), HomeMoney::cases()) : [],
         );
 
         // The cards as the cache keeps them: plain arrays of HomeCardBlock's shape.
@@ -101,10 +113,10 @@ final readonly class AdminPanelController
      *
      * @return array{array<string, list<array<string, mixed>>>, string|null}
      */
-    private function bands(HomeCards $cards, AdminShellForStaff $shell, HomeScope $scope, ?StoreDto $chosen, CarbonImmutable $at): array
+    private function bands(HomeCards $cards, AdminShellForStaff $shell, HomeScope $scope, ?StoreDto $chosen, CarbonImmutable $at, bool $offersMoney): array
     {
         $offered = $cards->offeredTo($chosen?->id, $scope->isAllStores());
-        $kept = $this->kept($shell, $offered, $chosen, $scope->period);
+        $kept = $this->kept($shell, $offered, $chosen, $scope->period, $offersMoney ? $scope->money : null);
         $found = $kept === [] ? [] : $this->cache->many(array_values($kept));
         $fresh = [];
         $bands = [];
@@ -116,7 +128,7 @@ final readonly class AdminPanelController
 
             if (! self::isEntry($entry)) {
                 $data = $cards->read($card, $scope);
-                $entry = ['at' => $at->toIso8601String(), 'block' => $data === null ? null : $this->block($card, $data)];
+                $entry = ['at' => $at->toIso8601String(), 'block' => $data === null ? null : $this->block($card, $data, $offersMoney ? self::moneyLabel($scope->money, $data->byMoney) : null)];
                 $fresh[$key] = $entry;
             }
 
@@ -137,18 +149,21 @@ final readonly class AdminPanelController
      * Refresh (dashboard.md §7, D11): forgets what this reader's cards answered for the store and period asked,
      * then opens the home on them again.
      */
-    public function refresh(Request $request, HomeCards $cards, StoresForStaff $stores, AdminShellForStaff $shell): RedirectResponse
+    public function refresh(Request $request, HomeCards $cards, StoresForStaff $stores, AdminShellForStaff $shell, HomeMoneyChoice $moneyChoice): RedirectResponse
     {
         [$chosen, $offersAllStores] = $this->scope($request, $cards, $stores);
         $period = self::period($request);
-        $offered = $cards->offeredTo($chosen?->id, $chosen === null && $offersAllStores);
-        $kept = $this->kept($shell, $offered, $chosen, $period);
+        $allStores = $chosen === null && $offersAllStores;
+        $scope = $allStores ? HomeScope::allStores($period) : ($chosen === null ? null : HomeScope::store($chosen->storeId(), $period));
+        $money = $scope !== null && $moneyChoice->offered($scope) ? self::money($request) : null;
+        $offered = $cards->offeredTo($chosen?->id, $allStores);
+        $kept = $this->kept($shell, $offered, $chosen, $period, $money);
 
         if ($kept !== []) {
             $this->cache->deleteMultiple(array_values($kept));
         }
 
-        $query = array_filter(['store' => $chosen?->code, 'period' => $period->value]);
+        $query = array_filter(['store' => $chosen?->code, 'period' => $period->value, 'money' => $money === null || $money === HomeMoney::All ? null : $money->value]);
 
         return redirect('/admin?'.http_build_query($query));
     }
@@ -187,13 +202,30 @@ final readonly class AdminPanelController
     }
 
     /**
+     * The words a card says whose money it shows, while the home offers the choice (dashboard.md §11): the choice for a
+     * card that follows it; "Whole store" for one that does not, while Site or Dealerships is chosen; nothing under All.
+     */
+    private static function moneyLabel(HomeMoney $money, bool $byMoney): ?string
+    {
+        return $byMoney ? "admin.home.money.{$money->value}" : ($money === HomeMoney::All ? null : 'admin.home.money.whole_store');
+    }
+
+    /** Whose money was asked (dashboard.md §11); All for none or anything else. */
+    private static function money(Request $request): HomeMoney
+    {
+        $asked = $request->input('money');
+
+        return is_string($asked) ? (HomeMoney::tryFrom($asked) ?? HomeMoney::All) : HomeMoney::All;
+    }
+
+    /**
      * Where each offered card's figures are kept, by `{module}.{key}`: one entry per reader, scope, period,
-     * language and card.
+     * whose money (none while the choice is not offered), language and card.
      *
      * @param  list<HomeCardDto>  $offered
      * @return array<string, string>
      */
-    private function kept(AdminShellForStaff $shell, array $offered, ?StoreDto $chosen, HomePeriod $period): array
+    private function kept(AdminShellForStaff $shell, array $offered, ?StoreDto $chosen, HomePeriod $period, ?HomeMoney $money = null): array
     {
         $staff = $shell->forCurrentStaff()->id ?? '';
         $scope = $chosen === null ? 'all' : StoreId::fromString($chosen->id)->value;
@@ -201,7 +233,7 @@ final readonly class AdminPanelController
 
         foreach ($offered as $card) {
             $name = "{$card->module}.{$card->key}";
-            $keys[$name] = 'access.home.'.sha1(implode('|', [$staff, $scope, $period->value, app()->getLocale(), $name]));
+            $keys[$name] = 'access.home.'.sha1(implode('|', [$staff, $scope, $period->value, app()->getLocale(), $name, ...($money === null ? [] : [$money->value])]));
         }
 
         return $keys;
@@ -235,7 +267,7 @@ final readonly class AdminPanelController
      *
      * @throws JsonException
      */
-    private function block(HomeCardDto $card, HomeCardData $data): array
+    private function block(HomeCardDto $card, HomeCardData $data, ?string $money = null): array
     {
         $words = $card->wordsKey();
         $block = new HomeCardBlock(
@@ -257,6 +289,7 @@ final readonly class AdminPanelController
             $data->metrics,
             $data->panels,
             $data->action,
+            $money === null ? null : self::words($money),
         );
 
         /** @var array<string, mixed> */

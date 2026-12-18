@@ -125,6 +125,8 @@ describe('the admin menu', function () {
             // Ops' Reports section, after Customers (ops.md §4.15, the menu).
             'reports/reports',
             'reports/daily_reports',
+            // Sales' Dealerships report (changes-2026-12.md §3.8 #2).
+            'reports/dealerships_report',
             // Promotions' screens (promotions.md §4.1): Marketing's Coupons.
             'marketing/coupons',
             'marketing/segments',

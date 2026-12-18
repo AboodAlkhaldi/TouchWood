@@ -213,6 +213,14 @@
             @if ($loop->first) <td width="2%"></td> @endif
         @endforeach
     </tr></table>
+    {{-- The dealerships' money on its own line, apart from the store's (changes-2026-12.md §3.8 #4, P16). --}}
+    @if ($s->dealerships !== null)
+        <table class="data" style="margin-top: 4pt;">
+            <tr><th>{{ $w('money.dealerships.title') }}</th><th class="n">{{ $w('money.dealerships.orders') }}</th><th class="n">{{ $w('money.dealerships.revenue') }}</th><th class="n">{{ $w('money.dealerships.paid_to') }}</th><th class="n">{{ $w('money.dealerships.refunds_through') }}</th></tr>
+            <tr><td>{{ $w('money.dealerships.line') }}</td><td class="n">{!! $f->int($s->dealerships->orders) !!}</td><td class="n">{!! $money($s->dealerships->revenue) !!}</td><td class="n">{!! $money($s->dealerships->paidTo) !!}</td><td class="n">{!! $money($s->dealerships->refundsThrough) !!}</td></tr>
+        </table>
+        <div class="note">{{ $w('money.dealerships.note') }}</div>
+    @endif
     <table class="mini" style="margin-top: 4pt;"><tr>
         <td style="width: 50%;"><div class="mlabel">{{ $w($s->notReadThatDay ? 'money.transfers_waiting_now' : 'money.transfers_waiting') }}</div><div class="mvalue">{!! $transfers($s->transfersWaiting) !!}</div></td>
         <td style="width: 50%;"><div class="mlabel">{{ $w($s->notReadThatDay ? 'money.transfers_overdue_now' : 'money.transfers_overdue') }}</div><div class="mvalue">{!! $transfers($s->transfersOverdue) !!}</div></td>

@@ -3,6 +3,7 @@ export type CartBlock = 'SIGN_IN' | 'ACCOUNT_NOT_ACTIVE' | 'EMAIL_UNVERIFIED' | 
 export type CartLineProblem = 'NOT_AVAILABLE' | 'NOT_FOR_YOUR_ACCOUNT' | 'BELOW_MINIMUM' | 'ABOVE_MAXIMUM' | 'OUT_OF_STOCK' | 'NOT_PRICED';
 export type CartNoticeReason = 'WHOLESALE' | 'NOT_FOR_YOUR_ACCOUNT';
 export type CustomerOrderStatus = 'NEW' | 'PROCESSING' | 'SHIPPED' | 'WITH_DEALERSHIP' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
+export type MoneyScope = 'all' | 'site' | 'dealerships';
 export type OrderAudience = 'PUBLIC' | 'COMPANY';
 export type PaymentStatus = 'NOTHING_DUE' | 'UNPAID' | 'PARTLY_PAID' | 'PAID' | 'REFUND_DUE' | 'REFUNDED';
 export type ReturnReason = 'DAMAGED' | 'WRONG_ITEM' | 'NOT_AS_DESCRIBED' | 'CHANGED_MIND' | 'OTHER';

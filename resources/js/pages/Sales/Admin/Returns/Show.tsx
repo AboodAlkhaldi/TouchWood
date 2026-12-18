@@ -50,8 +50,8 @@ export default function Show(item: ReturnPage) {
                 {t(`${R}.action.complete`)}
             </ActionButton>
         ) : item.status === 'COMPLETED' && item.mayRecordMoney && item.refundDue !== null && item.refundDue.minor > 0 ? (
-            <ActionButton onClick={() => setDialog('refund')} data-test="record-refund">
-                {t(`${R}.action.record_refund`)}
+            <ActionButton onClick={() => setDialog('refund')} data-test={item.throughDealership ? 'dealership-refund' : 'record-refund'}>
+                {item.throughDealership ? t(`${W}.action.dealership_refund`) : t(`${R}.action.record_refund`)}
             </ActionButton>
         ) : null;
 
@@ -199,7 +199,16 @@ export default function Show(item: ReturnPage) {
             {dialog === 'receive' ? <ReceiveDialog item={item} url={`${base}/receive`} onOpenChange={close} /> : null}
             {dialog === 'complete' ? <CompleteDialog url={`${base}/complete`} preview={item.preview} onOpenChange={close} /> : null}
             {dialog === 'refund' && item.refundDue !== null ? (
-                <MoneyDialog open onOpenChange={close} url={`/admin/orders/${item.orderId}/refund`} kind="refund" amount={item.refundDue} zone={item.storeTimezone} exponent={item.exponent} initial={item.refundDueDecimal ?? ''} />
+                <MoneyDialog
+                    open
+                    onOpenChange={close}
+                    url={`/admin/orders/${item.orderId}/${item.throughDealership ? 'dealership-refund' : 'refund'}`}
+                    kind={item.throughDealership ? 'dealership_refund' : 'refund'}
+                    amount={item.refundDue}
+                    zone={item.storeTimezone}
+                    exponent={item.exponent}
+                    initial={item.refundDueDecimal ?? ''}
+                />
             ) : null}
         </AdminLayout>
     );

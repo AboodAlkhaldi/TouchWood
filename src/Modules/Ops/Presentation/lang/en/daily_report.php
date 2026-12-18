@@ -87,6 +87,16 @@ return [
         'transfers_waiting_line' => 'Orders: :orders, owed :amount',
         'transfers_overdue' => 'Transfers overdue',
         'transfers_overdue_now' => 'Transfers overdue (as of now, not that day)',
+        // The dealerships' money, apart from the store's (changes-2026-12.md §3.8 #4, P16): only with some that day.
+        'dealerships' => [
+            'title' => 'Dealerships\' money',
+            'line' => 'Orders paid to the dealerships',
+            'orders' => 'Orders',
+            'revenue' => 'Revenue',
+            'paid_to' => 'Paid to the dealerships',
+            'refunds_through' => 'Refunds through them',
+            'note' => 'Customers pay these orders to the dealerships: none of it is money the store received, and none is in the payments above. Their orders and revenue are in the store\'s figures.',
+        ],
         'no_money' => 'No money moved today.',
     ],
 

@@ -31,7 +31,19 @@ return [
     ],
     'no_dealership' => [
         'title' => 'No Dealership Yet',
-        'detail' => 'Assign a dealership to this order before handing it over.',
+        'detail' => 'Assign a dealership to this order first: it is handed over, and marked paid to it, only then.',
+    ],
+    'dealership_has_money' => [
+        'title' => 'Dealership Already Paid',
+        'detail' => 'Money was marked paid to this dealership or refunded through it. Void that record before changing the dealership.',
+    ],
+    'money_goes_to_dealership' => [
+        'title' => 'Paid to the Dealership',
+        'detail' => 'The customer pays this order\'s dealership. Use Paid to the Dealership, or Refund Through the Dealership, instead.',
+    ],
+    'money_comes_to_store' => [
+        'title' => 'Paid to the Store',
+        'detail' => 'This order\'s money comes to the store. Use Record Payment, or Record Refund, instead.',
     ],
     'way_to_pay_not_offered' => [
         'title' => 'Way to Pay Not Offered',

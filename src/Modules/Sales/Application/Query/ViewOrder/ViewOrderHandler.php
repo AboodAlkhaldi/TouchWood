@@ -25,6 +25,7 @@ use Modules\Sales\Application\Query\Staff\StaffReads;
 use Modules\Sales\Application\SalesPermissions;
 use Modules\Sales\Domain\Exception\OrderNotFound;
 use Modules\Sales\Domain\Model\AcceptedTerms;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderState;
 use Modules\Sales\Domain\Model\ReturnState;
 use Modules\Sales\Domain\Service\OrderStatuses;
@@ -143,7 +144,7 @@ final readonly class ViewOrderHandler
             $this->mayReadAttempts($store) ? $this->payments->attempts($orderId) : null,
             $request,
             $inProgress,
-            $missing > 0 && $request === null && ! $inProgress && $this->requestable($order, $store),
+            $missing > 0 && $request === null && ! $inProgress && $order['money_to'] !== OrderDelivery::TO_DEALERSHIP && $this->requestable($order, $store),
             self::terms($order),
             OrderDeliveryView::of($order),
         );

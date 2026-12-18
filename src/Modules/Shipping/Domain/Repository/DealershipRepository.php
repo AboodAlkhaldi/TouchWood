@@ -23,6 +23,14 @@ interface DealershipRepository
      */
     public function mode(string $storeId): array;
 
+    /**
+     * Those of these stores whose mode is DEALERSHIPS, lower-cased.
+     *
+     * @param  list<string>  $storeIds
+     * @return list<string>
+     */
+    public function dealershipStores(array $storeIds): array;
+
     public function saveMode(string $storeId, DeliveryMode $mode, bool $staffContactOnly, ?string $staffId): void;
 
     public function orderSide(string $storeId, string $partnerId): ?DealershipOrderSide;

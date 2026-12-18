@@ -52,6 +52,6 @@ final readonly class OrdersFigureCard implements HomeCard
 
         $total = count($stores) > 1 ? new HomeMetricLine(null, HomeValue::count($all), SalesHome::change($all, $allBefore)) : null;
 
-        return new HomeCardData([], size: HomeSize::Quarter, metrics: [new HomeMetric((string) __('sales::home.orders.title'), $lines, $total)]);
+        return new HomeCardData([], size: HomeSize::Quarter, byMoney: true, metrics: [new HomeMetric((string) __('sales::home.orders.title'), $lines, $total)]);
     }
 }

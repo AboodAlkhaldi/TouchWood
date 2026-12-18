@@ -73,6 +73,16 @@ export type DealershipFeeGroupData = {
 fee: MoneyData | null,
 places: PricePlaceData[],
 };
+export type DealershipMoneyData = {
+from: string,
+to: string,
+today: string,
+orders: number,
+ordersTotal: MoneyData,
+paidTo: MoneyData,
+refundsThrough: MoneyData,
+timezone: string,
+};
 export type DealershipPage = {
 id: string,
 nameAr: string,
@@ -94,6 +104,7 @@ storeName: string,
 currency: string,
 decimals: number,
 pageHref: string,
+money: DealershipMoneyData | null,
 };
 export type DealershipRowData = {
 id: string,

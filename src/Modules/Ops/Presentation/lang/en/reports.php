@@ -15,6 +15,7 @@ return [
     'sheets' => [
         'revenue' => 'Revenue',
         'money' => 'Money received',
+        'dealerships' => 'Paid to dealerships',
         'waiting_refunds' => 'Waiting refunds',
         'categories' => 'By category',
         'product_sales' => 'Product sales',
@@ -38,6 +39,8 @@ return [
         'BANK_TRANSFER' => 'Bank transfer',
         'ONLINE' => 'Online',
         'OTHER' => 'Other',
+        // Paid to a dealership, or refunded through it (changes-2026-12.md §3.6): never money the store received.
+        'DEALERSHIP' => 'Through a dealership (not received by the store)',
     ],
     'notes' => [
         'revenue' => 'Revenue is what customers pay for the goods after coupons and points, without VAT and without shipping, less the refunds of the returns asked that day. Cancelled, rejected and returned orders never count.',
@@ -47,6 +50,7 @@ return [
         'waiting_list' => 'Returns asked and not finished, on the day they were asked, with the refund they would make.',
         'categories' => 'Revenue of each category\'s products over the whole range, less the refunds of the returns asked in it, so the categories add up to the revenue. "Revenue if the waiting refunds go through" takes the refunds still waiting off too.',
         'money' => 'The money that moved, by the day it moved: payments in and refunds out, by way. Test payments never count.',
+        'dealerships' => 'What customers paid the dealerships, and the refunds settled through them, by the day it was recorded: never money the store received, so never in Money received.',
         'until' => 'The range includes today: it is counted until :time.',
         'product_sales' => 'Returns are not taken off here: they come off revenue on the day they were asked.',
         'stock' => 'Stock as it stands now. Available never goes below 0.',
@@ -96,5 +100,7 @@ return [
         'received' => 'Received',
         'refunds_made' => 'Refunds made',
         'refunded' => 'Refunded',
+        'paid_to_dealerships' => 'Paid to dealerships',
+        'refunded_through_dealerships' => 'Refunded through them',
     ],
 ];

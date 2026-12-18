@@ -7,4 +7,5 @@ return [
     'returns' => 'المرتجعات',
     'carts' => 'السلال',
     'orders' => 'الطلبات',
+    'dealerships_report' => 'الوكلاء',
 ];

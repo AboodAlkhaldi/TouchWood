@@ -36,6 +36,13 @@ final readonly class DatabaseDealershipRepository implements DealershipRepositor
             : ['mode' => DeliveryMode::Carriers, 'staffContactOnly' => false];
     }
 
+    public function dealershipStores(array $storeIds): array
+    {
+        return array_values(array_map(strval(...), $this->db->table('shipping.delivery_modes')
+            ->whereIn('store_id', array_map(strtolower(...), $storeIds))->where('mode', DeliveryMode::Dealerships->value)
+            ->orderBy('store_id')->pluck('store_id')->all()));
+    }
+
     public function saveMode(string $storeId, DeliveryMode $mode, bool $staffContactOnly, ?string $staffId): void
     {
         $this->db->table('shipping.delivery_modes')->upsert(

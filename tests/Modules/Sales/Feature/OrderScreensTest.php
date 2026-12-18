@@ -25,6 +25,7 @@ use Tests\Modules\Access\Support\FakeBreachList;
 use Tests\Modules\Access\Support\RecordingSecurityMessages;
 use Tests\Modules\Inventory\Support\InventoryFixtures as Ix;
 use Tests\Modules\Sales\Support\CheckoutFixtures as Cx;
+use Tests\Modules\Sales\Support\DealershipFixtures as Dx;
 
 use function Pest\Laravel\seed;
 
@@ -624,4 +625,43 @@ describe('Order PDF (changes-2026-12.md §6)', function () {
             ->and((string) (new OrderPdfFormat('en'))->money(Money::of(12345, 'KWD'), 3, 'KWD'))->toContain('12.345')
             ->and((string) (new OrderPdfFormat('en'))->money(Money::of(12345, 'JPY'), 0, 'JPY'))->toContain('12,345');
     });
+});
+
+it('marks a dealership order paid to the dealership and records a refund through it over HTTP, the page offering only those (changes-2026-12.md §3.6)', function () {
+    // As orderScreensOrder: placed as the customer, the real ActorContext given back.
+    $previous = app()->getBindings()[ActorContext::class]['concrete'] ?? null;
+
+    try {
+        $mixed = Dx::mixed();
+    } finally {
+        app()->scoped(ActorContext::class, $previous);
+        app()->forgetScopedInstances();
+    }
+
+    $order = $mixed['dealership']['order'];
+    $browser = orderScreensStaff([SalesPermissions::ORDER_VIEW, SalesPermissions::PAYMENT_RECORD]);
+    $page = orderScreensProps($browser, "/admin/orders/{$order}", 'Sales/Admin/Orders/Show');
+
+    expect($page['delivery']['moneyTo'])->toBe('DEALERSHIP')
+        ->and($page['mayRequestPayment'])->toBeFalse();
+
+    $paid = $browser->post("/admin/orders/{$order}/dealership-payment", ['amount' => $page['owedDecimal'], 'happened_on' => '2026-11-02', 'note' => '', 'request_id' => (string) Str::uuid()]);
+    $refunded = $browser->post("/admin/orders/{$order}/dealership-refund", ['amount' => '5.00', 'happened_on' => '2026-11-02', 'note' => 'At the showroom', 'request_id' => (string) Str::uuid()]);
+    // Ours is refused on it, in the reader's words.
+    $ours = $browser->post("/admin/orders/{$order}/payment", ['way' => 'BANK_TRANSFER', 'happened_on' => '2026-11-02', 'request_id' => (string) Str::uuid()]);
+
+    expect([AdminBrowser::flashed($paid, 'status'), AdminBrowser::flashed($refunded, 'status')])->toBe(['Marked paid to the dealership.', 'Refund through the dealership recorded.'])
+        ->and(json_encode(AdminBrowser::flashed($ours, 'errors')))->toContain('Paid to the Dealership');
+
+    $after = orderScreensProps($browser, "/admin/orders/{$order}", 'Sales/Admin/Orders/Show');
+
+    expect(array_map(static fn (array $record): array => [$record['kind'], $record['way']], $after['money']))->toEqualCanonicalizing([['PAYMENT', 'DEALERSHIP'], ['REFUND', 'DEALERSHIP']])
+        ->and($after['payment'])->toBe('PARTLY_PAID');
+
+    // The Dealerships report, side by side.
+    $report = orderScreensProps($browser, '/admin/reports/dealerships?store=sa&from=2026-11-01&to=2026-11-02', 'Sales/Admin/DealershipsReport');
+
+    expect(array_column($report['rows'], 'name'))->toBe(['City Motors'])
+        ->and($report['total']['orders'])->toBe(1)
+        ->and($report['total']['refundsThrough']['minor'])->toBe(5_00);
 });

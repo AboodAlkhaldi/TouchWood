@@ -18,10 +18,12 @@ use Modules\Sales\Application\Order\OrderAccess;
 use Modules\Sales\Application\Order\OrderRequests;
 use Modules\Sales\Application\SalesPermissions;
 use Modules\Sales\Domain\Exception\InvalidOrderChange;
+use Modules\Sales\Domain\Exception\MoneyGoesToDealership;
 use Modules\Sales\Domain\Exception\OrderNotFound;
 use Modules\Sales\Domain\Exception\PaymentBeingConfirmed;
 use Modules\Sales\Domain\Exception\PaymentRequestNotAllowed;
 use Modules\Sales\Domain\Exception\ShippingFeeNotSet;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderState;
 use Modules\Sales\Domain\Repository\Orders;
 use Shared\Application\Unauthorized;
@@ -48,7 +50,7 @@ final readonly class RequestOrderPaymentHandler
     ) {}
 
     /**
-     * @throws Unauthorized|OrderNotFound|PaymentRequestNotAllowed|ShippingFeeNotSet|InvalidOrderChange|PaymentBeingConfirmed|DomainError
+     * @throws Unauthorized|OrderNotFound|PaymentRequestNotAllowed|MoneyGoesToDealership|ShippingFeeNotSet|InvalidOrderChange|PaymentBeingConfirmed|DomainError
      */
     public function handle(RequestOrderPayment $command): PaymentRequestStateDto
     {
@@ -60,6 +62,11 @@ final readonly class RequestOrderPaymentHandler
             // An individual's order or a company's (changes-2026-12.md §1.2 #6, owner 2026-12-17).
             if (in_array($order->status, [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
                 throw new PaymentRequestNotAllowed;
+            }
+
+            // The customer pays the dealership, never us (changes-2026-12.md §3.6).
+            if ($order->delivery?->moneyTo === OrderDelivery::TO_DEALERSHIP) {
+                throw new MoneyGoesToDealership;
             }
 
             if ($order->shippingFeePending) {
