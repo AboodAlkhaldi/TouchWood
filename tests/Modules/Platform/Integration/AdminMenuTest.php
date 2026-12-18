@@ -109,6 +109,8 @@ describe('the admin menu', function () {
             'orders/returns',
             // Shipping's screens (shipping.md §4.1 part 1): its own group, after Orders.
             'shipping/carriers',
+            // Dealerships beside Carriers (changes-2026-12.md §3.2 #3).
+            'shipping/dealerships',
             'shipping/boxes',
             'payments/payments',
             'payments/gateway',

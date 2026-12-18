@@ -28,6 +28,7 @@ use Modules\Shipping\Application\Query\ViewCarrier\ViewCarrier;
 use Modules\Shipping\Application\Query\ViewCarrier\ViewCarrierHandler;
 use Modules\Shipping\Application\ShippingPermissions;
 use Modules\Shipping\Application\ShippingSettings;
+use Modules\Shipping\Public\Contracts\ShippingApi;
 use Shared\Application\Unauthorized;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
@@ -51,6 +52,7 @@ final readonly class CarrierPages
         private Application $app,
         private StoreChoices $choices,
         private PlatformApi $platform,
+        private ShippingApi $shipping,
     ) {}
 
     /**
@@ -88,6 +90,7 @@ final readonly class CarrierPages
             $this->may($store, ShippingPermissions::PRICES_MANAGE),
             $store->currencySymbol($locale),
             $store->currencyExponent,
+            $this->shipping->deliveryMode(StoreId::fromString($store->id))->value,
         );
     }
 

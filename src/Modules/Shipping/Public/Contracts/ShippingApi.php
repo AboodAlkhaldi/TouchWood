@@ -6,9 +6,11 @@ namespace Modules\Shipping\Public\Contracts;
 
 use Modules\Shipping\Public\Dto\BoxSuggestionDto;
 use Modules\Shipping\Public\Dto\CarrierDto;
+use Modules\Shipping\Public\Dto\DealershipDto;
 use Modules\Shipping\Public\Dto\ParcelLineDto;
 use Modules\Shipping\Public\Dto\ShippingDestinationDto;
 use Modules\Shipping\Public\Dto\ShippingQuoteDto;
+use Modules\Shipping\Public\Enums\DeliveryMode;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
 
@@ -44,4 +46,31 @@ interface ShippingApi
      * @param  list<ParcelLineDto>  $lines
      */
     public function suggestBox(StoreId $store, array $lines): ?BoxSuggestionDto;
+
+    /**
+     * How the store delivers now (changes-2026-12.md §3.2): by carriers, or by dealerships, which then replace the carriers
+     * at checkout. One query.
+     */
+    public function deliveryMode(StoreId $store): DeliveryMode;
+
+    /**
+     * "Dealership orders: staff contact only" (§3.6): on, a dealership order's only way to pay is Staff contact and its
+     * money goes to the dealership (`money_to = DEALERSHIP`); off, the store's ways to pay apply and the money comes to
+     * us. Meant for a store in dealerships mode; read once at placing (P13). One query.
+     */
+    public function staffContactOnly(StoreId $store): bool;
+
+    /**
+     * The switched-on dealership serving the address (§3.4 #1, Q18 (a)): the one serving its city, else the one serving its
+     * region (P26), with its fee for that area - null when none is set, "agreed with the dealership" (R2-6 (a)). Null when
+     * no switched-on dealership serves either (§3.4 #4: "Delivery to be arranged"). A partner Content no longer has as a
+     * dealership of the store is passed over. Two queries at most.
+     */
+    public function dealershipFor(StoreId $store, ?string $regionPlaceId, ?string $cityPlaceId): ?DealershipDto;
+
+    /**
+     * A dealership of the store with its order side, on or off, for the order screens (§3.7): no area, no fee. Null for a
+     * partner that is no dealership of the store, or whose order side is not set up. Two queries.
+     */
+    public function dealership(StoreId $store, string $partnerId): ?DealershipDto;
 }

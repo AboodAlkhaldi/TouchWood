@@ -7,8 +7,9 @@ carriers, for how much?* The specification is [`docs/modules/shipping.md`](../..
 
 Built in stage 7, steps 3 to 6. Its three admin screens (Carriers, a carrier's prices, Boxes) are built (§4.1
 parts 3a to 3c); the checkout's and the order's shipping screens are Sales's (part 4). The places and each
-store's ship-to countries are Platform's (§9.2). Shipping depends on Platform and Catalog, and on Access only to
-declare its permissions; it publishes no event and listens to none (§6).
+store's ship-to countries are Platform's (§9.2). Shipping depends on Platform and Catalog, on Access only to
+declare its permissions, and on Content's public surface from its interior for the dealerships (§1.8); it publishes no
+event, and listens to one: Content's `PartnerLeftDealerships`, which drops that dealership's order side (§6).
 
 ## What is built
 
@@ -23,6 +24,7 @@ declare its permissions; it publishes no event and listens to none (§6).
 | 4 | **Places no carrier serves** (§1.6): the live list and the menu's kept count, counted again after each change and every ten minutes | `Application/Uncovered/*`, `Application/Query/ListUncoveredPlaces`, `Infrastructure/Queue/CountUncoveredPlacesJob` |
 | 5 | **Boxes** (§1.7): the list (create, change, switch, order, delete), the padding, sizes packed by hand (only while the store sells the size), and `suggestBox` | `Application/Command/*Box*`, `Application/Command/SetSizePacking`, `Application/Query/{ListBoxes,ListPackingSizes}`, `Application/Box/*` |
 | 6 | **Wired into Sales's checkout** (sales.md §9.5 #1 to #3, §9.6; shipping.md §9.10): the quote's option carries the place's price, the free-above amount that applies and whose it is, so Sales keeps the order's rule for later edits; no VAT on shipping; the staff order page and the packing slip ask `suggestBox` as they are shown | `Public/Dto/ShippingOptionDto`, Sales's `Quote/ShippingQuotes` |
+| Dealerships 1 | **Dealerships mode** (§1.8; changes-2026-12.md §3, owner 2026-12-17): the store's delivery (Carriers / Dealerships) and "Dealership orders: staff contact only", a Super Admin's (`shipping.mode.manage`), the switch turning On with dealerships; each dealership's order side (emails, language, on/off, notes, areas and fees, one dealership per area, a city over its governorate); the reads `deliveryMode`, `staffContactOnly`, `dealershipFor`, `dealership`; the Dealerships page, a dealership's Orders tab and its tab on Content's partner page | `Application/Command/{SetDeliveryMode,SetStaffContactOnly,SaveDealership}`, `Application/Query/{ListDealerships,ViewDealership}`, `Application/Dealership/DealershipChange`, `Presentation/Http/Controller/DealershipsController`, `Presentation/Http/Resource/DealershipOrdersTab` |
 | Screens 3a-3c | The admin pages: Carriers (`shipping.admin.carriers`), a carrier's prices (`…carriers.places`, `…prices.save`, `…free_above`), Boxes (`shipping.admin.boxes`); the menu's Carriers entry shows the uncovered count | `Presentation/admin-routes.php`, `Presentation/Http/Controller/{CarriersController,CarrierPricesController,BoxesController}` |
 
 ## How a change runs

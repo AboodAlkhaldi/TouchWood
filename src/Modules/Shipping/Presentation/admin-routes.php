@@ -7,10 +7,11 @@ use Illuminate\Support\Facades\Route;
 use Modules\Shipping\Presentation\Http\Controller\BoxesController;
 use Modules\Shipping\Presentation\Http\Controller\CarrierPricesController;
 use Modules\Shipping\Presentation\Http\Controller\CarriersController;
+use Modules\Shipping\Presentation\Http\Controller\DealershipsController;
 
 /*
 | Shipping's screens in the admin panel (shipping.md §4.1): the Shipping menu's Carriers - price groups
-| and boxes join them in parts 2 and 3.
+| and boxes join them in parts 2 and 3 - and Dealerships (changes-2026-12.md §3).
 |
 | Mounted into the area App\Http\AdminArea names, as the other modules' screens are. Who may open any of
 | these is Shipping's answer, never the routing's. Named shipping.admin.*, which the panel's route list
@@ -32,6 +33,15 @@ Route::prefix(AdminArea::PREFIX)
         Route::post('shipping/carriers/{carrier}/prices', [CarrierPricesController::class, 'save'])->name('shipping.admin.carriers.prices.save');
         Route::post('shipping/carriers/{carrier}/prices/{group}/delete', [CarrierPricesController::class, 'delete'])->name('shipping.admin.carriers.prices.delete');
         Route::post('shipping/carriers/{carrier}/free-above', [CarrierPricesController::class, 'freeAbove'])->name('shipping.admin.carriers.free_above');
+
+        // Dealerships beside Carriers (changes-2026-12.md §3.2 #3, §3.3): the list with the store's mode and switch, the
+        // area picker and each dealership's Orders tab - named before a dealership's own routes take the words.
+        Route::get('shipping/dealerships', [DealershipsController::class, 'index'])->name('shipping.admin.dealerships');
+        Route::get('shipping/dealerships/places', [DealershipsController::class, 'places'])->name('shipping.admin.dealerships.places');
+        Route::post('shipping/dealerships/mode', [DealershipsController::class, 'mode'])->name('shipping.admin.dealerships.mode');
+        Route::post('shipping/dealerships/staff-contact', [DealershipsController::class, 'staffContact'])->name('shipping.admin.dealerships.staff_contact');
+        Route::get('shipping/dealerships/{partner}', [DealershipsController::class, 'show'])->name('shipping.admin.dealerships.show');
+        Route::post('shipping/dealerships/{partner}', [DealershipsController::class, 'save'])->name('shipping.admin.dealerships.save');
 
         // The boxes and the sizes packed by hand (part 3); the order and the sizes before a box's own routes.
         Route::get('shipping/boxes', [BoxesController::class, 'index'])->name('shipping.admin.boxes');

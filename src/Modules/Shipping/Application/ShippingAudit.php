@@ -13,7 +13,8 @@ use Modules\Platform\Public\Dto\AuditEntryDto;
  */
 final class ShippingAudit
 {
-    private const array PERSONAL = ['phone'];
+    /** Kept as "changed" only: a phone, a dealership's emails and notes, and which places it serves (§1.8). */
+    private const array PERSONAL = ['phone', 'emails', 'notes', 'area_places'];
 
     /**
      * @param  array<string, string|null>  $from
@@ -28,7 +29,8 @@ final class ShippingAudit
                 continue;
             }
 
-            // A phone is kept as "changed" only, as every module's: the audit log is kept forever.
+            // A phone is kept as "changed" only, as every module's: the audit log is kept forever. So are a dealership's
+            // emails and notes, and its places, a whole country's at most.
             $changes = in_array($attribute, self::PERSONAL, true)
                 ? $changes->personal($attribute)
                 : $changes->changed($attribute, $from[$attribute] ?? null, $to[$attribute] ?? null);

@@ -15,6 +15,7 @@ import { DragHandle, MoveItems, SortableGroup, SortableGroups, useSavedOrder, us
 import type { CarrierCountryData, CarrierData, CarriersPage } from '@/types/generated/Modules/Shipping/Presentation/Http/Resource';
 import { C, CarrierLogo, CarrierSwitch, LIST, useCarrierName, useOtherName } from './parts';
 import { P, StoreFreeCard, UncoveredPanel } from './prices';
+import { OtherModeNote } from '../Dealerships/note';
 
 // The add and edit dialog - its form, its checks as typed, the logo box - loads when it is first opened,
 // not with the page, which the drag handles' code shares (frontend.md §5, the page budget).
@@ -44,6 +45,8 @@ export default function Index(page: CarriersPage) {
             <div className="grid gap-6">
                 <StoreFilter stores={page.stores} value={page.storeCode} />
                 <FormError />
+                {/* A dealerships store: its carriers are kept, unused, and the Dealerships page is the one in use (changes-2026-12.md §3.2 #3). */}
+                {page.deliveryMode === 'DEALERSHIPS' ? <OtherModeNote mode="DEALERSHIPS" storeCode={page.storeCode} /> : null}
                 {/* Part 2: the store-wide free-shipping amount, over every carrier's own (R12). */}
                 <StoreFreeCard storeCode={page.storeCode} storeFreeAbove={page.storeFreeAbove} mayManage={page.mayManagePrices} currency={page.currency} decimals={page.decimals} />
 

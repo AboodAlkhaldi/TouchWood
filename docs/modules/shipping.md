@@ -14,7 +14,9 @@ other shippings"), except the carrier's deletion and the padding, which the owne
 to declare its permissions**, as the owner allowed Catalog, Pricing, Inventory and Sync (handoff §4.4,
 2026-10-02/07) — allowed for Shipping by the owner on 2026-10-28 (handoff §4.4). Sales
 calls Shipping; Shipping never calls Sales, so **Shipping never knows which orders name a carrier**
-(§1.3).
+(§1.3). **Shipping → Content's public surface, from its interior only** (changes-2026-12.md §3, owner 2026-12-17): a
+dealership's order side reads its partner, and adds the "Orders" tab to the partner's page (§1.8) — Shipping's own
+public surface never names Content, so Sales, which reads Shipping, sees nothing of it.
 
 ## What Shipping does not own
 
@@ -223,6 +225,50 @@ from Platform from its most specific place, never taken from the caller.
   size archived or switched off since is never stuck.
 - **The box part is built now** and stays unused until boxes are entered (owner, 2026-10-27, §9.3 #6).
 
+### 1.8 Dealerships mode — the store's delivery and the dealership's order side
+
+(changes-2026-12.md §3.2, §3.3, §3.6 and picks P8, P9, P10, P13, P26; owner 2026-12-17. Built in the first of three
+steps: the mode, the switch, the order side, the reads and the screens. Checkout and the order (Sales), the
+dealership's emails (Ops) and its money come in the next steps.)
+
+- **A store delivers by Carriers (the default) or by Dealerships** (§3.2 #1). In a dealerships store the dealerships
+  replace the carriers at checkout; the carriers keep their data, unused, and are back if the store returns to
+  carriers. **Only a Super Admin changes it** (owner Q28 (a)): `shipping.mode.manage`, reserved, per store, as
+  Payments' gateway. Changing it never changes an order already placed; a checkout opened before is refused at
+  placing with "review your order" (P10, Sales's side).
+- **"Dealership orders: staff contact only"** (§3.6), also a Super Admin's alone (R3-2 (a)). **It turns On when the
+  store turns dealerships on** (R3-3 (a)); going back to carriers leaves it as it is. On: the only way to pay is
+  Staff contact and the customer pays the dealership; off: the store's ways to pay apply and the customer pays us.
+  Sales reads it once at placing and keeps `money_to` on the order (P13).
+- Both are kept in Shipping's own row per store (`shipping.delivery_modes`; no row reads Carriers and off), not as
+  Platform settings: switching to dealerships writes both in one transaction, and Platform has no public write a
+  module could call (the builder's choice, 2026-12-17). Each change is audited: `shipping.delivery.mode_changed`
+  (with the switch when it turned on), `shipping.delivery.staff_contact_changed`.
+- **The dealership is Content's partner of kind Dealership** (changes-2026-12.md §2.2) — its names, phones, page.
+  **Its order side is Shipping's**, keyed by the partner's id (a plain value, no key into Content's tables), read
+  through Content's `DealershipPartners`. A partner of kind Partner, or of another store, cannot have one
+  (`NotADealership`).
+- **The order side** (§3.3): **order emails, 1 to 3** (Q29 (a)) — valid, lower-cased, each once; **the language of
+  its emails**, Arabic or English (Q27 (a)); **on/off**; **internal notes**, staff only, 1,000 characters at most.
+- **The areas it serves**: Platform's regions (governorates) and cities — never districts — of the countries the
+  store ships to, in use (a retired one stays only where it already is). **Each area belongs to one dealership of the
+  store** (Q18 (a)): another's area is refused naming that dealership (`AreaTaken`). **A city set on one dealership
+  wins over its governorate set on another** (P26): both may be set. **A partner deleted, or saved as a Partner,
+  leaves the dealerships**: Content records `PartnerLeftDealerships` in its outbox, and Shipping's
+  `DropDealershipOrderSide` deletes its order side, fee groups and areas (once per event, audited
+  `shipping.dealership.removed`). Until it arrives, every read passes the partner over (it is no dealership in Content's
+  read), and a save naming one of its areas frees it.
+- **A delivery fee per area, optional** (Q19 (a), R2-6 (a)), grouped by amount as a carrier's prices (one group per
+  amount per dealership, beside its currency); **an area in no group is "agreed with the dealership"**: outside the
+  order, nothing added to its total.
+- **Which dealership serves an address** (`dealershipFor`, §2.1): the switched-on one serving its city, else the
+  switched-on one serving its region — a city's dealership that is off lets its region's answer. None → null:
+  "Delivery to be arranged" (§3.4 #4, Sales's side).
+- The order side is read and saved only by the carriers' managers, `shipping.carriers.manage` (P9): it holds the order
+  emails and the staff-only notes. A viewer of the carriers sees the Dealerships list without the emails. It is saved
+  whole, at the version the page read (`DealershipChanged` when another save came first), and audited `shipping.dealership.created` / `changed` — the emails, the notes and
+  which places only as changed (the audit log is kept forever), the language, on/off, the areas' count and the fees.
+
 ---
 
 ## 2 · Public contract
@@ -249,6 +295,18 @@ interface ShippingApi
 
     /** The box suggestion for an order's sizes — null when the store has no boxes (§1.7). */
     public function suggestBox(StoreId $store, array $lines): ?BoxSuggestionDto; // list<ParcelLineDto>
+
+    /** Dealerships mode (§1.8): how the store delivers now. One query. */
+    public function deliveryMode(StoreId $store): DeliveryMode; // CARRIERS | DEALERSHIPS
+
+    /** "Dealership orders: staff contact only" (§1.8), read once at placing. One query. */
+    public function staffContactOnly(StoreId $store): bool;
+
+    /** The switched-on dealership serving the city, else the region, with its fee there — null when none. Two queries at most. */
+    public function dealershipFor(StoreId $store, ?string $regionPlaceId, ?string $cityPlaceId): ?DealershipDto;
+
+    /** A dealership of the store with its order side, on or off, for the order screens — no area, no fee. Two queries. */
+    public function dealership(StoreId $store, string $partnerId): ?DealershipDto;
 }
 ```
 
@@ -273,6 +331,10 @@ interface ShippingApi
 - **`ParcelLineDto`** stays: `variantId`, `quantity`.
 - **`BoxSuggestionDto`**: `boxId` (null when it must be packed by hand), `boxName`, `byHand` (bool),
   `reason` (`MANUAL_SIZE`, `NO_SIZE_FACTS`, `NOTHING_FITS`, null).
+- **`DealershipDto`** (changes-2026-12.md §3, owner 2026-12-17): `partnerId`, `storeId`, `nameAr`, `nameEn` (Content's;
+  the Arabic stands in for a missing English), `phones` (E.164), `emails` (1–3), `emailLocale` (`ar`, `en`), `active`,
+  `published` (its Content page), and from `dealershipFor` only `areaPlaceId` (the city or the region that matched)
+  and `fee` (Money, or null: agreed with the dealership). **`DeliveryMode`**: `CARRIERS`, `DEALERSHIPS`.
 
 ### 2.2 What Shipping needs from other modules
 
@@ -283,6 +345,8 @@ interface ShippingApi
 | Platform | Stores, media (logos), settings, the audit log, `MenuCount` | On `main` |
 | Catalog | `variant()` — weight and sizes, for the boxes only | On `main` |
 | Access | Declaring Shipping's permissions; a **Shipping** permission group | Allowed; access.md amendment (§9.2) |
+| Content | The event `PartnerLeftDealerships` (a dealership deleted or saved as a Partner, through the outbox) | Added 2026-12-17 |
+| Content | `DealershipPartners::ofStore` — a store's partners of kind Dealership (id, names, phones, published), one query; `PartnerPageTabs` — the "Orders" tab on a dealership's page (§1.8, P8) | Added 2026-12-17 (content.md §1.13b) |
 
 ---
 
@@ -295,7 +359,10 @@ interface ShippingApi
 | `SetCarrierFreeAbove`, the store-wide free-above setting | **`shipping.prices.manage`** | That store |
 | `ListCarriers`, `ViewCarrier`, `ListPriceGroups` (a carrier's groups, step 4), `ListUncoveredPlaces` (§1.6) | **`shipping.carriers.view`** — a plain role permission, ticked per role (owner, 2026-10-29, §9.4 #1) | That store |
 | `CreateBox`, `ChangeBox`, `SwitchBox`, `DeleteBox`, `OrderBoxes`, the padding, `SetSizePacking` (a size's auto/manual), `ListBoxes`, `ListPackingSizes` (step 5) | **`shipping.boxes.manage`** — Admins by default, and any staff role it is given to (owner, 2026-10-28: admins and staff) | That store |
-| `Quote`, `TrackingLink`, `SuggestBox` | — (called by Sales inside its own permission) | — |
+| `SetDeliveryMode`, `SetStaffContactOnly` (§1.8) | **`shipping.mode.manage`** — reserved: Super Admins only (changes-2026-12.md §3.2 #1, R3-2 (a)) | That store |
+| `SaveDealership` (a dealership's order side, whole — §1.8), `ViewDealership` (its Orders tab: emails, notes, areas) | **`shipping.carriers.manage`** (P9) | That store |
+| `ListDealerships` (the list; its emails only for the carriers' managers) | **`shipping.carriers.view`** | That store |
+| `Quote`, `TrackingLink`, `SuggestBox`, `DeliveryMode`, `StaffContactOnly`, `DealershipFor`, `Dealership` | — (called by Sales inside its own permission) | — |
 
 The permissions sit in a new **Shipping** group in the role editor (access.md amendment, §9.2). Every
 change is audited, in both languages.
@@ -318,6 +385,9 @@ both languages, Geist/shadcn parts) in the screens spec round (owner's method, 2
 | **Carriers** — `/admin/shipping/carriers?store=` | The store's carriers by country, drag to order, on/off; the "Places no carrier serves" panel (§1.6); the store-wide free-above amount |
 | **A carrier** — `/admin/shipping/carriers/{id}` | Its details and logo; its **price groups** (amount, places as chips, edit, delete); "Add a price": amount, then the city picker (search, Select all) and, per city with districts, the district picker (search, Select all); "Move here" for places already priced (§1.4) |
 | **Boxes** — `/admin/shipping/boxes?store=` | The box list and the padding (§1.7) |
+| **Dealerships** — `/admin/shipping/dealerships?store=` (changes-2026-12.md §3.2 #3; beside Carriers in the menu, under `shipping.carriers.view`) | At the top **the store's delivery** (Carriers / Dealerships, asked before it changes) and **"Dealership orders: staff contact only"** (saved when it flips) — a Super Admin changes them, everyone else reads them. In a carriers store, the note "This store delivers by carriers" and **Go to Carriers**. Then the store's dealerships (Content's partners of kind Dealership): name (Draft page when unpublished; a link to its Orders tab, and its order emails, for the carriers' managers only), their language, areas, On / Off / Not set up — a table, a card each on a phone; none → "No dealerships yet" and Go to Partners |
+| **A dealership's Orders tab** — `/admin/shipping/dealerships/{partner}?store=` (P8; under `shipping.carriers.manage`, P9, as its area picker) | Its tabs **Page** (Content's page, its own address and Save) and **Orders**; the order emails (three boxes), their language, Receives orders (on/off), its phones from its page, internal notes; **the areas it serves** grouped by fee, each group Edit / Remove Group, **Add Areas**: a dialog with the fee (optional: empty is agreed) and the carriers' place picker — the store's countries when more than one, a country's governorates, a governorate's cities, "Choose all of" a governorate; Save Orders sends the whole order side with the version it read. Read-only without `shipping.carriers.manage`; in a carriers store it says the setup is used once the store delivers by dealerships |
+| **Carriers** addition (§3.2 #3) | In a dealerships store: "This store delivers by dealerships", **Go to Dealerships**; the carriers stay as they are |
 
 #### Part 1 — the carriers (screens round 1, 2026-10-29) — **[ACCEPTED by the owner, 2026-10-29]**
 
@@ -607,6 +677,11 @@ Schema `shipping`. Every store-scoped row names its store; money in the currency
 | `shipping.boxes` | `id` ULID PK · `store_id` FK `platform.stores` RESTRICT · `name` (1–100, unique in the store ignoring case) · `length_mm`, `width_mm`, `height_mm`, `max_weight_g` int 1–1,000,000 · `active` · `position` |
 | `shipping.variant_packing` | `store_id` · `variant_id` (Catalog's, no key) · PK (`store_id`, `variant_id`) — a row only for a size packed by hand in that store |
 
+| `shipping.delivery_modes` (§1.8) | `store_id` PK FK `platform.stores` RESTRICT · `mode` (`CARRIERS`, `DEALERSHIPS`) · `staff_contact_only` bool · `updated_by` NULL · `updated_at` — no row reads Carriers, off |
+| `shipping.dealerships` (§1.8) | `partner_id` ULID PK (Content's partner, no key) · `store_id` FK `platform.stores` RESTRICT · `emails` jsonb (1–3) · `email_locale` (`ar`, `en`) · `active` · `notes` NULL (≤ 1,000) · `version` ≥ 1 · `created_by`, `updated_by` NULL · `created_at`, `updated_at` · unique (`partner_id`, `store_id`) for the areas' composite key |
+| `shipping.dealership_fee_groups` (§1.8) | `id` ULID PK · `partner_id` FK `dealerships` CASCADE · `store_id` · `amount_minor` bigint 0–100,000,000 · `currency_code` · **unique (`partner_id`, `amount_minor`)** · unique (`id`, `partner_id`) |
+| `shipping.dealership_areas` (§1.8) | `id` bigint PK · `store_id` · (`partner_id`, `store_id`) **composite FK** → `dealerships` CASCADE · `place_id` FK `platform.places` RESTRICT — a region or a city · `fee_group_id` NULL, (`fee_group_id`, `partner_id`) composite FK → `dealership_fee_groups` CASCADE: a dealership's own group, or none (agreed) · **unique (`store_id`, `place_id`)** — one dealership per area in the store (Q18 (a)) |
+
 Settings (Platform, declared by Shipping): `shipping.free.above_all` (STORE, integer smallest unit, 0
 = off, 0–1,000,000,000, `shipping.prices.manage`) · `shipping.boxes.padding_mm` (STORE, 0–100,
 default 10, `shipping.boxes.manage`).
@@ -619,6 +694,7 @@ default 10, `shipping.boxes.manage`).
 |---|---|---|
 | `StoreCreated` | Platform | Nothing to create: a new store has no carriers |
 | — | — | A retired place needs no event: Shipping reads Platform's `retired` flag when it builds its pickers (§1.4) |
+| `PartnerLeftDealerships` | Content (outbox) | The partner's order side, fee groups and areas deleted, audited (§1.8) — `DropDealershipOrderSide`, once per event |
 
 Shipping publishes **no integration event**: Sales snapshots what it needs at placement.
 
@@ -643,7 +719,11 @@ Every error extends `ShippingError` → `DomainError` ("shipping.*"), with both 
 | `BoxNotFound` | NOT_FOUND | A box that is not there, or another store's (step 5) |
 | `BoxNameTaken` | CONFLICT | A name another box of the store has, ignoring case and outer spaces — names it (step 5) |
 | `PlaceNotInCountry` | INVALID | A place that is not Platform's, not in the carrier's country, or retired and not already in that group (§1.4) |
-| `InvalidShippingInput` | INVALID | A field out of range — named by its field and rule (`tracking_pattern_number`, `https`, …) |
+| `NotADealership` | NOT_FOUND | An order side for a partner that is no Dealership of the store (§1.8) |
+| `AreaTaken` | CONFLICT | An area another dealership of the store serves — names the area and that dealership in both languages (§1.8) |
+| `AreaNotAvailable` | INVALID | An area that is not a region or a city of a country the store ships to, in use (a retired one stays only where it is) (§1.8) |
+| `DealershipChanged` | CONFLICT | The order side changed since the page read it — reload (§1.8) |
+| `InvalidShippingInput` | INVALID | A field out of range — named by its field and rule (`tracking_pattern_number`, `https`, `emails`, `email_locale`, `notes`, `areas`, `mode`, …) |
 
 ---
 

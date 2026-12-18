@@ -40,8 +40,9 @@ uses(RefreshDatabase::class);
 // kept count, one query (shipping.md §1.6). Then part 2 of the screens (2026-10-30): the list reads the places
 // no carrier serves and the store-wide free-shipping amount (43); a carrier's page its prices and that amount
 // (41 with no price; PricesScreensTest pins it with prices). Plus one each from 2026-11-02: the bell's number
-// (ops.md §4.15 O1).
-const CARRIERS_SCREEN_LIST_QUERIES = 44;
+// (ops.md §4.15 O1). Plus one on the list from 2026-12-17: the store's delivery mode, for its note in a dealerships
+// store (changes-2026-12.md §3.2 #3).
+const CARRIERS_SCREEN_LIST_QUERIES = 45;
 const CARRIERS_SCREEN_PAGE_QUERIES = 42;
 
 beforeEach(function () {
