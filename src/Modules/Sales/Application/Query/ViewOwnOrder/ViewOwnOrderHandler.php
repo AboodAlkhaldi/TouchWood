@@ -11,6 +11,7 @@ use Modules\Payments\Public\Contracts\PaymentsApi;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Sales\Application\Command\UploadTransferDocument\UploadTransferDocumentHandler;
 use Modules\Sales\Application\Order\OrderRequests;
+use Modules\Sales\Application\Query\OrderDeliveryView;
 use Modules\Sales\Application\Query\OrderLines;
 use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Application\Query\Own\OrderLineView;
@@ -75,7 +76,8 @@ final readonly class ViewOwnOrderHandler
         /** @var array<string, mixed> $address */
         $address = json_decode((string) $order['address'], true, 512, JSON_THROW_ON_ERROR);
         $store = StoreId::fromString((string) $order['store_id']);
-        $status = OrderStatuses::customer((string) $order['status'], (string) $order['shipment_status'], $payment);
+        $delivery = OrderDeliveryView::of($order);
+        $status = OrderStatuses::customer((string) $order['status'], (string) $order['shipment_status'], $payment, $delivery->byDealership);
         // The order's points (shop-design.md §15.2): what its goods earn, added at delivery; none once it ended without them.
         $points = in_array($status, [CustomerOrderStatus::Cancelled, CustomerOrderStatus::Refunded], true) || in_array($order['status'], [OrderState::REJECTED, OrderState::UNDELIVERED], true)
             ? 0 : $this->loyalty->earningPreview($store->value, $money($order['goods_total_minor']));
@@ -110,6 +112,7 @@ final readonly class ViewOwnOrderHandler
             $at($order['decided_at'] ?? null),
             $points,
             $this->photos($store, $lines),
+            $delivery,
         );
     }
 

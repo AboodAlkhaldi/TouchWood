@@ -54,13 +54,14 @@ final readonly class StaffReader
         return new StaffOrderRow(
             (string) $row['id'], (string) $row['number'], (string) $row['store_id'], CarbonImmutable::parse((string) $row['placed_at']),
             $customer, (string) $row['status'], (string) $row['shipment_status'], $payment,
-            OrderStatuses::customer((string) $row['status'], (string) $row['shipment_status'], $payment),
+            OrderStatuses::customer((string) $row['status'], (string) $row['shipment_status'], $payment, ($row['delivery_mode'] ?? null) === 'DEALERSHIPS'),
             Money::of((int) $row['order_total_minor'], (string) $row['currency_code']), $this->exponent((string) $row['currency_code']),
             $row['short_of_stock_at'] !== null, (bool) $row['may_ship_unpaid'], OrderShippingView::feeOpen($row), (bool) $row['is_test'],
             isset($hours[(string) $row['store_id']]) && OrderStatuses::transferOverdue(
                 (string) $row['way_to_pay'], (bool) $row['is_test'], (int) $row['due_minor'], (int) $row['paid_minor'] - (int) $row['refunded_minor'],
                 $row['first_transfer_at'] === null ? null : CarbonImmutable::parse((string) $row['first_transfer_at']), $hours[(string) $row['store_id']], CarbonImmutable::now(),
             ),
+            ($row['delivery_mode'] ?? null) === 'DEALERSHIPS',
         );
     }
 

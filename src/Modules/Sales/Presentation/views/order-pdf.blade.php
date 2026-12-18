@@ -13,6 +13,9 @@
     $money = static fn ($amount) => $f->money($amount, $order->exponent, $letters);
     $shipped = $order->carrierAr !== null || $order->carrierEn !== null;
     $carrier = $shipped ? $f->text($order->carrierAr, $order->carrierEn) : $f->text($order->orderedCarrierAr, $order->orderedCarrierEn);
+    // A dealership order (changes-2026-12.md §3.4): its dealership in place of a carrier, no tracking.
+    $delivery = $order->extra?->delivery;
+    $byDealership = $delivery !== null && $delivery->byDealership;
 @endphp
 <html dir="{{ $rtl ? 'rtl' : 'ltr' }}" lang="{{ $locale }}">
 <head>
@@ -71,9 +74,6 @@
     <tr><td class="k">{{ $w('placed') }}</td><td>{!! $f->dateTime($order->placedAt, $zone) !!}</td></tr>
     <tr><td class="k">{{ $w('status') }}</td><td>{{ $a('status.'.$order->status) }} · {{ $a('shipment.'.$order->shipment) }} · {{ $a('payment.'.$order->payment) }}</td></tr>
     <tr><td class="k">{{ $w('audience') }}</td><td>{{ $a('audience.'.$order->audience) }}</td></tr>
-    @if ($order->extra?->dealership !== null)
-        <tr><td class="k">{{ $w('dealership') }}</td><td>{!! $f::safe($order->extra->dealership) !!}</td></tr>
-    @endif
     @if ($order->extra?->placedBy !== null)
         <tr><td class="k">{{ $w('placed_by') }}</td><td>{!! $f::safe($order->extra->placedBy) !!}</td></tr>
     @endif
@@ -144,7 +144,7 @@
         <tr><td>{{ $w('points') }} ({!! $f->int($order->pointsUsed) !!})</td><td class="n">- {!! $money($order->pointsDiscount) !!}</td></tr>
     @endif
     <tr><td>{{ $w('goods') }}</td><td class="n">{!! $money($order->goodsTotal) !!}</td></tr>
-    <tr><td>{{ $w('shipping') }}</td><td class="n">@if ($order->shippingFeePending)<span class="pend">{{ $w('fee_pending') }}</span>@else{!! $money($order->shipping) !!}@endif</td></tr>
+    <tr><td>{{ $w('shipping') }}</td><td class="n">@if ($order->shippingFeePending)<span class="pend">{{ $w('fee_pending') }}</span>@elseif ($byDealership && $delivery->feeAgreed)<span class="pend">{{ $w('fee_agreed') }}</span>@else{!! $money($order->shipping) !!}@endif</td></tr>
     <tr><td>{{ $w('vat') }} ({!! $f->percent($order->vatRateBasisPoints) !!})</td><td class="n">{!! $money($order->vat) !!}</td></tr>
     <tr class="grand"><td>{{ $w('total') }}</td><td class="n">{!! $money($order->total) !!}</td></tr>
 </table>
@@ -155,15 +155,29 @@
     <tr><td class="k">{{ $w('paid') }}</td><td>{!! $money($order->paid) !!}</td></tr>
     <tr><td class="k">{{ $w('due') }}</td><td>{!! $money($order->due) !!}</td></tr>
     <tr><td class="k">{{ $w('refunded') }}</td><td>{!! $money($order->refunded) !!}</td></tr>
+    @if ($delivery !== null)
+        <tr><td class="k">{{ $w('money_to') }}</td><td>{{ $w('money_to_'.$delivery->moneyTo) }}</td></tr>
+    @endif
 </table>
 
 <h2>{{ $w('delivery') }}</h2>
 <table class="facts">
-    <tr><td class="k">{{ $w('shipment') }}</td><td>{{ $a('shipment.'.$order->shipment) }}@if ($order->shippedAt !== null) · {!! $f->dateTime($order->shippedAt, $zone) !!}@endif</td></tr>
-    @if ($carrier !== '')
+    <tr><td class="k">{{ $w('shipment') }}</td><td>{{ $byDealership ? $a('dealership_shipment.'.$order->shipment) : $a('shipment.'.$order->shipment) }}@if ($order->shippedAt !== null) · {!! $f->dateTime($order->shippedAt, $zone) !!}@endif</td></tr>
+    @if ($byDealership)
+        <tr><td class="k">{{ $w('delivered_by') }}</td><td>{{ $w('by_dealership') }}</td></tr>
+        @if ($delivery->toArrange())
+            <tr><td class="k">{{ $w('dealership') }}</td><td><span class="pend">{{ $w('to_arrange') }}</span></td></tr>
+        @else
+            <tr><td class="k">{{ $w('dealership') }}</td><td>{!! $f::safe($f->text((string) $delivery->nameAr, (string) $delivery->nameEn)) !!}</td></tr>
+            @if ($delivery->phones !== [])
+                <tr><td class="k">{{ $w('dealership_phones') }}</td><td>{!! $f::ltr(implode('  ·  ', $delivery->phones)) !!}</td></tr>
+            @endif
+        @endif
+        <tr><td class="k">{{ $w('shipping') }}</td><td>@if ($order->shippingFeePending)<span class="pend">{{ $w('fee_pending') }}</span>@elseif ($delivery->feeAgreed){{ $w('fee_agreed') }}@else{!! $money($order->shipping) !!}@endif</td></tr>
+    @elseif ($carrier !== '')
         <tr><td class="k">{{ $shipped ? $w('shipped_with') : $w('ordered_with') }}</td><td>{!! $f::safe($carrier) !!}</td></tr>
     @endif
-    @if ($order->shippingFeePending)
+    @if ($order->shippingFeePending && ! $byDealership)
         <tr><td class="k">{{ $w('shipping') }}</td><td><span class="pend">{{ $w('fee_pending') }}</span></td></tr>
     @endif
     @if ($order->trackingNumber !== null)

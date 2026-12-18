@@ -31,7 +31,10 @@ interface StaffReads
     /** Paid by bank transfer, a document uploaded, still holding less than is due. */
     public const string TRANSFERS_TO_CHECK = 'TRANSFERS_TO_CHECK';
 
-    public const array FILTERS = [self::ALL, self::UNPAID, self::SHORT, self::WAITING_APPROVAL, self::TO_SHIP, self::SHIPPED, self::TRANSFERS_TO_CHECK];
+    /** A dealership order with no dealership yet, still open: "Delivery to be arranged" (changes-2026-12.md §3.4 #4). */
+    public const string TO_ARRANGE = 'TO_ARRANGE';
+
+    public const array FILTERS = [self::ALL, self::UNPAID, self::SHORT, self::WAITING_APPROVAL, self::TO_SHIP, self::SHIPPED, self::TRANSFERS_TO_CHECK, self::TO_ARRANGE];
 
     /**
      * Orders of these stores (null: every store), newest first, after the order with that id; `$q` an order

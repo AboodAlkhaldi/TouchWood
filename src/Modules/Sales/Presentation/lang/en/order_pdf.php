@@ -52,5 +52,14 @@ return [
     'ordered_with' => 'Carrier ordered',
     'tracking_number' => 'Tracking number',
     'tracking_link' => 'Tracking link',
+    // A dealership order (changes-2026-12.md §3.4, §3.6).
+    'delivered_by' => 'Delivered by',
+    'by_dealership' => 'A dealership',
+    'dealership_phones' => 'Dealership\'s phone',
+    'to_arrange' => 'Delivery to be arranged',
+    'fee_agreed' => 'Agreed with the dealership',
+    'money_to' => 'Money goes to',
+    'money_to_STORE' => 'The store',
+    'money_to_DEALERSHIP' => 'The dealership',
     'note' => 'The customer\'s note',
 ];

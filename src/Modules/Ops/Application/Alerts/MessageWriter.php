@@ -130,7 +130,7 @@ final readonly class MessageWriter
         $kind = $to->message->kind;
         $values = [...$values, 'order' => $order->number, 'amount' => self::money($order->total, $to->store, $locale), 'recipient' => $order->recipientName];
         // An online order exists only once its money came (sales.md §9.5 #4): C1 is its one email (§1.5).
-        $optional = $kind === MessageKind::OrderTaken ? ['paid' => $order->wayToPay === 'ONLINE' ? $values['amount'] : null, 'address' => $order->deliveryAddress] : [];
+        $optional = $kind === MessageKind::OrderTaken ? ['paid' => $order->wayToPay === 'ONLINE' ? $values['amount'] : null, 'address' => $order->deliveryAddress, ...self::dealershipLines($order)] : [];
         $text = $this->text($kind, $locale, $values, self::shop($to->store, $locale, 'account/orders/'.$order->number), $optional);
         $text = new MessageText($text->title, $text->line, $text->subject, $text->lines, $text->link, $text->action, $this->summary($order, $to->store, $locale));
 
@@ -163,6 +163,13 @@ final readonly class MessageWriter
             $values['carrier'] = trim((string) $order->carrier);
             $words = $values['carrier'] === '' ? 'without_carrier' : null;
             $optional['tracking_number'] = $order->trackingNumber;
+
+            // Handed to a dealership (changes-2026-12.md §3.7, P14): "with the dealership", its phones, no tracking.
+            if ($order->byDealership && ! self::blank($order->dealership)) {
+                $values['dealership'] = trim((string) $order->dealership);
+                $words = 'with_dealership';
+                $optional = ['dealership_phones' => implode(' · ', $order->dealershipPhones)];
+            }
         }
 
         if ($kind === MessageKind::OrderDelivered) {
@@ -447,10 +454,14 @@ final readonly class MessageWriter
             }
         }
 
+        // Words of their own may have their own title and subject too (C4 with a dealership); else the kind's.
+        // (A missing line reads back as its own key.)
+        $heading = fn (string $part): string => (string) $this->translator->get($this->translator->get("{$own}.{$part}", [], $locale) !== "{$own}.{$part}" ? "{$own}.{$part}" : "{$key}.{$part}", $values, $locale);
+
         return new MessageText(
-            (string) $this->translator->get("{$key}.title", $values, $locale),
+            $heading('title'),
             (string) $this->translator->get("{$own}.line", $values, $locale),
-            (string) $this->translator->get("{$key}.subject", $values, $locale),
+            $heading('subject'),
             $lines,
             $link,
             $link === null ? null : (string) $this->translator->get('ops::messages.open', [], $locale),
@@ -502,6 +513,30 @@ final readonly class MessageWriter
         $rows[] = ['label' => $word('way_to_pay'), 'value' => (string) $this->translator->get('ops::messages.summary.ways.'.$order->wayToPay, [], $locale)];
 
         return $rows;
+    }
+
+    /**
+     * C1's delivery lines for a dealership order (changes-2026-12.md §3.4 #2): who delivers it and its phones, or "to be
+     * arranged"; its fee left to the dealership. None by carriers.
+     *
+     * @return array<string, ?string>
+     */
+    private static function dealershipLines(OrderMessageDto $order): array
+    {
+        if (! $order->byDealership) {
+            return [];
+        }
+
+        // A line whose words are fixed takes any value: it is written only when there is one.
+        if (self::blank($order->dealership)) {
+            return ['to_arrange' => 'yes'];
+        }
+
+        return [
+            'dealership' => trim((string) $order->dealership),
+            'dealership_phones' => $order->dealershipPhones === [] ? null : implode(' · ', $order->dealershipPhones),
+            'fee_agreed' => $order->dealershipFeeAgreed ? 'yes' : null,
+        ];
     }
 
     /** A number of days as the language counts them, in Latin digits: "1 day", "7 أيام". */

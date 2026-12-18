@@ -9,6 +9,7 @@ use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\AuditChanges;
 use Modules\Platform\Public\Dto\AuditEntryDto;
 use Modules\Sales\Application\Order\OrderAccess;
+use Modules\Sales\Application\Query\OrderDeliveryView;
 use Modules\Sales\Application\Query\OrderLines;
 use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Application\Query\Staff\StaffReader;
@@ -94,6 +95,7 @@ final readonly class OrderPdfHandler
             OrderShippingView::feeOpen($order),
             $text('ordered_carrier_ar'), $text('ordered_carrier_en'), $text('carrier_ar'), $text('carrier_en'),
             $text('tracking_number'), $text('tracking_link'), $at($text('shipped_at')),
+            extra: new OrderPdfExtra(OrderDeliveryView::of($order)),
         );
     }
 

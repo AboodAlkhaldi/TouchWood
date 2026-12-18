@@ -76,7 +76,8 @@ use Shared\Infrastructure\Persistence\Ulids;
  *    2026-11-20: "stop and re-tick") - the versions ticked kept on the order (F16); the store's next number;
  * 3. every rule that can change in 15 minutes, again, on the quote's own lines — the store, the
  *    account, the lines, the address (still at the place quoted: its carrier and fee are honoured, gap
- *    6.8), the way to pay, **the gift as quoted**, **the coupon and points
+ *    6.8), the store's delivery as quoted - its mode, the area's dealership and fee, who receives the money
+ *    (changes-2026-12.md §3, P10, P13) -, the way to pay, **the gift as quoted**, **the coupon and points
  *    within the discount room** (answer 37);
  * 4. the order written, snapshotted;
  * 5. the coupon used, the points redeemed, the order's fact recorded, the stock held (no expiry);
@@ -113,6 +114,7 @@ final readonly class PlaceOrderHandler
         private OrderNumbers $numbers,
         private Carts $carts,
         private QuoteRules $rules,
+        private ShippingQuotes $delivery,
         private OrderSnapshot $snapshot,
         private OrderCartEmptying $emptying,
         private CheckoutTries $tries,
@@ -258,8 +260,18 @@ final readonly class PlaceOrderHandler
             throw new QuoteChanged('address');
         }
 
-        // The ways as the quote worked them out (QuoteBuilder step 11): staff's contact alone while the fee is to be set.
-        $ways = $view->shipping->pending() ? [WayToPay::StaffContact] : $this->rules->waysToPay($store, $audience, $view->totals->orderTotal->isZero());
+        // The store still delivering as quoted: a mode changed since, or the area's dealership or its fee, is "review your
+        // order" (changes-2026-12.md §3.2 #4, P10). Who receives the money is read again and must be the quote's: it is fixed
+        // on the order here (P13).
+        $this->delivery->stillAsQuoted($store, $view->shipping);
+
+        if ($this->rules->moneyTo($store, $view->shipping->mode) !== $view->moneyTo) {
+            throw new QuoteChanged('money_to');
+        }
+
+        // The ways as the quote worked them out (QuoteBuilder step 11): staff's contact alone while the fee is to be set, or
+        // while the money goes to the dealership.
+        $ways = $view->shipping->pending() ? [WayToPay::StaffContact] : $this->rules->waysToPay($store, $audience, $view->totals->orderTotal->isZero(), $view->moneyTo);
 
         if (! in_array($view->wayToPay, $ways, true)) {
             throw new QuoteChanged('way_to_pay');

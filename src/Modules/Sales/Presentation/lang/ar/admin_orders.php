@@ -40,6 +40,7 @@ return [
         'UNPAID' => 'غير مدفوعة',
         'SHORT' => 'نقص في المخزون',
         'TRANSFERS_TO_CHECK' => 'تحويلات للمراجعة',
+        'TO_ARRANGE' => 'توصيل يُرتَّب',
         'ALL' => 'الكل',
     ],
     'status' => [
@@ -49,6 +50,13 @@ return [
         'CANCELLED' => 'ملغى',
         'COMPLETED' => 'مكتمل',
         'UNDELIVERED' => 'مرتجع من الشحن',
+    ],
+    // شحنة طلب يوصله وكيل (changes-2026-12.md §3.7، P14): التسليم إلى الوكيل بدل الشحن.
+    'dealership_shipment' => [
+        'NOT_SHIPPED' => 'لم يُسلَّم',
+        'SHIPPED' => 'لدى الوكيل',
+        'DELIVERED' => 'تم التوصيل',
+        'CAME_BACK' => 'عاد',
     ],
     'shipment' => [
         'NOT_SHIPPED' => 'لم يُشحن',
@@ -186,6 +194,20 @@ return [
         'reason' => 'السبب: :reason',
         'short_banner' => 'نقص المخزون في :date — تواصل مع العميل.',
         'unpaid_ship' => 'يمكن شحنه قبل الدفع',
+        // طلب يوصله وكيل (changes-2026-12.md §3.4 و§3.6 و§3.7).
+        'delivery' => 'التوصيل',
+        'delivered_by' => 'التوصيل عبر',
+        'by_dealership' => 'وكيل',
+        'dealership' => 'الوكيل',
+        'dealership_phones' => 'الهاتف',
+        'to_arrange' => 'يُرتَّب التوصيل لاحقاً',
+        'to_arrange_hint' => 'لا يخدم أي وكيل هذه المنطقة. عيّن وكيلًا، ثم حدّد رسوم التوصيل.',
+        'fee_agreed' => 'يُتفق عليها مع الوكيل',
+        'money_to' => 'المبلغ يُدفع إلى',
+        'money_to_STORE' => 'المتجر',
+        'money_to_DEALERSHIP' => 'الوكيل',
+        'handed_at' => 'تاريخ التسليم',
+        'unpaid_hand_over' => 'يحصّل الوكيل المبلغ: يمكن تسليم الطلب قبل دفعه.',
     ],
     'action' => [
         'request_payment' => 'طلب الدفع',
@@ -209,6 +231,9 @@ return [
         'void' => 'إبطال…',
         'clear_short' => 'إزالة التنبيه',
         'tick' => 'حفظ العلامات',
+        'hand_over' => 'تم التسليم إلى الوكيل',
+        'assign_dealership' => 'تعيين وكيل…',
+        'change_dealership' => 'تغيير الوكيل…',
     ],
     'why' => [
         'confirming' => 'يجري تأكيد عملية دفع.',
@@ -224,6 +249,8 @@ return [
         'nothing_owed' => 'لا يوجد مبلغ متبقٍ.',
         'nothing_held' => 'لم يُدفع شيء لاسترداده.',
         'ticked' => 'هناك مقاس معلَّم بأنه خُصم من المزوّد.',
+        'no_dealership' => 'عيّن وكيلًا أولًا.',
+        'handed_over' => 'سُلّم إلى الوكيل بالفعل.',
     ],
     'dialog' => [
         'reject_title' => 'رفض الطلب',
@@ -270,6 +297,10 @@ return [
         'refunded_on' => 'تاريخ الرد',
         'void_title' => 'إبطال السجل',
         'void_body' => 'يبقى على الطلب مشطوبًا، ولا يُحتسب بعد الآن.',
+        'dealership_title' => 'تعيين وكيل',
+        'dealership_change_title' => 'تغيير الوكيل',
+        'dealership_body' => 'أحد وكلاء المتجر المفعّلين. يبقى مبلغ الطلب ورسومه كما هي.',
+        'dealership_none' => 'لا يوجد وكيل مفعّل في هذا المتجر.',
     ],
     'history' => [
         'PLACED' => 'تم الطلب',
@@ -296,6 +327,8 @@ return [
         'RETURN_RECEIVED' => 'استُلم الإرجاع',
         'RETURN_CLOSED' => 'أُغلق الإرجاع',
         'RETURN_COMPLETED' => 'اكتمل الإرجاع',
+        'DEALERSHIP_ASSIGNED' => 'تعيين الوكيل',
+        'HANDED_TO_DEALERSHIP' => 'التسليم إلى الوكيل',
         'money' => ':what: :amount (:way)',
         'by' => ':what — :name',
     ],
@@ -383,5 +416,7 @@ return [
         'refund' => 'سُجّل الاسترداد.',
         'voided' => 'أُبطل السجل.',
         'short_cleared' => 'أُزيل تنبيه نقص المخزون.',
+        'dealership_assigned' => 'عُيّن الوكيل.',
+        'handed_over' => 'سُلّم الطلب إلى الوكيل.',
     ],
 ];

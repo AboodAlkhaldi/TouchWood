@@ -15,7 +15,7 @@ return [
     'placed' => 'تاريخ الطلب',
     'status' => 'الحالة',
     'audience' => 'نوع العميل',
-    'dealership' => 'الوكالة',
+    'dealership' => 'الوكيل',
     'placed_by' => 'أنشأه',
     'customer' => 'العميل',
     'name' => 'الاسم',
@@ -52,5 +52,14 @@ return [
     'ordered_with' => 'شركة الشحن المختارة',
     'tracking_number' => 'رقم التتبع',
     'tracking_link' => 'رابط التتبع',
+    // طلب يوصله وكيل (changes-2026-12.md §3.4 و§3.6).
+    'delivered_by' => 'التوصيل عبر',
+    'by_dealership' => 'وكيل',
+    'dealership_phones' => 'هاتف الوكيل',
+    'to_arrange' => 'يُرتَّب التوصيل لاحقاً',
+    'fee_agreed' => 'يُتفق عليها مع الوكيل',
+    'money_to' => 'المبلغ يُدفع إلى',
+    'money_to_STORE' => 'المتجر',
+    'money_to_DEALERSHIP' => 'الوكيل',
     'note' => 'ملاحظة العميل',
 ];

@@ -7,6 +7,7 @@ namespace Modules\Sales\Application\Query\Staff;
 use DateTimeImmutable;
 use Modules\Payments\Public\Dto\PaymentAttemptDto;
 use Modules\Payments\Public\Dto\PaymentRequestStateDto;
+use Modules\Sales\Application\Query\OrderDeliveryView;
 use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Application\Query\Own\OrderLineView;
 use Modules\Sales\Application\Query\Own\OwnReturnRow;
@@ -108,5 +109,7 @@ final readonly class StaffOrderView
         public bool $mayRequestPayment = false,
         /** The terms ticked at checkout (flags-2026-11.md S3.3, F16); null on an order from before the tick. */
         public ?AcceptedTerms $terms = null,
+        /** By carriers or a dealership, the dealership and its phones, who receives the money (changes-2026-12.md §3.4, §3.7). */
+        public ?OrderDeliveryView $delivery = null,
     ) {}
 }

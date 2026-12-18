@@ -148,7 +148,7 @@ function Section({ title, test, children }: { title: string; test: string; child
  */
 function Timeline({ order }: { order: OwnOrderPage }) {
     const t = useTranslator();
-    const reached = { NEW: 1, PROCESSING: 2, SHIPPED: 3, DELIVERED: 4, CANCELLED: 0, REFUNDED: 0 }[order.status] ?? 1;
+    const reached = { NEW: 1, PROCESSING: 2, SHIPPED: 3, WITH_DEALERSHIP: 3, DELIVERED: 4, CANCELLED: 0, REFUNDED: 0 }[order.status] ?? 1;
     const steps: [string, string | null][] =
         order.status === 'CANCELLED' || order.status === 'REFUNDED'
             ? [
@@ -158,7 +158,7 @@ function Timeline({ order }: { order: OwnOrderPage }) {
             : [
                   ['placed', order.placedAt],
                   ['approved', order.approvedAt ?? null],
-                  ['shipped', order.shippedAt],
+                  [order.delivery === null ? 'shipped' : 'with_dealership', order.shippedAt],
                   ['delivered', order.deliveredAt],
               ];
     const done = (index: number) => (reached === 0 ? true : index < reached);
@@ -191,7 +191,7 @@ function Lines({ order }: { order: OwnOrderPage }) {
         [t(`${O}.order.savings`), order.savings, true],
         [t(`${O}.order.coupon`, { code: order.couponCode ?? '' }), order.coupon, true],
         [t(`${O}.order.points`, { points: figure('en', order.pointsUsed) }), order.points, true],
-        [t(`${O}.order.shipping`), order.shippingPending ? t(`${O}.order.shipping_pending`) : order.shipping, false],
+        [t(`${O}.order.shipping`), order.delivery?.feeAgreed ? t(`${O}.order.fee_agreed`) : order.shippingPending ? t(`${O}.order.shipping_pending`) : order.shipping, false],
         [t(`${O}.order.vat`), order.vat, false],
     ];
     const sold = order.lines.filter((line) => !line.gift);
@@ -339,7 +339,14 @@ function Shipment({ order }: { order: OwnOrderPage }) {
     const t = useTranslator();
     const rows: [string, ReactNode][] = [];
 
-    if (order.carrier !== null) rows.push([t(`${O}.order.carrier`), <bdi key="carrier">{order.carrier}</bdi>]);
+    const delivery = order.delivery;
+
+    // A dealership order (changes-2026-12.md §3.4, §3.7): its dealership and phones, no carrier and no tracking.
+    if (delivery !== null && delivery.dealership !== null) {
+        rows.push([t(`${O}.order.dealership`), <bdi key="dealership">{delivery.dealership}</bdi>]);
+        if (delivery.phones.length > 0) rows.push([t(`${O}.order.dealership_phone`), <bdi key="phones" dir="ltr" className="tabular-nums">{delivery.phones.join(' · ')}</bdi>]);
+    }
+    if (delivery === null && order.carrier !== null) rows.push([t(`${O}.order.carrier`), <bdi key="carrier">{order.carrier}</bdi>]);
     if (order.trackingNumber !== null)
         rows.push([
             t(`${O}.order.tracking`),
@@ -347,13 +354,15 @@ function Shipment({ order }: { order: OwnOrderPage }) {
                 {order.trackingNumber}
             </bdi>,
         ]);
-    if (order.shippedAt !== null) rows.push([t(`${O}.order.shipped_on`), <Time key="shipped" value={order.shippedAt} />]);
+    if (order.shippedAt !== null) rows.push([delivery === null ? t(`${O}.order.shipped_on`) : t(`${O}.order.handed_on`), <Time key="shipped" value={order.shippedAt} />]);
     if (order.deliveredAt !== null) rows.push([t(`${O}.order.delivered_on`), <Time key="delivered" value={order.deliveredAt} />]);
 
     return (
         <Section title={t(`${O}.order.shipment`)} test="order-shipment">
             {/* A carrier ordered with stays beside "Not shipped yet" (gap 6.7). */}
-            {order.shipment === 'NOT_SHIPPED' || rows.length === 0 ? <p className="text-copy-14 text-muted-foreground">{t(`${O}.order.not_shipped`)}</p> : null}
+            {order.shipment === 'NOT_SHIPPED' || rows.length === 0 ? <p className="text-copy-14 text-muted-foreground">{t(delivery === null ? `${O}.order.not_shipped` : `${O}.order.not_handed`)}</p> : null}
+            {delivery !== null && delivery.dealership === null ? <p className="text-copy-14 text-foreground">{t(`${O}.order.to_arrange`)}</p> : null}
+            {delivery?.moneyTo === 'DEALERSHIP' ? <p className="text-copy-13 text-muted-foreground">{t(`${O}.order.pays_dealership`)}</p> : null}
             {rows.length === 0 ? null : (
                 <dl className="grid gap-1.5 text-copy-14">
                     {rows.map(([label, value]) => (

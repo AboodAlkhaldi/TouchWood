@@ -268,9 +268,9 @@ describe('the quote (§1.2 step 9)', function () {
 
         // Measured 2026-11-02 (stage 7 step 11: one more, whether the store takes online payment): the whole quote, Shipping's part included — the country's store,
         // the place, the prices on it, the carriers, the store-wide free-above amount. A target, not a cap
-        // (owner, 2026-10-19).
+        // (owner, 2026-10-19). 24 since dealerships (changes-2026-12.md §3.4, 2026-12-17): how the store delivers, read once.
         expect($count())->toBe($one)
-            ->and($one)->toBe(23);
+            ->and($one)->toBe(24);
     });
 
     it('refuses to place a quote whose address moved to another place since (gap 6.8)', function () {

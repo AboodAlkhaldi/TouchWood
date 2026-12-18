@@ -31,5 +31,7 @@ final readonly class StaffOrderRow
         public bool $isTest = false,
         /** A transfer past its check time (§9.5 #9): the Overdue badge. */
         public bool $isOverdue = false,
+        /** Delivered by a dealership: "With the dealership" where a carrier order reads Shipped (changes-2026-12.md §3.7). */
+        public bool $byDealership = false,
     ) {}
 }

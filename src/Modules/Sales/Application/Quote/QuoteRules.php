@@ -24,9 +24,11 @@ use Modules\Sales\Domain\Exception\MayNotOrder;
 use Modules\Sales\Domain\Exception\NotForYourAccount;
 use Modules\Sales\Domain\Exception\NotOrderable;
 use Modules\Sales\Domain\Exception\TooManyWaitingOrders;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Repository\Orders;
 use Modules\Sales\Public\Enums\OrderAudience;
 use Modules\Sales\Public\Enums\WayToPay;
+use Modules\Shipping\Public\Contracts\ShippingApi;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
 use Shared\Infrastructure\Persistence\Ulids;
@@ -47,6 +49,7 @@ final readonly class QuoteRules
         private InventoryApi $inventory,
         private PromotionsApi $promotions,
         private Orders $orders,
+        private ShippingApi $shipping,
     ) {}
 
     /**
@@ -195,10 +198,18 @@ final readonly class QuoteRules
      * Online, Bank transfer, Staff contact: checkout's first pick is the first (Q4 (a), P1). With nothing to pay
      * there is nothing to pay online.
      *
+     * **An order whose money goes to the dealership** (`$moneyTo` DEALERSHIP: a dealerships store with "Dealership orders:
+     * staff contact only" On, changes-2026-12.md §3.6) has Staff contact alone, for individuals and companies, over the
+     * six switches: the customer pays the dealership's staff, not us.
+     *
      * @return non-empty-list<WayToPay>
      */
-    public function waysToPay(StoreId $store, OrderAudience $audience, bool $nothingToPay = false): array
+    public function waysToPay(StoreId $store, OrderAudience $audience, bool $nothingToPay = false, string $moneyTo = OrderDelivery::TO_STORE): array
     {
+        if ($moneyTo === OrderDelivery::TO_DEALERSHIP) {
+            return [WayToPay::StaffContact];
+        }
+
         $payer = $audience === OrderAudience::Public ? PaymentAudience::Individual : PaymentAudience::Company;
         $switches = $this->payments->waysSwitchedOn($store, $payer);
         $ways = [];
@@ -216,6 +227,16 @@ final readonly class QuoteRules
         }
 
         return $ways;
+    }
+
+    /**
+     * Who receives the order's money (changes-2026-12.md §3.6, P13): the dealership in a store delivering by dealerships with
+     * "Dealership orders: staff contact only" On; the store otherwise. Read when quoting and again at placing, where it is
+     * fixed on the order. One query, none by carriers.
+     */
+    public function moneyTo(StoreId $store, string $deliveryMode): string
+    {
+        return $deliveryMode === OrderDelivery::DEALERSHIPS && $this->shipping->staffContactOnly($store) ? OrderDelivery::TO_DEALERSHIP : OrderDelivery::TO_STORE;
     }
 
     /**

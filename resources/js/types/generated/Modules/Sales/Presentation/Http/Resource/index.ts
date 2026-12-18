@@ -86,6 +86,12 @@ logoUrl: string | null,
 fee: MoneyData,
 free: boolean,
 };
+export type CheckoutDealershipData = {
+name: string | null,
+phones: string[],
+feeAgreed: boolean,
+paysDealership: boolean,
+};
 export type CheckoutOtherStoreData = {
 name: string,
 url: string,
@@ -128,6 +134,7 @@ testMode: boolean,
 payment: CheckoutTryData | null,
 terms: ShopPolicyLinkData | null,
 returns: ShopPolicyLinkData | null,
+dealership: CheckoutDealershipData | null,
 };
 export type CheckoutTryData = {
 tryId: string,
@@ -147,6 +154,10 @@ mainStoreUrl: string | null,
 export type CustomerOrdersSectionData = {
 customerId: string,
 orders: OrderRowData[],
+};
+export type DealershipChoiceData = {
+id: string,
+name: string,
 };
 export type EditGiftData = {
 levelId: string,
@@ -263,6 +274,13 @@ id: string,
 name: string | null,
 deleted: boolean,
 };
+export type OrderDeliveryData = {
+partnerId: string | null,
+dealership: string | null,
+phones: string[],
+feeAgreed: boolean,
+moneyTo: string,
+};
 export type OrderEditData = {
 id: string,
 reason: string,
@@ -371,6 +389,8 @@ paymentRequest: OrderRequestData | null,
 paymentInProgress: boolean,
 mayRequestPayment: boolean,
 terms: OrderTermsData | null,
+delivery: OrderDeliveryData | null,
+dealerships: DealershipChoiceData[],
 };
 export type OrderRequestData = {
 amount: MoneyData,
@@ -396,6 +416,7 @@ total: MoneyData,
 shortOfStock: boolean,
 shippingFeePending: boolean,
 isOverdue: boolean,
+byDealership: boolean,
 };
 export type OrderTermsData = {
 version: number,
@@ -478,6 +499,7 @@ paymentRequest: OwnRequestData | null,
 paymentBeingConfirmed: boolean,
 approvedAt: string | null,
 pointsEarned: number,
+delivery: OrderDeliveryData | null,
 };
 export type OwnOrderRowData = {
 number: string,

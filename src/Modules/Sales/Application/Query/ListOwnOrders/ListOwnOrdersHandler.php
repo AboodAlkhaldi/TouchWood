@@ -56,7 +56,7 @@ final readonly class ListOwnOrdersHandler
         return new OwnOrdersPage(
             array_map(fn (array $row): OwnOrderRow => new OwnOrderRow(
                 $row['number'], $row['storeId'], $row['placedAt'],
-                OrderStatuses::customer($row['status'], $row['shipment'], OrderStatuses::payment($row['due'], $row['paid'], $row['refunded'])),
+                OrderStatuses::customer($row['status'], $row['shipment'], OrderStatuses::payment($row['due'], $row['paid'], $row['refunded']), $row['byDealership']),
                 Money::of($row['total'], $row['currency']), $row['pieces'], $this->reader->exponent($row['currency']),
                 OrderShippingView::feeOpen(['shipping_fee_pending' => $row['shippingPending'], 'status' => $row['status']]),
                 $row['isTest'],

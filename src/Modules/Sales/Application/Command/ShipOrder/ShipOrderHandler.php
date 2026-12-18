@@ -67,7 +67,8 @@ final readonly class ShipOrderHandler
                 throw new TestOrderNotShippable;
             }
 
-            if ($order->shipmentStatus !== OrderState::NOT_SHIPPED) {
+            // A dealership order is handed to its dealership instead (changes-2026-12.md §3.7).
+            if ($order->shipmentStatus !== OrderState::NOT_SHIPPED || $order->byDealership()) {
                 throw new InvalidOrderChange;
             }
 

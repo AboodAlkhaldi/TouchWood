@@ -17,6 +17,7 @@ use Modules\Sales\Domain\Exception\QuoteChanged;
 use Modules\Sales\Domain\Model\AcceptedTerms;
 use Modules\Sales\Domain\Model\NewOrder;
 use Modules\Sales\Domain\Model\NewOrderLine;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderShipping;
 use Modules\Sales\Domain\Service\OrderShares;
 use Shared\Domain\Text\LatinDigits;
@@ -123,6 +124,27 @@ final readonly class OrderSnapshot
             $lines,
             $isTest,
             $terms,
+            self::delivery($quote),
+        );
+    }
+
+    /**
+     * How it is delivered and who receives its money (changes-2026-12.md §3.4, §3.6): by carriers, or by the dealership
+     * quoted for its area - or none yet, to be arranged - with whom its money goes to fixed here (P13, P25).
+     */
+    private static function delivery(QuoteView $quote): OrderDelivery
+    {
+        $shipping = $quote->shipping;
+
+        if (! $shipping->byDealership()) {
+            return OrderDelivery::byCarriers();
+        }
+
+        $dealership = $shipping->dealership;
+
+        return new OrderDelivery(
+            OrderDelivery::DEALERSHIPS, $dealership['partnerId'] ?? null, $dealership['nameAr'] ?? null, $dealership['nameEn'] ?? null,
+            $dealership['phones'] ?? [], $shipping->feeAgreed(), $quote->moneyTo,
         );
     }
 }

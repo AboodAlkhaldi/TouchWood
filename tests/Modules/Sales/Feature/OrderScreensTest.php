@@ -194,7 +194,7 @@ describe('P1 · Orders', function () {
             $listed[$tab] = count(orderScreensProps($browser, "/admin/orders?tab={$tab}", 'Sales/Admin/Orders/Index')['orders']);
         }
 
-        expect($counts)->toBe(['ALL' => 2, 'UNPAID' => 2, 'SHORT' => 0, 'WAITING_APPROVAL' => 1, 'TO_SHIP' => 1, 'SHIPPED' => 0, 'TRANSFERS_TO_CHECK' => 0])
+        expect($counts)->toBe(['ALL' => 2, 'UNPAID' => 2, 'SHORT' => 0, 'WAITING_APPROVAL' => 1, 'TO_SHIP' => 1, 'SHIPPED' => 0, 'TRANSFERS_TO_CHECK' => 0, 'TO_ARRANGE' => 0])
             ->and($listed)->toBe($counts)
             // The search narrows the counts as it narrows the list; one customer's orders show no tabs, so no counts.
             ->and(orderScreensProps($browser, '/admin/orders?q='.urlencode($number), 'Sales/Admin/Orders/Index')['counts'])
@@ -570,7 +570,9 @@ describe('Order PDF (changes-2026-12.md §6)', function () {
             ->and($plain?->shippingFeePending)->toBeFalse()
             ->and($plain?->lines)->toHaveCount(2)
             ->and($plain?->lines[0]->code)->not->toBe('')
-            ->and($plain?->extra)->toBeNull()
+            // A carrier order: no dealership, its money to the store (changes-2026-12.md §6.2, §3.6).
+            ->and($plain?->extra?->delivery?->byDealership)->toBeFalse()
+            ->and($plain?->extra?->delivery?->moneyTo)->toBe('STORE')
             ->and($spy->seen?->shippingFeePending)->toBeTrue()
             ->and($spy->seen?->mapLink)->toBe('https://www.google.com/maps?q=24.713552,46.675297');
     });

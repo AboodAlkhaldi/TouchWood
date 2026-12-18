@@ -54,5 +54,13 @@ final readonly class OrderMessageDto
         public bool $shippingFeePending = false,
         /** A test order: Ops may say so (payments.md §1.6). */
         public bool $isTest = false,
+        /** Delivered by a dealership (changes-2026-12.md §3.4, §3.7): its name and phones where a carrier's would be, no tracking. */
+        public bool $byDealership = false,
+        /** The dealership's name in `locale`; null by carriers, or while none is assigned ("Delivery to be arranged"). */
+        public ?string $dealership = null,
+        /** @var list<string> the dealership's phones, E.164 */
+        public array $dealershipPhones = [],
+        /** Its fee is left to the dealership: "agreed with the dealership", nothing in the total. */
+        public bool $dealershipFeeAgreed = false,
     ) {}
 }

@@ -63,6 +63,8 @@ return [
         // message is not sent, the email still goes.
         'order_placed' => env('WHATSAPP_ORDER_PLACED_TEMPLATE', ''),
         'order_shipped' => env('WHATSAPP_ORDER_SHIPPED_TEMPLATE', ''),
+        // C4 for an order handed to a dealership (changes-2026-12.md §3.7): "with :dealership", its phone, the days.
+        'order_with_dealership' => env('WHATSAPP_ORDER_WITH_DEALERSHIP_TEMPLATE', ''),
         'order_delivered' => env('WHATSAPP_ORDER_DELIVERED_TEMPLATE', ''),
     ],
 

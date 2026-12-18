@@ -29,6 +29,10 @@ return [
         'title' => 'Shipping Fee Not Set',
         'detail' => 'Set this order\'s shipping fee before marking it shipped.',
     ],
+    'no_dealership' => [
+        'title' => 'No Dealership Yet',
+        'detail' => 'Assign a dealership to this order before handing it over.',
+    ],
     'way_to_pay_not_offered' => [
         'title' => 'Way to Pay Not Offered',
         'detail' => 'Sorry, this way to pay isn\'t offered for your account. Please choose another.',
@@ -153,6 +157,7 @@ return [
         'sale_mode' => 'retail or wholesale',
         'coupon' => 'coupon',
         'address' => 'address',
+        'dealership' => 'dealership',
         'way_to_pay' => 'way to pay',
         'reason' => 'reason',
         'amount' => 'amount',
