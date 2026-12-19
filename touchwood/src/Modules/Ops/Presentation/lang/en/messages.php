@@ -26,9 +26,16 @@ return [
             'Thank you for your order from :store. Its number is :order.',
             'We will let you know as soon as it is approved.',
         ],
+        // An order our team placed for the customer (changes-2026-12.md §4.3).
+        'placed_by_staff' => 'Our team placed this order for you.',
         'optional' => [
             'paid' => 'Your payment of :amount is received.',
             'address' => "Delivery to:\n:recipient\n:address",
+            // A dealership order (changes-2026-12.md §3.4).
+            'dealership' => 'Delivered by :dealership',
+            'dealership_phones' => 'Dealership\'s phone: :dealership_phones',
+            'fee_agreed' => 'Delivery fee: agreed with the dealership.',
+            'to_arrange' => 'Delivery to be arranged: our team will contact you.',
         ],
     ],
     'order_approved' => [
@@ -68,7 +75,18 @@ return [
                 'Great news: your order :order is on its way.',
             ],
         ],
+        // When it is handed to a dealership (changes-2026-12.md §3.7).
+        'with_dealership' => [
+            'title' => 'Order :order is with the dealership',
+            'subject' => 'Your order :order is with :dealership',
+            'line' => 'Your order is with :dealership, who will deliver it.',
+            'lines' => [
+                'Hello :name,',
+                'Great news: your order :order is with :dealership, who will deliver it to you.',
+            ],
+        ],
         'optional' => [
+            'dealership_phones' => 'Dealership\'s phone: :dealership_phones',
             'tracking_number' => 'Tracking number: :tracking_number',
             'track' => 'Track your order',
         ],
@@ -378,6 +396,18 @@ return [
         'title' => 'Queued emails are waiting',
         'line' => 'The email provider refused to send them. They are tried again for up to a day: see the log for the reason, and check the email key, credit and sender.',
     ],
+    // S11 (§1.6; changes-2026-12.md §3.5 #5, P12): a dealership's email could not be sent. Bell and email by the Dealership
+    // Emails topic's switches; the order's page in the panel.
+    'dealership_email_failed' => [
+        'title' => 'Dealership email failed: order :order',
+        'line' => 'The email to :dealership about order :order could not be sent. Send them the order\'s PDF by hand.',
+        'subject' => 'Dealership email failed: order :order',
+        'lines' => [
+            'Hello :name,',
+            'The email to the dealership :dealership about order :order in :store could not be sent.',
+            'Open the order, download its PDF and send it to the dealership by hand.',
+        ],
+    ],
 
     // Steps 5 and 6: the button that opens a message's page, and the order's items and totals in its
     // two emails (C1, C6b).
@@ -405,6 +435,73 @@ return [
             'BANK_TRANSFER' => 'Bank transfer',
             'STAFF_CONTACT' => 'Our team arranges payment with you',
         ],
+    ],
+    // Emails to a store's dealership (§1.12; changes-2026-12.md §3.5, owner 2026-12-17), in the dealership's language, to its
+    // order emails: no bell, so no title or line. :name is the dealership's name. A line under `optional` only when its value
+    // exists.
+    'dealership_new_order' => [
+        'subject' => 'New order :order to deliver - :store',
+        'lines' => [
+            'Hello :name,',
+            'Order :order of :store is yours to deliver: this email is the go-ahead. The order\'s PDF is attached.',
+        ],
+        'optional' => [
+            'placed' => 'Placed on: :placed',
+            'way' => 'Way to pay: :way',
+            'payment' => 'Payment status: :payment',
+            'due' => 'Still to be paid: :due',
+            'money_to' => 'The order\'s money goes to: :money_to',
+            'customer' => 'Customer: :customer',
+            'phone' => 'Phone: :phone',
+            'email' => 'Email: :email',
+            'address' => "Deliver to:\n:address",
+            'fee_agreed' => 'Delivery fee: agreed between you and the customer, outside this order\'s total.',
+            'fee_pending' => 'Delivery fee: still to be set by :store.',
+        ],
+    ],
+    'dealership_cancelled' => [
+        'subject' => 'Cancelled, do not deliver: order :order - :store',
+        'lines' => [
+            'Hello :name,',
+            'Order :order of :store is cancelled. Do not deliver it, and disregard any earlier email about it.',
+        ],
+    ],
+    'dealership_changed' => [
+        'subject' => 'Order :order changed - :store',
+        'lines' => [
+            'Hello :name,',
+            'Order :order of :store was changed. Deliver it as listed below: its new items and total replace those of the earlier email.',
+        ],
+        'optional' => [
+            'address' => "Deliver to:\n:address",
+            'fee_agreed' => 'Delivery fee: agreed between you and the customer, outside this order\'s total.',
+            'fee_pending' => 'Delivery fee: still to be set by :store.',
+        ],
+    ],
+    // What the dealership's emails share: the way to pay, the payment status, who receives the money, the map button, and
+    // the delivery row of the list.
+    'dealership' => [
+        'ways' => [
+            'ONLINE' => 'Paid online',
+            'BANK_TRANSFER' => 'Bank transfer',
+            'STAFF_CONTACT' => 'Staff contact, arranged with the customer',
+        ],
+        'payment' => [
+            'NOTHING_DUE' => 'Nothing due',
+            'UNPAID' => 'Not paid',
+            'PARTLY_PAID' => 'Partly paid',
+            'PAID' => 'Paid',
+            'REFUND_DUE' => 'Paid, more than due',
+            'REFUNDED' => 'Refunded',
+        ],
+        'money_to' => [
+            'STORE' => ':store, not the dealership',
+            'DEALERSHIP' => 'you, the dealership',
+        ],
+        'map' => 'Open the location on Google Maps',
+        'delivery' => 'Delivery',
+        'fee_agreed_short' => 'Agreed with the dealership',
+        'fee_pending_short' => 'To be set',
     ],
 
     // Step 7 (§1.7-§1.9), approved for now (owner, 2026-10-31; full review at the end): the frame around what staff write, the

@@ -29,6 +29,9 @@ interface ContentLocks
     /** A store's blog categories: a new one's place, and Order. */
     public const string BLOG_CATEGORIES = 'blog_categories';
 
+    /** A store's partners' strip order (changes-2026-12.md §2.4): Order, taken alone. */
+    public const string PARTNERS = 'partners';
+
     /** The redirects, which belong to no store (taken with `ALL_STORES`): a new old address, a sheet applied. */
     public const string REDIRECTS = 'redirects';
 

@@ -67,6 +67,10 @@ bestSellers: Record<string, any>[],
 cardFacts: Record<string, Record<string, Record<string, any>>>,
 payment: CheckoutTryData | null,
 };
+export type CartsCustomerSectionData = {
+customerId: string,
+stores: StaffCustomerCartData[],
+};
 export type CheckoutAddressData = {
 id: string,
 label: string,
@@ -81,6 +85,12 @@ name: string,
 logoUrl: string | null,
 fee: MoneyData,
 free: boolean,
+};
+export type CheckoutDealershipData = {
+name: string | null,
+phones: string[],
+feeAgreed: boolean,
+paysDealership: boolean,
 };
 export type CheckoutOtherStoreData = {
 name: string,
@@ -124,6 +134,7 @@ testMode: boolean,
 payment: CheckoutTryData | null,
 terms: ShopPolicyLinkData | null,
 returns: ShopPolicyLinkData | null,
+dealership: CheckoutDealershipData | null,
 };
 export type CheckoutTryData = {
 tryId: string,
@@ -143,6 +154,29 @@ mainStoreUrl: string | null,
 export type CustomerOrdersSectionData = {
 customerId: string,
 orders: OrderRowData[],
+};
+export type DealershipChoiceData = {
+id: string,
+name: string,
+};
+export type DealershipMoneyRowData = {
+partnerId: string | null,
+name: string,
+orders: number,
+ordersTotal: MoneyData,
+paidTo: MoneyData,
+refundsThrough: MoneyData,
+};
+export type DealershipsReportPage = {
+storeCode: string,
+stores: SalesStoreData[],
+from: string,
+to: string,
+today: string,
+rows: DealershipMoneyRowData[],
+total: DealershipMoneyRowData,
+byDealerships: boolean,
+storeTimezone: string,
 };
 export type EditGiftData = {
 levelId: string,
@@ -259,6 +293,13 @@ id: string,
 name: string | null,
 deleted: boolean,
 };
+export type OrderDeliveryData = {
+partnerId: string | null,
+dealership: string | null,
+phones: string[],
+feeAgreed: boolean,
+moneyTo: string,
+};
 export type OrderEditData = {
 id: string,
 reason: string,
@@ -367,6 +408,14 @@ paymentRequest: OrderRequestData | null,
 paymentInProgress: boolean,
 mayRequestPayment: boolean,
 terms: OrderTermsData | null,
+delivery: OrderDeliveryData | null,
+dealerships: DealershipChoiceData[],
+placedBy: OrderPlacedByData | null,
+};
+export type OrderPlacedByData = {
+name: string | null,
+note: string,
+termsConfirmedBy: string | null,
 };
 export type OrderRequestData = {
 amount: MoneyData,
@@ -392,6 +441,7 @@ total: MoneyData,
 shortOfStock: boolean,
 shippingFeePending: boolean,
 isOverdue: boolean,
+byDealership: boolean,
 };
 export type OrderTermsData = {
 version: number,
@@ -474,6 +524,7 @@ paymentRequest: OwnRequestData | null,
 paymentBeingConfirmed: boolean,
 approvedAt: string | null,
 pointsEarned: number,
+delivery: OrderDeliveryData | null,
 };
 export type OwnOrderRowData = {
 number: string,
@@ -536,6 +587,35 @@ serverNow: string,
 export type PaymentFormData = {
 sessionId: string,
 scriptUrl: string,
+};
+export type PlaceBlockerData = {
+code: string,
+passable: boolean,
+};
+export type PlaceForCustomerPage = {
+customerId: string,
+customerName: string,
+storeId: string,
+store: SalesStoreData,
+cart: StaffCustomerCartData | null,
+addresses: CheckoutAddressData[],
+addressId: string | null,
+blockers: PlaceBlockerData[],
+quoteId: string | null,
+refusal: string | null,
+carriers: CheckoutCarrierData[],
+carrierId: string | null,
+shippingPending: boolean,
+dealership: CheckoutDealershipData | null,
+ways: string[],
+way: string | null,
+subtotal: MoneyData | null,
+shipping: MoneyData | null,
+vat: MoneyData | null,
+total: MoneyData | null,
+terms: ShopPolicyLinkData | null,
+returns: ShopPolicyLinkData | null,
+testMode: boolean,
 };
 export type PlacedPage = {
 number: string,
@@ -609,6 +689,7 @@ refundDueDecimal: string | null,
 storeTimezone: string,
 exponent: number,
 preview: ReturnPreviewData | null,
+throughDealership: boolean,
 };
 export type ReturnPhotoData = {
 mediaId: string,
@@ -660,4 +741,43 @@ retail: ShopCartLimitsData | null,
 wholesale: ShopCartLimitsData | null,
 outOfStock: boolean,
 inCart: number,
+};
+export type StaffCartLineData = {
+variantId: string,
+name: string,
+code: string,
+mode: string,
+quantity: number,
+total: MoneyData | null,
+};
+export type StaffCartRowData = {
+id: string,
+customerId: string,
+customerName: string,
+accountType: string,
+phone: string | null,
+mayOpen: boolean,
+lines: number,
+pieces: number,
+value: MoneyData | null,
+updatedAt: string,
+};
+export type StaffCartsPageData = {
+carts: StaffCartRowData[],
+next: string | null,
+storeCode: string,
+stores: SalesStoreData[],
+storeTimezone: string,
+mayMessage: boolean,
+};
+export type StaffCustomerCartData = {
+storeCode: string,
+storeName: string,
+storeOpen: boolean,
+lines: StaffCartLineData[],
+value: MoneyData | null,
+updatedAt: string,
+phone: string | null,
+mayMessage: boolean,
+mayPlace: boolean,
 };

@@ -74,7 +74,9 @@ final readonly class SetShippingFeeHandler
             $this->requests->free($state->id);
             $order = $this->orders->forEdit($state->id) ?? throw new OrderNotFound;
 
-            if ($order->shipping->carrierId !== null) {
+            // A dealership order's fee is its area's, or agreed with the dealership: staff set one only while it is to be
+            // arranged (changes-2026-12.md §3.4 #4 - the builder's pick, 2026-12-17).
+            if ($order->shipping->carrierId !== null || ($state->byDealership() && ! $order->shipping->pending)) {
                 throw new InvalidOrderChange;
             }
 

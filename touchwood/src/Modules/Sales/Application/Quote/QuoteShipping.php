@@ -15,6 +15,12 @@ use Shared\Domain\ValueObject\Money;
  * carrier, the fee 0 and **to be set** by staff. `carrierChanged`: the carrier asked for no longer
  * serves the place, so the cheapest was picked (gap 6.9). The carriers offered, for the customer's
  * choice, and the place quoted, so placing knows whether the address moved since.
+ *
+ * **In a dealerships store** (changes-2026-12.md §3.4; owner 2026-12-17): `mode` DEALERSHIPS and no carrier. The dealership
+ * serving the address's area (`DEALERSHIP`), with its names and phones, and its fee there - added as a carrier's is - or,
+ * with none set, `feeAgreed`: "agreed with the dealership", 0 and outside the order, never "to be set". No dealership
+ * serving it (`TO_ARRANGE`): "Delivery to be arranged", the fee to be set and staff's contact alone, as a place no carrier
+ * serves; staff assign a dealership on the order.
  */
 final readonly class QuoteShipping
 {
@@ -24,9 +30,20 @@ final readonly class QuoteShipping
 
     public const string OUTSIDE = 'OUTSIDE';
 
+    /** A dealership of the store serves the address's area (changes-2026-12.md §3.4 #1). */
+    public const string DEALERSHIP = 'DEALERSHIP';
+
+    /** A dealerships store, and none serves the area: "Delivery to be arranged" (§3.4 #4). */
+    public const string TO_ARRANGE = 'TO_ARRANGE';
+
+    public const string CARRIERS = 'CARRIERS';
+
+    public const string DEALERSHIPS = 'DEALERSHIPS';
+
     /**
      * @param  list<array{carrierId: string, nameAr: string, nameEn: string, logoUrl: ?string, fee: int, freeBecause: ?string}>  $options
      * @param  array{countryCode: string, regionId: ?string, cityId: ?string, districtId: ?string}  $destination
+     * @param  array{partnerId: string, nameAr: string, nameEn: string, phones: list<string>, feeAgreed: bool}|null  $dealership
      */
     public function __construct(
         public string $coverage,
@@ -40,12 +57,30 @@ final readonly class QuoteShipping
         public bool $carrierChanged,
         public array $options,
         public array $destination,
+        /** `CARRIERS` or `DEALERSHIPS`: how the store delivered when it was quoted (changes-2026-12.md §3.2). */
+        public string $mode = self::CARRIERS,
+        /** The dealership serving the area; null by carriers, and when none serves it. */
+        public ?array $dealership = null,
     ) {}
 
-    /** No carrier serves the place: staff set the fee, and staff are the only way to pay (§9.5 #2). */
+    /**
+     * No carrier serves the place, or no dealership the area: staff set the fee, and staff are the only way to pay (§9.5 #2;
+     * changes-2026-12.md §3.4 #4).
+     */
     public function pending(): bool
     {
-        return $this->coverage !== self::SERVED;
+        return $this->coverage !== self::SERVED && $this->coverage !== self::DEALERSHIP;
+    }
+
+    public function byDealership(): bool
+    {
+        return $this->mode === self::DEALERSHIPS;
+    }
+
+    /** The dealership's fee is left to it: "Delivery fee: agreed with the dealership", nothing in the total (§3.4 #3). */
+    public function feeAgreed(): bool
+    {
+        return $this->dealership !== null && $this->dealership['feeAgreed'];
     }
 
     /**
@@ -65,11 +100,13 @@ final readonly class QuoteShipping
             'carrierChanged' => $this->carrierChanged,
             'options' => $this->options,
             'destination' => $this->destination,
+            'mode' => $this->mode,
+            'dealership' => $this->dealership,
         ];
     }
 
     /**
-     * @param  array{coverage: string, carrierId: ?string, carrierAr: ?string, carrierEn: ?string, fee: int, price: int, freeAbove: ?int, freeKind: ?string, carrierChanged: bool, options: list<array{carrierId: string, nameAr: string, nameEn: string, logoUrl: ?string, fee: int, freeBecause: ?string}>, destination: array{countryCode: string, regionId: ?string, cityId: ?string, districtId: ?string}}  $shipping  as `toArray` wrote it
+     * @param  array{coverage: string, carrierId: ?string, carrierAr: ?string, carrierEn: ?string, fee: int, price: int, freeAbove: ?int, freeKind: ?string, carrierChanged: bool, options: list<array{carrierId: string, nameAr: string, nameEn: string, logoUrl: ?string, fee: int, freeBecause: ?string}>, destination: array{countryCode: string, regionId: ?string, cityId: ?string, districtId: ?string}, mode?: string, dealership?: array{partnerId: string, nameAr: string, nameEn: string, phones: list<string>, feeAgreed: bool}|null}  $shipping  as `toArray` wrote it
      */
     public static function fromArray(array $shipping, string $currency): self
     {
@@ -91,6 +128,12 @@ final readonly class QuoteShipping
             [
                 'countryCode' => $shipping['destination']['countryCode'], 'regionId' => $shipping['destination']['regionId'],
                 'cityId' => $shipping['destination']['cityId'], 'districtId' => $shipping['destination']['districtId'],
+            ],
+            // A quote from before dealerships: carriers.
+            $shipping['mode'] ?? self::CARRIERS,
+            ($shipping['dealership'] ?? null) === null ? null : [
+                'partnerId' => $shipping['dealership']['partnerId'], 'nameAr' => $shipping['dealership']['nameAr'], 'nameEn' => $shipping['dealership']['nameEn'],
+                'phones' => $shipping['dealership']['phones'], 'feeAgreed' => $shipping['dealership']['feeAgreed'],
             ],
         );
     }

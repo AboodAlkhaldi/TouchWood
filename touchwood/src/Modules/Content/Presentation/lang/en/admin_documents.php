@@ -115,4 +115,10 @@ return [
         'unpublished' => 'Project unpublished',
         'deleted' => 'Project deleted',
     ],
+    'partner' => [
+        'saved' => 'Client saved',
+        'published' => 'Client published',
+        'unpublished' => 'Client unpublished',
+        'deleted' => 'Client deleted',
+    ],
 ];

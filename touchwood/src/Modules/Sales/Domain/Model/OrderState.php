@@ -65,7 +65,15 @@ final readonly class OrderState
         public bool $shippingFeePending = false,
         public bool $isTest = false,
         public string $audience = self::AUDIENCE_PUBLIC,
+        /** By carriers or a dealership, the dealership when there is one, and who receives the money (changes-2026-12.md §3). */
+        public ?OrderDelivery $delivery = null,
     ) {}
+
+    /** Delivered by a dealership of its store (changes-2026-12.md §3.7). */
+    public function byDealership(): bool
+    {
+        return $this->delivery?->byDealership() ?? false;
+    }
 
     public function isWaiting(): bool
     {

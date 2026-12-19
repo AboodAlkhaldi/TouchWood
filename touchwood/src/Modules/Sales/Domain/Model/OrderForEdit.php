@@ -34,5 +34,10 @@ final readonly class OrderForEdit
         public array $address,
         public bool $wired,
         public array $lines,
+        /** Delivered by a dealership (changes-2026-12.md §3.4): an address elsewhere is not quoted again by carriers. */
+        public bool $byDealership = false,
+        /** Its dealership, none while to be arranged, and whether its fee is left to it. */
+        public ?string $dealershipPartnerId = null,
+        public bool $dealershipFeeAgreed = false,
     ) {}
 }

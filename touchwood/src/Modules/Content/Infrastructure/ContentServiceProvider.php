@@ -18,6 +18,7 @@ use Modules\Content\Application\ContentCache;
 use Modules\Content\Application\ContentJobs;
 use Modules\Content\Application\ContentPermissions;
 use Modules\Content\Application\ContentSettings;
+use Modules\Content\Application\Partners\InMemoryPartnerPageTabs;
 use Modules\Content\Application\Query\ScreenReads;
 use Modules\Content\Application\Query\Shop\ShopDocuments;
 use Modules\Content\Application\Query\Shop\ShopReads;
@@ -69,6 +70,7 @@ use Modules\Content\Infrastructure\Eloquent\DatabaseWaitingJobs;
 use Modules\Content\Infrastructure\External\ContentApiImpl;
 use Modules\Content\Infrastructure\External\ContentCampaignNames;
 use Modules\Content\Infrastructure\External\ContentShopPolicies;
+use Modules\Content\Infrastructure\External\DatabaseDealershipPartners;
 use Modules\Content\Infrastructure\External\HttpAddressProbe;
 use Modules\Content\Infrastructure\External\NoCampaignNotices;
 use Modules\Content\Infrastructure\Files\LocalSitemapFiles;
@@ -89,6 +91,8 @@ use Modules\Content\Presentation\Http\Middleware\StorefrontTheme;
 use Modules\Content\Presentation\Http\RedirectAnswer;
 use Modules\Content\Public\Contracts\CampaignNotices;
 use Modules\Content\Public\Contracts\ContentApi;
+use Modules\Content\Public\Contracts\DealershipPartners;
+use Modules\Content\Public\Contracts\PartnerPageTabs;
 use Modules\Platform\Public\Contracts\AdminMenu;
 use Modules\Platform\Public\Contracts\MediaUsages;
 use Modules\Platform\Public\Contracts\SettingsRegistry;
@@ -121,6 +125,11 @@ final class ContentServiceProvider extends ServiceProvider
     {
         // PR 6: campaigns and themes. Ops binds the notices' port after this (it registers last), as it does Access's.
         $this->app->bind(ContentApi::class, ContentApiImpl::class);
+        // Dealerships mode (changes-2026-12.md §3.3): Shipping reads a store's dealerships, and adds the "Orders" tab to a
+        // dealership's panel page (P8) through the tabs' registry.
+        $this->app->bind(DealershipPartners::class, DatabaseDealershipPartners::class);
+        $this->app->singleton(InMemoryPartnerPageTabs::class);
+        $this->app->alias(InMemoryPartnerPageTabs::class, PartnerPageTabs::class);
         $this->app->bind(CampaignNotices::class, NoCampaignNotices::class);
         $this->app->bind(CampaignNames::class, ContentCampaignNames::class);
         $this->app->bind(Campaigns::class, DatabaseCampaigns::class);
@@ -203,6 +212,8 @@ final class ContentServiceProvider extends ServiceProvider
             new MenuEntryDto('content', 'pages', 'content', 'content.admin.pages', ContentPermissions::PAGE_MANAGE, 70, icon: 'document_types'),
             new MenuEntryDto('content', 'blog', 'content', 'content.admin.blog', ContentPermissions::BLOG_MANAGE, 80, icon: 'audit'),
             new MenuEntryDto('content', 'projects', 'content', 'content.admin.projects', ContentPermissions::PROJECT_MANAGE, 90, icon: 'companies'),
+            // changes-2026-12.md §2.5: beside Projects, under its permission (P9); the shop's sign, an icon the panel draws already.
+            new MenuEntryDto('content', 'partners', 'content', 'content.admin.partners', ContentPermissions::PROJECT_MANAGE, 92, icon: 'stores'),
             // Build 4 (flags-2026-11.md S3.7): after Projects, the last of the shop's own pages; a shield, an icon the panel
             // already draws (the builder's pick).
             new MenuEntryDto('content', 'policies', 'content', 'content.admin.policies', ContentPermissions::POLICY_MANAGE, 95, icon: 'roles'),

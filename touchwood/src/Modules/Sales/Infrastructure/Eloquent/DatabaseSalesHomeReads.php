@@ -11,6 +11,7 @@ use Modules\Sales\Application\Query\Home\OrdersNow;
 use Modules\Sales\Application\Query\Home\RecentOrder;
 use Modules\Sales\Application\Query\Home\SalesByAudience;
 use Modules\Sales\Application\Query\Home\SalesHomeReads;
+use Modules\Sales\Public\Enums\MoneyScope;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
 use stdClass;
@@ -31,13 +32,14 @@ final readonly class DatabaseSalesHomeReads implements SalesHomeReads
         private ConnectionInterface $db,
     ) {}
 
-    public function byAudience(StoreId $store, string $currency, DateTimeImmutable $from, DateTimeImmutable $to): SalesByAudience
+    public function byAudience(StoreId $store, string $currency, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): SalesByAudience
     {
         $sums = ['PUBLIC' => 0, 'COMPANY' => 0];
 
         if ($from < $to) {
             foreach ($this->db->table('sales.orders')
                 ->where('store_id', $store->value)->where('is_test', false)
+                ->when($scope->moneyTo() !== null, static fn ($scoped) => $scoped->where('money_to', $scope->moneyTo()))
                 ->where('placed_at', '>=', Moment::of($from))->where('placed_at', '<', Moment::of($to))
                 ->whereNotIn('status', self::NOT_SALES)
                 ->groupBy('audience')
@@ -50,11 +52,12 @@ final readonly class DatabaseSalesHomeReads implements SalesHomeReads
         return new SalesByAudience(Money::of($sums['PUBLIC'], $currency), Money::of($sums['COMPANY'], $currency));
     }
 
-    public function ordersNow(StoreId $store): OrdersNow
+    public function ordersNow(StoreId $store, MoneyScope $scope = MoneyScope::All): OrdersNow
     {
         // Each tab's own condition (DatabaseStaffReads::FILTERED), test orders left out.
         $row = $this->db->table('sales.orders')
             ->where('store_id', $store->value)->where('is_test', false)
+            ->when($scope->moneyTo() !== null, static fn ($scoped) => $scoped->where('money_to', $scope->moneyTo()))
             ->first([
                 $this->db->raw("coalesce(sum(CASE WHEN status = 'PENDING_APPROVAL' THEN 1 ELSE 0 END), 0) AS waiting"),
                 $this->db->raw("coalesce(sum(CASE WHEN status = 'APPROVED' AND shipment_status = 'NOT_SHIPPED' THEN 1 ELSE 0 END), 0) AS to_ship"),
@@ -64,10 +67,11 @@ final readonly class DatabaseSalesHomeReads implements SalesHomeReads
         return $row instanceof stdClass ? new OrdersNow((int) $row->waiting, (int) $row->to_ship, (int) $row->on_the_way) : new OrdersNow(0, 0, 0);
     }
 
-    public function recentOrders(StoreId $store, int $limit): array
+    public function recentOrders(StoreId $store, int $limit, MoneyScope $scope = MoneyScope::All): array
     {
         $orders = $this->db->table('sales.orders')
             ->where('store_id', $store->value)->where('is_test', false)
+            ->when($scope->moneyTo() !== null, static fn ($scoped) => $scoped->where('money_to', $scope->moneyTo()))
             ->orderByDesc('placed_at')->orderByDesc('id')->limit(min(max($limit, 1), 50))
             ->get(['id', 'number', 'placed_at', 'customer_name', 'way_to_pay', 'status', 'currency_code', 'order_total_minor'])->all();
 

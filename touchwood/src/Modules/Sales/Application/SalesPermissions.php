@@ -19,11 +19,20 @@ final class SalesPermissions
     /** Keep my cart in a store, and its coupon. */
     public const string CART_MANAGE = 'sales.cart.manage';
 
+    /** See the signed-in customers' carts of a store, read only (changes-2026-12.md §4.2). */
+    public const string CART_VIEW = 'sales.cart.view';
+
     /** Keep a guest's cart in a store (no coupon). */
     public const string GUEST_CART_MANAGE = 'sales.guest_cart.manage';
 
     /** Check out and place an order in a store. */
     public const string ORDER_PLACE = 'sales.order.place';
+
+    /**
+     * Place an order for a customer from their cart in a store, passing only the blockers staff may pass
+     * (changes-2026-12.md §4.3, owner 2026-12-17, Q36 (a)).
+     */
+    public const string ORDER_PLACE_FOR_CUSTOMER = 'sales.order.place_for_customer';
 
     /** Cancel my order, ask for a return, add its photos, send a transfer document. */
     public const string ORDER_MANAGE_OWN = 'sales.order.manage_own';
@@ -73,6 +82,8 @@ final class SalesPermissions
             $customer(self::ORDER_MANAGE_OWN),
             $customer(self::ORDER_VIEW_OWN, PermissionKind::Global),
             $job(self::ORDER_VIEW),
+            $job(self::CART_VIEW),
+            $job(self::ORDER_PLACE_FOR_CUSTOMER),
             $job(self::ORDER_APPROVE),
             $job(self::ORDER_EDIT),
             $job(self::ORDER_CANCEL),

@@ -23,6 +23,7 @@ use Modules\Payments\Public\Events\PaymentNotTaken;
 use Modules\Payments\Public\Events\PaymentSucceeded;
 use Modules\Platform\Public\Contracts\AdminMenu;
 use Modules\Platform\Public\Contracts\HomeCards;
+use Modules\Platform\Public\Contracts\HomeMoneyChoice;
 use Modules\Platform\Public\Contracts\MediaUsages;
 use Modules\Platform\Public\Contracts\SettingsRegistry;
 use Modules\Platform\Public\Contracts\ShopFrameParts;
@@ -30,8 +31,12 @@ use Modules\Platform\Public\Dto\HomeCardDto;
 use Modules\Platform\Public\Dto\MenuEntryDto;
 use Modules\Platform\Public\Enums\HomeBand;
 use Modules\Platform\Public\Events\StoreCreated;
+use Modules\Sales\Application\Query\Dealerships\SalesDealershipMoney;
 use Modules\Sales\Application\Query\Home\SalesHomeReads;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdfRenderer;
+use Modules\Sales\Application\Query\OrderPdf\SalesOrderDocuments;
 use Modules\Sales\Application\Query\Own\OwnReads;
+use Modules\Sales\Application\Query\Staff\CartReads;
 use Modules\Sales\Application\Query\Staff\StaffReads;
 use Modules\Sales\Application\Query\Staff\StaffReturnReads;
 use Modules\Sales\Application\SalesPermissions;
@@ -43,6 +48,7 @@ use Modules\Sales\Domain\Repository\OrderNumbers;
 use Modules\Sales\Domain\Repository\Orders;
 use Modules\Sales\Domain\Repository\Quotes;
 use Modules\Sales\Domain\Repository\Returns;
+use Modules\Sales\Infrastructure\Eloquent\DatabaseCartReads;
 use Modules\Sales\Infrastructure\Eloquent\DatabaseCarts;
 use Modules\Sales\Infrastructure\Eloquent\DatabaseCheckoutTries;
 use Modules\Sales\Infrastructure\Eloquent\DatabaseMoneyRecords;
@@ -67,6 +73,7 @@ use Modules\Sales\Infrastructure\Listener\ReleaseTryWhenNotAccepted;
 use Modules\Sales\Infrastructure\Listener\ReleaseTryWhenNotPaid;
 use Modules\Sales\Infrastructure\Listener\WithdrawRequestWhenCancelled;
 use Modules\Sales\Infrastructure\Media\SalesFilesUsage;
+use Modules\Sales\Infrastructure\Pdf\MpdfOrderPdfRenderer;
 use Modules\Sales\Infrastructure\Queue\DeleteExpiredQuotesJob;
 use Modules\Sales\Infrastructure\Queue\EmptyOldCartsJob;
 use Modules\Sales\Infrastructure\Queue\PushSalesRanksJob;
@@ -75,6 +82,7 @@ use Modules\Sales\Infrastructure\Queue\TellOverdueTransfersJob;
 use Modules\Sales\Presentation\Home\AudienceCard;
 use Modules\Sales\Presentation\Home\AverageOrderCard;
 use Modules\Sales\Presentation\Home\BestSellersCard;
+use Modules\Sales\Presentation\Home\DealershipsMoneyChoice;
 use Modules\Sales\Presentation\Home\DistributionCard;
 use Modules\Sales\Presentation\Home\NewCustomersCard;
 use Modules\Sales\Presentation\Home\OrdersFigureCard;
@@ -86,12 +94,15 @@ use Modules\Sales\Presentation\Home\SalesFigureCard;
 use Modules\Sales\Presentation\Home\SalesHome;
 use Modules\Sales\Presentation\Home\TermsMissingCard;
 use Modules\Sales\Presentation\Home\TransfersOverdueCard;
+use Modules\Sales\Presentation\Http\Resource\CartsCustomerSection;
 use Modules\Sales\Presentation\Http\Resource\OrdersCustomerSection;
 use Modules\Sales\Presentation\Storefront\CartSection;
 use Modules\Sales\Presentation\Storefront\SalesFramePart;
+use Modules\Sales\Public\Contracts\OrderDocuments;
 use Modules\Sales\Public\Contracts\SalesApi;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Events\OrderCancelled;
+use Modules\Shipping\Public\Contracts\DealershipMoney;
 
 /**
  * Sales (sales.md). Registered after Access and Platform: it declares its permissions through
@@ -115,16 +126,26 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->bind(MoneyRecords::class, DatabaseMoneyRecords::class);
         $this->app->bind(OwnReads::class, DatabaseOwnReads::class);
         $this->app->bind(StaffReads::class, DatabaseStaffReads::class);
+        $this->app->bind(CartReads::class, DatabaseCartReads::class);
         $this->app->bind(StaffReturnReads::class, DatabaseStaffReturnReads::class);
+        // An order's PDF through mPDF (changes-2026-12.md §6).
+        $this->app->bind(OrderPdfRenderer::class, MpdfOrderPdfRenderer::class);
+        // The same PDF for another module: Ops attaches it to a dealership's email (changes-2026-12.md §3.5 #3, P11).
+        $this->app->bind(OrderDocuments::class, SalesOrderDocuments::class);
         // Home's own reads, and its sections' shared figures, kept for the request answering (dashboard.md §6.2).
         $this->app->bind(SalesHomeReads::class, DatabaseSalesHomeReads::class);
         $this->app->scoped(SalesHome::class);
+        // The home's All / Site / Dealerships, offered with a dealerships store (changes-2026-12.md §3.8 #3, P15).
+        $this->app->bind(HomeMoneyChoice::class, DealershipsMoneyChoice::class);
+        // A dealership's money on Shipping's page for it (changes-2026-12.md §3.8 #1).
+        $this->app->bind(DealershipMoney::class, SalesDealershipMoney::class);
     }
 
     public function boot(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/Persistence/Migrations');
         $this->loadTranslationsFrom(dirname(__DIR__).'/Presentation/lang', 'sales');
+        $this->loadViewsFrom(dirname(__DIR__).'/Presentation/views', 'sales');
 
         $this->app->make(PermissionCatalog::class)->declare('sales', ...SalesPermissions::definitions());
         // The flat shipping fee, free shipping from and the return window (§1.10), on Platform's settings page.
@@ -133,6 +154,8 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->make(MediaUsages::class)->register('sales', SalesFilesUsage::class);
         // A customer's latest orders on the staff customer page (§3.2; access.md amendment 72(a)).
         $this->app->make(CustomerPageSections::class)->register(new CustomerPageSectionDto('sales', 'orders', OrdersCustomerSection::class, ['sales::admin_orders'], 30));
+        // A customer's carts on the staff customer page, a block per store the reader covers (changes-2026-12.md §4.2).
+        $this->app->make(CustomerPageSections::class)->register(new CustomerPageSectionDto('sales', 'carts', CartsCustomerSection::class, ['sales::admin_carts'], 40));
         // The header's cart on every shop page (§4.1 S3).
         $this->app->make(ShopFrameParts::class)->register('sales', SalesFramePart::class);
         // Add to Cart on a product's page (§4.1 S2, §4.2 B15; catalog.md amendment 36): not on a "Not available now" page.
@@ -175,6 +198,10 @@ final class SalesServiceProvider extends ServiceProvider
         $this->app->make(AdminMenu::class)->register(
             new MenuEntryDto('sales', 'orders', 'orders', 'sales.admin.orders', SalesPermissions::ORDER_VIEW, 10, icon: 'orders'),
             new MenuEntryDto('sales', 'returns', 'orders', 'sales.admin.returns', SalesPermissions::ORDER_VIEW, 20, icon: 'returns'),
+            // The Dealerships report, in Ops' Reports section (changes-2026-12.md §3.8 #2).
+            new MenuEntryDto('sales', 'dealerships_report', 'reports', 'sales.admin.dealerships-report', SalesPermissions::ORDER_VIEW, 30, icon: 'reports'),
+            // Customers' carts, read only (changes-2026-12.md §4.2): for whoever holds `sales.cart.view` in a store.
+            new MenuEntryDto('sales', 'carts', 'customers', 'sales.admin.carts', SalesPermissions::CART_VIEW, 40, icon: 'carts'),
         );
 
         // Its sections of the admin home (dashboard.md §2 B-I, J; §5, §6.2; flags-2026-11.md S3.3 F17): the period's

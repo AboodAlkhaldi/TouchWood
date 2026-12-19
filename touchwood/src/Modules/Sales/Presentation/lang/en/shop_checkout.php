@@ -65,6 +65,12 @@ return [
         'other_store' => 'This address is served by our :store store.',
         'other_link' => 'Order from :store store',
         'other_cart' => 'Don\'t worry, your cart here stays as it is.',
+        // A dealerships store (changes-2026-12.md §3.4, §3.6).
+        'dealership' => 'Delivered by :name',
+        'dealership_phone' => 'Phone',
+        'fee_agreed' => 'Delivery fee: agreed with the dealership',
+        'to_arrange' => 'Delivery to be arranged. Our team will contact you to arrange it.',
+        'pays_dealership' => 'You pay the dealership\'s staff for this order.',
     ],
     'way' => [
         'title' => 'Payment',
@@ -96,6 +102,8 @@ return [
         'points' => 'Points',
         'shipping' => 'Shipping',
         'shipping_pending' => 'To be confirmed',
+        'shipping_agreed' => 'Agreed with the dealership',
+        'shipping_to_arrange' => 'To be arranged',
         'free' => 'Free',
         'total_before' => 'Total before shipping',
         'vat' => 'VAT (:rate%)',

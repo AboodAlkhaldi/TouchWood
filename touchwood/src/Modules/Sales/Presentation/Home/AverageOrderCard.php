@@ -56,6 +56,6 @@ final readonly class AverageOrderCard implements HomeCard
             );
         }
 
-        return new HomeCardData([], size: HomeSize::Quarter, metrics: [new HomeMetric((string) __('sales::home.average_order.title'), $lines)]);
+        return new HomeCardData([], size: HomeSize::Quarter, byMoney: true, metrics: [new HomeMetric((string) __('sales::home.average_order.title'), $lines)]);
     }
 }

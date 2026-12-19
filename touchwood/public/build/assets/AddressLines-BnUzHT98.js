@@ -1,0 +1,2 @@
+import{T as e}from"./app-Re5Tmgh0.js";var t=e();function n({text:e}){return t.jsx(t.Fragment,{children:e.split(`
+`).filter(e=>e.trim()!==``).map((e,n)=>t.jsx(`span`,{className:`block`,children:t.jsx(`bdi`,{children:e})},n))})}export{n as t};

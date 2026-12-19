@@ -40,6 +40,8 @@ use Modules\Feedback\Public\Events\ReviewNotPublished;
 use Modules\Inventory\Public\Events\LowStockChanged;
 use Modules\Loyalty\Public\Events\PointsChangedByHand;
 use Modules\Loyalty\Public\Events\PointsEarned;
+use Modules\Ops\Application\Alerts\DealershipEmailAlarm;
+use Modules\Ops\Application\Alerts\DealershipGoAheads;
 use Modules\Ops\Application\Alerts\EventDeliveries;
 use Modules\Ops\Application\DailyReport\DailyReportEmailQueue;
 use Modules\Ops\Application\DailyReport\DailyReportMailer;
@@ -80,6 +82,7 @@ use Modules\Ops\Infrastructure\Eloquent\DatabaseSmsCountries;
 use Modules\Ops\Infrastructure\Eloquent\DatabaseStaffMessageQueries;
 use Modules\Ops\Infrastructure\Eloquent\DatabaseStaffMessages;
 use Modules\Ops\Infrastructure\Eloquent\DatabaseSubscribers;
+use Modules\Ops\Infrastructure\Eloquent\HandledGoAheads;
 use Modules\Ops\Infrastructure\Excel\OpenSpoutReportWriter;
 use Modules\Ops\Infrastructure\External\BrevoEmailSender;
 use Modules\Ops\Infrastructure\External\BrevoNewsletterList;
@@ -106,6 +109,8 @@ use Modules\Ops\Infrastructure\Listener\TellCustomerAboutPaymentRequest;
 use Modules\Ops\Infrastructure\Listener\TellCustomerAboutPoints;
 use Modules\Ops\Infrastructure\Listener\TellCustomerAboutReturn;
 use Modules\Ops\Infrastructure\Listener\TellCustomersAboutCoupon;
+use Modules\Ops\Infrastructure\Listener\TellDealershipAboutOrder;
+use Modules\Ops\Infrastructure\Messages\DealershipEmailFailures;
 use Modules\Ops\Infrastructure\Messages\EmailBanner;
 use Modules\Ops\Infrastructure\Messages\OpsCampaignNotices;
 use Modules\Ops\Infrastructure\Messages\OpsSecurityMessages;
@@ -140,6 +145,7 @@ use Modules\Platform\Public\Dto\HomeCardDto;
 use Modules\Platform\Public\Dto\MenuEntryDto;
 use Modules\Platform\Public\Enums\HomeBand;
 use Modules\Promotions\Public\Events\CouponAssigned;
+use Modules\Sales\Public\Events\DealershipAssigned;
 use Modules\Sales\Public\Events\LatePaymentRefundDue;
 use Modules\Sales\Public\Events\OrderApproved;
 use Modules\Sales\Public\Events\OrderCameBack;
@@ -201,6 +207,9 @@ final class OpsServiceProvider extends ServiceProvider
         $this->app->bind(DailyReportEmailQueue::class, QueuedDailyReportEmails::class);
         $this->app->bind(DailyReportMailer::class, DailyReportEmailMailer::class);
         $this->app->bind(EventDeliveries::class, QueuedEventDeliveries::class);
+        // The dealership's emails (§1.12): the go-ahead once per order and dealership, and S11 when one fails.
+        $this->app->bind(DealershipGoAheads::class, HandledGoAheads::class);
+        $this->app->bind(DealershipEmailAlarm::class, DealershipEmailFailures::class);
         $this->app->bind(OrderUpdates::class, WhatsAppOrderUpdates::class);
 
         // The providers are adapters chosen by configuration (§2.2): a new one is a new class and a
@@ -309,6 +318,12 @@ final class OpsServiceProvider extends ServiceProvider
         // the queue, once per event. OrderPlaced has both: the customer's C1 and the staff's S1.
         foreach ([OrderPlaced::class, OrderApproved::class, OrderRejected::class, OrderShipped::class, OrderDelivered::class, OrderCancelled::class, OrderEdited::class, OrderCameBack::class] as $event) {
             Event::listen($event, [TellCustomerAboutOrder::class, 'handle']);
+        }
+
+        // The order's dealership told (§1.12, D1-D3; changes-2026-12.md §3.5): placed, assigned or changed, rejected or
+        // cancelled, edited.
+        foreach ([OrderPlaced::class, DealershipAssigned::class, OrderRejected::class, OrderCancelled::class, OrderEdited::class] as $event) {
+            Event::listen($event, [TellDealershipAboutOrder::class, 'handle']);
         }
 
         foreach ([ReturnAccepted::class, ReturnRefused::class, ReturnReceived::class, ReturnCompleted::class] as $event) {

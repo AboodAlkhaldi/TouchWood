@@ -42,7 +42,7 @@ final readonly class OrdersNowCard implements HomeCard
         $totals = ['waiting' => 0, 'to_ship' => 0, 'on_the_way' => 0, 'ended' => 0, 'ended_before' => 0];
 
         foreach ($stores as $store) {
-            $now = $this->reads->ordersNow($store->storeId());
+            $now = $this->reads->ordersNow($store->storeId(), SalesHome::moneyScope($scope));
             [$counts, $before] = $this->home->counts($store, $scope);
             $name = $many ? SalesHome::name($store) : null;
             $ended = $counts->cancelled + $counts->cameBack;
@@ -63,7 +63,7 @@ final readonly class OrdersNowCard implements HomeCard
             : null;
         $first = $many ? null : $stores[0];
 
-        return new HomeCardData([], size: HomeSize::TwoThirds, metrics: [
+        return new HomeCardData([], size: HomeSize::TwoThirds, byMoney: true, metrics: [
             new HomeMetric((string) __('sales::home.orders_now.waiting'), $lines['waiting'], $total('waiting'), SalesHome::ordersHref($first, 'WAITING_APPROVAL')),
             new HomeMetric((string) __('sales::home.orders_now.to_ship'), $lines['to_ship'], $total('to_ship'), SalesHome::ordersHref($first, 'TO_SHIP')),
             new HomeMetric((string) __('sales::home.orders_now.on_the_way'), $lines['on_the_way'], $total('on_the_way'), SalesHome::ordersHref($first, 'SHIPPED')),

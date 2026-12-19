@@ -8,6 +8,7 @@ import { Money } from '@/components/Money';
 import { Note } from '@/components/Note';
 import { Time } from '@/components/Time';
 import { CopyButton } from '@/components/geist-only/CopyButton';
+import { OrderPdfButton } from '@/components/sales/OrderPdf';
 import { CameBackDialog, MoneyDialog, ReasonDialog, StateBadges, VoidDialog, W } from '@/components/sales/admin';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ import { CustomerName } from './Index';
 // Loaded on first open: the page keeps within its budget.
 const ShipmentDialog = lazy(() => import('./ShipmentDialogs').then((module) => ({ default: module.ShipmentDialog })));
 const FeeDialog = lazy(() => import('./ShipmentDialogs').then((module) => ({ default: module.FeeDialog })));
+const DealershipDialog = lazy(() => import('./ShipmentDialogs').then((module) => ({ default: module.DealershipDialog })));
 
 /*
 | P2 - an order in the panel (sales.md §4.1): one page - the header with its four states and the next step as
@@ -37,7 +39,7 @@ const FeeDialog = lazy(() => import('./ShipmentDialogs').then((module) => ({ def
 | and the history in plain sentences (R2-28). A button out of reach says why; a job not held shows none.
 */
 
-type Dialog = 'reject' | 'cancel' | 'ship' | 'correct' | 'fee' | 'came_back' | 'payment' | 'refund' | { void: MoneyRecordData } | null;
+type Dialog = 'reject' | 'cancel' | 'ship' | 'correct' | 'fee' | 'dealership' | 'came_back' | 'payment' | 'refund' | 'dealership_payment' | 'dealership_refund' | { void: MoneyRecordData } | null;
 
 const CLOSED = ['REJECTED', 'CANCELLED', 'COMPLETED', 'UNDELIVERED'];
 
@@ -61,6 +63,13 @@ export default function Show(order: OrderPage) {
     // Until it ships, for an order with no carrier's fee: one to be set, or one staff set (gap 6.2; §9.6 #4).
     const mayFee = a.mayEdit && (waiting || approved) && notShipped && order.orderedCarrierId === null;
     const feeIsNext = approved && notShipped && feePending && mayFee;
+    // A dealership order (changes-2026-12.md §3.7): handed to its dealership instead of shipped; unpaid when the dealership collects.
+    const delivery = order.delivery;
+    const noDealership = delivery !== null && delivery.partnerId === null;
+    const unpaidToHand = delivery !== null && delivery.moneyTo === 'STORE' && unpaidToShip;
+    const mayAssign = delivery !== null && a.mayFulfil && (waiting || approved) && notShipped;
+    // The customer pays the dealership (changes-2026-12.md §3.6): its money is marked paid to it, never recorded as ours.
+    const toDealership = delivery?.moneyTo === 'DEALERSHIP';
 
     // The next step, by the order's state (R2-26): what staff most often do here.
     const main =
@@ -68,9 +77,17 @@ export default function Show(order: OrderPage) {
             <ActionButton loading={busy} onClick={() => post('approve')} data-test="approve">
                 {t(`${W}.action.approve`)}
             </ActionButton>
+        ) : approved && noDealership && mayAssign ? (
+            <ActionButton onClick={() => setDialog('dealership')} data-test="assign-dealership">
+                {t(`${W}.action.assign_dealership`)}
+            </ActionButton>
         ) : feeIsNext ? (
             <ActionButton onClick={() => setDialog('fee')} data-test="set-fee">
                 {t(`${W}.action.set_fee`)}
+            </ActionButton>
+        ) : approved && notShipped && a.mayFulfil && delivery !== null ? (
+            <ActionButton loading={busy} disabledReason={feePending ? t(`${W}.why.fee_first`) : unpaidToHand ? t(`${W}.why.unpaid`) : undefined} onClick={() => post('hand-over')} data-test="hand-over">
+                {t(`${W}.action.hand_over`)}
             </ActionButton>
         ) : approved && notShipped && a.mayFulfil ? (
             <ActionButton disabledReason={feePending ? t(`${W}.why.fee_first`) : unpaidToShip ? t(`${W}.why.unpaid`) : undefined} onClick={() => setDialog('ship')} data-test="ship">
@@ -101,8 +118,16 @@ export default function Show(order: OrderPage) {
                 {a.mayEdit && order.orderedCarrierId === null && !feeIsNext ? (
                     <MenuAction label={feePending ? t(`${W}.action.set_fee`) : t(`${W}.action.change_fee`)} reason={mayFee ? null : CLOSED.includes(order.status) ? t(`${W}.why.closed`) : t(`${W}.why.shipped`)} onSelect={() => setDialog('fee')} test="set-fee" />
                 ) : null}
-                {feeIsNext && a.mayFulfil ? <MenuAction label={t(`${W}.action.ship`)} reason={t(`${W}.why.fee_first`)} onSelect={() => undefined} test="ship" /> : null}
-                {a.mayFulfil ? <MenuAction label={t(`${W}.action.correct_shipment`)} reason={shipped ? null : notShipped ? t(`${W}.why.not_shipped`) : t(`${W}.why.correct_only`)} onSelect={() => setDialog('correct')} test="correct-shipment" /> : null}
+                {feeIsNext && a.mayFulfil ? <MenuAction label={delivery === null ? t(`${W}.action.ship`) : t(`${W}.action.hand_over`)} reason={t(`${W}.why.fee_first`)} onSelect={() => undefined} test="ship" /> : null}
+                {delivery !== null && a.mayFulfil && !(approved && noDealership) ? (
+                    <MenuAction
+                        label={noDealership ? t(`${W}.action.assign_dealership`) : t(`${W}.action.change_dealership`)}
+                        reason={mayAssign ? null : CLOSED.includes(order.status) ? t(`${W}.why.closed`) : t(`${W}.why.handed_over`)}
+                        onSelect={() => setDialog('dealership')}
+                        test="change-dealership"
+                    />
+                ) : null}
+                {a.mayFulfil && delivery === null ? <MenuAction label={t(`${W}.action.correct_shipment`)} reason={shipped ? null : notShipped ? t(`${W}.why.not_shipped`) : t(`${W}.why.correct_only`)} onSelect={() => setDialog('correct')} test="correct-shipment" /> : null}
                 {a.mayApprove ?<MenuAction label={t(`${W}.action.reject`)} reason={waiting ? null : t(`${W}.why.not_waiting`)} onSelect={() => setDialog('reject')} test="reject" /> : null}
                 {a.mayCancel ? (
                     <MenuAction
@@ -113,7 +138,7 @@ export default function Show(order: OrderPage) {
                         test="cancel"
                     />
                 ) : null}
-                {approved && notShipped && a.mayFulfil && (order.owed.minor > 0 || order.mayShipUnpaid) ? (
+                {approved && notShipped && a.mayFulfil && delivery?.moneyTo !== 'DEALERSHIP' && (order.owed.minor > 0 || order.mayShipUnpaid) ? (
                     <DropdownMenuItem onSelect={() => post('ship-unpaid', { allow: !order.mayShipUnpaid })} data-test="ship-unpaid">
                         {order.mayShipUnpaid ? t(`${W}.action.ship_unpaid_off`) : t(`${W}.action.ship_unpaid_on`)}
                     </DropdownMenuItem>
@@ -136,6 +161,7 @@ export default function Show(order: OrderPage) {
             breadcrumbs={[{ label: t(`${W}.orders.title`), href: '/admin/orders' }]}
             action={
                 <span className="flex items-center gap-2">
+                    <OrderPdfButton orderId={order.id} />
                     {main}
                     {more}
                 </span>
@@ -144,10 +170,17 @@ export default function Show(order: OrderPage) {
             <div className="grid gap-4">
                 <FormError />
                 <div className="flex flex-wrap items-center gap-2">
-                    <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} fee={feePending ? t(`${W}.show.fee_pending`) : null} />
+                    <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} fee={feePending ? t(`${W}.show.fee_pending`) : null} dealership={delivery !== null} />
                     {order.store.isActive ? null : <Badge className={tone('gray')}>{t(`${W}.off`)}</Badge>}
                     <span className="text-copy-13 text-muted-foreground">{order.store.name}</span>
                 </div>
+
+                {order.placedBy === null ? null : (
+                    // An order our team placed for the customer, with the note they left (changes-2026-12.md §4.3).
+                    <Note label={t(`${W}.show.placed_by`, { name: order.placedBy.name ?? t(`${W}.show.placed_by_team`) })} data-test="placed-by">
+                        <span className="whitespace-pre-line">{order.placedBy.note}</span>
+                    </Note>
+                )}
 
                 {order.shortOfStockAt !== null ? (
                     <Note variant="warning" label={t(`${W}.orders.short`)} data-test="short-banner">
@@ -168,7 +201,7 @@ export default function Show(order: OrderPage) {
                     <div className="grid min-w-0 content-start gap-4">
                         <Lines order={order} />
                         <Totals order={order} />
-                        <MoneyCard order={order} busy={busy} post={post} onRecord={() => setDialog('payment')} onRefund={() => setDialog('refund')} onVoid={(record) => setDialog({ void: record })} />
+                        <MoneyCard order={order} busy={busy} post={post} onRecord={() => setDialog(toDealership ? 'dealership_payment' : 'payment')} onRefund={() => setDialog(toDealership ? 'dealership_refund' : 'refund')} onVoid={(record) => setDialog({ void: record })} />
                         {order.attempts !== null && order.attempts.length > 0 ? <OnlinePayments order={order} /> : null}
                         <History order={order} />
                     </div>
@@ -187,10 +220,13 @@ export default function Show(order: OrderPage) {
             <Suspense fallback={null}>
                 {dialog === 'ship' || dialog === 'correct' ? <ShipmentDialog open onOpenChange={close} order={order} correcting={dialog === 'correct'} /> : null}
                 {dialog === 'fee' ? <FeeDialog open onOpenChange={close} order={order} /> : null}
+                {dialog === 'dealership' ? <DealershipDialog open onOpenChange={close} order={order} /> : null}
             </Suspense>
             {dialog === 'came_back' ? <CameBackDialog open onOpenChange={close} url={`${base}/came-back`} lines={order.lines} /> : null}
             {dialog === 'payment' ? <MoneyDialog open onOpenChange={close} url={`${base}/payment`} kind="payment" amount={order.owed} zone={order.storeTimezone} exponent={order.exponent} initial={order.owedDecimal} feePending={feePending} /> : null}
             {dialog === 'refund' ? <MoneyDialog open onOpenChange={close} url={`${base}/refund`} kind="refund" amount={order.held} zone={order.storeTimezone} exponent={order.exponent} /> : null}
+            {dialog === 'dealership_payment' ? <MoneyDialog open onOpenChange={close} url={`${base}/dealership-payment`} kind="dealership_payment" amount={order.owed} zone={order.storeTimezone} exponent={order.exponent} initial={order.owedDecimal} feePending={feePending} /> : null}
+            {dialog === 'dealership_refund' ? <MoneyDialog open onOpenChange={close} url={`${base}/dealership-refund`} kind="dealership_refund" amount={order.held} zone={order.storeTimezone} exponent={order.exponent} /> : null}
             {dialog !== null && typeof dialog === 'object' ? <VoidDialog open onOpenChange={close} url={`${base}/void`} kind={dialog.void.kind} record={dialog.void.id} /> : null}
         </AdminLayout>
     );
@@ -317,10 +353,10 @@ function Totals({ order }: { order: OrderPage }) {
                 <Row label={t(`${W}.show.savings`)} value={order.savings} minus />
                 <Row label={t(`${W}.show.coupon`, { code: order.couponCode ?? '' })} value={order.couponDiscount} minus />
                 <Row label={t(`${W}.show.points`, { points: figure('en', order.pointsUsed) })} value={order.pointsDiscount} minus />
-                {order.shippingFeePending ? (
+                {order.shippingFeePending || order.delivery?.feeAgreed ? (
                     <div className="flex items-baseline justify-between gap-3 text-copy-14 text-foreground" data-test="shipping-pending">
                         <dt className="text-muted-foreground">{t(`${W}.show.shipping`)}</dt>
-                        <dd>{t(`${W}.show.shipping_pending`)}</dd>
+                        <dd>{order.shippingFeePending ? t(`${W}.show.shipping_pending`) : t(`${W}.show.fee_agreed`)}</dd>
                     </div>
                 ) : (
                     <Row label={t(`${W}.show.shipping`)} value={order.shipping} always />
@@ -347,6 +383,11 @@ function AcceptedTerms({ order, terms }: { order: OrderPage; terms: OrderTermsDa
         lines.push([t(`${W}.show.returns_accepted`, { version: figure('en', terms.returnsVersion) }), terms.returnsUrl, 'order-returns']);
     }
 
+    // Placed by our team: the customer agreed by phone, as the staff member confirmed (changes-2026-12.md §4.3, P28).
+    if (order.placedBy !== null) {
+        lines.push([t(`${W}.show.terms_by_phone`, { name: order.placedBy.termsConfirmedBy ?? t(`${W}.show.placed_by_team`) }), null, 'order-terms-by-phone']);
+    }
+
     return (
         <div className="mt-1 grid gap-0.5 text-copy-13 text-muted-foreground">
             {lines.map(([words, url, test]) =>
@@ -369,6 +410,9 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
     const { locale } = usePage<SharedProps>().props;
     const may = order.actions.mayRecordMoney;
     const edit = order.actions.mayEdit;
+    // An order whose money goes to its dealership offers its own two in place of Record Payment and Record Refund (§3.6).
+    const toDealership = order.delivery?.moneyTo === 'DEALERSHIP';
+    const noDealership = toDealership && order.delivery?.partnerId === null;
     const clock = (iso: string) => new Intl.DateTimeFormat(intlLocale(locale), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: order.storeTimezone }).format(new Date(iso));
 
     return (
@@ -378,11 +422,23 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
             action={
                 may ? (
                     <span className="flex flex-wrap gap-2">
-                        <ActionButton size="sm" variant="outline" disabledReason={order.paymentInProgress ? t(`${W}.why.confirming`) : order.owed.minor === 0 ? t(`${W}.why.nothing_owed`) : undefined} onClick={onRecord} data-test="record-payment">
-                            {t(`${W}.action.payment`)}
+                        <ActionButton
+                            size="sm"
+                            variant="outline"
+                            disabledReason={order.paymentInProgress ? t(`${W}.why.confirming`) : noDealership ? t(`${W}.why.dealership_first`) : order.owed.minor === 0 ? t(`${W}.why.nothing_owed`) : undefined}
+                            onClick={onRecord}
+                            data-test={toDealership ? 'dealership-payment' : 'record-payment'}
+                        >
+                            {t(`${W}.action.${toDealership ? 'dealership_payment' : 'payment'}`)}
                         </ActionButton>
-                        <ActionButton size="sm" variant="outline" disabledReason={order.held.minor === 0 ? t(`${W}.why.nothing_held`) : undefined} onClick={onRefund} data-test="record-refund">
-                            {t(`${W}.action.refund`)}
+                        <ActionButton
+                            size="sm"
+                            variant="outline"
+                            disabledReason={noDealership ? t(`${W}.why.dealership_first`) : order.held.minor === 0 ? t(`${W}.why.nothing_held`) : undefined}
+                            onClick={onRefund}
+                            data-test={toDealership ? 'dealership-refund' : 'record-refund'}
+                        >
+                            {t(`${W}.action.${toDealership ? 'dealership_refund' : 'refund'}`)}
                         </ActionButton>
                     </span>
                 ) : undefined
@@ -431,7 +487,15 @@ function MoneyCard({ order, busy, post, onRecord, onRefund, onVoid }: { order: O
                         <li key={`${record.kind}-${record.id}`} className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-copy-14" data-test="money-record">
                             <span className={record.voidedAt === null ? 'grid gap-0.5' : 'grid gap-0.5 text-muted-foreground line-through'}>
                                 <span>
-                                    {t(`${W}.show.${record.kind === 'REFUND' ? 'refund_record' : 'payment_record'}`)} · <Money value={record.amount} /> · {t(`${W}.money_way.${record.way}`)}
+                                    {record.way === 'DEALERSHIP' ? (
+                                        <>
+                                            {t(`${W}.show.${record.kind === 'REFUND' ? 'dealership_refund_record' : 'dealership_payment_record'}`)} · <Money value={record.amount} />
+                                        </>
+                                    ) : (
+                                        <>
+                                            {t(`${W}.show.${record.kind === 'REFUND' ? 'refund_record' : 'payment_record'}`)} · <Money value={record.amount} /> · {t(`${W}.money_way.${record.way}`)}
+                                        </>
+                                    )}
                                     {record.reference === null ? null : (
                                         <>
                                             {' · '}
@@ -546,8 +610,18 @@ function Shipment({ order }: { order: OrderPage }) {
     const t = useTranslator();
     const rows: [string, React.ReactNode][] = [];
 
-    if (order.orderedCarrier !== null && order.orderedCarrier !== order.carrier) rows.push([t(`${W}.show.ordered_with`), <bdi key="ordered">{order.orderedCarrier}</bdi>]);
-    if (order.carrier !== null) rows.push([t(`${W}.show.carrier`), <bdi key="carrier">{order.carrier}</bdi>]);
+    const delivery = order.delivery;
+
+    // A dealership order (changes-2026-12.md §3.4, §3.7): its dealership and phones, or to be arranged; the fee agreed; who gets the money.
+    if (delivery !== null) {
+        rows.push([t(`${W}.show.delivered_by`), t(`${W}.show.by_dealership`)]);
+        rows.push([t(`${W}.show.dealership`), delivery.dealership === null ? <span key="arrange" data-test="to-arrange">{t(`${W}.show.to_arrange`)}</span> : <bdi key="dealership" data-test="dealership">{delivery.dealership}</bdi>]);
+        if (delivery.phones.length > 0) rows.push([t(`${W}.show.dealership_phones`), <bdi key="phones" dir="ltr" className="tabular-nums">{delivery.phones.join(' · ')}</bdi>]);
+        if (delivery.feeAgreed) rows.push([t(`${W}.show.shipping`), t(`${W}.show.fee_agreed`)]);
+        rows.push([t(`${W}.show.money_to`), <span key="money" data-test="money-to">{t(`${W}.show.money_to_${delivery.moneyTo}`)}</span>]);
+    }
+    if (delivery === null && order.orderedCarrier !== null && order.orderedCarrier !== order.carrier) rows.push([t(`${W}.show.ordered_with`), <bdi key="ordered">{order.orderedCarrier}</bdi>]);
+    if (delivery === null && order.carrier !== null) rows.push([t(`${W}.show.carrier`), <bdi key="carrier">{order.carrier}</bdi>]);
     if (order.trackingNumber !== null) rows.push([t(`${W}.show.tracking`), <bdi key="tracking" dir="ltr">{order.trackingNumber}</bdi>]);
     // A live suggestion: once shipped it could name a box the order never went in (E13).
     if (order.box !== null && order.shipment === 'NOT_SHIPPED' && !CLOSED.includes(order.status)) {
@@ -565,14 +639,15 @@ function Shipment({ order }: { order: OrderPage }) {
             ),
         ]);
     }
-    if (order.shippedAt !== null) rows.push([t(`${W}.show.shipped_at`), <Time key="shipped" value={order.shippedAt} />]);
+    if (order.shippedAt !== null) rows.push([delivery === null ? t(`${W}.show.shipped_at`) : t(`${W}.show.handed_at`), <Time key="shipped" value={order.shippedAt} />]);
     if (order.deliveredAt !== null) rows.push([t(`${W}.show.delivered_at`), <Time key="delivered" value={order.deliveredAt} />]);
     if (order.returnDeadline !== null) rows.push([t(`${W}.show.return_deadline`), <Time key="deadline" value={order.returnDeadline} mode="absolute" />]);
     if (order.cameBackAt !== null) rows.push([t(`${W}.show.came_back_at`), <Time key="back" value={order.cameBackAt} />]);
 
     return (
         <Section title={t(`${W}.show.shipment`)} test="shipment">
-            {order.shipment === 'NOT_SHIPPED' || rows.length === 0 ? <p className="mb-2 text-copy-14 text-muted-foreground">{t(`${W}.shipment.NOT_SHIPPED`)}</p> : null}
+            {order.shipment === 'NOT_SHIPPED' || rows.length === 0 ? <p className="mb-2 text-copy-14 text-muted-foreground">{t(delivery === null ? `${W}.shipment.NOT_SHIPPED` : `${W}.dealership_shipment.NOT_SHIPPED`)}</p> : null}
+            {delivery !== null && delivery.dealership === null && !CLOSED.includes(order.status) ? <p className="mb-2 text-copy-13 text-muted-foreground">{t(`${W}.show.to_arrange_hint`)}</p> : null}
             <dl className="grid gap-1.5 text-copy-14">
                 {rows.map(([label, value]) => (
                     <div key={label} className="flex items-baseline justify-between gap-3">
@@ -587,6 +662,7 @@ function Shipment({ order }: { order: OrderPage }) {
                 </a>
             )}
             {order.mayShipUnpaid ? <p className="mt-2 text-copy-13 text-muted-foreground">{t(`${W}.show.unpaid_ship`)}</p> : null}
+            {delivery?.moneyTo === 'DEALERSHIP' && order.shipment === 'NOT_SHIPPED' && !CLOSED.includes(order.status) ? <p className="mt-2 text-copy-13 text-muted-foreground">{t(`${W}.show.unpaid_hand_over`)}</p> : null}
         </Section>
     );
 }

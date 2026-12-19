@@ -16,9 +16,13 @@ use Modules\Platform\Public\Dto\AuditEntryDto;
 use Modules\Sales\Application\SalesPermissions;
 use Modules\Sales\Domain\Exception\InvalidOrderChange;
 use Modules\Sales\Domain\Exception\InvalidSalesAttribute;
+use Modules\Sales\Domain\Exception\MoneyComesToStore;
+use Modules\Sales\Domain\Exception\MoneyGoesToDealership;
+use Modules\Sales\Domain\Exception\NoDealership;
 use Modules\Sales\Domain\Exception\OrderNotFound;
 use Modules\Sales\Domain\Exception\RefundTooLarge;
 use Modules\Sales\Domain\Model\MoneyRecord;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Repository\MoneyRecords;
 use Modules\Sales\Domain\Repository\Orders;
 use Modules\Sales\Public\Events\PaymentRecorded;
@@ -36,6 +40,14 @@ use Shared\Infrastructure\Outbox\Outbox;
  * id: **pressing twice records once**. What staff type — the reference, the note — is audited as written
  * only. A refund never above what the order holds (paid less refunded). Under the order's lock;
  * in its history; audited.
+ *
+ * **An order whose money goes to its dealership** (`money_to = DEALERSHIP`; changes-2026-12.md §3.6, owner 2026-12-17,
+ * R2-10 (a), R2-11 (a), P25) takes only the way `DEALERSHIP`, and an order whose money comes to us never takes it:
+ * "Paid to the dealership" - an amount staff type, the balance owed to start with and never above it, the day and a
+ * note - settles what is due as a payment does, for every rule that reads paid and due; "Refund through the dealership"
+ * is a refund settled between the customer and the dealership. Both wait for a dealership to be assigned. Neither is
+ * money we received or sent: no message tells the customer we did (no `PaymentRecorded` / `RefundRecorded`), and the
+ * reports keep them apart by their way.
  */
 final readonly class MoneyRecording
 {
@@ -43,6 +55,9 @@ final readonly class MoneyRecording
 
     /** The ways staff record by hand; `ONLINE` is Payments' own (stage 7). */
     public const array WAYS = ['BANK_TRANSFER', 'OTHER'];
+
+    /** Paid to the order's dealership, or refunded through it (changes-2026-12.md §3.6): the only way of such an order. */
+    public const string DEALERSHIP = 'DEALERSHIP';
 
     public function __construct(
         private Orders $orders,
@@ -55,11 +70,12 @@ final readonly class MoneyRecording
 
     /**
      * The order and the staff member as `OrderAccess::authorize` answered them, under `PERMISSION`. A
-     * payment's amount is the balance owed under the order's lock (`$amount` null); a refund's is given.
+     * payment's amount is the balance owed under the order's lock (`$amount` null); a refund's is given - and so is a
+     * payment to the dealership's, never above the balance owed.
      *
      * @return string the record's id — the one already made, for a form sent twice
      *
-     * @throws InvalidSalesAttribute|InvalidOrderChange|OrderNotFound|RefundTooLarge
+     * @throws InvalidSalesAttribute|InvalidOrderChange|OrderNotFound|RefundTooLarge|MoneyGoesToDealership|MoneyComesToStore|NoDealership
      */
     public function record(string $kind, string $orderId, string $staffId, ?string $amount, string $way, ?string $reference, ?string $note, string $happenedOn, string $requestId, ?string $shown = null): string
     {
@@ -68,7 +84,9 @@ final readonly class MoneyRecording
         $note = self::optional($note, 500, 'note');
         $request = Str::isUuid(trim($requestId)) ? strtolower(trim($requestId)) : throw new InvalidSalesAttribute('request', 'a form id');
 
-        if (! in_array($way, self::WAYS, true)) {
+        $toDealership = $way === self::DEALERSHIP;
+
+        if (! $toDealership && ! in_array($way, self::WAYS, true)) {
             throw new InvalidSalesAttribute('way', 'a bank transfer or other');
         }
 
@@ -76,12 +94,23 @@ final readonly class MoneyRecording
             throw new InvalidSalesAttribute('note', 'what the other way was');
         }
 
-        return $this->db->transaction(function () use ($kind, $orderId, $staffId, $amount, $way, $reference, $note, $happenedOn, $request, $shown): string {
+        return $this->db->transaction(function () use ($kind, $orderId, $staffId, $amount, $way, $reference, $note, $happenedOn, $request, $shown, $toDealership): string {
             $order = $this->orders->lock($orderId) ?? throw new OrderNotFound;
             $made = $this->records->byRequest($kind, $request);
 
             if ($made !== null) {
                 return $made->orderId === $order->id ? $made->id : throw new InvalidSalesAttribute('request', 'a form of another order');
+            }
+
+            // Who receives the order's money decides the way (changes-2026-12.md §3.6): the dealership's, once one is assigned (P25).
+            $dealershipOrder = $order->delivery?->moneyTo === OrderDelivery::TO_DEALERSHIP;
+
+            if ($dealershipOrder !== $toDealership) {
+                throw $dealershipOrder ? new MoneyGoesToDealership : new MoneyComesToStore;
+            }
+
+            if ($toDealership && $order->delivery?->partnerId === null) {
+                throw new NoDealership;
             }
 
             // A payment by hand waits for one in progress, and ends the order's open request (payments.md §1.5).
@@ -93,9 +122,15 @@ final readonly class MoneyRecording
             $currency = $this->platform->currency($order->currencyCode) ?? throw new LogicException("The order's currency {$order->currencyCode} is not known.");
             $day = self::day($happenedOn, $this->platform->store(StoreId::fromString($order->storeId))->timezone ?? 'UTC');
             // A payment: the whole balance still owed, worked out under the lock; nothing owed, nothing to record.
-            $money = $kind === MoneyRecord::PAYMENT
-                ? ($order->due - $order->held() > 0 ? Money::of($order->due - $order->held(), $order->currencyCode) : throw new InvalidOrderChange)
+            $owed = $order->due - $order->held();
+            $money = $kind === MoneyRecord::PAYMENT && ! $toDealership
+                ? ($owed > 0 ? Money::of($owed, $order->currencyCode) : throw new InvalidOrderChange)
                 : self::amount($amount ?? '', $order->currencyCode, $currency->exponent);
+
+            // Paid to the dealership: what it confirmed, up to the balance owed - nothing owed, nothing to mark.
+            if ($kind === MoneyRecord::PAYMENT && $toDealership && ($owed <= 0 || $money->minorUnits > $owed)) {
+                throw $owed <= 0 ? new InvalidOrderChange : new InvalidSalesAttribute('amount', 'at most what is owed');
+            }
 
             // The balance the screen showed, when it says: an edit or a refund meanwhile changed it - shown again,
             // never recorded against a transfer of another amount.
@@ -117,9 +152,12 @@ final readonly class MoneyRecording
             }
             $kind === MoneyRecord::PAYMENT ? $this->orders->moveMoney($order->id, $money->minorUnits, 0) : $this->orders->moveMoney($order->id, 0, $money->minorUnits);
 
-            $this->outbox->record($kind === MoneyRecord::PAYMENT
-                ? new PaymentRecorded((string) Str::uuid(), $id, $order->id, $order->storeId, $order->customerId, $now)
-                : new RefundRecorded((string) Str::uuid(), $id, $order->id, $order->storeId, $order->customerId, $now));
+            // Money we received or sent is told to the customer; a dealership's is settled between them (§3.6).
+            if (! $toDealership) {
+                $this->outbox->record($kind === MoneyRecord::PAYMENT
+                    ? new PaymentRecorded((string) Str::uuid(), $id, $order->id, $order->storeId, $order->customerId, $now)
+                    : new RefundRecorded((string) Str::uuid(), $id, $order->id, $order->storeId, $order->customerId, $now));
+            }
 
             $historyKind = $kind === MoneyRecord::PAYMENT ? 'PAYMENT_RECORDED' : 'REFUND_RECORDED';
             $this->orders->recordHistory($order->id, $order->storeId, $historyKind, null, $staffId, $now, ['recordId' => $id, 'amount' => $money->minorUnits, 'way' => $way]);

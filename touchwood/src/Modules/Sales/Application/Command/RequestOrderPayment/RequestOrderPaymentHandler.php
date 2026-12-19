@@ -18,10 +18,12 @@ use Modules\Sales\Application\Order\OrderAccess;
 use Modules\Sales\Application\Order\OrderRequests;
 use Modules\Sales\Application\SalesPermissions;
 use Modules\Sales\Domain\Exception\InvalidOrderChange;
+use Modules\Sales\Domain\Exception\MoneyGoesToDealership;
 use Modules\Sales\Domain\Exception\OrderNotFound;
 use Modules\Sales\Domain\Exception\PaymentBeingConfirmed;
 use Modules\Sales\Domain\Exception\PaymentRequestNotAllowed;
 use Modules\Sales\Domain\Exception\ShippingFeeNotSet;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderState;
 use Modules\Sales\Domain\Repository\Orders;
 use Shared\Application\Unauthorized;
@@ -29,10 +31,10 @@ use Shared\Domain\Error\DomainError;
 use Shared\Domain\ValueObject\Money;
 
 /**
- * Staff ask the customer to pay **exactly what is missing** online (payments.md §1.5): an individual's order, its
- * fee set, in a store whose gateway is on and in the order's own mode, with no payment open on it. The same amount
- * while a request is open answers it as it is; one of another amount is withdrawn first. The order's lock first,
- * then Payments'.
+ * Staff ask the customer to pay **exactly what is missing** online (payments.md §1.5): an individual's order or a
+ * company's (changes-2026-12.md §1.2 #6), its fee set, in a store whose gateway is on and in the order's own mode,
+ * with no payment open on it. The same amount while a request is open answers it as it is; one of another amount
+ * is withdrawn first. The order's lock first, then Payments'.
  */
 final readonly class RequestOrderPaymentHandler
 {
@@ -48,7 +50,7 @@ final readonly class RequestOrderPaymentHandler
     ) {}
 
     /**
-     * @throws Unauthorized|OrderNotFound|PaymentRequestNotAllowed|ShippingFeeNotSet|InvalidOrderChange|PaymentBeingConfirmed|DomainError
+     * @throws Unauthorized|OrderNotFound|PaymentRequestNotAllowed|MoneyGoesToDealership|ShippingFeeNotSet|InvalidOrderChange|PaymentBeingConfirmed|DomainError
      */
     public function handle(RequestOrderPayment $command): PaymentRequestStateDto
     {
@@ -57,8 +59,14 @@ final readonly class RequestOrderPaymentHandler
         return $this->db->transaction(function () use ($orderId, $store, $staffId): PaymentRequestStateDto {
             $order = $this->orders->lock($orderId) ?? throw new OrderNotFound;
 
-            if ($order->audience !== OrderState::AUDIENCE_PUBLIC || in_array($order->status, [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
+            // An individual's order or a company's (changes-2026-12.md §1.2 #6, owner 2026-12-17).
+            if (in_array($order->status, [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
                 throw new PaymentRequestNotAllowed;
+            }
+
+            // The customer pays the dealership, never us (changes-2026-12.md §3.6).
+            if ($order->delivery?->moneyTo === OrderDelivery::TO_DEALERSHIP) {
+                throw new MoneyGoesToDealership;
             }
 
             if ($order->shippingFeePending) {
@@ -73,7 +81,7 @@ final readonly class RequestOrderPaymentHandler
 
             $this->requests->free($order->id);
             $mode = $order->isTest ? PaymentMode::Test : PaymentMode::Live;
-            $gateway = $this->payments->availability($store, PaymentAudience::Individual);
+            $gateway = $this->payments->availability($store, $order->audience === OrderState::AUDIENCE_PUBLIC ? PaymentAudience::Individual : PaymentAudience::Company);
 
             if (! $gateway->available || $gateway->mode !== $mode) {
                 throw new PaymentRequestNotAllowed;

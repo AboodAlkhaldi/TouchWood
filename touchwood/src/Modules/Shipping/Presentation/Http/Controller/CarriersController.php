@@ -45,11 +45,11 @@ final readonly class CarriersController
 {
     /**
      * Catalog's shared parts' words, only the groups they use: the sortable list's drag handle and Move to
-     * Top / Bottom, and the logo box (ImageField).
+     * Top / Bottom, and the logo box (ImageField); the note a dealerships store's page shows (changes-2026-12.md §3.2 #3).
      *
      * @var list<string>
      */
-    private const array WORDS = ['shipping::admin_carriers', 'shipping::admin_prices', 'shipping::errors', 'admin', 'catalog::admin.drag', 'catalog::admin.order', 'catalog::admin.image'];
+    private const array WORDS = ['shipping::admin_carriers', 'shipping::admin_prices', 'shipping::errors', 'admin', 'catalog::admin.drag', 'catalog::admin.order', 'catalog::admin.image', 'shipping::admin_dealerships.other_mode'];
 
     /** The dialog's own boxes, where a refusal naming one is said. */
     private const array FIELDS = ['name_ar', 'name_en', 'logo_media_id', 'phone', 'website', 'tracking_pattern'];

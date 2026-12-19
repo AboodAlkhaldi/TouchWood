@@ -28,6 +28,9 @@ final class DocumentTextData extends Data
         public ?string $coverAlt,
         public ?string $city,
         public ?string $clientName = null,
+        public ?string $country = null,
+        public ?string $address = null,
+        public ?string $hours = null,
     ) {}
 
     /**
@@ -44,6 +47,6 @@ final class DocumentTextData extends Data
             }
         }
 
-        return new self((string) $words('title'), (string) $words('slug'), (string) $words('body'), $images, $words('seoTitle'), $words('seoDescription'), $words('summary'), $words('coverAlt'), $words('city'), $words('clientName'));
+        return new self((string) $words('title'), (string) $words('slug'), (string) $words('body'), $images, $words('seoTitle'), $words('seoDescription'), $words('summary'), $words('coverAlt'), $words('city'), $words('clientName'), $words('country'), $words('address'), $words('hours'));
     }
 }

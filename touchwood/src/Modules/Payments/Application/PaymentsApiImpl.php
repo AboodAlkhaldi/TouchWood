@@ -10,6 +10,7 @@ use Modules\Payments\Application\Attempt\AttemptPreparation;
 use Modules\Payments\Application\Request\OrderPaymentRequests;
 use Modules\Payments\Application\Session\OpenPaymentSession;
 use Modules\Payments\Application\Settings\StoreBankAccount;
+use Modules\Payments\Application\Settings\WaysToPaySettings;
 use Modules\Payments\Domain\Repository\Attempts;
 use Modules\Payments\Domain\Repository\Gateways;
 use Modules\Payments\Domain\Repository\Transactions;
@@ -23,6 +24,7 @@ use Modules\Payments\Public\Dto\PaymentSessionDto;
 use Modules\Payments\Public\Dto\PaymentStartDto;
 use Modules\Payments\Public\Dto\PaymentStateDto;
 use Modules\Payments\Public\Dto\PaymentTimersDto;
+use Modules\Payments\Public\Dto\PaymentWaysDto;
 use Modules\Payments\Public\Dto\PayRequestDto;
 use Modules\Payments\Public\Dto\SessionRequestDto;
 use Modules\Payments\Public\Enums\OnlinePaymentReason;
@@ -47,16 +49,13 @@ final readonly class PaymentsApiImpl implements PaymentsApi
     ) {}
 
     /**
-     * A company never pays online (sales.md §1.9); a store with no gateway, or one switched off, offers
-     * "staff will contact you" (owner, 2026-10-18); MyFatoorah's refusal of the current key stops online
-     * payment by itself until a new one is saved (§1.2).
+     * A store with no gateway, or one switched off, takes no online payment (owner, 2026-10-18); MyFatoorah's
+     * refusal of the current key stops online payment by itself until a new one is saved (§1.2). The same for an
+     * individual and a company: a company is no longer refused (changes-2026-12.md §1.2 #5, owner 2026-12-17) -
+     * whether either is offered online is its ways-to-pay switch's (`waysSwitchedOn`).
      */
     public function availability(StoreId $store, PaymentAudience $audience): OnlinePaymentDto
     {
-        if ($audience === PaymentAudience::Company) {
-            return new OnlinePaymentDto(false, null, OnlinePaymentReason::Company);
-        }
-
         $gateway = $this->gateways->of($store->value);
 
         if ($gateway === null) {
@@ -76,6 +75,17 @@ final readonly class PaymentsApiImpl implements PaymentsApi
         }
 
         return new OnlinePaymentDto(true, $gateway->mode, null);
+    }
+
+    public function waysSwitchedOn(StoreId $store, PaymentAudience $audience): PaymentWaysDto
+    {
+        [$online, $transfer, $staff] = WaysToPaySettings::of($audience);
+
+        return new PaymentWaysDto(
+            $this->platform->setting($online, $store)->bool(),
+            $this->platform->setting($transfer, $store)->bool(),
+            $this->platform->setting($staff, $store)->bool(),
+        );
     }
 
     public function openSession(SessionRequestDto $request): PaymentSessionDto

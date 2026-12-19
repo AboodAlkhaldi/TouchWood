@@ -56,6 +56,8 @@ const ICONS = {
     reviews: IconStar,
     questions: IconMessageQuestion,
     favourites: IconHeart,
+    // Sales's Carts (changes-2026-12.md §4.2): the cart, as Orders draws it.
+    carts: IconShoppingCart,
     reasons: IconListCheck,
     // Sales's Returns (sales.md §4.1): an icon the panel already draws.
     returns: IconRefresh,

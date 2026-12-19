@@ -60,6 +60,6 @@ final readonly class SalesByDayCard implements HomeCard
             ], $points, $range->byMonth));
         }
 
-        return new HomeCardData([], size: HomeSize::TwoThirds, panels: $panels);
+        return new HomeCardData([], size: HomeSize::TwoThirds, panels: $panels, byMoney: true);
     }
 }

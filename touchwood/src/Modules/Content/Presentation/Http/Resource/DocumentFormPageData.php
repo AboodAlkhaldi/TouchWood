@@ -21,6 +21,9 @@ final class DocumentFormPageData extends Data
      * @param  list<ProductChoiceData>  $products
      * @param  list<BlogCategoryData>  $categories
      * @param  array<string, int>  $linkedFrom  place => how many links
+     * @param  list<PartnerCategoryData>  $catalogCategories  a partner's offer (changes-2026-12.md §2.2)
+     * @param  list<PartnerChoiceData>  $partners  a project's (§2.4)
+     * @param  list<PartnerTabData>  $partnerTabs  a dealership's tabs beside "Page", other modules' (§2.5, P8)
      */
     public function __construct(
         public ContentStoreData $store,
@@ -33,5 +36,8 @@ final class DocumentFormPageData extends Data
         public string $pathPrefix,
         public bool $translationReady,
         public array $linkedFrom,
+        public array $catalogCategories = [],
+        public array $partners = [],
+        public array $partnerTabs = [],
     ) {}
 }

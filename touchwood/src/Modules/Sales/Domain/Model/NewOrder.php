@@ -53,5 +53,9 @@ final readonly class NewOrder
         public bool $isTest = false,
         /** The terms ticked at checkout (flags-2026-11.md S3.3, F16); null only on orders placed before the tick. */
         public ?AcceptedTerms $terms = null,
+        /** By carriers or a dealership, and who receives the money (changes-2026-12.md §3.4, §3.6); null: carriers, the store. */
+        public ?OrderDelivery $delivery = null,
+        /** Placed by a staff member for the customer, with their note; the terms confirmed by them (changes-2026-12.md §4.3). */
+        public ?PlacedByStaff $placedBy = null,
     ) {}
 }

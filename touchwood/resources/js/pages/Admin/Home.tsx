@@ -64,7 +64,7 @@ const SPAN: Record<string, string> = {
     quarter: 'lg:col-span-3',
 };
 
-export default function Home({ storeCode, offersAllStores, stores, cards, period, periods, greeting, sections, actions, readAt }: Props) {
+export default function Home({ storeCode, offersAllStores, stores, cards, period, periods, greeting, sections, actions, readAt, money, moneys }: Props) {
     const t = useTranslator();
     const { menu } = usePage<SharedProps>().props;
     const waiting: MenuEntry[] = menu.flatMap((group) => group.entries).filter((entry) => entry.count !== null && entry.count > 0);
@@ -91,6 +91,7 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
                 <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto sm:flex-nowrap" data-test="home-greeting-row">
                     <StoreFilter stores={stores} value={storeCode} all={offersAllStores} className="w-full sm:w-48" />
                     <PeriodFilter value={period} periods={periods} />
+                    {moneys.length === 0 ? null : <PeriodFilter value={money} periods={moneys} name="money" />}
                     {actions.map((card) => (card.action === null ? null : <ActionButton key={card.key} action={card.action} />))}
                 </div>
             }
@@ -107,7 +108,7 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
                                 variant="ghost"
                                 size="sm"
                                 data-test="home-refresh"
-                                onClick={() => router.post('/admin/home/refresh', { store: storeCode ?? '', period }, { preserveScroll: true })}
+                                onClick={() => router.post('/admin/home/refresh', { store: storeCode ?? '', period, money }, { preserveScroll: true })}
                             >
                                 <IconRefresh aria-hidden="true" />
                                 {t('admin.home.refresh')}
@@ -153,21 +154,24 @@ export default function Home({ storeCode, offersAllStores, stores, cards, period
     );
 }
 
-/** The period menu (§3.3), the same select as the store filter, kept in the address. */
-function PeriodFilter({ value, periods }: Pick<Props, 'periods'> & { value: string }) {
+/**
+ * The period menu (§3.3), the same select as the store filter, kept in the address - and so is All / Site / Dealerships
+ * (`name="money"`; dashboard.md §11), offered only with a dealerships store in the scope.
+ */
+function PeriodFilter({ value, periods, name = 'period' }: Pick<Props, 'periods'> & { value: string; name?: 'period' | 'money' }) {
     const t = useTranslator();
 
     return (
         <SelectField
-            id="period-filter"
-            label={t('admin.home.period.label')}
+            id={`${name}-filter`}
+            label={t(`admin.home.${name}.label`)}
             value={value}
             className="w-full sm:w-40"
-            data-test="period-filter"
+            data-test={`${name}-filter`}
             options={periods.map((one) => ({ value: one.value, label: one.label }))}
-            onValueChange={(period) => {
+            onValueChange={(chosen) => {
                 const params = new URLSearchParams(window.location.search);
-                params.set('period', period);
+                params.set(name, chosen);
                 router.get(`${window.location.pathname}?${params.toString()}`, {}, { preserveScroll: true });
             }}
         />
@@ -266,8 +270,14 @@ function Section({ card }: { card: HomeCardBlock }) {
     return (
         <Card className={cn('bg-card rounded-xl shadow-border min-w-0 gap-0 border-0 py-0', SPAN[card.size] ?? SPAN.half)} data-test={`section-${card.key}`}>
             <CardHeader className="px-5 pt-5 pb-3">
-                <CardTitle>
+                <CardTitle className="flex flex-wrap items-center gap-2">
                     <h2 className="text-heading-16 text-foreground">{card.title}</h2>
+                    {/* Whose money it shows, while the home offers the choice (dashboard.md §11, R5-1 (a)). */}
+                    {card.money === null ? null : (
+                        <Badge className={tone('gray-subtle')} data-test="section-money">
+                            {card.money}
+                        </Badge>
+                    )}
                 </CardTitle>
                 {card.href === null || card.openLabel === null ? null : (
                     <CardAction>
@@ -682,8 +692,14 @@ function HomeCard({ card }: { card: HomeCardBlock }) {
     return (
         <Card className={cn('bg-card rounded-xl shadow-border min-w-0 gap-0 border-0 py-0', SPAN[card.size] ?? SPAN.half)} data-test={`card-${card.key}`}>
             <CardHeader className="px-5 pt-5 pb-3">
-                <CardTitle>
+                <CardTitle className="flex flex-wrap items-center gap-2">
                     <h3 className="text-heading-16 text-foreground">{card.title}</h3>
+                    {/* "Whole store" while Site or Dealerships is chosen: this card follows no choice (dashboard.md §11). */}
+                    {card.money === null ? null : (
+                        <Badge className={tone('gray-subtle')} data-test="card-money">
+                            {card.money}
+                        </Badge>
+                    )}
                 </CardTitle>
                 {card.href === null || card.openLabel === null ? null : (
                     <CardAction>

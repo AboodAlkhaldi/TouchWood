@@ -6,10 +6,11 @@ namespace Modules\Content\Application\Query\HomePage;
 
 use Modules\Content\Application\ContentAccess;
 use Modules\Content\Application\ContentPermissions;
+use Modules\Content\Application\Query\ScreenReads;
 use Modules\Content\Domain\Exception\ContentError;
-use Modules\Content\Domain\Model\HomeLogo;
 use Modules\Content\Domain\Model\HomeSection;
 use Modules\Content\Domain\Model\HomeSectionType;
+use Modules\Content\Domain\Model\Publication;
 use Modules\Content\Domain\Repository\FrameItems;
 use Modules\Content\Domain\Repository\HomeSections;
 use Modules\Content\Domain\Repository\UnreadTranslations;
@@ -17,7 +18,8 @@ use Shared\Application\Unauthorized;
 
 /**
  * What W1 shows (content.md §4.4): the store's sections in order - type, shown or hidden, the version a form saves
- * at, and the types Add Section may still offer - one section's form with its logos, and the Footer tab's form. Under
+ * at, and the types Add Section may still offer - one section's form (the logos band's with how many partners its strip
+ * shows now, changes-2026-12.md §2.4), and the Footer tab's form. Under
  * `content.homepage.manage` in the store; another store's section is not found.
  */
 final readonly class HomePageHandler
@@ -29,6 +31,7 @@ final readonly class HomePageHandler
         private HomeSections $sections,
         private FrameItems $frame,
         private UnreadTranslations $marks,
+        private ScreenReads $reads,
     ) {}
 
     /**
@@ -78,7 +81,8 @@ final readonly class HomePageHandler
             'version' => $section->version,
             'settings' => $section->settings,
             'translationUnread' => $this->marks->has(UnreadTranslations::HOME_SECTION, $section->id),
-            'logos' => array_map(static fn (HomeLogo $logo): array => ['mediaId' => $logo->mediaId, 'nameAr' => $logo->nameAr, 'nameEn' => $logo->nameEn, 'link' => $logo->link], $this->sections->logos($section->id)),
+            // The logos band: the store's published partners ticked for the strip (§2.4); its page says how many.
+            'strip' => $section->type === HomeSectionType::ClientLogos ? count(array_filter($this->reads->partners($section->storeId), static fn (array $row): bool => $row['onStrip'] && $row['status'] === Publication::Published->value)) : 0,
         ];
     }
 

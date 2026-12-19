@@ -1,0 +1,1 @@
+import{n as e,t}from"./calendar-CmzBjUQg.js";import{T as n}from"./app-Re5Tmgh0.js";var r=n();function i({selected:n,defaultMonth:i,today:a,onSelect:o,arabic:s}){return r.jsx(t,{mode:`range`,selected:n,defaultMonth:i,endMonth:a,onSelect:o,disabled:{after:a},today:a,numberOfMonths:2,locale:s?e:void 0,dir:s?`rtl`:`ltr`,numerals:`latn`})}export{i as default};

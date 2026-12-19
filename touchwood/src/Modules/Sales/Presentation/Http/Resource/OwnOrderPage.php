@@ -69,5 +69,7 @@ final class OwnOrderPage extends Data
         public ?string $approvedAt = null,
         /** The points it earns, added at delivery (§15.2). */
         public int $pointsEarned = 0,
+        /** A dealership order's dealership and phones, or to be arranged; the fee agreed (changes-2026-12.md §3.4); null by carriers. */
+        public ?OrderDeliveryData $delivery = null,
     ) {}
 }

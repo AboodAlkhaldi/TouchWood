@@ -27,5 +27,7 @@ final class OrderRowData extends Data
         public bool $shippingFeePending = false,
         /** A transfer unpaid 72 hours after its first receipt (sales.md §9.9 #4). */
         public bool $isOverdue = false,
+        /** Delivered by a dealership: its shipment reads "With the dealership" (changes-2026-12.md §3.7). */
+        public bool $byDealership = false,
     ) {}
 }

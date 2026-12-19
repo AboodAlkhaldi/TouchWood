@@ -15,6 +15,7 @@ use Symfony\Component\Console\Attribute\Reflection\ReflectionMember;
 use Symfony\Component\Console\Exception\InvalidArgumentException;
 use Symfony\Component\Console\Exception\LogicException;
 use Symfony\Component\Console\Input\File\InputFile;
+use Symfony\Component\Console\Input\File\InputFileType;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Symfony\Component\Console\Question\FileQuestion;
@@ -88,15 +89,18 @@ class Ask implements InteractiveAttributeInterface
             }
 
             $typeName = $type->getName();
+            $collection = InputFileType::isInputFileCollection($reflection);
 
-            if (InputFile::class === $typeName) {
-                $question = new FileQuestion($self->question);
+            // A collection keeps prompting until an empty answer, so a single call returns every
+            // file dropped at once or stacked across answers.
+            if ($collection || InputFile::class === $typeName) {
+                $question = new FileQuestion($self->question, multiple: $collection);
                 $question->setValidator($self->validator);
                 $question->setMaxAttempts($self->maxAttempts);
                 $question->setConstraints($self->constraints);
                 $value = $io->askQuestion($question);
 
-                if (null === $value && !$reflection->isNullable()) {
+                if (!$collection && null === $value && !$reflection->isNullable()) {
                     return;
                 }
 
@@ -129,6 +133,10 @@ class Ask implements InteractiveAttributeInterface
 
             if (!$validator && $reflection->isProperty() && 'array' !== $typeName) {
                 $validator = function (mixed $value) use ($reflection, $name, $typeName): mixed {
+                    if ('int' === $typeName && \is_string($value) && null === Argument::toInt($value)) {
+                        throw InvalidArgumentException::fromInvalidType($name, $value, 'int');
+                    }
+
                     try {
                         return $this->{$reflection->getName()} = $value;
                     } catch (\TypeError $e) {
@@ -155,13 +163,7 @@ class Ask implements InteractiveAttributeInterface
                         return null;
                     }
 
-                    try {
-                        $enum = $backedType::tryFrom($value);
-                    } catch (\TypeError) {
-                        $enum = null;
-                    }
-
-                    return $enum ?? throw InvalidArgumentException::fromEnumValue($reflection->getName(), $value, array_column($backedType::cases(), 'value'));
+                    return Argument::resolveBackedEnum($backedType, $value) ?? throw InvalidArgumentException::fromEnumValue($reflection->getName(), $value, array_column($backedType::cases(), 'value'));
                 });
             }
 

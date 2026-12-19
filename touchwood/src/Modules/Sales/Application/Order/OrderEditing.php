@@ -253,6 +253,17 @@ final readonly class OrderEditing
             return [$own->paying($own->feeFor($goods->minorUnits)), null];
         }
 
+        // A dealership order keeps its dealership and fee, never a carrier (changes-2026-12.md §3.4, §3.7): an address in
+        // another area is taken only while that area's dealership and fee are the order's own - else staff change the
+        // dealership by hand (the coordinator's rule, 2026-12-17).
+        if ($order->byDealership) {
+            if ($carrierId !== null || $fee !== null || ! $this->sameDealership($order, $store, $place)) {
+                throw new InvalidSalesAttribute('address', 'in an area with the order\'s own dealership and fee');
+            }
+
+            return [$own->paying($own->feeFor($goods->minorUnits)), null];
+        }
+
         $fee ??= self::TODAY;
 
         if ($fee === self::KEEP_FEE) {
@@ -261,7 +272,7 @@ final readonly class OrderEditing
             }
 
             // Asked for coverage only: another store's country is refused whichever fee is kept.
-            $requote = $this->quotes->quote($store, $place, $goods);
+            $requote = $this->quotes->byCarriers($store, $place, $goods);
             [$id, $ar, $en] = [$own->carrierId, $own->carrierAr, $own->carrierEn];
 
             if ($carrierId !== null) {
@@ -283,7 +294,7 @@ final readonly class OrderEditing
         }
 
         // The carrier asked for must serve the new place; none asked, the order's own when it does, else the cheapest.
-        $requote = $this->quotes->quote($store, $place, $goods, $carrierId ?? $own->carrierId, $carrierId !== null);
+        $requote = $this->quotes->byCarriers($store, $place, $goods, $carrierId ?? $own->carrierId, $carrierId !== null);
 
         if ($requote->pending()) {
             return [new OrderShipping(0, 0, null, null, true, null, null, null), $requote];
@@ -293,6 +304,29 @@ final readonly class OrderEditing
             $requote->fee->minorUnits, $requote->price->minorUnits, $requote->freeAbove?->minorUnits, $requote->freeKind, false,
             $requote->carrierId, $requote->carrierAr, $requote->carrierEn,
         ), $requote];
+    }
+
+    /**
+     * The new area's dealership as the order's: the same partner (none for an order to be arranged), and the same fee - left
+     * to it, or the same amount in the order's currency; a fee still to be set only where none serves.
+     *
+     * @param  array{countryCode: string, regionId: ?string, cityId: ?string, districtId: ?string}  $place
+     */
+    private function sameDealership(OrderForEdit $order, StoreId $store, array $place): bool
+    {
+        $found = $this->shipping->dealershipFor($store, $place['regionId'], $place['cityId']);
+
+        if ($found === null || $order->shipping->pending) {
+            return $found === null && $order->shipping->pending && $order->dealershipPartnerId === null;
+        }
+
+        if ($found->partnerId !== $order->dealershipPartnerId) {
+            return false;
+        }
+
+        return $order->dealershipFeeAgreed
+            ? $found->fee === null
+            : $found->fee !== null && $found->fee->currencyCode === $order->currencyCode && $found->fee->minorUnits === $order->shipping->ruleFee;
     }
 
     /**

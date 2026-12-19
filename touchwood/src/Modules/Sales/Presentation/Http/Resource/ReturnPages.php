@@ -139,6 +139,7 @@ final readonly class ReturnPages
             $store->timezone ?? 'UTC',
             $return->exponent,
             $return->status === 'RECEIVED' && $actions->mayManageReturns ? $this->preview($returnId, $return->storeId, $previews) : null,
+            $return->moneyTo === 'DEALERSHIP',
         );
     }
 

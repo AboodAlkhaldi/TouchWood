@@ -112,6 +112,34 @@ final readonly class DatabaseScreenReads implements ScreenReads
         ], $rows);
     }
 
+    public function partners(string $storeId): array
+    {
+        /** @var list<stdClass> $rows */
+        $rows = $this->db->table('content.partners as p')
+            ->join('content.partner_translations as ar', static fn (JoinClause $text) => $text->on('ar.partner_id', '=', 'p.id')->where('ar.locale', 'ar'))
+            ->leftJoin('content.partner_translations as en', static fn (JoinClause $text) => $text->on('en.partner_id', '=', 'p.id')->where('en.locale', 'en'))
+            ->where('p.store_id', strtolower($storeId))
+            ->orderBy('p.strip_position')->orderBy('p.id')
+            ->get(['p.id', 'p.kind', 'p.status', 'p.on_strip', 'p.logo_media', 'ar.title as name_ar', 'en.title as name_en', 'ar.country as country_ar', 'en.country as country_en'])->all();
+
+        return array_map(static fn (stdClass $row): array => [
+            'id' => strtolower((string) $row->id),
+            'kind' => (string) $row->kind,
+            'status' => (string) $row->status,
+            'onStrip' => (bool) $row->on_strip,
+            'nameAr' => (string) $row->name_ar,
+            'nameEn' => Rows::text($row->name_en),
+            'countryAr' => Rows::text($row->country_ar),
+            'countryEn' => Rows::text($row->country_en),
+            'logoMediaId' => Rows::text($row->logo_media),
+        ], $rows);
+    }
+
+    public function partnerChoices(string $storeId): array
+    {
+        return array_map(static fn (array $row): array => ['id' => $row['id'], 'nameAr' => $row['nameAr'], 'nameEn' => $row['nameEn'], 'published' => $row['status'] === Publication::Published->value], $this->partners($storeId));
+    }
+
     public function documents(DocumentKind $kind, string $storeId, ?Publication $tab, ?string $after, ?string $categoryId): array
     {
         $tables = DocumentTables::of($kind);

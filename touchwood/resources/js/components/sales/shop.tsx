@@ -43,7 +43,7 @@ export function Price({ now, before, className }: { now: MoneyData; before?: Mon
 export const O = 'sales::shop_orders';
 
 /** The status a customer sees (§1.4; R2-19): the shop's own simpler map, where arriving is green, as a customer expects. */
-const STATUS_TONE: Record<string, Tone> = { NEW: 'blue', PROCESSING: 'amber', SHIPPED: 'amber', DELIVERED: 'green', CANCELLED: 'black', REFUNDED: 'gray' };
+const STATUS_TONE: Record<string, Tone> = { NEW: 'blue', PROCESSING: 'amber', SHIPPED: 'amber', WITH_DEALERSHIP: 'amber', DELIVERED: 'green', CANCELLED: 'black', REFUNDED: 'gray' };
 
 export function OrderStatus({ status, label }: { status: string; label: string }) {
     return (

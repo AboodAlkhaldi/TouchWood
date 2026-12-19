@@ -38,7 +38,7 @@ final class CheckoutPage extends Data
         public ?string $pointsMode,
         public ?string $pointsRefusal,
         public array $ways,
-        /** The way chosen; null while a company has not chosen one (R2-14). */
+        /** The way chosen: the one asked for, else the first offered (changes-2026-12.md §1.2 #4); null with no quote. */
         public ?string $way,
         public ?BankData $bank,
         public ?MoneyData $subtotal,
@@ -76,5 +76,7 @@ final class CheckoutPage extends Data
         public ?ShopPolicyLinkData $terms = null,
         /** Its Returns and Refunds policy; null: the sentence names the terms only. */
         public ?ShopPolicyLinkData $returns = null,
+        /** A dealerships store: the dealership serving the address, or none (to be arranged); null by carriers (changes-2026-12.md §3.4). */
+        public ?CheckoutDealershipData $dealership = null,
     ) {}
 }

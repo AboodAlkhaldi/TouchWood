@@ -8,7 +8,11 @@ import { Money } from '@/components/Money';
 import { StoreFilter } from '@/components/StoreFilter';
 import { TabCount } from '@/components/TabCount';
 import { Time } from '@/components/Time';
+import { OrderPdfItems } from '@/components/sales/OrderPdf';
 import { StateBadges, W } from '@/components/sales/admin';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { IconDots } from '@tabler/icons-react';
 import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -100,6 +104,9 @@ export default function Index(page: OrdersPage) {
                                         {allStores ? <TableHead>{t(`${W}.orders.store`)}</TableHead> : null}
                                         <TableHead>{t(`${W}.orders.state`)}</TableHead>
                                         <TableHead className="text-end">{t(`${W}.orders.total`)}</TableHead>
+                                        <TableHead className="w-10">
+                                            <span className="sr-only">{t(`${W}.show.actions`)}</span>
+                                        </TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -120,11 +127,29 @@ export default function Index(page: OrdersPage) {
                                             </TableCell>
                                             {allStores ? <TableCell className="text-copy-13 uppercase">{order.storeCode}</TableCell> : null}
                                             <TableCell>
-                                                <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} short={order.shortOfStock} fee={order.shippingFeePending ? t(`${W}.orders.fee_pending`) : null} overdue={order.isOverdue} />
+                                                <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} short={order.shortOfStock} fee={order.shippingFeePending ? t(`${W}.orders.fee_pending`) : null} overdue={order.isOverdue} dealership={order.byDealership} />
                                             </TableCell>
                                             <TableCell className="text-end">
                                                 <Money value={order.total} />
                                                 {order.shippingFeePending ? <span className="block text-copy-13 text-muted-foreground">{t(`${W}.orders.before_shipping`)}</span> : null}
+                                            </TableCell>
+                                            <TableCell className="text-end">
+                                                {/* Above the row's stretched link. */}
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button type="button" variant="ghost" size="icon" className="relative z-10" aria-label={t(`${W}.orders.row_menu`, { number: order.number })} data-test={`order-menu-${order.number}`}>
+                                                            <IconDots aria-hidden="true" />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        <DropdownMenuSub>
+                                                            <DropdownMenuSubTrigger data-test={`order-pdf-${order.number}`}>{t(`${W}.action.pdf`)}</DropdownMenuSubTrigger>
+                                                            <DropdownMenuSubContent>
+                                                                <OrderPdfItems orderId={order.id} />
+                                                            </DropdownMenuSubContent>
+                                                        </DropdownMenuSub>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -149,7 +174,7 @@ export default function Index(page: OrdersPage) {
                                             <CustomerName customer={order.customer} /> · <Time value={order.placedAt} focusable={false} />
                                             {allStores ? <span className="uppercase"> · {order.storeCode}</span> : null}
                                         </span>
-                                        <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} short={order.shortOfStock} fee={order.shippingFeePending ? t(`${W}.orders.fee_pending`) : null} overdue={order.isOverdue} />
+                                        <StateBadges status={order.status} payment={order.payment} shipment={order.shipment} short={order.shortOfStock} fee={order.shippingFeePending ? t(`${W}.orders.fee_pending`) : null} overdue={order.isOverdue} dealership={order.byDealership} />
                                     </Link>
                                 </li>
                             ))}

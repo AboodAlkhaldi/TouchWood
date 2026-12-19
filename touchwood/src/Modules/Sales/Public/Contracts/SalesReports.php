@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sales\Public\Contracts;
 
 use DateTimeImmutable;
+use Modules\Sales\Public\Dto\DealershipMoneyDto;
 use Modules\Sales\Public\Dto\MoneyDayDto;
 use Modules\Sales\Public\Dto\MoneyDaysDto;
 use Modules\Sales\Public\Dto\MoneyRecordMessageDto;
@@ -16,12 +17,19 @@ use Modules\Sales\Public\Dto\ReturnMessageDto;
 use Modules\Sales\Public\Dto\RevenueDayDto;
 use Modules\Sales\Public\Dto\SalesCountsDto;
 use Modules\Sales\Public\Dto\TransfersWaitingDto;
+use Modules\Sales\Public\Enums\MoneyScope;
 use Shared\Domain\ValueObject\StoreId;
 
 /**
  * What Sales offers Ops (sales.md §2.5; ops.md §1.5, §1.11, §2.3) — its own contract, apart from `SalesApi`
  * (Feedback's). Reads only, with no permission of their own: the caller asks who may see them. Ids in, DTOs
  * out; amounts in the order's or the store's currency, never converted.
+ *
+ * **Whose money** (changes-2026-12.md §3.8, owner 2026-12-17): the reads of orders and money the dashboard and the
+ * daily report use take a `MoneyScope` - every order (`All`, the default: what they always read), the orders whose money
+ * comes to us (`Site`) or those whose money goes to a dealership (`Dealerships`); Site and Dealerships add up to All.
+ * Money a dealership was paid, or refunded through it, is recorded by the way `DEALERSHIP` (sales.md §1.9): never money
+ * we received, it is only ever on a Dealerships order.
  */
 interface SalesReports
 {
@@ -29,7 +37,9 @@ interface SalesReports
      * **An order as its messages need it**: number, state, lines and totals as sold (or as edited), way to
      * pay, carrier and number, where it goes (the recipient and the address formatted), the reasons staff
      * gave — names and values in `locale` (`ar`; anything else reads as English). Null for none. The
-     * tracking link comes with stage 7's Shipping.
+     * tracking link comes with stage 7's Shipping. For a dealership's email (changes-2026-12.md §3.5 #3) also: each
+     * line's code and price of one, the dealership's partner id, who receives the money, the payment status and what
+     * is still due, the moment it was placed, the contact as the order keeps it and the map link to the address's pin.
      */
     public function orderForMessage(string $orderId, string $locale): ?OrderMessageDto;
 
@@ -48,14 +58,14 @@ interface SalesReports
      * individuals and companies apart — and of those the ones that count as sales; cancelled, rejected,
      * come back. One query.
      */
-    public function counts(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): SalesCountsDto;
+    public function counts(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): SalesCountsDto;
 
     /**
      * **The money moved** (ops.md §1.11 item 3), by the day it moved (`happened_on`, the store's own days)
      * from `fromDay` to `toDay`, both included — payments in and refunds out, by way; voided records never.
      * Two queries. The days are the store's own: pass each as its date there (only the date is read).
      */
-    public function moneyOn(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay): MoneyDaysDto;
+    public function moneyOn(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, MoneyScope $scope = MoneyScope::All): MoneyDaysDto;
 
     /**
      * **The money moved, day by day** (ops.md §1.10, the Excel "Money received" sheet): as `moneyOn`, but one
@@ -65,7 +75,7 @@ interface SalesReports
      *
      * @return list<MoneyDayDto>
      */
-    public function moneyByDay(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay): array;
+    public function moneyByDay(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, MoneyScope $scope = MoneyScope::All): array;
 
     /**
      * **The bank transfers still awaited** (ops.md §1.11 item 3): open orders to be paid by transfer that
@@ -98,7 +108,7 @@ interface SalesReports
      *
      * @return list<RevenueDayDto> by day
      */
-    public function revenueByDay(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): array;
+    public function revenueByDay(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): array;
 
     /**
      * **Each size's sales** (ops.md §1.10, §1.11 item 4) in the orders placed from `from` up to `to` (not
@@ -106,14 +116,14 @@ interface SalesReports
      * the gift never. Most sold first, then by size; keyset-paged, `limit` 1 to 1000, a cursor that is
      * not one starting at the top. Returns are not taken off: they come off revenue by their own day.
      */
-    public function productSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductSalesPageDto;
+    public function productSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100, MoneyScope $scope = MoneyScope::All): ProductSalesPageDto;
 
     /**
      * **What `productSales` adds up to over the range**, to the unit, however many sizes (ops.md §4.6; the
      * owner, 2026-11-02): the same lines, summed. One query. A store that does not exist is refused
      * (`InvalidArgumentException`).
      */
-    public function productSalesTotals(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to): ProductSalesTotalsDto;
+    public function productSalesTotals(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, MoneyScope $scope = MoneyScope::All): ProductSalesTotalsDto;
 
     /**
      * **Each product's sales net of its refunds** (ops.md §1.10, the Excel "By category" sheet; the owner,
@@ -124,5 +134,18 @@ interface SalesReports
      * product id; keyset-paged by it, `limit` 1 to 1000, a cursor that is not one starting at the top. A
      * store that does not exist is refused (`InvalidArgumentException`).
      */
-    public function productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100): ProductNetSalesPageDto;
+    public function productNetSales(StoreId $store, DateTimeImmutable $from, DateTimeImmutable $to, ?string $after = null, int $limit = 100, MoneyScope $scope = MoneyScope::All): ProductNetSalesPageDto;
+
+    /**
+     * **Each dealership's money** (changes-2026-12.md §3.8 #1, #2; owner 2026-12-17) from `fromDay` to `toDay`, both
+     * included, the store's own days (only the date is read), over the orders whose money goes to a dealership
+     * (`money_to = DEALERSHIP`, so the totals are the Dealerships scope's): every dealership with such an order placed then,
+     * or money paid to it or refunded through it then - and one row, `partnerId` null, for those with none assigned yet -
+     * its orders that count and their totals, what it was paid (`DEALERSHIP`
+     * payments) and the refunds through it, voided records never, test orders never. One dealership with
+     * `partnerId`. By its English name, the unassigned last. Two queries. A store that does not exist is refused (`InvalidArgumentException`).
+     *
+     * @return list<DealershipMoneyDto>
+     */
+    public function dealershipMoney(StoreId $store, DateTimeImmutable $fromDay, DateTimeImmutable $toDay, ?string $partnerId = null): array;
 }

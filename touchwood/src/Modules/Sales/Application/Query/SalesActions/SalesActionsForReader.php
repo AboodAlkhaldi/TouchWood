@@ -27,6 +27,8 @@ final readonly class SalesActionsForReader
             $this->holds(SalesPermissions::ORDER_FULFIL, $store),
             $this->holds(SalesPermissions::PAYMENT_RECORD, $store),
             $this->holds(SalesPermissions::RETURN_MANAGE, $store),
+            $this->holds(SalesPermissions::ORDER_VIEW, $store),
+            $this->holds(SalesPermissions::ORDER_PLACE_FOR_CUSTOMER, $store),
         );
     }
 

@@ -10,6 +10,7 @@ use Modules\Platform\Public\Dto\StoreDto;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Dto\MoneyByWayDto;
 use Modules\Sales\Public\Dto\RevenueDayDto;
+use Modules\Sales\Public\Enums\MoneyScope;
 use Shared\Domain\ValueObject\Money;
 
 /**
@@ -32,7 +33,9 @@ use Shared\Domain\ValueObject\Money;
  *
  * **Money received** is beside it, by the day the money moved (§1.10: "shown beside it, by the day the
  * payment arrived"): payments in and refunds out, by way - `moneyByDay`, one read per store however long the
- * range, each month summed from its days when asked by month.
+ * range, each month summed from its days when asked by month. **It is the store's own** (changes-2026-12.md §3.8, owner
+ * 2026-12-17): the orders whose money comes to us (`MoneyScope::Site`). What customers paid dealerships, and the refunds
+ * through them, are on their own last sheet, **Paid to dealerships**, read the same way over the Dealerships orders.
  */
 final readonly class RevenueSheets
 {
@@ -90,8 +93,8 @@ final readonly class RevenueSheets
                     $words->column('refunded', ColumnType::Money),
                 ],
                 [$words->get('notes.money'), ...$totals],
-                $this->moneyRows($stores, $period, $byMonth, $words),
-                fn (): array => $this->moneyTotals($stores, $period, $words),
+                $this->moneyRows($stores, $period, $byMonth, $words, MoneyScope::Site),
+                fn (): array => $this->moneyTotals($stores, $period, $words, MoneyScope::Site),
             ),
             new ReportSheet(
                 $words->get('sheets.waiting_refunds'),
@@ -119,6 +122,23 @@ final readonly class RevenueSheets
                 [$words->get('notes.categories'), ...$totals],
                 $this->categoryRows($stores, $period, $words),
                 fn (): array => $this->categoryTotals($stores, $days, $words),
+            ),
+            // Last, so the sheets before keep their places (changes-2026-12.md §3.8 #4).
+            new ReportSheet(
+                $words->get('sheets.dealerships'),
+                [
+                    $words->column('store', ColumnType::Text),
+                    $when,
+                    $words->column('currency', ColumnType::Text),
+                    $words->column('way', ColumnType::Text),
+                    $words->column('payments', ColumnType::Count),
+                    $words->column('paid_to_dealerships', ColumnType::Money),
+                    $words->column('refunds_made', ColumnType::Count),
+                    $words->column('refunded_through_dealerships', ColumnType::Money),
+                ],
+                [$words->get('notes.dealerships'), ...$totals],
+                $this->moneyRows($stores, $period, $byMonth, $words, MoneyScope::Dealerships),
+                fn (): array => $this->moneyTotals($stores, $period, $words, MoneyScope::Dealerships),
             ),
         ];
     }
@@ -271,7 +291,7 @@ final readonly class RevenueSheets
      * @param  non-empty-list<StoreDto>  $stores
      * @return Generator<int, list<string|int|ReportMoney|null>|ReportTotal>
      */
-    private function moneyRows(array $stores, ReportPeriod $period, bool $byMonth, ReportWords $words): Generator
+    private function moneyRows(array $stores, ReportPeriod $period, bool $byMonth, ReportWords $words, MoneyScope $scope): Generator
     {
         /** @var array<string, int> $exponents */
         $exponents = [];
@@ -288,7 +308,7 @@ final readonly class RevenueSheets
             // Each day's ways, or each month's summed from its days.
             /** @var array<string, array<string, array{int, Money, int, Money}>> $periods by day or month, then way */
             $periods = [];
-            foreach ($this->sales->moneyByDay($store->storeId(), $days[0], $days[1]) as $day) {
+            foreach ($this->sales->moneyByDay($store->storeId(), $days[0], $days[1], $scope) as $day) {
                 $key = $byMonth ? substr($day->day, 0, 7) : $day->day;
                 foreach (self::byWay($day->payments, $day->refunds, $store->currencyCode) as $way => $figures) {
                     $periods[$key][$way] = self::addWay($periods[$key][$way] ?? null, $figures);
@@ -317,7 +337,7 @@ final readonly class RevenueSheets
      * @param  non-empty-list<StoreDto>  $stores
      * @return list<list<string|int|ReportMoney|null>>
      */
-    private function moneyTotals(array $stores, ReportPeriod $period, ReportWords $words): array
+    private function moneyTotals(array $stores, ReportPeriod $period, ReportWords $words, MoneyScope $scope): array
     {
         /** @var array<string, int> $exponents */
         $exponents = [];
@@ -331,7 +351,7 @@ final readonly class RevenueSheets
                 continue;
             }
 
-            $moved = $this->sales->moneyOn($store->storeId(), $days[0], $days[1]);
+            $moved = $this->sales->moneyOn($store->storeId(), $days[0], $days[1], $scope);
             foreach (self::byWay($moved->payments, $moved->refunds, $store->currencyCode) as $way => $figures) {
                 $totals[$store->currencyCode][$way] = self::addWay($totals[$store->currencyCode][$way] ?? null, $figures);
             }

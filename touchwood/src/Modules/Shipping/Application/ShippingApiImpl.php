@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Shipping\Application;
 
+use Modules\Content\Public\Contracts\DealershipPartners;
+use Modules\Content\Public\Dto\DealershipPartnerDto;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\MediaUrlsDto;
 use Modules\Platform\Public\Dto\PlaceDto;
@@ -14,12 +16,15 @@ use Modules\Shipping\Application\Box\BoxSuggester;
 use Modules\Shipping\Application\Price\PriceReader;
 use Modules\Shipping\Domain\Model\Carrier;
 use Modules\Shipping\Domain\Repository\CarrierRepository;
+use Modules\Shipping\Domain\Repository\DealershipRepository;
 use Modules\Shipping\Public\Contracts\ShippingApi;
 use Modules\Shipping\Public\Dto\BoxSuggestionDto;
 use Modules\Shipping\Public\Dto\CarrierDto;
+use Modules\Shipping\Public\Dto\DealershipDto;
 use Modules\Shipping\Public\Dto\ShippingDestinationDto;
 use Modules\Shipping\Public\Dto\ShippingOptionDto;
 use Modules\Shipping\Public\Dto\ShippingQuoteDto;
+use Modules\Shipping\Public\Enums\DeliveryMode;
 use Modules\Shipping\Public\Enums\FreeShippingReason;
 use Modules\Shipping\Public\Enums\ShippingCoverage;
 use Shared\Domain\ValueObject\Money;
@@ -36,6 +41,8 @@ final readonly class ShippingApiImpl implements ShippingApi
         private CarrierRepository $carriers,
         private PriceReader $prices,
         private BoxSuggester $boxes,
+        private DealershipRepository $dealerships,
+        private DealershipPartners $partners,
     ) {}
 
     /**
@@ -269,5 +276,82 @@ final readonly class ShippingApiImpl implements ShippingApi
     public function suggestBox(StoreId $store, array $lines): ?BoxSuggestionDto
     {
         return $this->boxes->suggest($store, $lines);
+    }
+
+    public function deliveryMode(StoreId $store): DeliveryMode
+    {
+        return $this->dealerships->mode($store->value)['mode'];
+    }
+
+    public function dealershipStores(array $stores): array
+    {
+        return $stores === [] ? [] : $this->dealerships->dealershipStores(array_map(static fn (StoreId $store): string => $store->value, $stores));
+    }
+
+    public function staffContactOnly(StoreId $store): bool
+    {
+        return $this->dealerships->mode($store->value)['staffContactOnly'];
+    }
+
+    /**
+     * The city's dealership, else the region's (P26): both read in one query, switched-on ones only, then their partners
+     * from Content in one more - the first that is still a dealership of the store answers.
+     */
+    public function dealershipFor(StoreId $store, ?string $regionPlaceId, ?string $cityPlaceId): ?DealershipDto
+    {
+        $places = array_values(array_filter([$cityPlaceId, $regionPlaceId], static fn (?string $id): bool => $id !== null && trim($id) !== ''));
+        $serving = $places === [] ? [] : $this->dealerships->serving($store->value, $places);
+
+        if ($serving === []) {
+            return null;
+        }
+
+        $partners = [];
+
+        foreach ($this->partners->ofStore($store, 'en', array_map(static fn (array $row): string => $row['partnerId'], $serving)) as $partner) {
+            $partners[$partner->id] = $partner;
+        }
+
+        foreach ($serving as $row) {
+            $partner = $partners[$row['partnerId']] ?? null;
+
+            if ($partner !== null) {
+                $fee = $row['feeMinor'] === null || $row['currencyCode'] === null ? null : Money::of($row['feeMinor'], $row['currencyCode']);
+
+                return self::dealershipOf($partner, $row['emails'], $row['emailLocale'], true, $row['placeId'], $fee);
+            }
+        }
+
+        return null;
+    }
+
+    public function dealership(StoreId $store, string $partnerId): ?DealershipDto
+    {
+        $facts = $this->dealerships->facts($store->value, $partnerId);
+        $partner = $facts === null ? null : ($this->partners->ofStore($store, 'en', [$partnerId])[0] ?? null);
+
+        return $facts === null || $partner === null ? null : self::dealershipOf($partner, $facts['emails'], $facts['emailLocale'], $facts['active']);
+    }
+
+    public function dealerships(StoreId $store, string $locale): array
+    {
+        $sides = $this->dealerships->summaries($store->value);
+        $active = array_keys(array_filter($sides, static fn (array $side): bool => $side['active']));
+
+        if ($active === []) {
+            return [];
+        }
+
+        // Content's order: by name in the language.
+        return array_map(
+            static fn (DealershipPartnerDto $partner): DealershipDto => self::dealershipOf($partner, $sides[$partner->id]['emails'], $sides[$partner->id]['emailLocale'], true),
+            $this->partners->ofStore($store, $locale === 'en' ? 'en' : 'ar', array_map('strval', $active)),
+        );
+    }
+
+    /** @param  list<string>  $emails */
+    private static function dealershipOf(DealershipPartnerDto $partner, array $emails, string $emailLocale, bool $active, ?string $placeId = null, ?Money $fee = null): DealershipDto
+    {
+        return new DealershipDto($partner->id, $partner->storeId, $partner->name->ar, $partner->name->en, $partner->phones, $emails, $emailLocale, $active, $partner->published, $placeId, $fee);
     }
 }

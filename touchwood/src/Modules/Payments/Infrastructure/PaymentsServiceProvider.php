@@ -21,6 +21,7 @@ use Modules\Payments\Application\PaymentsPermissions;
 use Modules\Payments\Application\PaymentsSettings;
 use Modules\Payments\Application\Query\PaymentReads;
 use Modules\Payments\Application\Settings\BankAccountSettings;
+use Modules\Payments\Application\Settings\WaysToPaySettings;
 use Modules\Payments\Domain\Repository\Attempts;
 use Modules\Payments\Domain\Repository\GatewayCalls;
 use Modules\Payments\Domain\Repository\Gateways;
@@ -101,6 +102,8 @@ final class PaymentsServiceProvider extends ServiceProvider
 
         $this->app->make(SettingsRegistry::class)->define('payments', ...PaymentsSettings::definitions());
         $this->app->make(SettingsRegistry::class)->define('payments', ...BankAccountSettings::definitions());
+        // The ways to pay, six switches per store (changes-2026-12.md §1.2, owner 2026-12-17).
+        $this->app->make(SettingsRegistry::class)->define('payments', ...WaysToPaySettings::definitions());
         // Whether the store takes online payment and bank transfers, in one line (§1.2, gap 8.8).
         $this->app->make(SettingsSectionLines::class)->register('payments', PaymentsSettingsLine::class);
 

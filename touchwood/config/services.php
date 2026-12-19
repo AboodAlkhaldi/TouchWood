@@ -63,6 +63,8 @@ return [
         // message is not sent, the email still goes.
         'order_placed' => env('WHATSAPP_ORDER_PLACED_TEMPLATE', ''),
         'order_shipped' => env('WHATSAPP_ORDER_SHIPPED_TEMPLATE', ''),
+        // C4 for an order handed to a dealership (changes-2026-12.md §3.7): "with :dealership", its phone, the days.
+        'order_with_dealership' => env('WHATSAPP_ORDER_WITH_DEALERSHIP_TEMPLATE', ''),
         'order_delivered' => env('WHATSAPP_ORDER_DELIVERED_TEMPLATE', ''),
     ],
 
@@ -74,6 +76,13 @@ return [
     'deepl' => [
         'driver' => env('TEXT_TRANSLATOR', ''),
         'key' => env('DEEPL_API_KEY', ''),
+    ],
+
+    // The partner page's map (changes-2026-12.md §2.3, owner Q10 (a)): Google's Maps Embed API, with a key the owner makes
+    // in Google Cloud, restricted to the site's addresses. Nothing from Google loads until a visitor presses Show map.
+    // Left empty, the map box is an "Open in Google Maps" link instead.
+    'google_maps' => [
+        'embed_key' => env('GOOGLE_MAPS_EMBED_KEY', ''),
     ],
 
     'slack' => [

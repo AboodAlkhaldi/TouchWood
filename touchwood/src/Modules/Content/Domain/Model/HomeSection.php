@@ -8,7 +8,8 @@ use DateTimeImmutable;
 
 /**
  * One section of a store's home page (content.md §1.4): its type, its place, shown or hidden, and the words staff
- * filled (`settings`, in `HomeSectionSettings`' shape). The client logos' files are `HomeLogo` rows of their own.
+ * filled (`settings`, in `HomeSectionSettings`' shape). The client logos are the store's partners ticked
+ * for the strip (changes-2026-12.md §2.4).
  */
 final readonly class HomeSection
 {

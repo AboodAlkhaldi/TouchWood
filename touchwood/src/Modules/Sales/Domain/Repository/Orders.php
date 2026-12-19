@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Modules\Sales\Domain\Model\EditedTotals;
 use Modules\Sales\Domain\Model\NewOrder;
 use Modules\Sales\Domain\Model\NewOrderLine;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderForEdit;
 use Modules\Sales\Domain\Model\OrderShipping;
 use Modules\Sales\Domain\Model\OrderState;
@@ -113,6 +114,9 @@ interface Orders
     /** The carrier, number or link of a shipped order corrected by staff (gap 6.5). */
     public function correctShipment(string $orderId, Shipment $shipment): void;
 
+    /** The dealership a dealership order goes through, its names and phones as they are now (changes-2026-12.md §3.7). */
+    public function assignDealership(string $orderId, OrderDelivery $dealership): void;
+
     /** Delivered: completed, its return window fixed to the minute (answer 34). */
     public function deliver(string $orderId, DateTimeImmutable $at, DateTimeImmutable $returnDeadline): void;
 
@@ -163,6 +167,12 @@ interface Orders
 
     /** An anonymized account's orders keep their name, phone and address, never their email (§1.12). */
     public function forgetEmail(string $customerId): void;
+
+    /**
+     * An anonymized account's orders placed by staff keep who placed them, never the staff member's note, which may name the
+     * customer (changes-2026-12.md §4.3): it becomes `PlacedByStaff::NOTE_FORGOTTEN`.
+     */
+    public function forgetPlacedNotes(string $customerId): void;
 
     /**
      * One change of the order, once, never changed (§5 `order_history`). Its detail never holds the

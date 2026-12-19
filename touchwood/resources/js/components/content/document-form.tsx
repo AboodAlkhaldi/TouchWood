@@ -24,7 +24,9 @@ import type { ContentImageData, DocumentFormPageData, ProductChoiceData } from '
 | address made from the title until typed, the whole of it shown), the body in the text editor with Translate under its
 | English, Search and Sharing in a `Collapsible` (title 70, description 160, each with its count, the default as its
 | placeholder; a share image per language), and what the kind adds (a post's summary, cover and category, a project's
-| city, client, photos and YouTube videos, their products), drawn by the page. **Publish** or **Save Draft**; once published, **Save Changes**;
+| city, client, photos and YouTube videos, their products; a partner's kind, logo, place, phones, hours, website,
+| categories and the home strip's tick, changes-2026-12.md §2.2), drawn by the page; `above` sits under the form's
+| error, where a record's tab row goes (a partner's). **Publish** or **Save Draft**; once published, **Save Changes**;
 | ⋯ Unpublish… while published, Delete… while a draft, each naming first where Content's links point at it.
 |
 | Publish and a published item's Save Changes ask the one tick while Translate's mark stays on (§1.3), and the mark
@@ -50,6 +52,12 @@ export type DocumentWords = {
     deleteTitle: string;
     deleteBody: string;
     deleteConfirm: string;
+    /** A kind's own names for the title and the body (a partner's name and about); the pages' words otherwise. */
+    titleAr?: string;
+    titleEn?: string;
+    titleRule?: string;
+    bodyAr?: string;
+    bodyEn?: string;
 };
 
 /** What the page's own fields read and change. */
@@ -58,7 +66,7 @@ export type DocumentState = {
     errors: Record<string, string | undefined>;
     checks: Checks;
     translation: Translation;
-    set: (name: 'summary' | 'cover_alt' | 'city' | 'client_name') => (language: Lang, value: string) => void;
+    set: (name: 'summary' | 'cover_alt' | 'city' | 'client_name' | 'country' | 'address' | 'hours') => (language: Lang, value: string) => void;
     cover: ContentImageData | null;
     setCover: (image: ContentImageData | null) => void;
     clientLogo: ContentImageData | null;
@@ -67,6 +75,8 @@ export type DocumentState = {
     setPhotos: (photos: ContentImageData[]) => void;
     products: ProductChoiceData[];
     setProducts: (products: ProductChoiceData[]) => void;
+    logo: ContentImageData | null;
+    setLogo: (image: ContentImageData | null) => void;
     uploadKind: string;
     storeId: string;
 };
@@ -74,7 +84,8 @@ export type DocumentState = {
 function useDocumentData(page: DocumentFormPageData) {
     const document = page.document;
     const text = (language: Lang) => (language === 'ar' ? document?.ar : document?.en);
-    const words = (key: 'title' | 'slug' | 'body' | 'seoTitle' | 'seoDescription' | 'summary' | 'coverAlt' | 'city' | 'clientName', language: Lang) => text(language)?.[key] ?? '';
+    const words = (key: 'title' | 'slug' | 'body' | 'seoTitle' | 'seoDescription' | 'summary' | 'coverAlt' | 'city' | 'clientName' | 'country' | 'address' | 'hours', language: Lang) => text(language)?.[key] ?? '';
+    const partner = document?.partner;
 
     return useForm({
         title_ar: words('title', 'ar'),
@@ -99,15 +110,32 @@ function useDocumentData(page: DocumentFormPageData) {
         category_id: document?.categoryId ?? '',
         // A project's YouTube videos (flags-2026-11.md S4.4), in order, each with its titles.
         videos: (document?.videos ?? []).map((video) => ({ videoId: video.videoId, titleAr: video.titleAr ?? '', titleEn: video.titleEn ?? '' })),
+        // A project's partner (changes-2026-12.md §2.4).
+        partner_id: document?.partnerId ?? '',
+        // A partner's own (§2.2): its kind, place, phones (three boxes), hours, website, categories and the strip's tick.
+        partner_kind: partner?.kind ?? 'PARTNER',
+        country_ar: words('country', 'ar'),
+        country_en: words('country', 'en'),
+        address_ar: words('address', 'ar'),
+        address_en: words('address', 'en'),
+        hours_ar: words('hours', 'ar'),
+        hours_en: words('hours', 'en'),
+        map_point: partner?.mapPoint ?? '',
+        phones: [0, 1, 2].map((at) => partner?.phones[at] ?? ''),
+        website: partner?.website ?? '',
+        categories: partner?.categories ?? [],
+        on_strip: partner?.onStrip ?? false,
     });
 }
 
 export type DocumentFields = ReturnType<typeof useDocumentData>['data'];
 
-export function DocumentForm({ page, words, children, extraChecks }: { page: DocumentFormPageData; words: DocumentWords; children?: (state: DocumentState) => ReactNode; extraChecks?: (data: DocumentFields, published: boolean) => Box[] }) {
+export function DocumentForm({ page, words, children, extraChecks, above }: { page: DocumentFormPageData; words: DocumentWords; children?: (state: DocumentState) => ReactNode; extraChecks?: (data: DocumentFields, published: boolean) => Box[]; above?: ReactNode }) {
     const t = useTranslator();
     const { store, kind, document } = page;
-    const uploadKind = kind === 'post' ? 'blog' : kind;
+    // A partner's files and Translate go under the projects' permission, as its page does (P9).
+    const uploadKind = kind === 'post' ? 'blog' : kind === 'partner' ? 'project' : kind;
+    const titleMax = kind === 'partner' ? 100 : 150;
     const form = useDocumentData(page);
     const imageOf = (id: string | null) => (id === null ? null : (page.images[id] ?? null));
     const bodyImages = (language: Lang) => Object.fromEntries(Object.entries((language === 'ar' ? document?.ar : document?.en)?.images ?? {}).flatMap(([ref, id]) => (page.images[id] ? [[Number(ref), page.images[id]]] : [])));
@@ -115,6 +143,7 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
     const [share, setShare] = useState<Record<Lang, ContentImageData | null>>(() => ({ ar: imageOf(document?.shareAr ?? null), en: imageOf(document?.shareEn ?? null) }));
     const [cover, setCover] = useState<ContentImageData | null>(() => imageOf(document?.coverMediaId ?? null));
     const [clientLogo, setClientLogo] = useState<ContentImageData | null>(() => imageOf(document?.clientLogoMediaId ?? null));
+    const [logo, setLogo] = useState<ContentImageData | null>(() => imageOf(document?.partner?.logoMediaId ?? null));
     const [photos, setPhotos] = useState<ContentImageData[]>(() => (document?.photos ?? []).flatMap((id) => (page.images[id] ? [page.images[id]] : [])));
     const [products, setProducts] = useState<ProductChoiceData[]>(page.products);
     const [touched, setTouched] = useState(false);
@@ -127,8 +156,8 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
     // Published, an item keeps English beside every Arabic (§1.1 rule 2): its boxes are checked so as they are typed.
     const english = (ar: string) => published && ar.trim() !== '';
     const checks = useChecks([
-        { id: 'title_ar', label: t('content::admin_documents.fields.title_ar'), value: form.data.title_ar, rules: { required: true, length: { max: 150 } } },
-        { id: 'title_en', label: t('content::admin_documents.fields.title_en'), value: form.data.title_en, rules: { required: published, length: { max: 150 } } },
+        { id: 'title_ar', label: words.titleAr ?? t('content::admin_documents.fields.title_ar'), value: form.data.title_ar, rules: { required: true, length: { max: titleMax } } },
+        { id: 'title_en', label: words.titleEn ?? t('content::admin_documents.fields.title_en'), value: form.data.title_en, rules: { required: published, length: { max: titleMax } } },
         { id: 'seo_title_ar', label: t('content::admin_documents.fields.seo_title_ar'), value: form.data.seo_title_ar, rules: { length: { max: 70 } } },
         { id: 'seo_title_en', label: t('content::admin_documents.fields.seo_title_en'), value: form.data.seo_title_en, rules: { required: english(form.data.seo_title_ar), length: { max: 70 } } },
         { id: 'seo_description_ar', label: t('content::admin_documents.fields.seo_description_ar'), value: form.data.seo_description_ar, rules: { length: { max: 160 } } },
@@ -144,10 +173,10 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
         setTouched(true);
     };
     const pairsOf = (names: string[]): Pair[] => names.map((name) => ({ name, ar: form.data[`${name}_ar` as 'title_ar'], en: form.data[`${name}_en` as 'title_en'], fill: (value: string) => form.setData(`${name}_en` as 'title_en', value) }));
-    const own = kind === 'post' ? ['summary', 'cover_alt'] : kind === 'project' ? ['city', 'client_name'] : [];
+    const own = kind === 'post' ? ['summary', 'cover_alt'] : kind === 'project' ? ['city', 'client_name'] : kind === 'partner' ? ['country', 'city', 'address', 'hours'] : [];
     const bodyPair: Pair = { name: 'body', ar: form.data.body_ar, en: form.data.body_en, rich: true, fill: (value) => form.setData('body_en', value) };
     const pairs = [...pairsOf(['title', ...own, 'seo_title', 'seo_description']), bodyPair];
-    const base = kind === 'page' ? '/admin/content/pages' : kind === 'post' ? '/admin/content/blog/posts' : '/admin/content/projects';
+    const base = kind === 'page' ? '/admin/content/pages' : kind === 'post' ? '/admin/content/blog/posts' : kind === 'partner' ? '/admin/content/partners' : '/admin/content/projects';
     const address = (language: Lang) => `${page.shopAddress}/${language}${page.pathPrefix}${form.data[`slug_${language}`] || t('content::admin_documents.fields.address_from_title')}`;
     const places = Object.entries(page.linkedFrom).map(([place, count]) => {
         const named: Record<string, string> = {
@@ -176,6 +205,9 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
             share_en: share.en?.id ?? '',
             cover_media_id: cover?.id ?? '',
             client_logo_media_id: clientLogo?.id ?? '',
+            logo_media_id: logo?.id ?? '',
+            phones: data.phones.filter((phone) => phone.trim() !== ''),
+            on_strip: data.on_strip ? 1 : 0,
             photos: photos.map((photo) => photo.id),
             products: products.map((product) => product.id),
             // Each video sent back as its link (lib/youtube.ts's youTubeLink, written out: the three forms pay for no module more).
@@ -192,7 +224,7 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
                 setAsking(null);
             },
         });
-    const state: DocumentState = { form, errors, checks, translation, set, cover, setCover: (image) => changed(() => setCover(image)), clientLogo, setClientLogo: (image) => changed(() => setClientLogo(image)), photos, setPhotos: (next) => changed(() => setPhotos(next)), products, setProducts: (next) => changed(() => setProducts(next)), uploadKind, storeId: store.id };
+    const state: DocumentState = { form, errors, checks, translation, set, cover, setCover: (image) => changed(() => setCover(image)), clientLogo, setClientLogo: (image) => changed(() => setClientLogo(image)), photos, setPhotos: (next) => changed(() => setPhotos(next)), products, setProducts: (next) => changed(() => setProducts(next)), logo, setLogo: (image) => changed(() => setLogo(image)), uploadKind, storeId: store.id };
 
     return (
         <AdminLayout title={document === null ? words.new : document.ar.title} breadcrumbs={[{ label: words.list, href: `${kind === 'post' ? '/admin/content/blog' : base}?store=${encodeURIComponent(store.code)}` }]}>
@@ -205,12 +237,13 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
                 data-test="document-form"
             >
                 <FormError />
+                {above}
                 <div className="flex flex-wrap items-center gap-2 text-copy-14 text-muted-foreground">
                     <span>{`${t('content::admin_shared.store')}: ${store.name}`}</span>
                     {document === null ? null : <StateBadge state={document.status} />}
                 </div>
                 <TranslateAllButton translation={translation} pairs={pairs} />
-                <PairFields name="title" labelAr={t('content::admin_documents.fields.title_ar')} labelEn={t('content::admin_documents.fields.title_en')} helper={t('content::admin_documents.fields.title_rule')} ar={form.data.title_ar} en={form.data.title_en} onChange={set('title')} errors={errors} checks={checks} translation={translation} />
+                <PairFields name="title" labelAr={words.titleAr ?? t('content::admin_documents.fields.title_ar')} labelEn={words.titleEn ?? t('content::admin_documents.fields.title_en')} helper={words.titleRule ?? t('content::admin_documents.fields.title_rule')} ar={form.data.title_ar} en={form.data.title_en} onChange={set('title')} errors={errors} checks={checks} translation={translation} />
                 <div className="grid gap-4 sm:grid-cols-2" data-test="slugs">
                     {(['ar', 'en'] as const).map((language) => (
                         <TextField
@@ -242,7 +275,7 @@ export function DocumentForm({ page, words, children, extraChecks }: { page: Doc
                     <div key={language} className="grid min-w-0 gap-2">
                         <RichTextEditor
                             id={`body_${language}`}
-                            label={language === 'ar' ? t('content::admin_documents.fields.body_ar') : t('content::admin_documents.fields.body_en')}
+                            label={language === 'ar' ? (words.bodyAr ?? t('content::admin_documents.fields.body_ar')) : (words.bodyEn ?? t('content::admin_documents.fields.body_en'))}
                             helper={language === 'en' && translation.marked.has('body') ? t('content::admin_shared.translate.marked') : t('content::admin_documents.fields.body_helper')}
                             language={language}
                             value={form.data[`body_${language}`]}

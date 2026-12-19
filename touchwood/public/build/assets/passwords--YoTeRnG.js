@@ -1,0 +1,1 @@
+import{F as e,ut as t}from"./app-Re5Tmgh0.js";var n=t(e(),1);function r(e){let[t,r]=n.useState(``),[i,a]=n.useState(!1),o=t!==``&&t!==e;return{value:t,setValue:r,differs:o,showDiffers:o&&i,left:()=>a(!0),tried:()=>a(!0),enter:e=>{e.key===`Enter`&&a(!0)},clear:()=>{r(``),a(!1)}}}export{r as t};

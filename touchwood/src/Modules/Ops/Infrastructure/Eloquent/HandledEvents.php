@@ -21,6 +21,18 @@ final readonly class HandledEvents
     ) {}
 
     /**
+     * A key for work that no event names (a dealership's go-ahead, an alert's claim): a name-based UUID (version 5's layout,
+     * SHA-1 of the name), the same for the same name.
+     */
+    public static function keyOf(string $name): string
+    {
+        $hash = sha1('ops:'.$name);
+
+        return sprintf('%s-%s-5%s-%x%s-%s', substr($hash, 0, 8), substr($hash, 8, 4), substr($hash, 13, 3),
+            (hexdec($hash[16]) & 0x3) | 0x8, substr($hash, 17, 3), substr($hash, 20, 12));
+    }
+
+    /**
      * Runs the work once for this event and listener; true when it ran now.
      *
      * @param  Closure(): void  $work

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Sales\Application\Query\Own;
 
 use DateTimeImmutable;
+use Modules\Sales\Application\Query\OrderDeliveryView;
 use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Public\Enums\CustomerOrderStatus;
 use Modules\Sales\Public\Enums\PaymentStatus;
@@ -75,5 +76,7 @@ final readonly class OwnOrderView
         public int $pointsEarned = 0,
         /** @var array<string, array<string, array<string, string>>> product id => its card photo's sizes, for the lines (§15.2) */
         public array $photos = [],
+        /** By carriers or a dealership, the dealership and its phones, who receives the money (changes-2026-12.md §3.4). */
+        public ?OrderDeliveryView $delivery = null,
     ) {}
 }

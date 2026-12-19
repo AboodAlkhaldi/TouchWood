@@ -11,6 +11,7 @@ use Modules\Payments\Public\Enums\PaymentMode;
 use Modules\Sales\Application\Order\OrderAccess;
 use Modules\Sales\Application\Order\OrderRequests;
 use Modules\Sales\Application\Order\PackingBox;
+use Modules\Sales\Application\Query\OrderDeliveryView;
 use Modules\Sales\Application\Query\OrderLines;
 use Modules\Sales\Application\Query\OrderShippingView;
 use Modules\Sales\Application\Query\Own\OwnReads;
@@ -18,12 +19,14 @@ use Modules\Sales\Application\Query\Own\OwnReturnRow;
 use Modules\Sales\Application\Query\Staff\EditRow;
 use Modules\Sales\Application\Query\Staff\HistoryRow;
 use Modules\Sales\Application\Query\Staff\MoneyRow;
+use Modules\Sales\Application\Query\Staff\PlacedByView;
 use Modules\Sales\Application\Query\Staff\StaffOrderView;
 use Modules\Sales\Application\Query\Staff\StaffReader;
 use Modules\Sales\Application\Query\Staff\StaffReads;
 use Modules\Sales\Application\SalesPermissions;
 use Modules\Sales\Domain\Exception\OrderNotFound;
 use Modules\Sales\Domain\Model\AcceptedTerms;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderState;
 use Modules\Sales\Domain\Model\ReturnState;
 use Modules\Sales\Domain\Service\OrderStatuses;
@@ -74,6 +77,7 @@ final readonly class ViewOrderHandler
         $ticks = $this->reads->ticks($orderId);
         $names = $this->reader->staff([
             $order['decided_by'] === null ? null : (string) $order['decided_by'], $order['cancelled_by'] === null ? null : (string) $order['cancelled_by'],
+            $order['placed_by'] === null ? null : (string) $order['placed_by'], $order['terms_confirmed_by'] === null ? null : (string) $order['terms_confirmed_by'],
             ...array_map(static fn (array $row): ?string => $row['recorded_by'] === null ? null : (string) $row['recorded_by'], $records),
             ...array_map(static fn (array $row): ?string => $row['voided_by'] === null ? null : (string) $row['voided_by'], $records),
             ...array_map(static fn (array $row): ?string => $row['by'] === null ? null : (string) $row['by'], $history),
@@ -100,7 +104,7 @@ final readonly class ViewOrderHandler
             (string) $order['customer_name'],
             $order['customer_email'] === null || ! $mayView ? null : (string) $order['customer_email'], (string) $order['customer_phone'],
             (string) $order['audience'], (string) $order['status'], (string) $order['shipment_status'], $payment,
-            OrderStatuses::customer((string) $order['status'], (string) $order['shipment_status'], $payment), WayToPay::from((string) $order['way_to_pay']),
+            OrderStatuses::customer((string) $order['status'], (string) $order['shipment_status'], $payment, OrderDeliveryView::of($order)->byDealership), WayToPay::from((string) $order['way_to_pay']),
             (bool) $order['may_ship_unpaid'], $at($order['short_of_stock_at']), $lines,
             $money($order['gross_subtotal_minor']), $money($order['net_subtotal_minor']), $order['coupon_code'] === null ? null : (string) $order['coupon_code'],
             $money($order['coupon_discount_minor']), (int) $order['points_used'], $money($order['points_discount_minor']), $money($order['goods_total_minor']),
@@ -142,8 +146,10 @@ final readonly class ViewOrderHandler
             $this->mayReadAttempts($store) ? $this->payments->attempts($orderId) : null,
             $request,
             $inProgress,
-            $missing > 0 && $request === null && ! $inProgress && $this->requestable($order, $store),
+            $missing > 0 && $request === null && ! $inProgress && $order['money_to'] !== OrderDelivery::TO_DEALERSHIP && $this->requestable($order, $store),
             self::terms($order),
+            OrderDeliveryView::of($order),
+            $order['placed_by'] === null ? null : new PlacedByView($name($order['placed_by']), (string) $order['placed_note'], $name($order['terms_confirmed_by'])),
         );
     }
 
@@ -172,17 +178,18 @@ final readonly class ViewOrderHandler
     }
 
     /**
-     * What `RequestOrderPayment` asks of the order itself: an individual's, its fee set, in the gateway's mode.
+     * What `RequestOrderPayment` asks of the order itself: an individual's or a company's (changes-2026-12.md §1.2 #6),
+     * its fee set, in the gateway's mode.
      *
      * @param  array<string, mixed>  $order
      */
     private function requestable(array $order, StoreId $store): bool
     {
-        if ($order['audience'] !== OrderState::AUDIENCE_PUBLIC || (bool) $order['shipping_fee_pending'] || in_array($order['status'], [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
+        if ((bool) $order['shipping_fee_pending'] || in_array($order['status'], [OrderState::CANCELLED, OrderState::REJECTED, OrderState::UNDELIVERED], true)) {
             return false;
         }
 
-        $gateway = $this->payments->availability($store, PaymentAudience::Individual);
+        $gateway = $this->payments->availability($store, $order['audience'] === OrderState::AUDIENCE_PUBLIC ? PaymentAudience::Individual : PaymentAudience::Company);
 
         return $gateway->available && $gateway->mode === ((bool) $order['is_test'] ? PaymentMode::Test : PaymentMode::Live);
     }

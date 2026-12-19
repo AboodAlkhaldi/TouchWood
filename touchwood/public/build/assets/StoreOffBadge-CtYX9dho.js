@@ -1,0 +1,1 @@
+import{t as e}from"./badge-CzYqxAzD.js";import{n as t}from"./t-DsbkmsGO.js";import{T as n}from"./app-Re5Tmgh0.js";var r=n();function i({className:n}){let i=t();return r.jsx(e,{variant:`outline`,className:n,"data-test":`store-off`,children:i(`admin.store.off`)})}export{i as t};

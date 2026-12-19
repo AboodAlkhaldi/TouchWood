@@ -98,6 +98,7 @@ return [
         'PAYMENT_PROBLEMS' => 'مشاكل الدفع',
         'RETURNS' => 'المرتجعات',
         'PAYMENTS_TO_CHECK' => 'مدفوعات للمراجعة',
+        'DEALERSHIP_EMAILS' => 'بريد الوكلاء',
     ],
 
     /*

@@ -1,0 +1,1 @@
+import{T as e,a as t}from"./app-Re5Tmgh0.js";var n=e();function r({value:e,className:r}){return n.jsx(`bdi`,{dir:`ltr`,className:t(`tabular-nums`,r),"data-minor":e.minor,children:e.text})}export{r as t};

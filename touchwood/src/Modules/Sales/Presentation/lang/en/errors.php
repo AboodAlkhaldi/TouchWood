@@ -29,6 +29,22 @@ return [
         'title' => 'Shipping Fee Not Set',
         'detail' => 'Set this order\'s shipping fee before marking it shipped.',
     ],
+    'no_dealership' => [
+        'title' => 'No Dealership Yet',
+        'detail' => 'Assign a dealership to this order first: it is handed over, and marked paid to it, only then.',
+    ],
+    'dealership_has_money' => [
+        'title' => 'Dealership Already Paid',
+        'detail' => 'Money was marked paid to this dealership or refunded through it. Void that record before changing the dealership.',
+    ],
+    'money_goes_to_dealership' => [
+        'title' => 'Paid to the Dealership',
+        'detail' => 'The customer pays this order\'s dealership. Use Paid to the Dealership, or Refund Through the Dealership, instead.',
+    ],
+    'money_comes_to_store' => [
+        'title' => 'Paid to the Store',
+        'detail' => 'This order\'s money comes to the store. Use Record Payment, or Record Refund, instead.',
+    ],
     'way_to_pay_not_offered' => [
         'title' => 'Way to Pay Not Offered',
         'detail' => 'Sorry, this way to pay isn\'t offered for your account. Please choose another.',
@@ -47,7 +63,7 @@ return [
     ],
     'payment_request_not_allowed' => [
         'title' => 'Payment Request Not Available',
-        'detail' => "A payment request needs an individual's order in a store taking online payment in the order's own mode.",
+        'detail' => "A payment request needs an order that wasn't cancelled, rejected or returned undelivered, in a store taking online payment in the order's own mode.",
     ],
     'payment_in_progress' => [
         'title' => 'Payment In Progress',
@@ -84,6 +100,10 @@ return [
     'too_many_coupon_tries' => [
         'title' => 'Too Many Wrong Codes',
         'detail' => 'Too many codes didn\'t match a coupon. Please try again in :minutes minutes.',
+    ],
+    'blocker_not_passed' => [
+        'title' => 'Tick Needed',
+        'detail' => 'The customer has something that stops this order. Tick the box that passes it to place the order.',
     ],
     'too_many_waiting_orders' => [
         'title' => 'Too Many Orders Waiting',
@@ -153,6 +173,7 @@ return [
         'sale_mode' => 'retail or wholesale',
         'coupon' => 'coupon',
         'address' => 'address',
+        'dealership' => 'dealership',
         'way_to_pay' => 'way to pay',
         'reason' => 'reason',
         'amount' => 'amount',
@@ -174,5 +195,6 @@ return [
         'filter' => 'filter',
         'status' => 'status',
         'search' => 'search',
+        'customer' => 'customer',
     ],
 ];

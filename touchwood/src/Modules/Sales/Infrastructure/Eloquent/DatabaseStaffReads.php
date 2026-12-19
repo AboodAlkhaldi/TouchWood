@@ -25,6 +25,7 @@ final readonly class DatabaseStaffReads implements StaffReads
         self::SHIPPED => "o.shipment_status = 'SHIPPED'",
         self::TRANSFERS_TO_CHECK => "o.way_to_pay = 'BANK_TRANSFER' AND o.paid_minor - o.refunded_minor < o.due_minor"
             .' AND EXISTS (SELECT 1 FROM sales.transfer_documents AS d WHERE d.order_id = o.id)',
+        self::TO_ARRANGE => "o.delivery_mode = 'DEALERSHIPS' AND o.dealership_partner_id IS NULL AND o.status IN ('PENDING_APPROVAL', 'APPROVED')",
     ];
 
     public function __construct(
@@ -36,7 +37,7 @@ final readonly class DatabaseStaffReads implements StaffReads
         $query = $this->db->table('sales.orders AS o')
             ->orderByDesc('o.placed_at')->orderByDesc('o.id')->limit($limit)
             ->select(['o.id', 'o.number', 'o.is_test', 'o.store_id', 'o.customer_id', 'o.placed_at', 'o.status', 'o.shipment_status', 'o.currency_code',
-                'o.order_total_minor', 'o.due_minor', 'o.paid_minor', 'o.refunded_minor', 'o.short_of_stock_at', 'o.may_ship_unpaid', 'o.shipping_fee_pending', 'o.way_to_pay'])
+                'o.order_total_minor', 'o.due_minor', 'o.paid_minor', 'o.refunded_minor', 'o.short_of_stock_at', 'o.may_ship_unpaid', 'o.shipping_fee_pending', 'o.way_to_pay', 'o.delivery_mode', 'o.dealership_partner_id'])
             ->selectSub($this->db->table('sales.transfer_documents AS d')->selectRaw('min(d.uploaded_at)')->whereColumn('d.order_id', 'o.id'), 'first_transfer_at');
 
         $this->narrowed($query, $storeIds, $q, $customerId);

@@ -1,0 +1,1 @@
+import{F as e,ut as t}from"./app-Re5Tmgh0.js";var n=t(e(),1);function r(e,t,r){let i=n.useRef(e);n.useEffect(()=>{let n=document.activeElement,a=n===null||n===document.body||(r?.current?.contains(n)??!1);i.current&&!e&&a&&t.current?.focus(),i.current=e},[e,t,r])}export{r as t};

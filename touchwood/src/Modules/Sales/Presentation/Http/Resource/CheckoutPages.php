@@ -9,7 +9,6 @@ use Modules\Access\Public\Contracts\AccessApi;
 use Modules\Access\Public\Dto\AddressDto;
 use Modules\Catalog\Public\Contracts\CatalogApi;
 use Modules\Payments\Public\Contracts\PaymentsApi;
-use Modules\Payments\Public\Enums\PaymentAudience;
 use Modules\Platform\Public\Contracts\PlatformApi;
 use Modules\Platform\Public\Dto\MoneyData;
 use Modules\Platform\Public\Dto\ShopPolicyDto;
@@ -77,20 +76,16 @@ final readonly class CheckoutPages
             return self::none($rows, null, $phone, testMode: $this->payments->inTestMode(StoreId::fromString($storeId)));
         }
 
-        // A company chooses its way, nothing chosen first (R2-14): until it does, the quote is worked out with
-        // staff's contact, which changes no amount.
+        // Checkout's first pick, for an individual and a company alike (changes-2026-12.md §1.2 #4, owner 2026-12-17,
+        // replacing R2-14): the way asked for, else the first offered - Online, else Bank transfer, else Staff contact.
+        // A way asked for and not offered (an old link, a switch turned off since) is no choice made: the first again.
         $asked = WayToPay::tryFrom((string) $way);
-        // An individual's first choice is Pay Online while the store takes it (payments.md §4.2, Q1). Where it isn't
-        // offered (a company, a fee to be set, a place outside) it falls back below, nothing chosen.
-        $asked ??= $this->payments->availability(StoreId::fromString($storeId), PaymentAudience::Individual)->available ? WayToPay::Online : null;
-        // A way the account is not offered (an old address, the bank account since emptied) is no choice made.
         // An address another store serves gets no quote: the customer picks another, or orders from there (§9.5 #2).
         try {
             try {
-                $quote = $start->handle(new StartCheckout($storeId, $chosen->id, $usePoints, $pointsAsked, ($asked ?? WayToPay::StaffContact)->value, $carrierId));
+                $quote = $start->handle(new StartCheckout($storeId, $chosen->id, $usePoints, $pointsAsked, $asked?->value, $carrierId));
             } catch (WayToPayNotOffered) {
-                $asked = null;
-                $quote = $start->handle(new StartCheckout($storeId, $chosen->id, $usePoints, $pointsAsked, WayToPay::StaffContact->value, $carrierId));
+                $quote = $start->handle(new StartCheckout($storeId, $chosen->id, $usePoints, $pointsAsked, null, $carrierId));
             }
         } catch (AddressInOtherStore $other) {
             return self::none($rows, $chosen->id, $phone, new CheckoutOtherStoreData(
@@ -99,7 +94,7 @@ final readonly class CheckoutPages
             ), $this->payments->inTestMode(StoreId::fromString($storeId)));
         }
         $ways = array_map(static fn (WayToPay $each): string => $each->value, $quote->waysToPay);
-        $wayChosen = count($ways) === 1 ? $ways[0] : ($asked !== null && in_array($asked->value, $ways, true) ? $asked->value : null);
+        $wayChosen = $quote->wayToPay->value;
         $store = $this->platform->store(StoreId::fromString($storeId));
         $exponent = self::exponent($quote->totals->orderTotal, $store);
         $money = fn (Money $amount): MoneyData => self::money($amount, $store, $exponent, $locale);
@@ -134,7 +129,7 @@ final readonly class CheckoutPages
             $some($totals->grossSubtotal->subtract($totals->netSubtotal)),
             $some($totals->couponDiscount),
             $some($totals->pointsDiscount),
-            $quote->shipping->pending() ? null : $money($totals->shipping),
+            $quote->shipping->pending() || $quote->shipping->feeAgreed() ? null : $money($totals->shipping),
             $money($totals->vat),
             $totals->taxRateBasisPoints,
             $money($totals->orderTotal),
@@ -152,6 +147,12 @@ final readonly class CheckoutPages
             testMode: $this->payments->inTestMode(StoreId::fromString($storeId)),
             terms: $policyLink($policies['terms']),
             returns: $policyLink($policies['returns']),
+            dealership: $quote->shipping->byDealership() ? new CheckoutDealershipData(
+                $quote->shipping->dealership === null ? null : ($locale === 'en' ? $quote->shipping->dealership['nameEn'] : $quote->shipping->dealership['nameAr']),
+                $quote->shipping->dealership['phones'] ?? [],
+                $quote->shipping->feeAgreed(),
+                $quote->moneyTo === 'DEALERSHIP',
+            ) : null,
         );
     }
 

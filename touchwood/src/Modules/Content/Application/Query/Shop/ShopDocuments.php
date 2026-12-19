@@ -21,7 +21,9 @@ interface ShopDocuments
      * adds (a post's summary, cover and category; a project's city, client, photos and videos; their products, in their order).
      *
      * @param  'ar'|'en'  $locale
-     * @return array{id: string, title: string, slug: string, otherSlug: string|null, body: array<string, mixed>, seoTitle: string|null, seoDescription: string|null, shareMediaId: string|null, publishedAt: DateTimeImmutable|null, summary: string|null, coverMediaId: string|null, coverAlt: string|null, city: string|null, clientName: string|null, clientLogoMediaId: string|null, clientLink: string|null, category: array{name: string, slug: string}|null, images: list<array{ref: int, mediaId: string, alt: string|null}>, products: list<string>, photos: list<string>, videos: list<array{id: string, title: string|null}>}|null
+     *                             A project names the partner it was made with while that partner is published (`partner`, changes-2026-12.md §2.4); a
+     *                             partner brings its own facts (`place`) and the categories it worked on, in order (§2.2).
+     * @return array{id: string, title: string, slug: string, otherSlug: string|null, body: array<string, mixed>, seoTitle: string|null, seoDescription: string|null, shareMediaId: string|null, publishedAt: DateTimeImmutable|null, summary: string|null, coverMediaId: string|null, coverAlt: string|null, city: string|null, clientName: string|null, clientLogoMediaId: string|null, clientLink: string|null, category: array{name: string, slug: string}|null, images: list<array{ref: int, mediaId: string, alt: string|null}>, products: list<string>, photos: list<string>, videos: list<array{id: string, title: string|null}>, partner: array{slug: string, name: string}|null, place: array{kind: string, logoMediaId: string|null, country: string|null, address: string|null, hours: string|null, latitude: string|null, longitude: string|null, phones: list<string>, website: string|null}|null, categories: list<string>}|null
      */
     public function published(DocumentKind $kind, string $storeId, string $locale, string $slug): ?array;
 
@@ -99,6 +101,15 @@ interface ShopDocuments
      * @return list<array{id: string, name_ar: string, name_en: string, slug_ar: string, slug_en: string}>
      */
     public function blogCategories(string $storeId): array;
+
+    /**
+     * The store's published partners in the home strip's order (changes-2026-12.md §2.3), in one query: the list page
+     * filters them by kind and country itself - a store holds tens, not thousands (the builder's pick: no paging).
+     *
+     * @param  'ar'|'en'  $locale
+     * @return list<array{id: string, kind: string, name: string, slug: string, city: string|null, country: string|null, logoMediaId: string|null}>
+     */
+    public function partners(string $storeId, string $locale): array;
 
     /** Whether the store has anything of this kind published (H5: the projects stay hidden until one is). */
     public function anyPublished(DocumentKind $kind, string $storeId): bool;

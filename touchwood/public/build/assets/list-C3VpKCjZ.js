@@ -1,0 +1,1 @@
+import{N as e}from"./app-Re5Tmgh0.js";function t(){let{locale:t}=e().props,n=t===`ar`?`، `:`, `;return e=>e.join(n)}export{t};

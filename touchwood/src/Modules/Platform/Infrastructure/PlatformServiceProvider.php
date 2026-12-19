@@ -25,6 +25,7 @@ use Modules\Platform\Application\FailedJobs\FailedJobsCount;
 use Modules\Platform\Application\Home\AuthorizedHomeStores;
 use Modules\Platform\Application\Home\InMemoryAdminBanners;
 use Modules\Platform\Application\Home\InMemoryHomeCards;
+use Modules\Platform\Application\Home\NoHomeMoneyChoice;
 use Modules\Platform\Application\Media\ImageVariantGenerator;
 use Modules\Platform\Application\Media\InMemoryMediaUsages;
 use Modules\Platform\Application\Media\MediaInspector;
@@ -96,6 +97,7 @@ use Modules\Platform\Public\Contracts\AdminBanners;
 use Modules\Platform\Public\Contracts\AdminFrameParts;
 use Modules\Platform\Public\Contracts\AdminMenu;
 use Modules\Platform\Public\Contracts\HomeCards;
+use Modules\Platform\Public\Contracts\HomeMoneyChoice;
 use Modules\Platform\Public\Contracts\HomeStores;
 use Modules\Platform\Public\Contracts\MediaUsages;
 use Modules\Platform\Public\Contracts\OffStoreViewers;
@@ -206,6 +208,8 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->alias(InMemoryHomeCards::class, HomeCards::class);
         // The stores a home card speaks for (dashboard.md §3.2): asks the Authorizer, so scoped to the person acting.
         $this->app->scoped(HomeStores::class, AuthorizedHomeStores::class);
+        // Whether the home offers All / Site / Dealerships (changes-2026-12.md §3.8 #3): Sales binds its own answer; never without it.
+        $this->app->bindIf(HomeMoneyChoice::class, NoHomeMoneyChoice::class);
         $this->app->singleton(InMemoryAdminBanners::class);
         $this->app->alias(InMemoryAdminBanners::class, AdminBanners::class);
 

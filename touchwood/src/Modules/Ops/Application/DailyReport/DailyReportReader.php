@@ -20,6 +20,7 @@ use Modules\Promotions\Public\Contracts\PromotionsApi;
 use Modules\Sales\Public\Contracts\SalesReports;
 use Modules\Sales\Public\Dto\ProductNetSaleDto;
 use Modules\Sales\Public\Dto\ProductSaleDto;
+use Modules\Sales\Public\Enums\MoneyScope;
 use Modules\Sync\Public\Contracts\SyncApi;
 use Modules\Sync\Public\Dto\SyncDayDto;
 use Shared\Domain\ValueObject\Money;
@@ -42,6 +43,11 @@ use Shared\Domain\ValueObject\Money;
  * that day and completed (Sales' `refundsVat`); revenue with VAT is net revenue plus net VAT, and the waiting
  * refunds' VAT (`waitingRefundsVat`) comes off only in "revenue with VAT if the waiting refunds go through".
  * VAT is the goods' alone (owner: no VAT on shipping) - Sales' `vat` is taken as it is, never adjusted here.
+ *
+ * **The money received is the store's own** (changes-2026-12.md §3.8 #4, owner 2026-12-17, P16): the orders whose money
+ * comes to us (`MoneyScope::Site`); what customers paid dealerships, and the refunds through them, stand on their own
+ * line with those orders' count and revenue - only for a store with dealership orders or money that day. Every other
+ * figure reads every order, as always.
  *
  * **Transfers waiting and overdue are as they stand now**, on any report read after its day too - a past day's,
  * a late worker's, a retry's: Sales keeps no history of them, so the report labels those figures as current
@@ -146,7 +152,7 @@ final readonly class DailyReportReader
             waitingRefundsTotal: $waitingTotal,
             waitingRefundsVat: $waitingVat,
             waitingRefunds: $waiting,
-            money: $this->sales->moneyOn($id, $from, $from),
+            money: $this->sales->moneyOn($id, $from, $from, MoneyScope::Site),
             transfersWaiting: $this->sales->transfersWaiting($id),
             transfersOverdue: $this->sales->transfersOverdue($id),
             topSizes: $topSizes,
@@ -167,7 +173,41 @@ final readonly class DailyReportReader
             topSearches: $topSearches,
             topNoResults: $topNoResults,
             monthToDate: $this->period($store, $monthFrom, $to),
+            dealerships: $this->dealerships($store, $from, $to),
         );
+    }
+
+    /**
+     * The dealerships' money of the day (changes-2026-12.md §3.8 #4, P16): null for a store with no dealership order placed
+     * that day and no dealership money moved - every carriers store. Three queries then, more only with some.
+     */
+    private function dealerships(StoreDto $store, DateTimeImmutable $from, DateTimeImmutable $to): ?DealershipsMoney
+    {
+        $id = $store->storeId();
+        $placed = $this->sales->counts($id, $from, $to, MoneyScope::Dealerships)->placed;
+        $moved = $this->sales->moneyOn($id, $from, $from, MoneyScope::Dealerships);
+
+        if ($placed === 0 && $moved->payments === [] && $moved->refunds === []) {
+            return null;
+        }
+
+        $zero = Money::zero($store->currencyCode);
+        [$orders, $revenue, $paid, $refunded] = [0, $zero, $zero, $zero];
+
+        foreach ($this->sales->revenueByDay($id, $from, $to, MoneyScope::Dealerships) as $day) {
+            $orders += $day->orders;
+            $revenue = $revenue->add($day->revenue)->subtract($day->refunds);
+        }
+
+        foreach ($moved->payments as $way) {
+            $paid = $paid->add($way->amount);
+        }
+
+        foreach ($moved->refunds as $way) {
+            $refunded = $refunded->add($way->amount);
+        }
+
+        return new DealershipsMoney($orders, $revenue, $paid, $refunded);
     }
 
     /** Orders that count, revenue without VAT net of the refunds asked in it, and new customers over [from, to). */

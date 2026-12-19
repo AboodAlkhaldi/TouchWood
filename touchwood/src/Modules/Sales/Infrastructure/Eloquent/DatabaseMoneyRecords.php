@@ -51,6 +51,15 @@ final readonly class DatabaseMoneyRecords implements MoneyRecords
         return $this->db->table('sales.payments')->where('way', 'ONLINE')->where('reference', $reference)->exists();
     }
 
+    public function hasDealershipMoney(string $orderId): bool
+    {
+        $of = fn (string $table) => $this->db->table($table)->select('id')->where('order_id', strtolower($orderId))->where('way', 'DEALERSHIP')->whereNull('voided_at');
+
+        // One query: either table.
+        return $this->db->table('sales.orders')->where('id', strtolower($orderId))
+            ->where(static fn ($any) => $any->whereExists($of('sales.payments'))->orWhereExists($of('sales.refunds')))->exists();
+    }
+
     public function orderOf(string $kind, string $recordId): ?string
     {
         $order = $this->db->table(self::table($kind))->where('id', strtolower($recordId))->value('order_id');

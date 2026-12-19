@@ -73,6 +73,14 @@ return [
             '3months' => '3 Months',
             'year' => 'Year',
         ],
+        // Whose money the figures read (changes-2026-12.md §3.8 #3; dashboard.md §11): offered only with a dealerships store.
+        'money' => [
+            'label' => 'Money',
+            'all' => 'All',
+            'site' => 'Site',
+            'dealerships' => 'Dealerships',
+            'whole_store' => 'Whole store',
+        ],
         'updated' => 'Updated',
         'refresh' => 'Refresh',
         'attention' => 'Needs Attention',

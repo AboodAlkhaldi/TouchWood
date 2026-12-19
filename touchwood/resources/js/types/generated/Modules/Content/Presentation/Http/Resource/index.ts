@@ -270,6 +270,8 @@ videoId: string,
 titleAr: string | null,
 titleEn: string | null,
 }[],
+partnerId: string | null,
+partner: PartnerFieldsData | null,
 };
 export type DocumentFormPageData = {
 store: ContentStoreData,
@@ -282,6 +284,9 @@ shopAddress: string,
 pathPrefix: string,
 translationReady: boolean,
 linkedFrom: Record<string, number>,
+catalogCategories: PartnerCategoryData[],
+partners: PartnerChoiceData[],
+partnerTabs: PartnerTabData[],
 };
 export type DocumentRowData = {
 id: string,
@@ -307,6 +312,9 @@ summary: string | null,
 coverAlt: string | null,
 city: string | null,
 clientName: string | null,
+country: string | null,
+address: string | null,
+hours: string | null,
 };
 export type DocumentsPageData = {
 stores: ContentStoreData[],
@@ -333,13 +341,6 @@ copyrightEn: string | null,
 columns: Record<string, any>[],
 version: number,
 };
-export type HomeLogoData = {
-mediaId: string,
-image: ContentImageData | null,
-nameAr: string,
-nameEn: string | null,
-link: string | null,
-};
 export type HomePageData = {
 stores: ContentStoreData[],
 storeCode: string,
@@ -360,7 +361,8 @@ translationUnread: boolean,
 export type HomeSectionPageData = {
 store: ContentStoreData,
 section: HomeSectionData,
-logos: HomeLogoData[],
+strip: number,
+stripMinimum: number,
 icons: string[],
 translationReady: boolean,
 };
@@ -368,6 +370,53 @@ export type NamedChoiceData = {
 id: string,
 nameAr: string,
 nameEn: string | null,
+};
+export type PartnerCategoryData = {
+id: string,
+nameAr: string,
+nameEn: string,
+pathAr: string,
+pathEn: string,
+active: boolean,
+};
+export type PartnerChoiceData = {
+id: string,
+nameAr: string,
+nameEn: string | null,
+published: boolean,
+};
+export type PartnerFieldsData = {
+kind: string,
+logoMediaId: string | null,
+mapPoint: string | null,
+phones: string[],
+website: string | null,
+categories: string[],
+onStrip: boolean,
+};
+export type PartnerRowData = {
+id: string,
+kind: string,
+status: string,
+onStrip: boolean,
+nameAr: string,
+nameEn: string | null,
+countryAr: string | null,
+countryEn: string | null,
+logo: ContentImageData | null,
+};
+export type PartnerTabData = {
+key: string,
+label: string,
+href: string,
+};
+export type PartnersPageData = {
+stores: ContentStoreData[],
+storeCode: string,
+storeId: string,
+partners: PartnerRowData[],
+onStrip: number,
+stripMinimum: number,
 };
 export type PoliciesPageData = {
 tab: string,
@@ -571,6 +620,52 @@ logosArt: boolean,
 address: ContentAddressData,
 head: ContentHeadData,
 };
+export type ShopPartnerPageData = {
+name: string,
+kind: string,
+logo: Record<string, Record<string, string>> | null,
+city: string | null,
+country: string | null,
+addressLine: string | null,
+blocks: Record<string, any>[],
+images: {
+src: string | null,
+width: number | null,
+height: number | null,
+}[],
+photos: Record<string, Record<string, string>>[],
+phones: string[],
+hours: string | null,
+website: string | null,
+map: string | null,
+mapLink: string | null,
+categories: {
+name: string,
+slug: string,
+photo: Record<string, Record<string, string>> | null,
+}[],
+products: Record<string, any>[],
+cardFacts: Record<string, any>,
+address: ContentAddressData,
+head: ContentHeadData,
+};
+export type ShopPartnersPageData = {
+partners: {
+id: string,
+kind: string,
+name: string,
+slug: string,
+city: string | null,
+country: string | null,
+logo: Record<string, Record<string, string>> | null,
+}[],
+kinds: string[],
+countries: string[],
+kind: string | null,
+country: string | null,
+address: ContentAddressData,
+head: ContentHeadData,
+};
 export type ShopPolicyPageData = {
 title: string,
 blocks: Record<string, any>[],
@@ -615,6 +710,8 @@ videos: {
 id: string,
 title: string | null,
 }[],
+partnerSlug: string | null,
+partnerName: string | null,
 };
 export type ShopProjectsPageData = {
 projects: Record<string, any>[],

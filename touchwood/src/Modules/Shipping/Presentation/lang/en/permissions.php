@@ -11,6 +11,9 @@ return [
     'prices' => [
         'manage' => 'Manage shipping prices and free shipping',
     ],
+    'mode' => [
+        'manage' => 'Choose how the store delivers: carriers or dealerships',
+    ],
     'boxes' => [
         'manage' => 'Manage shipping boxes',
     ],

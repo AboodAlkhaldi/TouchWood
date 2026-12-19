@@ -16,6 +16,8 @@ use Modules\Sales\Application\Command\AllowShipUnpaid\AllowShipUnpaid;
 use Modules\Sales\Application\Command\AllowShipUnpaid\AllowShipUnpaidHandler;
 use Modules\Sales\Application\Command\ApproveOrder\ApproveOrder;
 use Modules\Sales\Application\Command\ApproveOrder\ApproveOrderHandler;
+use Modules\Sales\Application\Command\AssignDealership\AssignDealership;
+use Modules\Sales\Application\Command\AssignDealership\AssignDealershipHandler;
 use Modules\Sales\Application\Command\CancelOrder\CancelOrder;
 use Modules\Sales\Application\Command\CancelOrder\CancelOrderHandler;
 use Modules\Sales\Application\Command\ClearShortFlag\ClearShortFlag;
@@ -24,14 +26,20 @@ use Modules\Sales\Application\Command\CorrectShipment\CorrectShipment;
 use Modules\Sales\Application\Command\CorrectShipment\CorrectShipmentHandler;
 use Modules\Sales\Application\Command\EditOrder\EditOrder;
 use Modules\Sales\Application\Command\EditOrder\EditOrderHandler;
+use Modules\Sales\Application\Command\HandToDealership\HandToDealership;
+use Modules\Sales\Application\Command\HandToDealership\HandToDealershipHandler;
 use Modules\Sales\Application\Command\MarkCameBack\MarkCameBack;
 use Modules\Sales\Application\Command\MarkCameBack\MarkCameBackHandler;
 use Modules\Sales\Application\Command\MarkDelivered\MarkDelivered;
 use Modules\Sales\Application\Command\MarkDelivered\MarkDeliveredHandler;
+use Modules\Sales\Application\Command\MarkPaidToDealership\MarkPaidToDealership;
+use Modules\Sales\Application\Command\MarkPaidToDealership\MarkPaidToDealershipHandler;
 use Modules\Sales\Application\Command\RecordPayment\RecordPayment;
 use Modules\Sales\Application\Command\RecordPayment\RecordPaymentHandler;
 use Modules\Sales\Application\Command\RecordRefund\RecordRefund;
 use Modules\Sales\Application\Command\RecordRefund\RecordRefundHandler;
+use Modules\Sales\Application\Command\RefundThroughDealership\RefundThroughDealership;
+use Modules\Sales\Application\Command\RefundThroughDealership\RefundThroughDealershipHandler;
 use Modules\Sales\Application\Command\RejectOrder\RejectOrder;
 use Modules\Sales\Application\Command\RejectOrder\RejectOrderHandler;
 use Modules\Sales\Application\Command\RequestOrderPayment\RequestOrderPayment;
@@ -50,6 +58,8 @@ use Modules\Sales\Application\Query\ListCarriers\ListCarriersHandler;
 use Modules\Sales\Application\Query\ListOrders\ListOrdersHandler;
 use Modules\Sales\Application\Query\OpenOrderFile\OpenOrderFile;
 use Modules\Sales\Application\Query\OpenOrderFile\OpenOrderFileHandler;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdf;
+use Modules\Sales\Application\Query\OrderPdf\OrderPdfHandler;
 use Modules\Sales\Application\Query\PreviewOrderEdit\PreviewOrderEditHandler;
 use Modules\Sales\Application\Query\PrintOrder\PrintOrderHandler;
 use Modules\Sales\Application\Query\SearchEditSizes\SearchEditSizesHandler;
@@ -58,6 +68,7 @@ use Modules\Sales\Presentation\Http\Resource\EditPages;
 use Modules\Sales\Presentation\Http\Resource\EditSizeData;
 use Modules\Sales\Presentation\Http\Resource\OrderPages;
 use Shared\Domain\Error\DomainError;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /*
 | P1–P3 - the panel's orders, an order and its packing slip (sales.md §4.1), and every change an order's page
@@ -88,6 +99,24 @@ final readonly class OrdersController
     public function print(string $order, PrintOrderHandler $print): Response
     {
         return $this->page->render('Sales/Admin/Orders/Print', $this->pages->print($order, $print)->toArray(), self::WORDS);
+    }
+
+    /**
+     * The order's PDF in the language picked at download (`?lang=ar|en`), made now and never stored (changes-2026-12.md §6).
+     * Any other language is refused rather than guessed.
+     */
+    public function pdf(Request $request, string $order, OrderPdfHandler $pdf): HttpResponse
+    {
+        $language = $request->query('lang');
+        abort_unless(in_array($language, ['ar', 'en'], true), 422);
+
+        $file = $pdf->handle(new OrderPdf($order, (string) $language));
+
+        return response($file->content, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.preg_replace('/[^A-Za-z0-9-]/', '', (string) preg_replace('/\.pdf$/', '', $file->filename)).'.pdf"',
+            'Cache-Control' => 'no-store, private',
+        ]);
     }
 
     /** A transfer receipt, through Platform's expiring link (§3.2 `OpenOrderFile`). */
@@ -136,6 +165,18 @@ final readonly class OrdersController
         return self::act($request, fn () => $handler->handle(new SetShippingFee(
             $order, ctype_digit($amount) && strlen($amount) <= 12 ? (int) $amount : -1, self::text($request, 'reason'),
         )), 'shipping_fee_set');
+    }
+
+    /** A dealership order's dealership assigned or changed, until it is handed over (changes-2026-12.md §3.7). */
+    public function dealership(Request $request, string $order, AssignDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new AssignDealership($order, self::text($request, 'partner_id'))), 'dealership_assigned');
+    }
+
+    /** "Handed to the dealership": what Ship is for a dealership order (changes-2026-12.md §3.7). */
+    public function handOver(Request $request, string $order, HandToDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new HandToDealership($order)), 'handed_over');
     }
 
     public function deliver(Request $request, string $order, MarkDeliveredHandler $handler): RedirectResponse
@@ -199,6 +240,22 @@ final readonly class OrdersController
             $order, self::text($request, 'amount'), self::text($request, 'way'), self::optional($request, 'reference'), self::optional($request, 'note'),
             self::text($request, 'happened_on'), self::requestId($request),
         )), 'refund');
+    }
+
+    /** Paid to the dealership (changes-2026-12.md §3.6 #1): the amount it confirmed, the balance owed to start with. */
+    public function dealershipPayment(Request $request, string $order, MarkPaidToDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new MarkPaidToDealership(
+            $order, self::text($request, 'amount'), self::text($request, 'happened_on'), self::optional($request, 'note'), self::requestId($request),
+        )), 'dealership_payment');
+    }
+
+    /** Refund through the dealership (changes-2026-12.md §3.6 #2). */
+    public function dealershipRefund(Request $request, string $order, RefundThroughDealershipHandler $handler): RedirectResponse
+    {
+        return self::act($request, fn () => $handler->handle(new RefundThroughDealership(
+            $order, self::text($request, 'amount'), self::text($request, 'happened_on'), self::optional($request, 'note'), self::requestId($request),
+        )), 'dealership_refund');
     }
 
     public function void(Request $request, string $order, VoidMoneyRecordHandler $handler, ViewOrderHandler $view, ListCarriersHandler $carriers): RedirectResponse

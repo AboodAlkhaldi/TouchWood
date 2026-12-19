@@ -31,5 +31,7 @@ final class CategoriesPage extends Data
         public bool $mayChooseAudience,
         public ?array $reached,
         public ?string $reachedFor,
+        /** The chosen store's default banner, for whoever may manage the tree. */
+        public ?BannerData $defaultBanner = null,
     ) {}
 }

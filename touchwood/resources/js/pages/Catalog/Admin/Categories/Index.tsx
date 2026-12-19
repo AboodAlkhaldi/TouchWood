@@ -24,6 +24,8 @@ import { AudienceSwitch } from './AudienceSwitch';
 const CategoryDialog = lazy(() => import('./CategoryDialog').then((module) => ({ default: module.CategoryDialog })));
 // So does the fates dialog, opened only when a category is deactivated - never drawn by the server
 // (lesson 180) - which keeps the page within its budget with the switches (amendment 14).
+// The store's default banner card is drawn only for someone who may manage the tree, so its form loads with it.
+const DefaultBannerCard = lazy(() => import('./DefaultBannerCard').then((module) => ({ default: module.DefaultBannerCard })));
 const FatesDialog = lazy(() => import('../FatesDialog').then((module) => ({ default: module.FatesDialog })));
 
 /*
@@ -103,7 +105,7 @@ function below(node: Node): string[] {
     return [node.category.id, ...node.children.flatMap(below)];
 }
 
-export default function Index({ categories, storeCode, storeName, stores, mayManage, mayRank, mayChooseAudience, reached, reachedFor }: CategoriesPage) {
+export default function Index({ categories, storeCode, storeName, stores, mayManage, mayRank, mayChooseAudience, reached, reachedFor, defaultBanner }: CategoriesPage) {
     const t = useTranslator();
     const locale = useLocale();
     // Who sees each category in the store shown: its switches, or none when no store is shown.
@@ -225,6 +227,12 @@ export default function Index({ categories, storeCode, storeName, stores, mayMan
                 <div className="flex flex-wrap items-end gap-3">
                     <StoreFilter stores={stores} value={storeCode} className="max-w-xs" />
                 </div>
+
+                {mayManage && storeCode !== null ? (
+                    <Suspense fallback={null}>
+                        <DefaultBannerCard key={`${storeCode}:${defaultBanner?.photoMediaId}:${defaultBanner?.artArMediaId}:${defaultBanner?.artEnMediaId}`} banner={defaultBanner} storeCode={storeCode} storeName={storeName ?? storeCode} disabledReason={manageReason} />
+                    </Suspense>
+                ) : null}
 
                 {nodes.length === 0 ? (
                     <Empty data-test="categories-empty">

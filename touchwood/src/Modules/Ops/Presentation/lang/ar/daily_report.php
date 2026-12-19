@@ -87,6 +87,16 @@ return [
         'transfers_waiting_line' => 'عدد الطلبات :orders، المستحق :amount',
         'transfers_overdue' => 'تحويلات متأخرة',
         'transfers_overdue_now' => 'تحويلات متأخرة (حتى الآن، لا في ذلك اليوم)',
+        // The dealerships' money, apart from the store's (changes-2026-12.md §3.8 #4, P16): only with some that day.
+        'dealerships' => [
+            'title' => 'أموال الوكلاء',
+            'line' => 'طلبات تُدفع للوكلاء',
+            'orders' => 'الطلبات',
+            'revenue' => 'الإيرادات',
+            'paid_to' => 'المدفوع للوكلاء',
+            'refunds_through' => 'المسترد عن طريقهم',
+            'note' => 'يدفع العملاء هذه الطلبات للوكلاء: لا شيء منها مال استلمه المتجر، ولا يدخل في المدفوعات أعلاه. طلباتها وإيراداتها ضمن أرقام المتجر.',
+        ],
         'no_money' => 'لم تتحرك أموال اليوم.',
     ],
 

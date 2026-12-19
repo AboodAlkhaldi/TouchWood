@@ -47,7 +47,8 @@ final readonly class CorrectShipmentHandler
         $this->db->transaction(function () use ($orderId, $staffId, $shipment): void {
             $order = $this->orders->lock($orderId) ?? throw new OrderNotFound;
 
-            if ($order->shipmentStatus !== OrderState::SHIPPED) {
+            // A dealership order has no carrier or tracking to correct (changes-2026-12.md §3.7).
+            if ($order->shipmentStatus !== OrderState::SHIPPED || $order->byDealership()) {
                 throw new InvalidOrderChange;
             }
 

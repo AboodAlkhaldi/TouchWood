@@ -12,10 +12,12 @@ use LogicException;
 use Modules\Sales\Domain\Model\EditedTotals;
 use Modules\Sales\Domain\Model\NewOrder;
 use Modules\Sales\Domain\Model\NewOrderLine;
+use Modules\Sales\Domain\Model\OrderDelivery;
 use Modules\Sales\Domain\Model\OrderForEdit;
 use Modules\Sales\Domain\Model\OrderLine;
 use Modules\Sales\Domain\Model\OrderShipping;
 use Modules\Sales\Domain\Model\OrderState;
+use Modules\Sales\Domain\Model\PlacedByStaff;
 use Modules\Sales\Domain\Model\PlacedOrder;
 use Modules\Sales\Domain\Model\Shipment;
 use Modules\Sales\Domain\Repository\Orders;
@@ -80,6 +82,15 @@ final readonly class DatabaseOrders implements Orders
             'terms_accepted_at' => $order->terms === null ? null : Moment::of($order->terms->acceptedAt),
             'returns_policy_id' => $order->terms?->returnsPolicyId,
             'returns_version' => $order->terms?->returnsVersion,
+            // How it is delivered and who receives its money (changes-2026-12.md §3.4, §3.6).
+            'delivery_mode' => $order->delivery->mode ?? OrderDelivery::CARRIERS,
+            ...self::dealershipColumns($order->delivery),
+            'dealership_fee_agreed' => $order->delivery->feeAgreed ?? false,
+            'money_to' => $order->delivery->moneyTo ?? OrderDelivery::TO_STORE,
+            // Placed by staff for the customer, the terms confirmed by them by phone (changes-2026-12.md §4.3, P27, P28).
+            'placed_by' => $order->placedBy?->staffId,
+            'placed_note' => $order->placedBy?->note,
+            'terms_confirmed_by' => $order->terms === null ? null : $order->placedBy?->staffId,
         ]);
 
         $this->insertLines($order->id, $order->storeId, $order->lines);
@@ -123,7 +134,8 @@ final readonly class DatabaseOrders implements Orders
     public function lock(string $orderId): ?OrderState
     {
         $row = $this->db->table('sales.orders')->where('id', strtolower($orderId))->lockForUpdate()
-            ->first(['id', 'store_id', 'number', 'customer_id', 'status', 'shipment_status', 'due_minor', 'paid_minor', 'refunded_minor', 'is_test', 'short_of_stock_at', 'currency_code', 'may_ship_unpaid', 'way_to_pay', 'goods_total_minor', 'wired', 'shipping_fee_pending', 'audience']);
+            ->first(['id', 'store_id', 'number', 'customer_id', 'status', 'shipment_status', 'due_minor', 'paid_minor', 'refunded_minor', 'is_test', 'short_of_stock_at', 'currency_code', 'may_ship_unpaid', 'way_to_pay', 'goods_total_minor', 'wired', 'shipping_fee_pending', 'audience',
+                'delivery_mode', 'dealership_partner_id', 'dealership_name_ar', 'dealership_name_en', 'dealership_phones', 'dealership_fee_agreed', 'money_to']);
 
         return $row instanceof stdClass ? new OrderState(
             (string) $row->id,
@@ -144,6 +156,7 @@ final readonly class DatabaseOrders implements Orders
             (bool) $row->shipping_fee_pending,
             (bool) $row->is_test,
             (string) $row->audience,
+            self::deliveryOf($row),
         ) : null;
     }
 
@@ -360,6 +373,9 @@ final readonly class DatabaseOrders implements Orders
                     (int) $line->total_minor, (int) $line->coupon_share_minor, (bool) $line->counts_on_stock, (string) $line->sale_unit,
                 );
             }, $lines->all())),
+            $row->delivery_mode === OrderDelivery::DEALERSHIPS,
+            $row->dealership_partner_id === null ? null : (string) $row->dealership_partner_id,
+            (bool) $row->dealership_fee_agreed,
         );
     }
 
@@ -393,6 +409,12 @@ final readonly class DatabaseOrders implements Orders
     public function setShippingFee(string $orderId, OrderShipping $shipping, int $orderTotal): void
     {
         $this->db->table('sales.orders')->where('id', $orderId)->update([...self::shippingColumns($shipping), 'order_total_minor' => $orderTotal, 'due_minor' => $orderTotal]);
+    }
+
+    public function forgetPlacedNotes(string $customerId): void
+    {
+        $this->db->table('sales.orders')->where('customer_id', $customerId)->whereNotNull('placed_note')
+            ->where('placed_note', '<>', PlacedByStaff::NOTE_FORGOTTEN)->update(['placed_note' => PlacedByStaff::NOTE_FORGOTTEN]);
     }
 
     public function forgetEmail(string $customerId): void
@@ -429,6 +451,36 @@ final readonly class DatabaseOrders implements Orders
     public function correctShipment(string $orderId, Shipment $shipment): void
     {
         $this->db->table('sales.orders')->where('id', $orderId)->update(self::shipmentColumns($shipment));
+    }
+
+    public function assignDealership(string $orderId, OrderDelivery $dealership): void
+    {
+        $this->db->table('sales.orders')->where('id', $orderId)->update(self::dealershipColumns($dealership));
+    }
+
+    /** @return array<string, mixed> the dealership's columns: none for an order with no dealership */
+    private static function dealershipColumns(?OrderDelivery $delivery): array
+    {
+        $partner = $delivery?->partnerId;
+
+        return [
+            'dealership_partner_id' => $partner,
+            'dealership_name_ar' => $partner === null ? null : $delivery->nameAr,
+            'dealership_name_en' => $partner === null ? null : $delivery->nameEn,
+            'dealership_phones' => $partner === null ? null : json_encode($delivery->phones, JSON_THROW_ON_ERROR),
+        ];
+    }
+
+    private static function deliveryOf(stdClass $row): OrderDelivery
+    {
+        $text = static fn (mixed $value): ?string => $value === null ? null : (string) $value;
+        /** @var list<string> $phones */
+        $phones = $row->dealership_phones === null ? [] : json_decode((string) $row->dealership_phones, true, 512, JSON_THROW_ON_ERROR);
+
+        return new OrderDelivery(
+            (string) $row->delivery_mode, $text($row->dealership_partner_id), $text($row->dealership_name_ar), $text($row->dealership_name_en),
+            $phones, (bool) $row->dealership_fee_agreed, (string) $row->money_to,
+        );
     }
 
     /** @return array<string, mixed> the columns of an order's shipping */

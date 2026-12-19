@@ -17,6 +17,8 @@ use Modules\Sales\Application\Query\ListCarriers\ListCarriers;
 use Modules\Sales\Application\Query\ListCarriers\ListCarriersHandler;
 use Modules\Sales\Application\Query\ListCustomerOrders\ListCustomerOrders;
 use Modules\Sales\Application\Query\ListCustomerOrders\ListCustomerOrdersHandler;
+use Modules\Sales\Application\Query\ListDealershipChoices\ListDealershipChoices;
+use Modules\Sales\Application\Query\ListDealershipChoices\ListDealershipChoicesHandler;
 use Modules\Sales\Application\Query\ListOrders\ListOrders;
 use Modules\Sales\Application\Query\ListOrders\ListOrdersHandler;
 use Modules\Sales\Application\Query\ListOrderStores\ListOrderStores;
@@ -35,6 +37,8 @@ use Modules\Sales\Application\Query\Staff\StaffOrderRow;
 use Modules\Sales\Application\Query\ViewOrder\ViewOrder;
 use Modules\Sales\Application\Query\ViewOrder\ViewOrderHandler;
 use Modules\Sales\Domain\Model\AcceptedTerms;
+use Modules\Sales\Domain\Model\PlacedByStaff;
+use Modules\Shipping\Public\Dto\DealershipDto;
 use Shared\Application\Unauthorized;
 use Shared\Domain\ValueObject\Money;
 use Shared\Domain\ValueObject\StoreId;
@@ -49,12 +53,16 @@ final readonly class OrderPages
     /** The tabs §4.1 P1 lists, in its order: Waiting for Approval opened first (R2-25). */
     public const array TABS = ['WAITING_APPROVAL', 'TO_SHIP', 'SHIPPED', 'UNPAID', 'SHORT', 'TRANSFERS_TO_CHECK', 'ALL'];
 
+    /** "Delivery to be arranged" (changes-2026-12.md §3.4 #4): a tab shown only while it holds an order, or is open. */
+    public const string TO_ARRANGE = 'TO_ARRANGE';
+
     public function __construct(
         private Application $app,
         private PlatformApi $platform,
         private ListOrderStoresHandler $stores,
         private SalesActionsForReader $actions,
         private ShopPolicies $policies,
+        private ListDealershipChoicesHandler $dealerships,
     ) {}
 
     /**
@@ -75,7 +83,7 @@ final readonly class OrderPages
             abort(404);
         }
 
-        $tab = in_array($tab, self::TABS, true) ? $tab : self::TABS[0];
+        $tab = in_array($tab, [...self::TABS, self::TO_ARRANGE], true) ? $tab : self::TABS[0];
         // A box too long is cut to what the search reads, never a refused page.
         $q = mb_substr(trim($q ?? ''), 0, 100);
         // One customer's orders: every tab, so "See all" shows them all.
@@ -90,7 +98,7 @@ final readonly class OrderPages
             $tab,
             $chosen === null ? null : strtolower($chosen->code),
             array_map(fn (OrderStoreChoice $choice): SalesStoreData => new SalesStoreData(strtolower($choice->code), $choice->name->in($this->locale()), $choice->isActive), $choices),
-            self::TABS,
+            ($page->counts[self::TO_ARRANGE] ?? 0) > 0 || $tab === self::TO_ARRANGE ? [...array_slice(self::TABS, 0, -1), self::TO_ARRANGE, 'ALL'] : self::TABS,
             $chosen === null ? null : $this->store($chosen->storeId)?->timezone,
             $q,
             $customerId,
@@ -145,6 +153,7 @@ final readonly class OrderPages
             $row->shortOfStock,
             $row->shippingFeePending,
             $row->isOverdue,
+            $row->byDealership,
         );
     }
 
@@ -245,6 +254,17 @@ final readonly class OrderPages
             $order->paymentInProgress,
             $order->mayRequestPayment,
             $order->terms === null ? null : $this->terms($order->terms, $order->storeId, $store),
+            OrderDeliveryData::of($order->delivery, $this->locale()),
+            // Only while it can still be assigned or changed: two reads, for a dealership order not yet handed over.
+            $actions->mayFulfil && ($order->delivery->byDealership ?? false) && $order->shipment === 'NOT_SHIPPED' && in_array($order->status, ['PENDING_APPROVAL', 'APPROVED'], true)
+                ? array_map(fn (DealershipDto $each): DealershipChoiceData => new DealershipChoiceData($each->partnerId, $this->locale() === 'en' ? $each->nameEn : $each->nameAr), $this->dealerships->handle(new ListDealershipChoices($order->storeId, $this->locale())))
+                : [],
+            $order->placedBy === null ? null : new OrderPlacedByData(
+                $order->placedBy->name,
+                // Gone with the customer's account (`ForgetCustomer`): said in the reader's language.
+                $order->placedBy->note === PlacedByStaff::NOTE_FORGOTTEN ? (string) __('sales::admin_orders.show.placed_note_forgotten') : $order->placedBy->note,
+                $order->placedBy->termsConfirmedBy,
+            ),
         );
     }
 

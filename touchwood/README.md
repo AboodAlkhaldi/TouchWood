@@ -5,7 +5,8 @@ Saudi Arabia, Egypt and the UAE from one codebase and one database.
 
 Laravel 13 · PHP 8.4 · PostgreSQL 17 (no Redis for now) · modular monolith, 15 modules.
 
-- **Source of truth:** [`docs/HANDOFF.md`](docs/HANDOFF.md)
+- **Source of truth:** `docs/HANDOFF.md`, kept with the owner and not published here, like the other
+  development hand-off files (`docs/AGENT-BRIEF.md`, `docs/AGENT-HANDOFF.md`, `docs/handoff/`)
 - Architecture and boundaries: [`docs/STRUCTURE.md`](docs/STRUCTURE.md)
 - Decision records: [`docs/architecture/adr/`](docs/architecture/adr/)
 - Module specifications: [`docs/modules/`](docs/modules/)
